@@ -28,15 +28,40 @@ void main() {
         'fpdart',
         'intl',
         'flutter_localizations',
+        'flame',
+        'drift',
+        'sqlite3_flutter_libs',
+        'path_provider',
+        'path',
       ]) {
         expect(declares(dependencies, name), isTrue, reason: name);
       }
     });
 
     test('declares the approved dev dependencies', () {
-      for (final name in ['very_good_analysis', 'bloc_test', 'mocktail']) {
+      for (final name in [
+        'very_good_analysis',
+        'bloc_test',
+        'mocktail',
+        'drift_dev',
+        'build_runner',
+      ]) {
         expect(declares(devDependencies, name), isTrue, reason: name);
       }
+    });
+
+    test('has no networking, analytics or third-party service packages', () {
+      // RF-35: the player data never leaves the device.
+      final declared = RegExp(
+        r'^  (\w+):',
+        multiLine: true,
+      ).allMatches(dependencies).map((m) => m.group(1)!).toList();
+      final forbidden = RegExp(
+        '^(http|dio|chopper|retrofit|firebase_.*|sentry.*|amplitude.*|'
+        r'mixpanel.*|appsflyer.*|google_mobile_ads|facebook_.*|segment.*)$',
+      );
+
+      expect(declared.where(forbidden.hasMatch), isEmpty);
     });
 
     test('replaces flutter_lints with very_good_analysis', () {

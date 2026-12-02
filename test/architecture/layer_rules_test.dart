@@ -247,6 +247,23 @@ import 'a.dart'
       ]);
     });
 
+    test('still finds Cubit after a // that is inside a string', () {
+      expect(
+        usages(
+          "const url = 'http://example.com'; class A extends Cubit<int> {}",
+        ),
+        ['no-cubit'],
+      );
+      expect(
+        usages("const a = '/*'; class A extends Cubit<int> {} const b = '*/';"),
+        ['no-cubit'],
+      );
+    });
+
+    test('still ignores a real comment after a string', () {
+      expect(usages("const a = 'x'; // Cubit is not used here"), isEmpty);
+    });
+
     test('accepts Bloc and ignores Cubit in comments and words', () {
       expect(usages('class A extends Bloc<E, S> {}'), isEmpty);
       expect(usages('// we never use Cubit here\nclass A {}'), isEmpty);

@@ -76,9 +76,55 @@ List<LayerViolation> checkForbiddenUsages(Map<String, String> sourcesByFile) {
   return violations;
 }
 
-String _stripComments(String source) => source
-    .replaceAll(RegExp(r'/\*[\s\S]*?\*/'), '')
-    .replaceAll(RegExp(r'//.*$', multiLine: true), '');
+/// Removes comments but keeps string literals untouched, so a `//` inside a
+/// string (a URL, for example) does not hide the code that follows it.
+String _stripComments(String source) {
+  final out = StringBuffer();
+  var i = 0;
+  while (i < source.length) {
+    final char = source[i];
+    if (char == "'" || char == '"') {
+      final end = _stringEnd(source, i);
+      out.write(source.substring(i, end));
+      i = end;
+    } else if (source.startsWith('//', i)) {
+      while (i < source.length && source[i] != '\n') {
+        i++;
+      }
+    } else if (source.startsWith('/*', i)) {
+      final end = source.indexOf('*/', i + 2);
+      i = end < 0 ? source.length : end + 2;
+    } else {
+      out.write(char);
+      i++;
+    }
+  }
+  return out.toString();
+}
+
+/// Index just after the string literal that starts at [start].
+int _stringEnd(String source, int start) {
+  final quote = source[start];
+  final triple = quote * 3;
+  if (source.startsWith(triple, start)) {
+    final end = source.indexOf(triple, start + 3);
+    return end < 0 ? source.length : end + 3;
+  }
+  var i = start + 1;
+  while (i < source.length) {
+    final char = source[i];
+    if (char == r'\') {
+      i += 2;
+    } else if (char == quote) {
+      return i + 1;
+    } else if (char == '\n') {
+      return i;
+    } else {
+      i++;
+    }
+  }
+  return source.length;
+}
 
 /// Turns an import URI into `dart:...`, `package:other/...` or a
 /// repository path such as `lib/core/errors/failure.dart`.

@@ -30,7 +30,6 @@ void main() {
         'flutter_localizations',
         'flame',
         'drift',
-        'sqlite3_flutter_libs',
         'path_provider',
         'path',
       ]) {

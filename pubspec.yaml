@@ -44,9 +44,6 @@ dependencies:
   intl: ^0.20.2
   path: ^1.9.1
   path_provider: ^2.1.6
-  sqlite3_flutter_libs: ^0.6.0+eol
-
-# Lint rules come from very_good_analysis (see analysis_options.yaml).
 dev_dependencies:
   bloc_test: ^10.0.1
   build_runner: ^2.15.1

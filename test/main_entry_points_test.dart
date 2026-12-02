@@ -1,3 +1,6 @@
+import 'dart:ui';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:querencia/core/config/app_config.dart';
@@ -8,7 +11,20 @@ import 'package:querencia/main_prod.dart' as prod;
 import 'support/mock_platform_channel.dart';
 
 void main() {
-  tearDown(resetDependencies);
+  late FlutterExceptionHandler? originalOnError;
+  late ErrorCallback? originalPlatformOnError;
+
+  setUp(() {
+    originalOnError = FlutterError.onError;
+    originalPlatformOnError = PlatformDispatcher.instance.onError;
+  });
+
+  // main() installs the global error handlers; give them back.
+  tearDown(() async {
+    FlutterError.onError = originalOnError;
+    PlatformDispatcher.instance.onError = originalPlatformOnError;
+    await resetDependencies();
+  });
 
   testWidgets('main_dev starts the app with the dev flavor', (tester) async {
     mockPlatformChannel(tester);

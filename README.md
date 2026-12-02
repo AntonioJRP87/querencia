@@ -32,7 +32,7 @@ El código común está en `lib/core`, las funcionalidades en `lib/features` y l
 
 Las comprueba un test que revisa los imports de `lib/` (`flutter test`).
 
-- **domain**: solo Dart puro, fpdart y `core/errors`. No importa Flutter, Drift, Bloc, get_it, go_router ni Flame, ni las capas `data` y `presentation`.
+- **domain**: solo Dart puro, los paquetes puros fpdart, equatable, meta y collection, y `core/errors` y `core/time`. No importa Flutter, Drift, Bloc, get_it, go_router ni Flame, ni las capas `data` y `presentation`.
 - **data**: implementa los repositorios definidos en `domain`. Es la única capa que usa Drift y `dart:io`.
 - **presentation**: Bloc, páginas y widgets. Usa casos de uso de `domain` y no importa `data`.
 - **lib/game**: solo llama a casos de uso y entidades de `domain`. No importa `data`, `presentation` ni Drift.

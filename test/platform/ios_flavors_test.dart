@@ -3,62 +3,120 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Checks the iOS flavors: build configurations named `Mode-flavor`, their
-/// xcconfig files and the shared schemes "dev" and "prod" that Flutter uses
-/// for `--flavor`.
+/// xcconfig files and the shared schemes `dev` and `prod` that Flutter uses
+/// for `--flavor`. The Xcode project is parsed into its objects, so the
+/// checks do not depend on how the file is formatted.
 void main() {
   const flavors = ['dev', 'prod'];
   const modes = ['Debug', 'Release', 'Profile'];
+  const runnerTestsId = 'com.antoniojrp.querencia.RunnerTests';
 
   late String project;
+  late Map<String, _Configuration> configurations;
+  late Map<String, List<String>> lists;
 
-  setUpAll(
-    () => project = File(
-      'ios/Runner.xcodeproj/project.pbxproj',
-    ).readAsStringSync(),
-  );
+  setUpAll(() {
+    project = File('ios/Runner.xcodeproj/project.pbxproj').readAsStringSync();
+    configurations = _parseConfigurations(project);
+    lists = _parseLists(project);
+  });
 
   String read(String path) => File(path).readAsStringSync();
 
-  group('build configurations', () {
-    for (final mode in modes) {
-      for (final flavor in flavors) {
-        test('$mode-$flavor exists for the project and both targets', () {
-          final count = 'name = $mode-$flavor;'.allMatches(project).length;
+  /// Names of the configurations that belong to the list of [owner].
+  List<String> namesOf(String owner) => [
+    for (final id in lists[owner]!) configurations[id]!.name,
+  ];
 
-          expect(count, 3);
+  /// The configurations of the list of [owner], by name.
+  Map<String, _Configuration> byName(String owner) => {
+    for (final id in lists[owner]!)
+      configurations[id]!.name: configurations[id]!,
+  };
+
+  final expectedNames = {
+    for (final mode in modes) ...[mode, for (final f in flavors) '$mode-$f'],
+  };
+
+  group('project structure', () {
+    test('has the three configuration lists', () {
+      expect(lists.keys.toSet(), {
+        'PBXProject "Runner"',
+        'PBXNativeTarget "Runner"',
+        'PBXNativeTarget "RunnerTests"',
+      });
+    });
+
+    for (final owner in [
+      'PBXProject "Runner"',
+      'PBXNativeTarget "Runner"',
+      'PBXNativeTarget "RunnerTests"',
+    ]) {
+      test('$owner has every mode, plain and for each flavor', () {
+        final names = namesOf(owner);
+
+        expect(names.toSet(), expectedNames);
+        expect(names, hasLength(expectedNames.length), reason: 'repeated');
+      });
+    }
+
+    test('no object id is defined twice', () {
+      final ids = RegExp(
+        r'^\t\t([0-9A-F]{24}) /\* .*? \*/ = \{',
+        multiLine: true,
+      ).allMatches(project).map((m) => m.group(1)!).toList();
+
+      expect(ids.toSet(), hasLength(ids.length));
+    });
+
+    test('every id in a list is a defined configuration', () {
+      for (final ids in lists.values) {
+        expect(ids.every(configurations.containsKey), isTrue);
+      }
+    });
+  });
+
+  group('Runner target', () {
+    late Map<String, _Configuration> runner;
+
+    setUpAll(() => runner = byName('PBXNativeTarget "Runner"'));
+
+    for (final mode in modes) {
+      final base = mode == 'Debug' ? 'Debug.xcconfig' : 'Release.xcconfig';
+
+      test('$mode uses $base and takes its id from the flavor', () {
+        expect(runner[mode]!.baseFile, base);
+        expect(runner[mode]!.bundleId, r'"$(APP_BUNDLE_ID)"');
+      });
+
+      for (final flavor in flavors) {
+        test('$mode-$flavor uses its own xcconfig and the flavor id', () {
+          expect(runner['$mode-$flavor']!.baseFile, '$mode-$flavor.xcconfig');
+          expect(runner['$mode-$flavor']!.bundleId, r'"$(APP_BUNDLE_ID)"');
         });
       }
     }
 
-    test('the Runner target takes its bundle id from the flavor', () {
-      expect(
-        project,
-        isNot(
-          contains('PRODUCT_BUNDLE_IDENTIFIER = com.antoniojrp.querencia;'),
-        ),
-      );
-      expect(
-        r'PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_ID)";'
-            .allMatches(project)
-            .length,
-        9,
-      );
-      expect(
-        'com.antoniojrp.querencia.RunnerTests'.allMatches(project).length,
-        9,
-      );
-    });
-
     test('the display name comes from the flavor', () {
-      final plist = read('ios/Runner/Info.plist');
-
       expect(
-        plist,
+        read('ios/Runner/Info.plist'),
         contains(
           '<key>CFBundleDisplayName</key>\n'
           '\t<string>\$(APP_DISPLAY_NAME)</string>',
         ),
       );
+    });
+  });
+
+  group('RunnerTests target', () {
+    test('keeps its own bundle id and no xcconfig in every configuration', () {
+      final tests = byName('PBXNativeTarget "RunnerTests"');
+
+      expect(tests, hasLength(expectedNames.length));
+      for (final configuration in tests.values) {
+        expect(configuration.bundleId, runnerTestsId);
+        expect(configuration.baseFile, isNull);
+      }
     });
   });
 
@@ -87,30 +145,118 @@ void main() {
       expect(read('ios/Flutter/Debug.xcconfig'), contains('prod.xcconfig'));
       expect(read('ios/Flutter/Release.xcconfig'), contains('prod.xcconfig'));
     });
+
+    test('each flavor defines its bundle id and display name', () {
+      String setting(String file, String name) => RegExp(
+        '^$name\\s*=\\s*(.+)\$',
+        multiLine: true,
+      ).firstMatch(read('ios/Flutter/$file'))!.group(1)!.trim();
+
+      expect(
+        setting('dev.xcconfig', 'APP_BUNDLE_ID'),
+        'com.antoniojrp.querencia.dev',
+      );
+      expect(setting('dev.xcconfig', 'APP_DISPLAY_NAME'), 'Querencia Dev');
+      expect(
+        setting('prod.xcconfig', 'APP_BUNDLE_ID'),
+        'com.antoniojrp.querencia',
+      );
+      expect(setting('prod.xcconfig', 'APP_DISPLAY_NAME'), 'Querencia');
+    });
   });
 
   group('shared schemes', () {
+    // Which mode each action of a scheme must use.
+    const modeOfAction = {
+      'TestAction': 'Debug',
+      'LaunchAction': 'Debug',
+      'ProfileAction': 'Profile',
+      'AnalyzeAction': 'Debug',
+      'ArchiveAction': 'Release',
+    };
+
     for (final flavor in flavors) {
-      test('$flavor uses only its own build configurations', () {
+      test(
+        '$flavor builds, runs, profiles and archives with its own modes',
+        () {
+          final scheme = read(
+            'ios/Runner.xcodeproj/xcshareddata/xcschemes/$flavor.xcscheme',
+          );
+
+          final used = {
+            for (final m in RegExp(
+              r'<(\w+Action)\s[^>]*?buildConfiguration = "([^"]+)"',
+            ).allMatches(scheme))
+              m.group(1)!: m.group(2)!,
+          };
+
+          expect(used, {
+            for (final e in modeOfAction.entries) e.key: '${e.value}-$flavor',
+          });
+        },
+      );
+
+      test('$flavor only uses configurations the Runner target has', () {
         final scheme = read(
           'ios/Runner.xcodeproj/xcshareddata/xcschemes/$flavor.xcscheme',
         );
+        final runnerNames = namesOf('PBXNativeTarget "Runner"').toSet();
 
-        final configurations = RegExp(
+        final used = RegExp(
           'buildConfiguration = "([^"]+)"',
-        ).allMatches(scheme).map((m) => m.group(1)!).toList();
+        ).allMatches(scheme).map((m) => m.group(1)!);
 
-        expect(configurations, isNotEmpty);
-        expect(
-          configurations.every((name) => name.endsWith('-$flavor')),
-          isTrue,
-          reason: '$configurations',
-        );
-        expect(
-          configurations,
-          containsAll(['Debug-$flavor', 'Release-$flavor', 'Profile-$flavor']),
-        );
+        expect(used.toSet().difference(runnerNames), isEmpty);
       });
     }
   });
+}
+
+class _Configuration {
+  _Configuration({required this.name, this.baseFile, this.bundleId});
+
+  final String name;
+
+  /// File name of the base xcconfig, if the configuration has one.
+  final String? baseFile;
+
+  final String? bundleId;
+}
+
+Map<String, _Configuration> _parseConfigurations(String project) {
+  final result = <String, _Configuration>{};
+  final blocks = RegExp(
+    r'\t\t([0-9A-F]{24}) /\* [^*]+ \*/ = \{\n'
+    r'\t\t\tisa = XCBuildConfiguration;(.*?)\n\t\t\};',
+    dotAll: true,
+  );
+  for (final match in blocks.allMatches(project)) {
+    final body = match.group(2)!;
+    result[match.group(1)!] = _Configuration(
+      name: RegExp(r'\n\t\t\tname = ([^;]+);').firstMatch(body)!.group(1)!,
+      baseFile: RegExp(
+        r'baseConfigurationReference = [0-9A-F]{24} /\* ([^*]+) \*/;',
+      ).firstMatch(body)?.group(1),
+      bundleId: RegExp(
+        'PRODUCT_BUNDLE_IDENTIFIER = ([^;]+);',
+      ).firstMatch(body)?.group(1),
+    );
+  }
+  return result;
+}
+
+Map<String, List<String>> _parseLists(String project) {
+  final result = <String, List<String>>{};
+  final blocks = RegExp(
+    r'/\* Build configuration list for ([^*]+) \*/ = \{\n'
+    r'\t\t\tisa = XCConfigurationList;\n'
+    r'\t\t\tbuildConfigurations = \((.*?)\t\t\t\);',
+    dotAll: true,
+  );
+  for (final match in blocks.allMatches(project)) {
+    result[match.group(1)!.trim()] = RegExp(
+      r'([0-9A-F]{24}) /\*',
+    ).allMatches(match.group(2)!).map((m) => m.group(1)!).toList();
+  }
+  return result;
 }

@@ -25,8 +25,13 @@ void main() {
       );
     });
 
-    test('no portrait orientation is declared', () {
-      expect(manifest.toLowerCase(), isNot(contains('portrait')));
+    test('no activity declares a portrait orientation', () {
+      final values = RegExp(
+        'android:screenOrientation="([^"]+)"',
+      ).allMatches(manifest).map((m) => m.group(1)!.toLowerCase()).toList();
+
+      expect(values, isNotEmpty);
+      expect(values.where((value) => value.contains('portrait')), isEmpty);
     });
   });
 

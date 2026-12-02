@@ -58,4 +58,4 @@ flutter run --flavor dev -t lib/main_dev.dart      # sabor dev
 flutter run --flavor prod -t lib/main_prod.dart    # sabor prod
 ```
 
-Los sabores dev y prod tienen identificadores y nombres distintos (`com.antoniojrp.querencia.dev` y `com.antoniojrp.querencia`), así que se instalan a la vez. Android exige `--flavor`; los esquemas de iOS se añaden en la spec 001d.
+Los sabores dev y prod tienen identificadores y nombres distintos (`com.antoniojrp.querencia.dev` y `com.antoniojrp.querencia`), así que se instalan a la vez. Android e iOS exigen `--flavor` (en iOS son los esquemas `dev` y `prod`, con configuraciones `Debug-dev`, `Release-prod`, etc.). Un build sin sabor usa los valores de prod.

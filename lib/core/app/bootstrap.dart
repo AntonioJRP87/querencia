@@ -1,0 +1,38 @@
+import 'dart:ui';
+
+import 'package:flutter/widgets.dart';
+import 'package:go_router/go_router.dart';
+import 'package:querencia/core/app/app.dart';
+import 'package:querencia/core/config/app_config.dart';
+import 'package:querencia/core/di/injection_container.dart';
+import 'package:querencia/core/errors/app_logger.dart';
+
+/// Starts the app: registers the dependencies, sends uncaught errors to the
+/// logger and runs the [App].
+///
+/// Each flavor entry point calls this with its own [config] and, if it needs
+/// them, [extra] registrations.
+Future<void> bootstrap(
+  AppConfig config, {
+  List<Registration> extra = const [],
+}) async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await configureDependencies(config, extra: extra);
+  installErrorHandlers(getIt<AppLogger>());
+  runApp(App(router: getIt<GoRouter>()));
+}
+
+/// Sends framework errors and uncaught asynchronous errors to [logger].
+void installErrorHandlers(AppLogger logger) {
+  FlutterError.onError = (details) {
+    logger.error(
+      details.exceptionAsString(),
+      error: details.exception,
+      stackTrace: details.stack,
+    );
+  };
+  PlatformDispatcher.instance.onError = (error, stackTrace) {
+    logger.error(error.toString(), error: error, stackTrace: stackTrace);
+    return true;
+  };
+}

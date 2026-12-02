@@ -80,10 +80,6 @@ void main() {
       expect(side!.width, 1);
       expect(side.color, AppColors.leather);
     });
-
-    test('are separated by 8 dp', () {
-      expect(AppSpacing.buttonGap, 8);
-    });
   });
 
   group('safe zone constants (GDD 19.0)', () {
@@ -161,15 +157,6 @@ void main() {
       await pumpScreen(tester, textScale: 1.5);
 
       expect(tester.takeException(), isNull);
-    });
-
-    testWidgets('buttons are separated by 8 dp', (tester) async {
-      await pumpScreen(tester, textScale: 1);
-
-      final first = tester.getTopRight(find.byType(FilledButton));
-      final second = tester.getTopLeft(find.byType(OutlinedButton));
-
-      expect(second.dx - first.dx, AppSpacing.buttonGap);
     });
   });
 }

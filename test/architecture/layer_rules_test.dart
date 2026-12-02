@@ -235,6 +235,49 @@ import 'a.dart'
     });
   });
 
+  group('DateTime.now() (RF-26)', () {
+    List<String> uses(Map<String, String> sources) =>
+        checkDateTimeNow(sources).map((v) => v.file).toList();
+
+    test('is allowed inside core/time', () {
+      expect(
+        uses({
+          'lib/core/time/system_game_clock.dart': 'final n = DateTime.now();',
+        }),
+        isEmpty,
+      );
+    });
+
+    test('is rejected anywhere else', () {
+      expect(
+        uses({
+          'lib/features/farm/domain/a.dart': 'final n = DateTime.now();',
+          'lib/core/ui/b.dart': 'final n = DateTime.now ();',
+          'lib/game/c.dart': 'var x = DateTime . now();',
+        }),
+        [
+          'lib/features/farm/domain/a.dart',
+          'lib/core/ui/b.dart',
+          'lib/game/c.dart',
+        ],
+      );
+    });
+
+    test('ignores comments, other methods and other classes', () {
+      expect(
+        uses({
+          'lib/a.dart':
+              '// DateTime.now() is forbidden here\n'
+              '/* DateTime.now() */\n'
+              'final a = DateTime(2026).now2;\n'
+              'final b = clock.now();\n'
+              'final c = MyDateTime.now();',
+        }),
+        isEmpty,
+      );
+    });
+  });
+
   group('forbidden usages (RF-45)', () {
     List<String> usages(String source) => checkForbiddenUsages({
       'lib/a.dart': source,

@@ -1,0 +1,5 @@
+{
+  "stepMinutes": 15,
+  "maxCatchUpDays": 60,
+  "autosaveSeconds": 30
+}

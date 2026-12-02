@@ -109,13 +109,16 @@ void main() {
   });
 
   group('RunnerTests target', () {
-    test('keeps its own bundle id and no xcconfig in every configuration', () {
+    test('keeps its own bundle id and only the Pods xcconfig of its mode', () {
       final tests = byName('PBXNativeTarget "RunnerTests"');
 
       expect(tests, hasLength(expectedNames.length));
-      for (final configuration in tests.values) {
-        expect(configuration.bundleId, runnerTestsId);
-        expect(configuration.baseFile, isNull);
+      for (final entry in tests.entries) {
+        expect(entry.value.bundleId, runnerTestsId);
+        expect(
+          entry.value.baseFile,
+          'Pods-RunnerTests.${entry.key.toLowerCase()}.xcconfig',
+        );
       }
     });
   });
@@ -133,8 +136,10 @@ void main() {
 
           expect(includes, [base, '$flavor.xcconfig']);
           expect(
-            project,
-            contains('path = Flutter/$mode-$flavor.xcconfig;'),
+            RegExp(
+              'path = "?Flutter/$mode-$flavor\\.xcconfig"?;',
+            ).hasMatch(project),
+            isTrue,
             reason: 'not referenced by the Xcode project',
           );
         });
@@ -233,7 +238,9 @@ Map<String, _Configuration> _parseConfigurations(String project) {
   for (final match in blocks.allMatches(project)) {
     final body = match.group(2)!;
     result[match.group(1)!] = _Configuration(
-      name: RegExp(r'\n\t\t\tname = ([^;]+);').firstMatch(body)!.group(1)!,
+      name: _unquote(
+        RegExp(r'\n\t\t\tname = ([^;]+);').firstMatch(body)!.group(1)!,
+      ),
       baseFile: RegExp(
         r'baseConfigurationReference = [0-9A-F]{24} /\* ([^*]+) \*/;',
       ).firstMatch(body)?.group(1),
@@ -260,3 +267,7 @@ Map<String, List<String>> _parseLists(String project) {
   }
   return result;
 }
+
+/// Xcode writes names with a hyphen between quotes; `pod install` rewrites the
+/// project in that form, so both are accepted.
+String _unquote(String value) => value.replaceAll('"', '');

@@ -76,6 +76,28 @@ List<LayerViolation> checkForbiddenUsages(Map<String, String> sourcesByFile) {
   return violations;
 }
 
+/// Checks that `DateTime.now()` is only called inside `lib/core/time`, where
+/// the game clock lives.
+///
+/// [sourcesByFile] maps each file to its source code.
+List<LayerViolation> checkDateTimeNow(Map<String, String> sourcesByFile) {
+  final call = RegExp(r'\bDateTime\s*\.\s*now\s*\(');
+  final violations = <LayerViolation>[];
+  sourcesByFile.forEach((file, source) {
+    if (file.startsWith('lib/core/time/')) return;
+    if (call.hasMatch(_stripComments(source))) {
+      violations.add(
+        LayerViolation(
+          file: file,
+          rule: 'no-datetime-now',
+          detail: 'DateTime.now()',
+        ),
+      );
+    }
+  });
+  return violations;
+}
+
 /// Removes comments but keeps string literals untouched, so a `//` inside a
 /// string (a URL, for example) does not hide the code that follows it.
 String _stripComments(String source) {

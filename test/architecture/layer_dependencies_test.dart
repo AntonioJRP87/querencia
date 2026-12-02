@@ -34,4 +34,14 @@ void main() {
 
     expect(violations, isEmpty, reason: violations.join('\n'));
   });
+
+  test('lib/ reads the time only through the game clock', () {
+    final sources = {
+      for (final f in files) relative(f): f.readAsStringSync(),
+    };
+
+    final violations = checkDateTimeNow(sources);
+
+    expect(violations, isEmpty, reason: violations.join('\n'));
+  });
 }

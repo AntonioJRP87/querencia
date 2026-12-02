@@ -13,4 +13,68 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get placeholderComingSoon => 'Próximamente';
+
+  @override
+  String get startupLoading => 'Cargando…';
+
+  @override
+  String get errorGenericTitle => 'Algo ha ido mal';
+
+  @override
+  String get errorGenericBody =>
+      'No se ha podido iniciar el juego. Vuelve a intentarlo más tarde.';
+
+  @override
+  String get errorStorageTitle => 'No se puede abrir tu partida';
+
+  @override
+  String get errorStorageBody =>
+      'Tus datos siguen guardados y no se han modificado. Cierra el juego y vuelve a abrirlo; si el problema continúa, contacta con el soporte.';
+
+  @override
+  String get homeTestTitle => 'Pantalla de prueba';
+
+  @override
+  String homeTestGameTime(Object time) {
+    return 'Hora de juego: $time';
+  }
+
+  @override
+  String homeTestLastPlayed(Object date) {
+    return 'Última vez jugada: $date';
+  }
+
+  @override
+  String get homeTestNeverPlayed => 'Todavía no has jugado';
+
+  @override
+  String homeTestCatchUpSteps(num n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n pasos recuperados',
+      one: '1 paso recuperado',
+      zero: 'Sin pasos que recuperar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeTestCatchUpCapped =>
+      'Ausencia muy larga: solo se recupera el tiempo máximo permitido';
+
+  @override
+  String get homeTestClockWentBack =>
+      'El reloj del dispositivo va por detrás de la última vez jugada: no se recupera tiempo';
+
+  @override
+  String coinsAmount(Object amount) {
+    return '$amount monedas';
+  }
+
+  @override
+  String get languageSpanish => 'Español';
+
+  @override
+  String get languageEnglish => 'English';
 }

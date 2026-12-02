@@ -1,4 +1,19 @@
 {
   "appTitle": "Querencia",
-  "placeholderComingSoon": "Próximamente"
+  "placeholderComingSoon": "Próximamente",
+  "startupLoading": "Cargando…",
+  "errorGenericTitle": "Algo ha ido mal",
+  "errorGenericBody": "No se ha podido iniciar el juego. Vuelve a intentarlo más tarde.",
+  "errorStorageTitle": "No se puede abrir tu partida",
+  "errorStorageBody": "Tus datos siguen guardados y no se han modificado. Cierra el juego y vuelve a abrirlo; si el problema continúa, contacta con el soporte.",
+  "homeTestTitle": "Pantalla de prueba",
+  "homeTestGameTime": "Hora de juego: {time}",
+  "homeTestLastPlayed": "Última vez jugada: {date}",
+  "homeTestNeverPlayed": "Todavía no has jugado",
+  "homeTestCatchUpSteps": "{n, plural, =0{Sin pasos que recuperar} =1{1 paso recuperado} other{{n} pasos recuperados}}",
+  "homeTestCatchUpCapped": "Ausencia muy larga: solo se recupera el tiempo máximo permitido",
+  "homeTestClockWentBack": "El reloj del dispositivo va por detrás de la última vez jugada: no se recupera tiempo",
+  "coinsAmount": "{amount} monedas",
+  "languageSpanish": "Español",
+  "languageEnglish": "English"
 }

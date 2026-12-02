@@ -27,7 +27,7 @@ fi
 # percent <hit> <found> <target>
 percent() {
   if [ "$2" -eq 0 ]; then
-    echo "no data"
+    echo "sin datos"
   else
     awk -v h="$1" -v f="$2" -v t="$3" 'BEGIN {
       p = h * 100 / f

@@ -28,9 +28,10 @@ environment:
 # the latest version available on pub.dev. To see which dependencies have newer
 # versions available, run `flutter pub outdated`.
 dependencies:
-  # drift and drift_dev stay below 2.35 / 2.34.6: flutter_test pins test_api, which keeps
-  # the analyzer below 13, and newer drift_dev versions need analyzer 13 or higher.
-  drift: ">=2.34.0 <2.35.0"
+  # flutter_test pins test_api, which keeps the analyzer below 13, and newer drift_dev
+  # versions need analyzer 13 or higher. drift_dev 2.34.0 only works with drift 2.34.0
+  # (its schema dump fails against 2.34.4), so both stay on that version for now.
+  drift: 2.34.0
   equatable: ^3.0.0
   flame: ^1.38.2
   flutter:
@@ -47,7 +48,7 @@ dependencies:
 dev_dependencies:
   bloc_test: ^10.0.1
   build_runner: ^2.15.1
-  drift_dev: ">=2.34.0 <2.34.6"
+  drift_dev: 2.34.0
   flutter_test:
     sdk: flutter
   mocktail: ^1.0.5

@@ -31,6 +31,7 @@ void main() {
     test('NoParams lets a use case take no input', () async {
       expect(await _Ping()(const NoParams()), right<Failure, String>('pong'));
       expect(const NoParams(), const NoParams());
+      expect(const NoParams().props, isEmpty);
     });
   });
 }

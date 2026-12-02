@@ -12,11 +12,15 @@ void main() {
 
   setUp(() => router = createRouter());
 
-  Future<void> pumpApp(WidgetTester tester, Locale device) async {
+  Future<void> pumpApp(
+    WidgetTester tester,
+    Locale device, {
+    Locale? also,
+  }) async {
     tester.view
       ..physicalSize = const Size(800, 360)
       ..devicePixelRatio = 1;
-    tester.platformDispatcher.localesTestValue = [device];
+    tester.platformDispatcher.localesTestValue = [device, ?also];
     addTearDown(() {
       tester.view.reset();
       tester.platformDispatcher.clearAllTestValues();
@@ -38,6 +42,14 @@ void main() {
       await pumpApp(tester, const Locale('en', 'US'));
 
       expect(find.text('Querencia'), findsOneWidget);
+      expect(find.text('Coming soon'), findsOneWidget);
+    });
+
+    testWidgets('only the first device language counts (RF-17)', (
+      tester,
+    ) async {
+      await pumpApp(tester, const Locale('fr'), also: const Locale('es'));
+
       expect(find.text('Coming soon'), findsOneWidget);
     });
 

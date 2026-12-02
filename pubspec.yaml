@@ -61,6 +61,10 @@ flutter:
   # Needed by flutter gen-l10n (see l10n.yaml).
   generate: true
 
+  # Design data (game rules) that can be edited without touching code.
+  assets:
+    - assets/data/
+
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in
   # the material Icons class.

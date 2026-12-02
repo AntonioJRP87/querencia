@@ -12,6 +12,7 @@ import 'package:querencia/core/di/injection_container.dart';
 import 'package:querencia/core/errors/app_logger.dart';
 
 import '../../support/fake_app_logger.dart';
+import '../../support/mock_platform_channel.dart';
 
 void main() {
   late FlutterExceptionHandler? originalOnError;
@@ -59,6 +60,7 @@ void main() {
 
   group('bootstrap', () {
     testWidgets('registers dependencies and shows the app', (tester) async {
+      mockPlatformChannel(tester);
       await bootstrap(const AppConfig(Flavor.dev));
       await tester.pumpAndSettle();
 
@@ -70,6 +72,7 @@ void main() {
     testWidgets('runs the extra registrations of the entry point', (
       tester,
     ) async {
+      mockPlatformChannel(tester);
       var called = false;
 
       await bootstrap(
@@ -81,6 +84,7 @@ void main() {
     });
 
     testWidgets('gives the app the router of the container', (tester) async {
+      mockPlatformChannel(tester);
       await bootstrap(const AppConfig(Flavor.prod));
       await tester.pumpAndSettle();
 

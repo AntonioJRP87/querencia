@@ -1,5 +1,6 @@
 import 'dart:ui';
 
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:querencia/core/app/app.dart';
@@ -7,8 +8,13 @@ import 'package:querencia/core/config/app_config.dart';
 import 'package:querencia/core/di/injection_container.dart';
 import 'package:querencia/core/errors/app_logger.dart';
 
-/// Starts the app: registers the dependencies, sends uncaught errors to the
-/// logger and runs the [App].
+const List<DeviceOrientation> _landscapeOnly = [
+  DeviceOrientation.landscapeLeft,
+  DeviceOrientation.landscapeRight,
+];
+
+/// Starts the app: locks the screen to landscape, registers the
+/// dependencies, sends uncaught errors to the logger and runs the [App].
 ///
 /// Each flavor entry point calls this with its own [config] and, if it needs
 /// them, [extra] registrations.
@@ -17,6 +23,7 @@ Future<void> bootstrap(
   List<Registration> extra = const [],
 }) async {
   WidgetsFlutterBinding.ensureInitialized();
+  await SystemChrome.setPreferredOrientations(_landscapeOnly);
   await configureDependencies(config, extra: extra);
   installErrorHandlers(getIt<AppLogger>());
   runApp(App(router: getIt<GoRouter>()));

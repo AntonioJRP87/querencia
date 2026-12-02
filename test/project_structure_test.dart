@@ -70,8 +70,11 @@ void main() {
     });
 
     test('documents how to run and how to regenerate l10n', () {
-      expect(readme, contains('flutter run -t lib/main_dev.dart'));
-      expect(readme, contains('flutter run -t lib/main_prod.dart'));
+      expect(readme, contains('flutter run --flavor dev -t lib/main_dev.dart'));
+      expect(
+        readme,
+        contains('flutter run --flavor prod -t lib/main_prod.dart'),
+      );
       expect(readme, contains('flutter gen-l10n'));
     });
   });

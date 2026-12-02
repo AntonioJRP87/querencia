@@ -54,8 +54,8 @@ flutter test --coverage               # cobertura (genera coverage/lcov.info)
 ## Ejecutar
 
 ```
-flutter run -t lib/main_dev.dart      # punto de entrada dev
-flutter run -t lib/main_prod.dart     # punto de entrada prod
+flutter run --flavor dev -t lib/main_dev.dart      # sabor dev
+flutter run --flavor prod -t lib/main_prod.dart    # sabor prod
 ```
 
-Los sabores nativos (identificadores y nombres distintos para instalar ambos a la vez) llegan en la spec 001d.
+Los sabores dev y prod tienen identificadores y nombres distintos (`com.antoniojrp.querencia.dev` y `com.antoniojrp.querencia`), así que se instalan a la vez. Android e iOS exigen `--flavor` (en iOS son los esquemas `dev` y `prod`, con configuraciones `Debug-dev`, `Release-prod`, etc.). Un build sin sabor usa los valores de prod.

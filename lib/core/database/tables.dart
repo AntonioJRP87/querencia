@@ -2,6 +2,10 @@ import 'package:drift/drift.dart';
 
 /// Dates are stored as milliseconds since 1970 in UTC. The game clock gives
 /// local time, so the repositories convert when they write and read.
+///
+/// Every table has a single row with id 1. Writers must set the id explicitly:
+/// SQLite ignores the default of an integer primary key when it is omitted and
+/// numbers the row itself.
 
 /// What the game remembers between two sessions. A single row.
 @DataClassName('SessionStateRow')

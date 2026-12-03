@@ -29,7 +29,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorStorageBody =>
-      'Your data is still saved and has not been changed. Close the game and open it again; if the problem continues, contact support.';
+      'Your data is safe and has not been changed. Close the game and open it again; if it keeps happening, contact support.';
 
   @override
   String get errorDesignDataTitle => 'Design data is not valid';

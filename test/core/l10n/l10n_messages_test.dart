@@ -118,4 +118,27 @@ void main() {
       expect(es.homeTestNeverPlayed, isNot(en.homeTestNeverPlayed));
     });
   });
+
+  group('the texts a player reads when the game cannot start', () {
+    // docs/tono-y-personajes.pdf: a notice up to 28 characters, a dialogue
+    // balloon up to 120.
+    test('the titles are short notices: 28 characters at most', () {
+      for (final texts in [es, en]) {
+        expect(texts.errorGenericTitle.length, lessThanOrEqualTo(28));
+        expect(texts.errorStorageTitle.length, lessThanOrEqualTo(28));
+      }
+    });
+
+    test('the messages fit a balloon: 120 characters at most', () {
+      for (final texts in [es, en]) {
+        expect(texts.errorGenericBody.length, lessThanOrEqualTo(120));
+        expect(texts.errorStorageBody.length, lessThanOrEqualTo(120));
+      }
+    });
+
+    test('the storage message still says the data was not touched', () {
+      expect(es.errorStorageBody, contains('no se han modificado'));
+      expect(en.errorStorageBody, contains('has not been changed'));
+    });
+  });
 }

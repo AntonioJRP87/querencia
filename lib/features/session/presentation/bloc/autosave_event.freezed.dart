@@ -55,11 +55,12 @@ extension AutosaveEventPatterns on AutosaveEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( AutosaveStarted value)?  started,TResult Function( AutosaveTicked value)?  ticked,TResult Function( AppLifecycleChanged value)?  lifecycleChanged,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( AutosaveStarted value)?  started,TResult Function( AutosaveSuspended value)?  suspended,TResult Function( AutosaveTicked value)?  ticked,TResult Function( AppLifecycleChanged value)?  lifecycleChanged,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case AutosaveStarted() when started != null:
-return started(_that);case AutosaveTicked() when ticked != null:
+return started(_that);case AutosaveSuspended() when suspended != null:
+return suspended(_that);case AutosaveTicked() when ticked != null:
 return ticked(_that);case AppLifecycleChanged() when lifecycleChanged != null:
 return lifecycleChanged(_that);case _:
   return orElse();
@@ -79,11 +80,12 @@ return lifecycleChanged(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( AutosaveStarted value)  started,required TResult Function( AutosaveTicked value)  ticked,required TResult Function( AppLifecycleChanged value)  lifecycleChanged,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( AutosaveStarted value)  started,required TResult Function( AutosaveSuspended value)  suspended,required TResult Function( AutosaveTicked value)  ticked,required TResult Function( AppLifecycleChanged value)  lifecycleChanged,}){
 final _that = this;
 switch (_that) {
 case AutosaveStarted():
-return started(_that);case AutosaveTicked():
+return started(_that);case AutosaveSuspended():
+return suspended(_that);case AutosaveTicked():
 return ticked(_that);case AppLifecycleChanged():
 return lifecycleChanged(_that);}
 }
@@ -99,11 +101,12 @@ return lifecycleChanged(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( AutosaveStarted value)?  started,TResult? Function( AutosaveTicked value)?  ticked,TResult? Function( AppLifecycleChanged value)?  lifecycleChanged,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( AutosaveStarted value)?  started,TResult? Function( AutosaveSuspended value)?  suspended,TResult? Function( AutosaveTicked value)?  ticked,TResult? Function( AppLifecycleChanged value)?  lifecycleChanged,}){
 final _that = this;
 switch (_that) {
 case AutosaveStarted() when started != null:
-return started(_that);case AutosaveTicked() when ticked != null:
+return started(_that);case AutosaveSuspended() when suspended != null:
+return suspended(_that);case AutosaveTicked() when ticked != null:
 return ticked(_that);case AppLifecycleChanged() when lifecycleChanged != null:
 return lifecycleChanged(_that);case _:
   return null;
@@ -122,10 +125,11 @@ return lifecycleChanged(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  started,TResult Function()?  ticked,TResult Function( AppLifecycleState state)?  lifecycleChanged,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  started,TResult Function()?  suspended,TResult Function()?  ticked,TResult Function( AppLifecycleState state)?  lifecycleChanged,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case AutosaveStarted() when started != null:
-return started();case AutosaveTicked() when ticked != null:
+return started();case AutosaveSuspended() when suspended != null:
+return suspended();case AutosaveTicked() when ticked != null:
 return ticked();case AppLifecycleChanged() when lifecycleChanged != null:
 return lifecycleChanged(_that.state);case _:
   return orElse();
@@ -145,10 +149,11 @@ return lifecycleChanged(_that.state);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  started,required TResult Function()  ticked,required TResult Function( AppLifecycleState state)  lifecycleChanged,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  started,required TResult Function()  suspended,required TResult Function()  ticked,required TResult Function( AppLifecycleState state)  lifecycleChanged,}) {final _that = this;
 switch (_that) {
 case AutosaveStarted():
-return started();case AutosaveTicked():
+return started();case AutosaveSuspended():
+return suspended();case AutosaveTicked():
 return ticked();case AppLifecycleChanged():
 return lifecycleChanged(_that.state);}
 }
@@ -164,10 +169,11 @@ return lifecycleChanged(_that.state);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  started,TResult? Function()?  ticked,TResult? Function( AppLifecycleState state)?  lifecycleChanged,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  started,TResult? Function()?  suspended,TResult? Function()?  ticked,TResult? Function( AppLifecycleState state)?  lifecycleChanged,}) {final _that = this;
 switch (_that) {
 case AutosaveStarted() when started != null:
-return started();case AutosaveTicked() when ticked != null:
+return started();case AutosaveSuspended() when suspended != null:
+return suspended();case AutosaveTicked() when ticked != null:
 return ticked();case AppLifecycleChanged() when lifecycleChanged != null:
 return lifecycleChanged(_that.state);case _:
   return null;
@@ -201,6 +207,38 @@ int get hashCode => runtimeType.hashCode;
 @override
 String toString() {
   return 'AutosaveEvent.started()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
+
+
+class AutosaveSuspended implements AutosaveEvent {
+  const AutosaveSuspended();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AutosaveSuspended);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+  return 'AutosaveEvent.suspended()';
 }
 
 

@@ -9,6 +9,12 @@ sealed class AutosaveEvent with _$AutosaveEvent {
   /// The game is ready: start saving at regular intervals.
   const factory AutosaveEvent.started() = AutosaveStarted;
 
+  /// Stop saving until the app is opened again.
+  ///
+  /// Dev tools use it after simulating an absence, so that no save writes the
+  /// current time over the time they just moved back.
+  const factory AutosaveEvent.suspended() = AutosaveSuspended;
+
   /// The saving interval has passed.
   const factory AutosaveEvent.ticked() = AutosaveTicked;
 

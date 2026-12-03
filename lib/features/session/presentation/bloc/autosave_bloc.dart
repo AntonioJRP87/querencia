@@ -22,6 +22,9 @@ export 'package:querencia/features/session/presentation/bloc/autosave_state.dart
 /// extra save. If the game dies without a chance to save, at most one interval
 /// of play is lost.
 ///
+/// After an [AutosaveSuspended] event it neither ticks nor saves, whatever
+/// happens, until the bloc is created again when the app is reopened.
+///
 /// All the events are handled one after the other, so two saves never run at
 /// the same time: saving reads the stored time and then writes it, and two
 /// overlapping saves could make it go back.
@@ -43,6 +46,8 @@ class AutosaveBloc extends Bloc<AutosaveEvent, AutosaveState> {
   final TimeRules _rules;
   final AppLogger _logger;
 
+  bool _suspended = false;
+
   // Cancelled in _stopTicks, which close() also calls.
   // ignore: cancel_subscriptions
   StreamSubscription<void>? _ticks;
@@ -55,18 +60,22 @@ class AutosaveBloc extends Bloc<AutosaveEvent, AutosaveState> {
       case AutosaveStarted():
         _startTicks();
         return Future.value();
+      case AutosaveSuspended():
+        _suspended = true;
+        return _stopTicks();
       case AutosaveTicked():
-        return _save(emit);
+        return _suspended ? Future.value() : _save(emit);
       case AppLifecycleChanged(:final state):
         if (state == AppLifecycleState.resumed) {
           _startTicks();
           return Future.value();
         }
-        return _stopTicksAndSave(emit);
+        return _suspended ? Future.value() : _stopTicksAndSave(emit);
     }
   }
 
   void _startTicks() {
+    if (_suspended) return;
     _ticks ??= _ticker
         .every(_rules.autosaveInterval)
         .listen((_) => add(const AutosaveTicked()));

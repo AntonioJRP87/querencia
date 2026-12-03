@@ -76,7 +76,7 @@ void main() {
 
   group('when the game is ready', () {
     testWidgets('shows the game and no loading or error', (tester) async {
-      await pumpApp(tester, const StartupReady(CatchUp.none()));
+      await pumpApp(tester, const StartupReady(CatchUp.none));
       await tester.pumpAndSettle();
 
       expect(find.text('Próximamente'), findsOneWidget);
@@ -172,7 +172,7 @@ void main() {
   ) async {
     whenListen(
       bloc,
-      Stream.fromIterable(const <StartupState>[StartupReady(CatchUp.none())]),
+      Stream.fromIterable(const <StartupState>[StartupReady(CatchUp.none)]),
       initialState: const StartupInProgress(),
     );
     tester.view

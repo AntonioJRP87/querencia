@@ -1,34 +1,18 @@
-import 'package:equatable/equatable.dart';
 import 'package:flutter/widgets.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
+
+part 'autosave_event.freezed.dart';
 
 /// What can happen to the automatic saving of the game.
-sealed class AutosaveEvent extends Equatable {
-  const AutosaveEvent();
+@freezed
+sealed class AutosaveEvent with _$AutosaveEvent {
+  /// The game is ready: start saving at regular intervals.
+  const factory AutosaveEvent.started() = AutosaveStarted;
 
-  @override
-  List<Object?> get props => [];
-}
+  /// The saving interval has passed.
+  const factory AutosaveEvent.ticked() = AutosaveTicked;
 
-/// The game is ready: start saving at regular intervals.
-class AutosaveStarted extends AutosaveEvent {
-  /// Creates the event.
-  const AutosaveStarted();
-}
-
-/// The saving interval has passed.
-class AutosaveTicked extends AutosaveEvent {
-  /// Creates the event.
-  const AutosaveTicked();
-}
-
-/// The app moved to another lifecycle [state] (foreground, background...).
-class AppLifecycleChanged extends AutosaveEvent {
-  /// Creates the event for [state].
-  const AppLifecycleChanged(this.state);
-
-  /// The new lifecycle state of the app.
-  final AppLifecycleState state;
-
-  @override
-  List<Object?> get props => [state];
+  /// The app moved to another lifecycle [state] (foreground, background...).
+  const factory AutosaveEvent.lifecycleChanged(AppLifecycleState state) =
+      AppLifecycleChanged;
 }

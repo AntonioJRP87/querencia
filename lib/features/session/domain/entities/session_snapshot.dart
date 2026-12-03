@@ -1,22 +1,21 @@
-import 'package:equatable/equatable.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
+
+part 'session_snapshot.freezed.dart';
 
 /// What the game remembers about the player between two sessions.
-class SessionSnapshot extends Equatable {
+///
+/// [lastPlayedAt] is when the game was last played (null if never) and
+/// [hasSavedGame] says whether the player has a saved game.
+@freezed
+abstract class SessionSnapshot with _$SessionSnapshot {
   /// Creates a snapshot.
-  const SessionSnapshot({
-    required this.lastPlayedAt,
-    required this.hasSavedGame,
-  });
+  const factory SessionSnapshot({
+    required DateTime? lastPlayedAt,
+    required bool hasSavedGame,
+  }) = _SessionSnapshot;
+
+  const SessionSnapshot._();
 
   /// The game has never been played and nothing is saved.
-  const SessionSnapshot.empty() : lastPlayedAt = null, hasSavedGame = false;
-
-  /// When the game was last played, or null if it never was.
-  final DateTime? lastPlayedAt;
-
-  /// Whether the player has a saved game.
-  final bool hasSavedGame;
-
-  @override
-  List<Object?> get props => [lastPlayedAt, hasSavedGame];
+  static const empty = SessionSnapshot(lastPlayedAt: null, hasSavedGame: false);
 }

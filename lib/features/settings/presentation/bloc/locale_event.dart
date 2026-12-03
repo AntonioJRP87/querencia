@@ -1,28 +1,14 @@
-import 'package:equatable/equatable.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:querencia/features/settings/domain/entities/app_language.dart';
 
+part 'locale_event.freezed.dart';
+
 /// What can happen to the language of the game.
-sealed class LocaleEvent extends Equatable {
-  const LocaleEvent();
+@freezed
+sealed class LocaleEvent with _$LocaleEvent {
+  /// The app started: read the language the player chose, if any.
+  const factory LocaleEvent.started() = LocaleStarted;
 
-  @override
-  List<Object?> get props => [];
-}
-
-/// The app started: read the language the player chose, if any.
-class LocaleStarted extends LocaleEvent {
-  /// Creates the event.
-  const LocaleStarted();
-}
-
-/// The player chose a language.
-class LocaleChanged extends LocaleEvent {
-  /// Creates the event for [language].
-  const LocaleChanged(this.language);
-
-  /// The language the player chose.
-  final AppLanguage language;
-
-  @override
-  List<Object?> get props => [language];
+  /// The player chose a [language].
+  const factory LocaleEvent.changed(AppLanguage language) = LocaleChanged;
 }

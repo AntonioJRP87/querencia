@@ -168,7 +168,13 @@ final _featurePresentation = RegExp('^lib/features/[^/]+/presentation/');
 final _featureDomain = RegExp('^lib/features/[^/]+/domain/');
 final _coreFile = RegExp('^lib/core/([^/]+)/');
 
-const _domainPackages = {'fpdart', 'equatable', 'meta', 'collection'};
+const _domainPackages = {
+  'fpdart',
+  'equatable',
+  'freezed_annotation',
+  'meta',
+  'collection',
+};
 const _domainCoreAreas = ['lib/core/errors/', 'lib/core/time/'];
 const _compositionRoots = {'di', 'router', 'app'};
 

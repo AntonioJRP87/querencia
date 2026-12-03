@@ -84,11 +84,11 @@ void main() {
     blocTest<StartupBloc, StartupState>(
       'the first opening has nothing to catch up with',
       setUp: () => when(() => openSession(any())).thenAnswer(
-        (_) async => right(const CatchUp.none()),
+        (_) async => right(CatchUp.none),
       ),
       build: bloc,
       act: (b) => b.add(const StartupRequested()),
-      expect: () => [const StartupReady(CatchUp.none())],
+      expect: () => [const StartupReady(CatchUp.none)],
     );
   });
 

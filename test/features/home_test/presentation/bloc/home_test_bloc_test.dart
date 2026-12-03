@@ -46,7 +46,7 @@ void main() {
     blocTest<HomeTestBloc, HomeTestState>(
       'on the first opening there is no last played time and no steps',
       build: bloc,
-      act: (b) => b.add(const HomeTestStarted(CatchUp.none())),
+      act: (b) => b.add(const HomeTestStarted(CatchUp.none)),
       expect: () => [stateWith()],
     );
 
@@ -110,7 +110,7 @@ void main() {
     );
 
     test('asks the ticker for one tick every second', () async {
-      final home = bloc()..add(const HomeTestStarted(CatchUp.none()));
+      final home = bloc()..add(const HomeTestStarted(CatchUp.none));
       await settle();
 
       expect(ticker.intervals, [const Duration(seconds: 1)]);
@@ -120,8 +120,8 @@ void main() {
 
     test('starting twice still listens to a single ticker', () async {
       final home = bloc()
-        ..add(const HomeTestStarted(CatchUp.none()))
-        ..add(const HomeTestStarted(CatchUp.none()));
+        ..add(const HomeTestStarted(CatchUp.none))
+        ..add(const HomeTestStarted(CatchUp.none));
       await settle();
 
       expect(ticker.intervals, hasLength(1));
@@ -134,7 +134,7 @@ void main() {
       'updates the game time',
       build: bloc,
       act: (b) async {
-        b.add(const HomeTestStarted(CatchUp.none()));
+        b.add(const HomeTestStarted(CatchUp.none));
         await settle();
         clock.advance(const Duration(seconds: 1));
         ticker.tick();
@@ -181,7 +181,7 @@ void main() {
       'follows a game time that jumps, as with the dev tools',
       build: bloc,
       act: (b) async {
-        b.add(const HomeTestStarted(CatchUp.none()));
+        b.add(const HomeTestStarted(CatchUp.none));
         await settle();
         clock.advance(const Duration(days: 3));
         ticker.tick();
@@ -194,7 +194,7 @@ void main() {
       'follows a game time that goes back',
       build: bloc,
       act: (b) async {
-        b.add(const HomeTestStarted(CatchUp.none()));
+        b.add(const HomeTestStarted(CatchUp.none));
         await settle();
         clock.set(DateTime(2026, 3, 9));
         ticker.tick();
@@ -207,7 +207,7 @@ void main() {
       'does nothing if the time did not change',
       build: bloc,
       act: (b) async {
-        b.add(const HomeTestStarted(CatchUp.none()));
+        b.add(const HomeTestStarted(CatchUp.none));
         await settle();
         ticker.tick();
       },
@@ -229,7 +229,7 @@ void main() {
 
   group('closing the bloc', () {
     test('stops listening to the ticker', () async {
-      final home = bloc()..add(const HomeTestStarted(CatchUp.none()));
+      final home = bloc()..add(const HomeTestStarted(CatchUp.none));
       await settle();
       expect(ticker.hasListener, isTrue);
 

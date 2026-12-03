@@ -25,7 +25,7 @@ class HomeTestRoute extends StatelessWidget {
     final startup = context.read<StartupBloc>().state;
     final catchUp = switch (startup) {
       StartupReady(:final catchUp) => catchUp,
-      _ => const CatchUp.none(),
+      _ => CatchUp.none,
     };
 
     return BlocProvider<HomeTestBloc>(

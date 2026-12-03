@@ -47,7 +47,7 @@ class HomeTestBloc extends Bloc<HomeTestEvent, HomeTestState> {
 
   void _onTicked(HomeTestTicked event, Emitter<HomeTestState> emit) {
     final now = _clock.now();
-    if (now != state.now) emit(state.withNow(now));
+    if (now != state.now) emit(state.copyWith(now: now));
   }
 
   @override

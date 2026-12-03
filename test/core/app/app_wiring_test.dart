@@ -74,13 +74,13 @@ void main() {
 
   group('when the game is ready', () {
     testWidgets('reads the saved language, once', (tester) async {
-      await pumpApp(tester, states: [const StartupReady(CatchUp.none())]);
+      await pumpApp(tester, states: [const StartupReady(CatchUp.none)]);
 
       verify(() => locale.add(const LocaleStarted())).called(1);
     });
 
     testWidgets('starts the automatic saving, once', (tester) async {
-      await pumpApp(tester, states: [const StartupReady(CatchUp.none())]);
+      await pumpApp(tester, states: [const StartupReady(CatchUp.none)]);
 
       verify(() => autosave.add(const AutosaveStarted())).called(1);
     });
@@ -109,7 +109,7 @@ void main() {
 
   group('the lifecycle of the app', () {
     testWidgets('reaches the autosave bloc', (tester) async {
-      await pumpApp(tester, states: [const StartupReady(CatchUp.none())]);
+      await pumpApp(tester, states: [const StartupReady(CatchUp.none)]);
 
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);

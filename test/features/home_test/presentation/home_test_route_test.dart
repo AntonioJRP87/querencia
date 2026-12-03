@@ -88,7 +88,7 @@ void main() {
   testWidgets('shows the first opening when nothing was recovered', (
     tester,
   ) async {
-    await pumpRoute(tester, const StartupReady(CatchUp.none()));
+    await pumpRoute(tester, const StartupReady(CatchUp.none));
 
     expect(find.text('Todavía no has jugado'), findsOneWidget);
     expect(find.text('Sin pasos que recuperar'), findsOneWidget);
@@ -105,7 +105,7 @@ void main() {
   testWidgets('creates its own bloc once and starts its ticker', (
     tester,
   ) async {
-    await pumpRoute(tester, const StartupReady(CatchUp.none()));
+    await pumpRoute(tester, const StartupReady(CatchUp.none));
 
     expect(created, 1);
     expect(ticker.intervals, [const Duration(seconds: 1)]);
@@ -113,7 +113,7 @@ void main() {
   });
 
   testWidgets('closes its bloc when it leaves the screen', (tester) async {
-    await pumpRoute(tester, const StartupReady(CatchUp.none()));
+    await pumpRoute(tester, const StartupReady(CatchUp.none));
 
     await tester.pumpWidget(const SizedBox());
     await tester.pump();

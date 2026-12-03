@@ -243,7 +243,7 @@ void main() {
         (s) => s is! StartupInProgress,
       );
 
-      expect(state, const StartupReady(CatchUp.none()));
+      expect(state, const StartupReady(CatchUp.none));
       await startup.close();
       await getIt<DatabaseOpener>().database.close();
     });

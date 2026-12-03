@@ -41,7 +41,7 @@ class SessionRepositoryImpl implements SessionRepository {
     final row = await _database
         .select(_database.sessionState)
         .getSingleOrNull();
-    if (row == null) return const SessionSnapshot.empty();
+    if (row == null) return SessionSnapshot.empty;
 
     final lastPlayed = row.lastPlayedAt;
     return SessionSnapshot(
@@ -70,7 +70,7 @@ class SessionRepositoryImpl implements SessionRepository {
     final row = await _database
         .select(_database.devTimeState)
         .getSingleOrNull();
-    if (row == null) return const DevTimeState.normal();
+    if (row == null) return DevTimeState.normal;
 
     return DevTimeState(
       speed: row.speed,

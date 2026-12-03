@@ -47,10 +47,10 @@ void main() {
   Future<Either<Failure, CatchUp>> run() => openSession(const NoParams());
 
   group('first opening (empty)', () {
-    setUp(() => givenSnapshot(const SessionSnapshot.empty()));
+    setUp(() => givenSnapshot(SessionSnapshot.empty));
 
     test('there is nothing to catch up with', () async {
-      expect(await run(), right<Failure, CatchUp>(const CatchUp.none()));
+      expect(await run(), right<Failure, CatchUp>(CatchUp.none));
     });
 
     test('saves the current time as the last played time', () async {
@@ -144,7 +144,7 @@ void main() {
 
     test('a time that cannot be saved is returned as a failure', () async {
       const failure = StorageFailure('cannot save');
-      givenSnapshot(const SessionSnapshot.empty());
+      givenSnapshot(SessionSnapshot.empty);
       when(() => repository.saveLastPlayedAt(any())).thenAnswer(
         (_) async => left(failure),
       );
@@ -154,7 +154,7 @@ void main() {
   });
 
   test('reads the time only from the injected clock', () async {
-    givenSnapshot(const SessionSnapshot.empty());
+    givenSnapshot(SessionSnapshot.empty);
     clock.set(DateTime(2031, 7, 4, 18, 30));
 
     await run();

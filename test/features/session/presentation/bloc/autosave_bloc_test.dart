@@ -41,7 +41,7 @@ class _MemoryRepository implements SessionRepository {
 
   @override
   Future<Either<Failure, DevTimeState>> getDevTimeState() async =>
-      right(const DevTimeState.normal());
+      right(DevTimeState.normal);
 
   @override
   Future<Either<Failure, Unit>> saveDevTimeState(DevTimeState state) async =>

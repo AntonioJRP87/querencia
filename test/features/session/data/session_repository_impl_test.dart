@@ -28,7 +28,7 @@ void main() {
 
   group('getSnapshot', () {
     test('on an empty database: never played, no saved game', () async {
-      expect(await snapshot(), const SessionSnapshot.empty());
+      expect(await snapshot(), SessionSnapshot.empty);
     });
 
     test('has a saved game when the game creation time is filled in', () async {
@@ -123,7 +123,7 @@ void main() {
     test('is normal time when nothing was saved', () async {
       expect(
         await repository.getDevTimeState(),
-        right<Failure, DevTimeState>(const DevTimeState.normal()),
+        right<Failure, DevTimeState>(DevTimeState.normal),
       );
     });
 
@@ -159,12 +159,12 @@ void main() {
       await repository.saveDevTimeState(
         const DevTimeState(speed: 60, offset: Duration(days: 1)),
       );
-      await repository.saveDevTimeState(const DevTimeState.normal());
+      await repository.saveDevTimeState(DevTimeState.normal);
 
       expect(await db.select(db.devTimeState).get(), hasLength(1));
       expect(
         await repository.getDevTimeState(),
-        right<Failure, DevTimeState>(const DevTimeState.normal()),
+        right<Failure, DevTimeState>(DevTimeState.normal),
       );
     });
 
@@ -173,7 +173,7 @@ void main() {
         const DevTimeState(speed: 60, offset: Duration.zero),
       );
 
-      expect(await snapshot(), const SessionSnapshot.empty());
+      expect(await snapshot(), SessionSnapshot.empty);
       expect(await db.select(db.sessionState).get(), isEmpty);
     });
   });
@@ -201,7 +201,7 @@ void main() {
     test('the dev time state methods return a storage failure', () async {
       final read = await repository.getDevTimeState();
       final write = await repository.saveDevTimeState(
-        const DevTimeState.normal(),
+        DevTimeState.normal,
       );
 
       expect(read.getLeft().toNullable(), isA<StorageFailure>());

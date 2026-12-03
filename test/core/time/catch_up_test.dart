@@ -19,7 +19,7 @@ void main() {
       () {
         final result = calculateCatchUp(DateTime(2026, 3, 10), null, rules);
 
-        expect(result, const CatchUp.none());
+        expect(result, CatchUp.none);
         expect(result.previousLastPlayedAt, isNull);
         expect(result.elapsed, Duration.zero);
         expect(result.steps, 0);

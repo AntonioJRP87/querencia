@@ -34,7 +34,7 @@ void main() {
 
   test('returns an empty snapshot for a game never played', () async {
     when(() => repository.getSnapshot()).thenAnswer(
-      (_) async => right(const SessionSnapshot.empty()),
+      (_) async => right(SessionSnapshot.empty),
     );
 
     final snapshot = (await getSessionSnapshot(

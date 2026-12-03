@@ -29,7 +29,15 @@ enum DesignCollection {
 
   /// The map rules (size of the tile, scale of the art, base of the test
   /// object).
-  mapRules('map_rules');
+  mapRules('map_rules'),
+
+  /// The rules of the controls (joystick, touch, speeds, paths and the test
+  /// dog).
+  controlsRules('controls_rules'),
+
+  /// The rules of the camera (zoom, delay, central zone and weight of the
+  /// dog).
+  cameraRules('camera_rules');
 
   const DesignCollection(this.baseName);
 

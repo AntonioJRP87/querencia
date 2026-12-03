@@ -1,0 +1,86 @@
+{
+  "type": "object",
+  "required": [
+    "joystickBaseDp",
+    "joystickThumbDp",
+    "joystickRestOpacity",
+    "restZoneDp",
+    "holdMilliseconds",
+    "tapSlopDp",
+    "runTiltThreshold",
+    "walkTilesPerSecond",
+    "runTilesPerSecond",
+    "pathCellTiles",
+    "stuckSeconds",
+    "dogMinTiles",
+    "dogMaxTiles",
+    "dogTilesPerSecond",
+    "dogRepathSeconds"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "joystickBaseDp": {
+      "type": "number",
+      "minimum": 1
+    },
+    "joystickThumbDp": {
+      "type": "number",
+      "minimum": 1
+    },
+    "joystickRestOpacity": {
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 1
+    },
+    "restZoneDp": {
+      "type": "number",
+      "minimum": 1
+    },
+    "holdMilliseconds": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "tapSlopDp": {
+      "type": "number",
+      "minimum": 1
+    },
+    "runTiltThreshold": {
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 1
+    },
+    "walkTilesPerSecond": {
+      "type": "number",
+      "minimum": 0.1
+    },
+    "runTilesPerSecond": {
+      "type": "number",
+      "minimum": 0.1
+    },
+    "pathCellTiles": {
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 1
+    },
+    "stuckSeconds": {
+      "type": "number",
+      "minimum": 0.1
+    },
+    "dogMinTiles": {
+      "type": "number",
+      "minimum": 0.5
+    },
+    "dogMaxTiles": {
+      "type": "number",
+      "minimum": 0.5
+    },
+    "dogTilesPerSecond": {
+      "type": "number",
+      "minimum": 0.1
+    },
+    "dogRepathSeconds": {
+      "type": "number",
+      "minimum": 0.1
+    }
+  }
+}

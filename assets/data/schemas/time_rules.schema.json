@@ -1,0 +1,23 @@
+{
+  "type": "object",
+  "required": [
+    "stepMinutes",
+    "maxCatchUpDays",
+    "autosaveSeconds"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "stepMinutes": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "maxCatchUpDays": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "autosaveSeconds": {
+      "type": "integer",
+      "minimum": 1
+    }
+  }
+}

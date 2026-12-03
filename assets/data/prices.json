@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "items": [
+    {
+      "id": "example",
+      "coins": 1
+    }
+  ]
+}

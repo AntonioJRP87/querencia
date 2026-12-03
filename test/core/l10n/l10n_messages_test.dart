@@ -26,6 +26,44 @@ void main() {
     });
   });
 
+  group('plurals of the debug menu', () {
+    test('Spanish: skipping and simulating one day or many', () {
+      expect(es.debugSkipDays(0), 'Saltar 0 días');
+      expect(es.debugSkipDays(1), 'Saltar 1 día');
+      expect(es.debugSkipDays(3), 'Saltar 3 días');
+      expect(es.debugSimulateAbsence(1), 'Simular una ausencia de 1 día');
+      expect(es.debugSimulateAbsence(3), 'Simular una ausencia de 3 días');
+    });
+
+    test('English: skipping and simulating one day or many', () {
+      expect(en.debugSkipDays(0), 'Skip 0 days');
+      expect(en.debugSkipDays(1), 'Skip 1 day');
+      expect(en.debugSkipDays(3), 'Skip 3 days');
+      expect(en.debugSimulateAbsence(1), 'Simulate an absence of 1 day');
+      expect(en.debugSimulateAbsence(3), 'Simulate an absence of 3 days');
+    });
+
+    test('the speed carries the factor', () {
+      expect(es.debugSpeedValue(60), '×60');
+      expect(en.debugSpeedValue(1440), '×1440');
+    });
+
+    test('the other texts exist in both languages', () {
+      for (final texts in [es, en]) {
+        for (final text in [
+          texts.homeTestOpenDebug,
+          texts.debugMenuTitle,
+          texts.debugSpeedLabel,
+          texts.debugAbsenceDone,
+          texts.debugLanguageLabel,
+        ]) {
+          expect(text.trim(), isNotEmpty);
+        }
+      }
+      expect(es.debugMenuTitle, isNot(en.debugMenuTitle));
+    });
+  });
+
   group('placeholders', () {
     test('the game time carries the time', () {
       expect(es.homeTestGameTime('13:05'), 'Hora de juego: 13:05');

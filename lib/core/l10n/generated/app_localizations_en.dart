@@ -92,4 +92,47 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get languageEnglish => 'English';
+
+  @override
+  String get homeTestOpenDebug => 'Open debug menu';
+
+  @override
+  String get debugMenuTitle => 'Debug menu';
+
+  @override
+  String get debugSpeedLabel => 'Time speed';
+
+  @override
+  String debugSpeedValue(Object x) {
+    return '×$x';
+  }
+
+  @override
+  String debugSkipDays(num n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Skip $n days',
+      one: 'Skip 1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String debugSimulateAbsence(num n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Simulate an absence of $n days',
+      one: 'Simulate an absence of 1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get debugAbsenceDone =>
+      'Absence simulated. Close the app and open it again to see it.';
+
+  @override
+  String get debugLanguageLabel => 'Language';
 }

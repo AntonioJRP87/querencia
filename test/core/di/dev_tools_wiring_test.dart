@@ -25,6 +25,10 @@ import 'package:querencia/core/time/game_clock.dart';
 import 'package:querencia/core/time/system_game_clock.dart';
 import 'package:querencia/core/ui/app_theme.dart';
 import 'package:querencia/features/debug_tools/presentation/bloc/debug_menu_bloc.dart';
+import 'package:querencia/features/map/domain/repositories/map_repository.dart';
+import 'package:querencia/features/map/domain/usecases/load_map.dart';
+import 'package:querencia/features/map/presentation/bloc/map_test_bloc.dart';
+import 'package:querencia/features/map/presentation/pages/map_test_page.dart';
 import 'package:querencia/features/session/domain/usecases/load_dev_time_state.dart';
 import 'package:querencia/features/session/domain/usecases/restore_dev_time.dart';
 import 'package:querencia/features/session/domain/usecases/save_dev_time_state.dart';
@@ -107,6 +111,20 @@ void main() {
       expect(extensions.afterDatabaseOpen, isEmpty);
     });
 
+    test('has no test map: no route, no use case, no bloc', () async {
+      await configure(dev: false);
+
+      expect(getIt.isRegistered<LoadMap>(), isFalse);
+      expect(getIt.isRegistered<MapRepository>(), isFalse);
+      expect(getIt.isRegistered<MapTestBloc>(), isFalse);
+      expect(
+        getIt<GoRouter>().configuration
+            .findMatch(Uri.parse(RoutePaths.mapTest))
+            .isError,
+        isTrue,
+      );
+    });
+
     test('the router has no debug route', () async {
       await configure(dev: false);
 
@@ -128,14 +146,16 @@ void main() {
       expect(getIt<GameClock>(), same(getIt<GameClock>()));
     });
 
-    test('adds the debug route, the wrapper, the controls and one startup '
-        'step', () async {
+    test('adds the debug and test map routes, the wrapper, the controls and '
+        'one startup step', () async {
       await configure(dev: true);
 
       final extensions = flavorExtensionsOf(getIt);
 
-      expect(extensions.routes, hasLength(1));
-      expect((extensions.routes.single as GoRoute).path, RoutePaths.debug);
+      expect(
+        extensions.routes.map((r) => (r as GoRoute).path),
+        [RoutePaths.debug, RoutePaths.mapTest],
+      );
       expect(extensions.aboveRouter, isNotNull);
       expect(extensions.homeTestControls, isNotNull);
       expect(extensions.afterDatabaseOpen, hasLength(1));
@@ -150,6 +170,30 @@ void main() {
             .isError,
         isFalse,
       );
+    });
+
+    test('the router has the test map route', () async {
+      await configure(dev: true);
+
+      expect(
+        getIt<GoRouter>().configuration
+            .findMatch(Uri.parse(RoutePaths.mapTest))
+            .isError,
+        isFalse,
+      );
+    });
+
+    test('the map is registered: repository and use case are lazy '
+        'singletons and the bloc is a factory', () async {
+      await configure(dev: true);
+
+      expect(getIt<MapRepository>(), same(getIt<MapRepository>()));
+      expect(getIt<LoadMap>(), same(getIt<LoadMap>()));
+      final first = getIt<MapTestBloc>();
+      final second = getIt<MapTestBloc>();
+      addTearDown(first.close);
+      addTearDown(second.close);
+      expect(first, isNot(same(second)));
     });
 
     test('the use cases of the tools are lazy singletons', () async {
@@ -357,12 +401,33 @@ void main() {
       expect(find.text('Abrir menú de depuración'), findsOneWidget);
     });
 
+    testWidgets('shows the button of the test map', (tester) async {
+      await pumpApp(tester, dev: true);
+
+      expect(find.text('Abrir mapa'), findsOneWidget);
+    });
+
+    testWidgets('pressing the button opens the screen of the test map', (
+      tester,
+    ) async {
+      await pumpApp(tester, dev: true);
+
+      await tester.ensureVisible(find.text('Abrir mapa'));
+      await tester.tap(find.text('Abrir mapa'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+
+      expect(find.byType(MapTestPage), findsOneWidget);
+      expect(find.text('Pantalla de prueba'), findsNothing);
+    });
+
     testWidgets('in prod shows none of it', (tester) async {
       await pumpApp(tester, dev: false);
 
       expect(find.text('Pantalla de prueba'), findsOneWidget);
       expect(find.text('Velocidad del tiempo'), findsNothing);
       expect(find.text('Abrir menú de depuración'), findsNothing);
+      expect(find.text('Abrir mapa'), findsNothing);
     });
 
     testWidgets('pressing a speed changes the game clock', (tester) async {

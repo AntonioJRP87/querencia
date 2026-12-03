@@ -7,6 +7,7 @@ import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:querencia/core/config/flavor_extensions.dart';
 import 'package:querencia/core/di/deferred_use_case.dart';
+import 'package:querencia/core/di/register_map_test.dart';
 import 'package:querencia/core/errors/app_logger.dart';
 import 'package:querencia/core/errors/use_case.dart';
 import 'package:querencia/core/l10n/generated/app_localizations.dart';
@@ -19,6 +20,8 @@ import 'package:querencia/features/debug_tools/presentation/bloc/debug_menu_bloc
 import 'package:querencia/features/debug_tools/presentation/pages/debug_menu_page.dart';
 import 'package:querencia/features/debug_tools/presentation/widgets/debug_choice_button.dart';
 import 'package:querencia/features/debug_tools/presentation/widgets/debug_time_controls.dart';
+import 'package:querencia/features/map/presentation/bloc/map_test_bloc.dart';
+import 'package:querencia/features/map/presentation/pages/map_test_route.dart';
 import 'package:querencia/features/session/domain/entities/dev_time_state.dart';
 import 'package:querencia/features/session/domain/repositories/session_repository.dart';
 import 'package:querencia/features/session/domain/usecases/load_dev_time_state.dart';
@@ -39,6 +42,8 @@ import 'package:querencia/features/settings/presentation/bloc/locale_bloc.dart';
 ///   the router (one for the menu and for the test screen, so they never
 ///   disagree), the controls of the test screen and a startup step that puts
 ///   the accelerated time of the last session back.
+/// - The test map (`registerMapTest`) with its `/map-test` route and the
+///   button that opens it on the test screen.
 void registerDebugTools(GetIt container) {
   final base = SystemGameClock();
 
@@ -61,6 +66,8 @@ void registerDebugTools(GetIt container) {
       unawaited(saveState(speed, offset));
     },
   );
+
+  registerMapTest(container);
 
   // Nothing has asked for the clock yet: replace the one of the core.
   if (container.isRegistered<GameClock>()) {
@@ -97,6 +104,12 @@ void registerDebugTools(GetIt container) {
             path: RoutePaths.debug,
             name: RouteNames.debug,
             builder: (context, state) => const DebugMenuPage(),
+          ),
+          GoRoute(
+            path: RoutePaths.mapTest,
+            name: RouteNames.mapTest,
+            builder: (context, state) =>
+                MapTestRoute(create: () => container<MapTestBloc>()),
           ),
         ],
         aboveRouter: (child) => BlocProvider<DebugMenuBloc>(
@@ -144,6 +157,11 @@ Widget _homeTestControls(BuildContext context) {
         DebugChoiceButton(
           label: texts.homeTestOpenDebug,
           onPressed: () => unawaited(context.push(RoutePaths.debug)),
+        ),
+        const SizedBox(height: AppSpacing.buttonGap),
+        DebugChoiceButton(
+          label: texts.mapTestOpen,
+          onPressed: () => unawaited(context.push(RoutePaths.mapTest)),
         ),
       ],
     ),

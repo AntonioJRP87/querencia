@@ -34,9 +34,13 @@ String? _resolve(String file, String raw) {
 /// What only the dev flavor may use (RF-20).
 bool isDevOnly(String path) =>
     path.startsWith('lib/features/debug_tools/') ||
+    // The test map (003b): every file of the map and of its game.
+    path.startsWith('lib/features/map/') ||
+    path.startsWith('lib/game/map/') ||
     const {
       'lib/core/time/adjustable_game_clock.dart',
       'lib/core/di/register_debug_tools.dart',
+      'lib/core/di/register_map_test.dart',
       'lib/features/session/domain/usecases/simulate_absence.dart',
       'lib/features/session/domain/usecases/restore_dev_time.dart',
       'lib/features/session/domain/usecases/load_dev_time_state.dart',
@@ -81,7 +85,8 @@ void main() {
         for (final path in prod)
           if (File(path).existsSync() &&
               RegExp(
-                'debug_tools|AdjustableGameClock|registerDebugTools',
+                'debug_tools|AdjustableGameClock|registerDebugTools|'
+                'registerMapTest',
               ).hasMatch(_withoutComments(File(path).readAsStringSync())))
             path,
       ];
@@ -101,8 +106,25 @@ void main() {
           'lib/core/time/adjustable_game_clock.dart',
           'lib/features/debug_tools/presentation/pages/debug_menu_page.dart',
           'lib/features/debug_tools/presentation/widgets/debug_time_controls.dart',
+          'lib/core/di/register_map_test.dart',
+          'lib/features/map/presentation/pages/map_test_route.dart',
+          'lib/features/map/domain/usecases/load_map.dart',
+          'lib/game/map/map_game.dart',
         ]),
       );
+    });
+
+    test('the test map is only reached from main_dev (RF-6)', () {
+      final reached = prod
+          .where(
+            (p) =>
+                p.startsWith('lib/features/map/') ||
+                p.startsWith('lib/game/map/') ||
+                p == 'lib/core/di/register_map_test.dart',
+          )
+          .toList();
+
+      expect(reached, isEmpty, reason: reached.join('\n'));
     });
   });
 }

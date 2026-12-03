@@ -33,6 +33,9 @@ abstract final class RouteNames {
   /// Debug menu of the dev flavor.
   static const String debug = 'debug';
 
+  /// Test map of the dev flavor.
+  static const String mapTest = 'mapTest';
+
   /// Backpack panel over the game.
   static const String backpack = 'backpack';
 
@@ -94,6 +97,9 @@ abstract final class RoutePaths {
 
   /// Path of [RouteNames.debug]; only the dev flavor has this route.
   static const String debug = '/debug';
+
+  /// Path of [RouteNames.mapTest]; only the dev flavor has this route.
+  static const String mapTest = '/map-test';
 
   /// Path of [RouteNames.backpack], relative to [game].
   static const String backpack = 'backpack';

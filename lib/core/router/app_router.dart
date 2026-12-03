@@ -1,4 +1,6 @@
+import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
+import 'package:querencia/core/errors/use_case.dart';
 import 'package:querencia/core/router/placeholder_page.dart';
 import 'package:querencia/core/router/route_names.dart';
 
@@ -7,7 +9,17 @@ import 'package:querencia/core/router/route_names.dart';
 /// The app starts on the provisional test home screen. Every route shows a
 /// [PlaceholderPage] until its real screen exists. Panels over the game are
 /// children of the game route.
-GoRouter createRouter() {
+///
+/// Entering the game, or any panel over it, without a saved game sends the
+/// player to create the character. `hasSavedGame` is asked every time, only
+/// for those routes; if it cannot tell, there is taken to be no saved game.
+///
+/// `homeTestBuilder` builds the test screen, the start of the app; without it
+/// that route is a [PlaceholderPage] like the rest.
+GoRouter createRouter({
+  required UseCase<bool, NoParams> hasSavedGame,
+  WidgetBuilder? homeTestBuilder,
+}) {
   GoRoute page(String path, String name, {List<RouteBase> routes = const []}) {
     return GoRoute(
       path: path,
@@ -19,6 +31,12 @@ GoRouter createRouter() {
 
   return GoRouter(
     initialLocation: RoutePaths.homeTest,
+    redirect: (context, state) async {
+      if (!_isGame(state.matchedLocation)) return null;
+
+      final result = await hasSavedGame(const NoParams());
+      return result.getOrElse((_) => false) ? null : RoutePaths.createCharacter;
+    },
     routes: [
       page(RoutePaths.loading, RouteNames.loading),
       page(RoutePaths.menu, RouteNames.menu),
@@ -37,7 +55,15 @@ GoRouter createRouter() {
       page(RoutePaths.map, RouteNames.map),
       page(RoutePaths.settings, RouteNames.settings),
       page(RoutePaths.credits, RouteNames.credits),
-      page(RoutePaths.homeTest, RouteNames.homeTest),
+      GoRoute(
+        path: RoutePaths.homeTest,
+        name: RouteNames.homeTest,
+        builder: (context, state) =>
+            homeTestBuilder?.call(context) ?? const PlaceholderPage(),
+      ),
     ],
   );
 }
+
+bool _isGame(String location) =>
+    location == RoutePaths.game || location.startsWith('${RoutePaths.game}/');

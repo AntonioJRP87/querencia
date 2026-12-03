@@ -1,4 +1,19 @@
 {
   "appTitle": "Querencia",
-  "placeholderComingSoon": "Coming soon"
+  "placeholderComingSoon": "Coming soon",
+  "startupLoading": "Loading…",
+  "errorGenericTitle": "Something went wrong",
+  "errorGenericBody": "The game could not start. Please try again later.",
+  "errorStorageTitle": "Your game cannot be opened",
+  "errorStorageBody": "Your data is still saved and has not been changed. Close the game and open it again; if the problem continues, contact support.",
+  "homeTestTitle": "Test screen",
+  "homeTestGameTime": "Game time: {time}",
+  "homeTestLastPlayed": "Last played: {date}",
+  "homeTestNeverPlayed": "Not played yet",
+  "homeTestCatchUpSteps": "{n, plural, =0{No steps to catch up} =1{1 step caught up} other{{n} steps caught up}}",
+  "homeTestCatchUpCapped": "Very long absence: only the maximum allowed time was caught up",
+  "homeTestClockWentBack": "The device clock is behind the last played time: no time was caught up",
+  "coinsAmount": "{amount} coins",
+  "languageSpanish": "Español",
+  "languageEnglish": "English"
 }

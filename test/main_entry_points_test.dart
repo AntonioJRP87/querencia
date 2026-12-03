@@ -28,8 +28,9 @@ void main() {
 
   testWidgets('main_dev starts the app with the dev flavor', (tester) async {
     mockPlatformChannel(tester);
-    await dev.main();
-    await tester.pumpAndSettle();
+    await tester.runAsync(dev.main);
+    // The loading screen animates for ever, so settling would never end.
+    await tester.pump();
 
     expect(getIt<AppConfig>().isDev, isTrue);
     expect(find.byType(MaterialApp), findsOneWidget);
@@ -37,8 +38,9 @@ void main() {
 
   testWidgets('main_prod starts the app with the prod flavor', (tester) async {
     mockPlatformChannel(tester);
-    await prod.main();
-    await tester.pumpAndSettle();
+    await tester.runAsync(prod.main);
+    // The loading screen animates for ever, so settling would never end.
+    await tester.pump();
 
     expect(getIt<AppConfig>().isDev, isFalse);
     expect(find.byType(MaterialApp), findsOneWidget);

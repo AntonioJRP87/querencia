@@ -5,7 +5,7 @@ import 'package:querencia/features/session/domain/entities/session_snapshot.dart
 void main() {
   group('SessionSnapshot', () {
     test('a game never played has no last played time and no saved game', () {
-      const snapshot = SessionSnapshot.empty();
+      const snapshot = SessionSnapshot.empty;
 
       expect(snapshot.lastPlayedAt, isNull);
       expect(snapshot.hasSavedGame, isFalse);
@@ -31,7 +31,7 @@ void main() {
 
   group('DevTimeState', () {
     test('normal time is speed 1 with no offset', () {
-      const state = DevTimeState.normal();
+      const state = DevTimeState.normal;
 
       expect(state.speed, 1);
       expect(state.offset, Duration.zero);

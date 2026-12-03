@@ -30,12 +30,13 @@ void main() {
   // bootstrap replaces the global error handlers; give them back right away so
   // a failing expect is reported normally.
   Future<void> start(
+    WidgetTester tester,
     AppConfig config, {
     List<Registration> extra = const [],
   }) async {
     final testOnError = FlutterError.onError;
     final testPlatformOnError = PlatformDispatcher.instance.onError;
-    await bootstrap(config, extra: extra);
+    await tester.runAsync(() => bootstrap(config, extra: extra));
     FlutterError.onError = testOnError;
     PlatformDispatcher.instance.onError = testPlatformOnError;
   }
@@ -44,7 +45,7 @@ void main() {
     testWidgets('allows only landscape left and right', (tester) async {
       final calls = mockPlatformChannel(tester);
 
-      await start(const AppConfig(Flavor.dev));
+      await start(tester, const AppConfig(Flavor.dev));
 
       final call = calls.singleWhere((c) => c.method == _setOrientations);
       expect(call.arguments, [
@@ -56,7 +57,7 @@ void main() {
     testWidgets('never allows a portrait orientation', (tester) async {
       final calls = mockPlatformChannel(tester);
 
-      await start(const AppConfig(Flavor.prod));
+      await start(tester, const AppConfig(Flavor.prod));
 
       final call = calls.singleWhere((c) => c.method == _setOrientations);
       for (final orientation in call.arguments as List<Object?>) {
@@ -74,6 +75,7 @@ void main() {
       var lockedWhenRegistering = false;
 
       await start(
+        tester,
         const AppConfig(Flavor.dev),
         extra: [
           (GetIt container) => lockedWhenRegistering = calls.any(

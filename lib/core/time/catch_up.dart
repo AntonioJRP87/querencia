@@ -1,49 +1,38 @@
-import 'package:equatable/equatable.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:querencia/core/time/time_rules.dart';
+
+part 'catch_up.freezed.dart';
 
 /// What the game has to catch up with when it is opened: the time that passed
 /// since it was last played, in simulation steps.
-class CatchUp extends Equatable {
+///
+/// [previousLastPlayedAt] is when the game was last played (null if never);
+/// [elapsed] is the time to simulate, never more than the limit and never
+/// negative; [steps] are the whole simulation steps in [elapsed] (the
+/// remainder is dropped); [wasCapped] says whether the absence was longer than
+/// the limit and had to be cut; [clockWentBack] says whether the device clock
+/// is earlier than the last played time.
+@freezed
+abstract class CatchUp with _$CatchUp {
   /// Creates a result.
-  const CatchUp({
-    required this.previousLastPlayedAt,
-    required this.elapsed,
-    required this.steps,
-    required this.wasCapped,
-    required this.clockWentBack,
-  });
+  const factory CatchUp({
+    required DateTime? previousLastPlayedAt,
+    required Duration elapsed,
+    required int steps,
+    required bool wasCapped,
+    required bool clockWentBack,
+  }) = _CatchUp;
+
+  const CatchUp._();
 
   /// The game had never been played: there is nothing to catch up with.
-  const CatchUp.none()
-    : previousLastPlayedAt = null,
-      elapsed = Duration.zero,
-      steps = 0,
-      wasCapped = false,
-      clockWentBack = false;
-
-  /// When the game was last played, or null if it never was.
-  final DateTime? previousLastPlayedAt;
-
-  /// Time to simulate, never more than the limit and never negative.
-  final Duration elapsed;
-
-  /// Whole simulation steps in [elapsed]; the remainder is dropped.
-  final int steps;
-
-  /// Whether the absence was longer than the limit and had to be cut.
-  final bool wasCapped;
-
-  /// Whether the device clock is earlier than the last played time.
-  final bool clockWentBack;
-
-  @override
-  List<Object?> get props => [
-    previousLastPlayedAt,
-    elapsed,
-    steps,
-    wasCapped,
-    clockWentBack,
-  ];
+  static const none = CatchUp(
+    previousLastPlayedAt: null,
+    elapsed: Duration.zero,
+    steps: 0,
+    wasCapped: false,
+    clockWentBack: false,
+  );
 }
 
 /// Calculates what to catch up with when the game is opened at [now].
@@ -55,7 +44,7 @@ CatchUp calculateCatchUp(
   DateTime? lastPlayedAt,
   TimeRules rules,
 ) {
-  if (lastPlayedAt == null) return const CatchUp.none();
+  if (lastPlayedAt == null) return CatchUp.none;
 
   final raw = now.difference(lastPlayedAt);
   if (raw.isNegative) {

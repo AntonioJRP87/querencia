@@ -4,9 +4,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:querencia/core/app/app.dart';
+import 'package:querencia/core/app/startup/startup_bloc.dart';
 import 'package:querencia/core/config/app_config.dart';
 import 'package:querencia/core/di/injection_container.dart';
 import 'package:querencia/core/errors/app_logger.dart';
+import 'package:querencia/features/session/presentation/bloc/autosave_bloc.dart';
+import 'package:querencia/features/settings/presentation/bloc/locale_bloc.dart';
 
 const List<DeviceOrientation> _landscapeOnly = [
   DeviceOrientation.landscapeLeft,
@@ -14,7 +17,8 @@ const List<DeviceOrientation> _landscapeOnly = [
 ];
 
 /// Starts the app: locks the screen to landscape, registers the
-/// dependencies, sends uncaught errors to the logger and runs the [App].
+/// dependencies, sends uncaught errors to the logger and runs the [App] with
+/// the language, startup and autosave blocs, starting the game.
 ///
 /// Each flavor entry point calls this with its own [config] and, if it needs
 /// them, [extra] registrations.
@@ -26,7 +30,14 @@ Future<void> bootstrap(
   await SystemChrome.setPreferredOrientations(_landscapeOnly);
   await configureDependencies(config, extra: extra);
   installErrorHandlers(getIt<AppLogger>());
-  runApp(App(router: getIt<GoRouter>()));
+  runApp(
+    App(
+      router: getIt<GoRouter>(),
+      localeBloc: getIt<LocaleBloc>(),
+      startupBloc: getIt<StartupBloc>()..add(const StartupRequested()),
+      autosaveBloc: getIt<AutosaveBloc>(),
+    ),
+  );
 }
 
 /// Sends framework errors and uncaught asynchronous errors to [logger].

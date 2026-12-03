@@ -19,6 +19,8 @@ class _CounterBloc extends Bloc<int, int> {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   setUp(() => _Service.created = 0);
   tearDown(resetDependencies);
 

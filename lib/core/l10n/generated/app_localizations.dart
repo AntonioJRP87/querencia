@@ -109,6 +109,96 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Próximamente'**
   String get placeholderComingSoon;
+
+  /// No description provided for @startupLoading.
+  ///
+  /// In es, this message translates to:
+  /// **'Cargando…'**
+  String get startupLoading;
+
+  /// No description provided for @errorGenericTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Algo ha ido mal'**
+  String get errorGenericTitle;
+
+  /// No description provided for @errorGenericBody.
+  ///
+  /// In es, this message translates to:
+  /// **'No se ha podido iniciar el juego. Vuelve a intentarlo más tarde.'**
+  String get errorGenericBody;
+
+  /// No description provided for @errorStorageTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'No se puede abrir tu partida'**
+  String get errorStorageTitle;
+
+  /// No description provided for @errorStorageBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Tus datos siguen guardados y no se han modificado. Cierra el juego y vuelve a abrirlo; si el problema continúa, contacta con el soporte.'**
+  String get errorStorageBody;
+
+  /// No description provided for @homeTestTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Pantalla de prueba'**
+  String get homeTestTitle;
+
+  /// No description provided for @homeTestGameTime.
+  ///
+  /// In es, this message translates to:
+  /// **'Hora de juego: {time}'**
+  String homeTestGameTime(Object time);
+
+  /// No description provided for @homeTestLastPlayed.
+  ///
+  /// In es, this message translates to:
+  /// **'Última vez jugada: {date}'**
+  String homeTestLastPlayed(Object date);
+
+  /// No description provided for @homeTestNeverPlayed.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no has jugado'**
+  String get homeTestNeverPlayed;
+
+  /// No description provided for @homeTestCatchUpSteps.
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =0{Sin pasos que recuperar} =1{1 paso recuperado} other{{n} pasos recuperados}}'**
+  String homeTestCatchUpSteps(num n);
+
+  /// No description provided for @homeTestCatchUpCapped.
+  ///
+  /// In es, this message translates to:
+  /// **'Ausencia muy larga: solo se recupera el tiempo máximo permitido'**
+  String get homeTestCatchUpCapped;
+
+  /// No description provided for @homeTestClockWentBack.
+  ///
+  /// In es, this message translates to:
+  /// **'El reloj del dispositivo va por detrás de la última vez jugada: no se recupera tiempo'**
+  String get homeTestClockWentBack;
+
+  /// No description provided for @coinsAmount.
+  ///
+  /// In es, this message translates to:
+  /// **'{amount} monedas'**
+  String coinsAmount(Object amount);
+
+  /// No description provided for @languageSpanish.
+  ///
+  /// In es, this message translates to:
+  /// **'Español'**
+  String get languageSpanish;
+
+  /// No description provided for @languageEnglish.
+  ///
+  /// In es, this message translates to:
+  /// **'English'**
+  String get languageEnglish;
 }
 
 class _AppLocalizationsDelegate

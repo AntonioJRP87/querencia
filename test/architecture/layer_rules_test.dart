@@ -9,19 +9,23 @@ void main() {
   group('domain layer', () {
     const file = 'lib/features/farm/domain/entities/animal.dart';
 
-    test('may use pure Dart, fpdart, core/errors and core/time', () {
-      expect(
-        rulesFor(file, [
-          'dart:async',
-          'package:fpdart/fpdart.dart',
-          'package:equatable/equatable.dart',
-          'package:querencia/core/errors/failure.dart',
-          'package:querencia/core/time/game_clock.dart',
-          '../repositories/animal_repository.dart',
-        ]),
-        isEmpty,
-      );
-    });
+    test(
+      'may use pure Dart, fpdart, freezed_annotation, core/errors and core/time',
+      () {
+        expect(
+          rulesFor(file, [
+            'dart:async',
+            'package:fpdart/fpdart.dart',
+            'package:equatable/equatable.dart',
+            'package:freezed_annotation/freezed_annotation.dart',
+            'package:querencia/core/errors/failure.dart',
+            'package:querencia/core/time/game_clock.dart',
+            '../repositories/animal_repository.dart',
+          ]),
+          isEmpty,
+        );
+      },
+    );
 
     test('must not import its own or another feature data layer', () {
       expect(

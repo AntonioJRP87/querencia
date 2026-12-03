@@ -9,13 +9,14 @@ import 'package:querencia/core/router/app_router.dart';
 import 'package:querencia/core/router/placeholder_page.dart';
 import 'package:querencia/core/router/route_names.dart';
 import 'package:querencia/core/ui/app_theme.dart';
+import '../../support/fake_has_saved_game.dart';
 
 Future<void> pumpRouter(
   WidgetTester tester,
   GoRouter router, {
   Locale locale = const Locale('es'),
-}) {
-  return tester.pumpWidget(
+}) async {
+  await tester.pumpWidget(
     MaterialApp.router(
       routerConfig: router,
       theme: AppTheme.light,
@@ -24,12 +25,17 @@ Future<void> pumpRouter(
       supportedLocales: AppLocalizations.supportedLocales,
     ),
   );
+  // The redirect of the router is asynchronous, so the first page needs a
+  // moment to appear.
+  await tester.pumpAndSettle();
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   group('createRouter', () {
     testWidgets('starts on the test home screen', (tester) async {
-      final router = createRouter();
+      final router = createRouter(hasSavedGame: FakeHasSavedGame());
       await pumpRouter(tester, router);
 
       expect(router.state.name, RouteNames.homeTest);
@@ -37,7 +43,7 @@ void main() {
     });
 
     testWidgets('every route opens a provisional page', (tester) async {
-      final router = createRouter();
+      final router = createRouter(hasSavedGame: FakeHasSavedGame());
       await pumpRouter(tester, router);
 
       const routes = {
@@ -66,8 +72,27 @@ void main() {
       }
     });
 
+    testWidgets('the start screen can be replaced by the one it is given', (
+      tester,
+    ) async {
+      final router = createRouter(
+        hasSavedGame: FakeHasSavedGame(),
+        homeTestBuilder: (context) => const Text('the real test screen'),
+      );
+      await pumpRouter(tester, router);
+
+      expect(find.text('the real test screen'), findsOneWidget);
+      expect(find.byType(PlaceholderPage), findsNothing);
+
+      router.go(RoutePaths.menu);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(PlaceholderPage), findsOneWidget);
+      expect(find.text('the real test screen'), findsNothing);
+    });
+
     test('backpack, profiles and shop are children of the game route', () {
-      final router = createRouter();
+      final router = createRouter(hasSavedGame: FakeHasSavedGame());
 
       final game = router.configuration.routes.whereType<GoRoute>().singleWhere(
         (route) => route.name == RouteNames.game,
@@ -80,9 +105,9 @@ void main() {
     });
 
     test('they are not top-level routes', () {
-      final topLevel = createRouter().configuration.routes
-          .whereType<GoRoute>()
-          .map((route) => route.name);
+      final topLevel = createRouter(
+        hasSavedGame: FakeHasSavedGame(),
+      ).configuration.routes.whereType<GoRoute>().map((route) => route.name);
 
       expect(topLevel, isNot(contains(RouteNames.backpack)));
       expect(topLevel, isNot(contains(RouteNames.profiles)));
@@ -92,7 +117,7 @@ void main() {
 
   group('PlaceholderPage', () {
     testWidgets('shows the translated texts in Spanish', (tester) async {
-      await pumpRouter(tester, createRouter());
+      await pumpRouter(tester, createRouter(hasSavedGame: FakeHasSavedGame()));
 
       expect(find.text('Querencia'), findsOneWidget);
       expect(find.text('Próximamente'), findsOneWidget);
@@ -101,7 +126,7 @@ void main() {
     testWidgets('shows the translated texts in English', (tester) async {
       await pumpRouter(
         tester,
-        createRouter(),
+        createRouter(hasSavedGame: FakeHasSavedGame()),
         locale: const Locale('en'),
       );
 

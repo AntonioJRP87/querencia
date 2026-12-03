@@ -31,7 +31,7 @@ void main() {
   });
 
   test('is false when there is no saved game', () async {
-    givenSnapshot(const SessionSnapshot.empty());
+    givenSnapshot(SessionSnapshot.empty);
 
     expect(await hasSavedGame(const NoParams()), right<Failure, bool>(false));
   });

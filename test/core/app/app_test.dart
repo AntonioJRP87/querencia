@@ -6,11 +6,12 @@ import 'package:querencia/core/router/app_router.dart';
 import 'package:querencia/core/router/route_names.dart';
 import 'package:querencia/core/ui/app_colors.dart';
 import 'package:querencia/core/ui/app_theme.dart';
+import '../../support/fake_has_saved_game.dart';
 
 void main() {
   late GoRouter router;
 
-  setUp(() => router = createRouter());
+  setUp(() => router = createRouter(hasSavedGame: FakeHasSavedGame()));
 
   Future<void> pumpApp(
     WidgetTester tester,

@@ -1,13 +1,20 @@
-import 'package:equatable/equatable.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
+
+part 'time_rules.freezed.dart';
 
 /// The time rules of the game, read from `assets/data/time_rules.json`.
-class TimeRules extends Equatable {
+///
+/// [stepMinutes] is the length of a simulation step, in minutes;
+/// [maxCatchUpDays] the most days simulated in one opening of the game;
+/// [autosaveSeconds] the seconds between two automatic saves.
+@Freezed(fromJson: false, toJson: false)
+abstract class TimeRules with _$TimeRules {
   /// Creates the rules from their values.
-  const TimeRules({
-    required this.stepMinutes,
-    required this.maxCatchUpDays,
-    required this.autosaveSeconds,
-  });
+  const factory TimeRules({
+    required int stepMinutes,
+    required int maxCatchUpDays,
+    required int autosaveSeconds,
+  }) = _TimeRules;
 
   /// Reads the rules from decoded JSON.
   ///
@@ -19,14 +26,7 @@ class TimeRules extends Equatable {
     autosaveSeconds: _positiveInt(json, 'autosaveSeconds'),
   );
 
-  /// Length of a simulation step, in minutes.
-  final int stepMinutes;
-
-  /// Most days simulated in one opening of the game.
-  final int maxCatchUpDays;
-
-  /// Seconds between two automatic saves.
-  final int autosaveSeconds;
+  const TimeRules._();
 
   /// Length of a simulation step.
   Duration get step => Duration(minutes: stepMinutes);
@@ -36,9 +36,6 @@ class TimeRules extends Equatable {
 
   /// Time between two automatic saves.
   Duration get autosaveInterval => Duration(seconds: autosaveSeconds);
-
-  @override
-  List<Object?> get props => [stepMinutes, maxCatchUpDays, autosaveSeconds];
 }
 
 int _positiveInt(Map<String, Object?> json, String key) {

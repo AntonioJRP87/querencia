@@ -30,6 +30,9 @@ abstract final class RouteNames {
   /// Provisional start screen used to check the base of the project.
   static const String homeTest = 'homeTest';
 
+  /// Debug menu of the dev flavor.
+  static const String debug = 'debug';
+
   /// Backpack panel over the game.
   static const String backpack = 'backpack';
 
@@ -88,6 +91,9 @@ abstract final class RoutePaths {
 
   /// Path of [RouteNames.homeTest].
   static const String homeTest = '/home-test';
+
+  /// Path of [RouteNames.debug]; only the dev flavor has this route.
+  static const String debug = '/debug';
 
   /// Path of [RouteNames.backpack], relative to [game].
   static const String backpack = 'backpack';

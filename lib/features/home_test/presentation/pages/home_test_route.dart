@@ -12,13 +12,21 @@ import 'package:querencia/features/home_test/presentation/pages/home_test_page.d
 /// time this is built; if it somehow is not, it shows a first opening.
 class HomeTestRoute extends StatelessWidget {
   /// Creates the route. `createBloc` makes a new [HomeTestBloc].
-  const HomeTestRoute({required this.createBloc, this.gameBuilder, super.key});
+  const HomeTestRoute({
+    required this.createBloc,
+    this.gameBuilder,
+    this.debugControlsBuilder,
+    super.key,
+  });
 
   /// Makes the bloc of the screen.
   final HomeTestBloc Function() createBloc;
 
   /// Replaces the Flame game on the screen, if given (used by tests).
   final WidgetBuilder? gameBuilder;
+
+  /// Builds extra controls for the team under the texts, if given.
+  final WidgetBuilder? debugControlsBuilder;
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +38,10 @@ class HomeTestRoute extends StatelessWidget {
 
     return BlocProvider<HomeTestBloc>(
       create: (_) => createBloc()..add(HomeTestStarted(catchUp)),
-      child: HomeTestPage(gameBuilder: gameBuilder),
+      child: HomeTestPage(
+        gameBuilder: gameBuilder,
+        debugControlsBuilder: debugControlsBuilder,
+      ),
     );
   }
 }

@@ -6,6 +6,10 @@
   "errorGenericBody": "The game could not start. Please try again later.",
   "errorStorageTitle": "Your game cannot be opened",
   "errorStorageBody": "Your data is still saved and has not been changed. Close the game and open it again; if the problem continues, contact support.",
+  "errorDesignDataTitle": "Design data is not valid",
+  "errorDesignDataBody": "These files do not follow their schema. Fix them and start the game again.",
+  "errorDesignDataItem": "{file} · {field} · {reason}",
+  "errorDesignDataWholeFile": "(whole file)",
   "homeTestTitle": "Test screen",
   "homeTestGameTime": "Game time: {time}",
   "homeTestLastPlayed": "Last played: {date}",
@@ -15,5 +19,13 @@
   "homeTestClockWentBack": "The device clock is behind the last played time: no time was caught up",
   "coinsAmount": "{amount} coins",
   "languageSpanish": "Español",
-  "languageEnglish": "English"
+  "languageEnglish": "English",
+  "homeTestOpenDebug": "Open debug menu",
+  "debugMenuTitle": "Debug menu",
+  "debugSpeedLabel": "Time speed",
+  "debugSpeedValue": "×{x}",
+  "debugSkipDays": "{n, plural, =1{Skip 1 day} other{Skip {n} days}}",
+  "debugSimulateAbsence": "{n, plural, =1{Simulate an absence of 1 day} other{Simulate an absence of {n} days}}",
+  "debugAbsenceDone": "Absence simulated. Close the app and open it again to see it.",
+  "debugLanguageLabel": "Language"
 }

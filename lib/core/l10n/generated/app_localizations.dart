@@ -140,6 +140,30 @@ abstract class AppLocalizations {
   /// **'Tus datos siguen guardados y no se han modificado. Cierra el juego y vuelve a abrirlo; si el problema continúa, contacta con el soporte.'**
   String get errorStorageBody;
 
+  /// No description provided for @errorDesignDataTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Los datos de diseño no son válidos'**
+  String get errorDesignDataTitle;
+
+  /// No description provided for @errorDesignDataBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Estos archivos no cumplen su esquema. Corrígelos y vuelve a abrir el juego.'**
+  String get errorDesignDataBody;
+
+  /// No description provided for @errorDesignDataItem.
+  ///
+  /// In es, this message translates to:
+  /// **'{file} · {field} · {reason}'**
+  String errorDesignDataItem(Object field, Object file, Object reason);
+
+  /// No description provided for @errorDesignDataWholeFile.
+  ///
+  /// In es, this message translates to:
+  /// **'(todo el archivo)'**
+  String get errorDesignDataWholeFile;
+
   /// No description provided for @homeTestTitle.
   ///
   /// In es, this message translates to:
@@ -199,6 +223,54 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'English'**
   String get languageEnglish;
+
+  /// No description provided for @homeTestOpenDebug.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir menú de depuración'**
+  String get homeTestOpenDebug;
+
+  /// No description provided for @debugMenuTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Menú de depuración'**
+  String get debugMenuTitle;
+
+  /// No description provided for @debugSpeedLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Velocidad del tiempo'**
+  String get debugSpeedLabel;
+
+  /// No description provided for @debugSpeedValue.
+  ///
+  /// In es, this message translates to:
+  /// **'×{x}'**
+  String debugSpeedValue(Object x);
+
+  /// No description provided for @debugSkipDays.
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =1{Saltar 1 día} other{Saltar {n} días}}'**
+  String debugSkipDays(num n);
+
+  /// No description provided for @debugSimulateAbsence.
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =1{Simular una ausencia de 1 día} other{Simular una ausencia de {n} días}}'**
+  String debugSimulateAbsence(num n);
+
+  /// No description provided for @debugAbsenceDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Ausencia simulada. Cierra la app y vuelve a abrirla para verla.'**
+  String get debugAbsenceDone;
+
+  /// No description provided for @debugLanguageLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Idioma'**
+  String get debugLanguageLabel;
 }
 
 class _AppLocalizationsDelegate

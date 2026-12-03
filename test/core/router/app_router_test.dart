@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -32,6 +34,69 @@ Future<void> pumpRouter(
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  group('extra routes of a flavor', () {
+    GoRoute debugRoute() => GoRoute(
+      path: RoutePaths.debug,
+      name: RouteNames.debug,
+      builder: (context, state) => const Text('the debug page'),
+    );
+
+    testWidgets('are added to the router', (tester) async {
+      final router = createRouter(
+        hasSavedGame: FakeHasSavedGame(),
+        extraRoutes: [debugRoute()],
+      );
+      await pumpRouter(tester, router);
+
+      router.go(RoutePaths.debug);
+      await tester.pumpAndSettle();
+
+      expect(find.text('the debug page'), findsOneWidget);
+      expect(router.state.name, RouteNames.debug);
+    });
+
+    testWidgets('can be reached from the test screen and gone back from', (
+      tester,
+    ) async {
+      final router = createRouter(
+        hasSavedGame: FakeHasSavedGame(),
+        extraRoutes: [debugRoute()],
+      );
+      await pumpRouter(tester, router);
+
+      unawaited(router.push(RoutePaths.debug));
+      await tester.pumpAndSettle();
+      expect(find.text('the debug page'), findsOneWidget);
+
+      router.pop();
+      await tester.pumpAndSettle();
+
+      expect(find.text('the debug page'), findsNothing);
+      expect(router.state.name, RouteNames.homeTest);
+    });
+
+    test('without them the route does not exist', () {
+      final router = createRouter(hasSavedGame: FakeHasSavedGame());
+
+      expect(
+        router.configuration.findMatch(Uri.parse(RoutePaths.debug)).isError,
+        isTrue,
+      );
+    });
+
+    test('with them it exists', () {
+      final router = createRouter(
+        hasSavedGame: FakeHasSavedGame(),
+        extraRoutes: [debugRoute()],
+      );
+
+      expect(
+        router.configuration.findMatch(Uri.parse(RoutePaths.debug)).isError,
+        isFalse,
+      );
+    });
+  });
 
   group('createRouter', () {
     testWidgets('starts on the test home screen', (tester) async {

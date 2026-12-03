@@ -32,6 +32,21 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your data is still saved and has not been changed. Close the game and open it again; if the problem continues, contact support.';
 
   @override
+  String get errorDesignDataTitle => 'Design data is not valid';
+
+  @override
+  String get errorDesignDataBody =>
+      'These files do not follow their schema. Fix them and start the game again.';
+
+  @override
+  String errorDesignDataItem(Object field, Object file, Object reason) {
+    return '$file · $field · $reason';
+  }
+
+  @override
+  String get errorDesignDataWholeFile => '(whole file)';
+
+  @override
   String get homeTestTitle => 'Test screen';
 
   @override
@@ -77,4 +92,47 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get languageEnglish => 'English';
+
+  @override
+  String get homeTestOpenDebug => 'Open debug menu';
+
+  @override
+  String get debugMenuTitle => 'Debug menu';
+
+  @override
+  String get debugSpeedLabel => 'Time speed';
+
+  @override
+  String debugSpeedValue(Object x) {
+    return '×$x';
+  }
+
+  @override
+  String debugSkipDays(num n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Skip $n days',
+      one: 'Skip 1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String debugSimulateAbsence(num n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Simulate an absence of $n days',
+      one: 'Simulate an absence of 1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get debugAbsenceDone =>
+      'Absence simulated. Close the app and open it again to see it.';
+
+  @override
+  String get debugLanguageLabel => 'Language';
 }

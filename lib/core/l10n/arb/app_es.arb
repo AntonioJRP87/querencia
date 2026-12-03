@@ -6,6 +6,10 @@
   "errorGenericBody": "No se ha podido iniciar el juego. Vuelve a intentarlo más tarde.",
   "errorStorageTitle": "No se puede abrir tu partida",
   "errorStorageBody": "Tus datos siguen guardados y no se han modificado. Cierra el juego y vuelve a abrirlo; si el problema continúa, contacta con el soporte.",
+  "errorDesignDataTitle": "Los datos de diseño no son válidos",
+  "errorDesignDataBody": "Estos archivos no cumplen su esquema. Corrígelos y vuelve a abrir el juego.",
+  "errorDesignDataItem": "{file} · {field} · {reason}",
+  "errorDesignDataWholeFile": "(todo el archivo)",
   "homeTestTitle": "Pantalla de prueba",
   "homeTestGameTime": "Hora de juego: {time}",
   "homeTestLastPlayed": "Última vez jugada: {date}",
@@ -15,5 +19,13 @@
   "homeTestClockWentBack": "El reloj del dispositivo va por detrás de la última vez jugada: no se recupera tiempo",
   "coinsAmount": "{amount} monedas",
   "languageSpanish": "Español",
-  "languageEnglish": "English"
+  "languageEnglish": "English",
+  "homeTestOpenDebug": "Abrir menú de depuración",
+  "debugMenuTitle": "Menú de depuración",
+  "debugSpeedLabel": "Velocidad del tiempo",
+  "debugSpeedValue": "×{x}",
+  "debugSkipDays": "{n, plural, =1{Saltar 1 día} other{Saltar {n} días}}",
+  "debugSimulateAbsence": "{n, plural, =1{Simular una ausencia de 1 día} other{Simular una ausencia de {n} días}}",
+  "debugAbsenceDone": "Ausencia simulada. Cierra la app y vuelve a abrirla para verla.",
+  "debugLanguageLabel": "Idioma"
 }

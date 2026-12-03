@@ -459,4 +459,110 @@ void main() {
       expect(saving(), isNot(const AutosaveState()));
     });
   });
+
+  group('suspended (after a simulated absence)', () {
+    test('a tick no longer saves', () async {
+      final b = bloc()..add(const AutosaveStarted());
+      await settle();
+
+      b.add(const AutosaveSuspended());
+      await settle();
+      ticker.tick();
+      await settle();
+
+      verifyNever(() => save(any()));
+      await b.close();
+    });
+
+    test('going to the background no longer saves', () async {
+      final b = bloc()..add(const AutosaveStarted());
+      await settle();
+
+      b
+        ..add(const AutosaveSuspended())
+        ..add(const AppLifecycleChanged(AppLifecycleState.paused))
+        ..add(const AppLifecycleChanged(AppLifecycleState.detached));
+      await settle();
+
+      verifyNever(() => save(any()));
+      await b.close();
+    });
+
+    test(
+      'stops ticking and does not tick again when the app resumes',
+      () async {
+        final b = bloc()..add(const AutosaveStarted());
+        await settle();
+        expect(ticker.hasListener, isTrue);
+
+        b.add(const AutosaveSuspended());
+        await settle();
+        expect(ticker.hasListener, isFalse);
+
+        b.add(const AppLifecycleChanged(AppLifecycleState.resumed));
+        await settle();
+        expect(ticker.hasListener, isFalse);
+        await b.close();
+      },
+    );
+
+    test('starting after being suspended does not start ticking', () async {
+      final b = bloc()..add(const AutosaveSuspended());
+      await settle();
+
+      b.add(const AutosaveStarted());
+      await settle();
+
+      expect(ticker.hasListener, isFalse);
+      await b.close();
+    });
+
+    test('a save that was already running is not affected', () async {
+      final b = bloc()..add(const AutosaveStarted());
+      await settle();
+      ticker.tick();
+      await settle();
+      verify(() => save(any())).called(1);
+
+      b.add(const AutosaveSuspended());
+      await settle();
+      ticker.tick();
+      await settle();
+
+      verifyNever(() => save(any()));
+      expect(b.state.status, AutosaveStatus.saved);
+      await b.close();
+    });
+
+    test('a new bloc, as after reopening the app, saves again', () async {
+      final first = bloc()..add(const AutosaveSuspended());
+      await settle();
+      await first.close();
+
+      final second = bloc()..add(const AutosaveStarted());
+      await settle();
+      ticker.tick();
+      await settle();
+
+      verify(() => save(any())).called(1);
+      await second.close();
+    });
+
+    test('the simulated absence survives until the game is reopened', () async {
+      final repository = _MemoryRepository()
+        ..lastPlayedAt = start.subtract(const Duration(days: 3));
+      final real = SaveLastPlayed(repository: repository, clock: clock);
+      final b = bloc(saveUseCase: real)..add(const AutosaveStarted());
+      await settle();
+
+      b.add(const AutosaveSuspended());
+      await settle();
+      ticker.tick();
+      b.add(const AppLifecycleChanged(AppLifecycleState.paused));
+      await settle();
+
+      expect(repository.lastPlayedAt, start.subtract(const Duration(days: 3)));
+      await b.close();
+    });
+  });
 }

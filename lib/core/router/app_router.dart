@@ -15,10 +15,12 @@ import 'package:querencia/core/router/route_names.dart';
 /// for those routes; if it cannot tell, there is taken to be no saved game.
 ///
 /// `homeTestBuilder` builds the test screen, the start of the app; without it
-/// that route is a [PlaceholderPage] like the rest.
+/// that route is a [PlaceholderPage] like the rest. `extraRoutes` are the
+/// routes a flavor adds, such as the debug menu of dev.
 GoRouter createRouter({
   required UseCase<bool, NoParams> hasSavedGame,
   WidgetBuilder? homeTestBuilder,
+  List<RouteBase> extraRoutes = const [],
 }) {
   GoRoute page(String path, String name, {List<RouteBase> routes = const []}) {
     return GoRoute(
@@ -61,6 +63,7 @@ GoRouter createRouter({
         builder: (context, state) =>
             homeTestBuilder?.call(context) ?? const PlaceholderPage(),
       ),
+      ...extraRoutes,
     ],
   );
 }

@@ -1,0 +1,152 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+
+import '../support/design_data_folder.dart';
+
+/// Reads the real design data from the disk. If a file does not follow its
+/// schema, these tests fail and the continuous integration blocks the change
+/// (RF-49).
+void main() {
+  final data = Directory('assets/data');
+
+  const collections = [
+    'animals',
+    'crops',
+    'neighbors',
+    'prices',
+    'quests',
+    'recipes',
+    'schedules',
+  ];
+
+  group('the design data of the game', () {
+    test('every file follows its schema', () {
+      expect(checkDesignDataFolder(data), isEmpty);
+    });
+
+    test('the seven collections and the time rules exist', () {
+      for (final name in [...collections, 'time_rules']) {
+        expect(
+          File('assets/data/$name.json').existsSync(),
+          isTrue,
+          reason: name,
+        );
+        expect(
+          File('assets/data/schemas/$name.schema.json').existsSync(),
+          isTrue,
+          reason: '$name schema',
+        );
+      }
+    });
+
+    test('each collection has a schema version and a list of items', () {
+      for (final name in collections) {
+        final json =
+            jsonDecode(File('assets/data/$name.json').readAsStringSync())
+                as Map<String, Object?>;
+        expect(json['schemaVersion'], 1, reason: name);
+        expect(json['items'], isA<List<Object?>>(), reason: name);
+        expect(json['items'], isNotEmpty, reason: '$name has an example');
+      }
+    });
+
+    test('pubspec declares both folders as assets', () {
+      final pubspec = File('pubspec.yaml').readAsStringSync();
+
+      expect(pubspec, contains('- assets/data/\n'));
+      expect(pubspec, contains('- assets/data/schemas/\n'));
+    });
+  });
+
+  group('the check itself', () {
+    late Directory copy;
+
+    setUp(() {
+      copy = Directory.systemTemp.createTempSync('querencia_data_');
+      Directory('${copy.path}/schemas').createSync();
+      for (final file in data.listSync().whereType<File>()) {
+        file.copySync('${copy.path}/${file.uri.pathSegments.last}');
+      }
+      for (final file in Directory(
+        'assets/data/schemas',
+      ).listSync().whereType<File>()) {
+        file.copySync('${copy.path}/schemas/${file.uri.pathSegments.last}');
+      }
+    });
+
+    tearDown(() => copy.deleteSync(recursive: true));
+
+    test('a copy of the real data passes', () {
+      expect(checkDesignDataFolder(copy), isEmpty);
+    });
+
+    test('a broken file is reported with file, field and reason', () {
+      final file = File('${copy.path}/animals.json');
+      final json = jsonDecode(file.readAsStringSync()) as Map<String, Object?>;
+      final items = json['items']! as List<Object?>;
+      (items.first! as Map<String, Object?>)['lifespanDays'] = 'long';
+      file.writeAsStringSync(jsonEncode(json));
+
+      final problems = checkDesignDataFolder(copy);
+
+      expect(problems, hasLength(1));
+      expect(problems.single, contains('animals.json'));
+      expect(problems.single, contains('items[0].lifespanDays'));
+      expect(problems.single, contains('must be of type integer'));
+    });
+
+    test('a file that is not JSON is reported', () {
+      File('${copy.path}/crops.json').writeAsStringSync('{ "items": [');
+
+      final problems = checkDesignDataFolder(copy);
+
+      expect(problems.single, contains('crops.json'));
+      expect(problems.single, contains('not valid JSON'));
+    });
+
+    test('a data file without schema fails', () {
+      File('${copy.path}/schemas/prices.schema.json').deleteSync();
+
+      expect(
+        checkDesignDataFolder(copy),
+        ['prices.json: there is no schemas/prices.schema.json'],
+      );
+    });
+
+    test('a schema without data file fails', () {
+      File('${copy.path}/quests.json').deleteSync();
+
+      expect(
+        checkDesignDataFolder(copy),
+        ['schemas/quests.schema.json: there is no quests.json'],
+      );
+    });
+
+    test('a field that the schema does not know fails', () {
+      final file = File('${copy.path}/time_rules.json');
+      final json = jsonDecode(file.readAsStringSync()) as Map<String, Object?>;
+      json['surprise'] = 1;
+      file.writeAsStringSync(jsonEncode(json));
+
+      final problems = checkDesignDataFolder(copy);
+
+      expect(problems.single, contains('time_rules.json'));
+      expect(problems.single, contains('surprise'));
+      expect(problems.single, contains('is not allowed'));
+    });
+
+    test('a time rule that is not positive fails', () {
+      final file = File('${copy.path}/time_rules.json');
+      final json = jsonDecode(file.readAsStringSync()) as Map<String, Object?>;
+      json['stepMinutes'] = 0;
+      file.writeAsStringSync(jsonEncode(json));
+
+      expect(
+        checkDesignDataFolder(copy).single,
+        contains('stepMinutes'),
+      );
+    });
+  });
+}

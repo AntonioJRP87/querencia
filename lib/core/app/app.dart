@@ -26,6 +26,8 @@ class App extends StatelessWidget {
     this.localeBloc,
     this.startupBloc,
     this.autosaveBloc,
+    this.showTechnicalDetails = false,
+    this.aboveRouter,
     super.key,
   });
 
@@ -41,6 +43,14 @@ class App extends StatelessWidget {
   /// Saves the game now and then, if the app is given one.
   final AutosaveBloc? autosaveBloc;
 
+  /// Whether an error screen shows technical details for the team (the dev
+  /// flavor) or only a generic message for the player.
+  final bool showTechnicalDetails;
+
+  /// Wraps what a flavor adds above the router (the dev tools), available to
+  /// every route and able to read the other blocs of the app.
+  final Widget Function(Widget child)? aboveRouter;
+
   @override
   Widget build(BuildContext context) {
     final locale = localeBloc;
@@ -48,16 +58,22 @@ class App extends StatelessWidget {
     final autosave = autosaveBloc;
     final gated = startup != null;
 
-    Widget app = locale == null
-        ? _AppView(router: router, gated: gated)
+    Widget view({Locale? shown}) {
+      final view = _AppView(
+        router: router,
+        gated: gated,
+        showTechnicalDetails: showTechnicalDetails,
+        locale: shown,
+      );
+      return aboveRouter?.call(view) ?? view;
+    }
+
+    var app = locale == null
+        ? view()
         : BlocProvider.value(
             value: locale,
             child: BlocBuilder<LocaleBloc, LocaleState>(
-              builder: (context, state) => _AppView(
-                router: router,
-                locale: state.locale,
-                gated: gated,
-              ),
+              builder: (context, state) => view(shown: state.locale),
             ),
           );
 
@@ -86,10 +102,16 @@ class App extends StatelessWidget {
 }
 
 class _AppView extends StatelessWidget {
-  const _AppView({required this.router, required this.gated, this.locale});
+  const _AppView({
+    required this.router,
+    required this.gated,
+    required this.showTechnicalDetails,
+    this.locale,
+  });
 
   final GoRouter router;
   final bool gated;
+  final bool showTechnicalDetails;
   final Locale? locale;
 
   @override
@@ -102,7 +124,12 @@ class _AppView extends StatelessWidget {
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       localeResolutionCallback: resolveAppLocale,
-      builder: gated ? (context, child) => StartupGate(child: child) : null,
+      builder: gated
+          ? (context, child) => StartupGate(
+              showTechnicalDetails: showTechnicalDetails,
+              child: child,
+            )
+          : null,
     );
   }
 }

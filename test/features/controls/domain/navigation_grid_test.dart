@@ -326,6 +326,66 @@ void main() {
     );
   });
 
+  group('the nearest free point', () {
+    test('of a free point is the point itself', () {
+      final grid = gridOf(shapes: [rectangle(1.5, 1.5, 2.5, 2.5)]);
+
+      expect(
+        grid.nearestFreePoint(const MapPoint(x: 3.1, y: 0.9)),
+        const MapPoint(x: 3.1, y: 0.9),
+      );
+    });
+
+    test('of a point inside a zone is the nearest place beside it', () {
+      final grid = gridOf(shapes: [rectangle(1.5, 1.5, 2.5, 2.5)]);
+
+      final point = grid.nearestFreePoint(const MapPoint(x: 1.6, y: 2));
+
+      // The left face is at 1.5: the circle stops at 1.25.
+      expect(point!.x, closeTo(1.25, 1e-4));
+      expect(point.y, closeTo(2, 1e-4));
+      expect(grid.isPointFree(point), isTrue);
+    });
+
+    test('of a point outside the bounds is the nearest one inside', () {
+      final grid = gridOf();
+
+      final point = grid.nearestFreePoint(const MapPoint(x: 6, y: -3));
+
+      expect(point, const MapPoint(x: 3.75, y: 0.25));
+    });
+
+    test('of a point outside the bounds, with a zone there, is free too', () {
+      final grid = gridOf(shapes: [rectangle(3, 0, 4, 0.6)]);
+
+      final point = grid.nearestFreePoint(const MapPoint(x: 3.5, y: -2));
+
+      expect(grid.isPointFree(point!), isTrue);
+    });
+
+    test('is null when no place is free at all', () {
+      final grid = gridOf(shapes: [rectangle(-1, -1, 5, 5)]);
+
+      expect(grid.nearestFreePoint(const MapPoint(x: 2, y: 2)), isNull);
+    });
+
+    test('is always a free point', () {
+      final grid = gridOf(
+        bounds: const MapBounds(x0: 0, y0: 0, x1: 10, y1: 8),
+        shapes: [rectangle(2, 2, 4, 6), rectangle(6, 1, 7, 7)],
+      );
+
+      for (var x = -2.0; x < 12; x += 0.7) {
+        for (var y = -2.0; y < 10; y += 0.9) {
+          final point = grid.nearestFreePoint(MapPoint(x: x, y: y));
+
+          expect(point, isNotNull, reason: '$x $y');
+          expect(grid.isPointFree(point!), isTrue, reason: '$x $y');
+        }
+      }
+    });
+  });
+
   group('for a map', () {
     test('uses its limits, its blocked zones and the radius of its object', () {
       const rules = MapRules(

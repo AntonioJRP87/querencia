@@ -148,6 +148,58 @@ class NavigationGrid {
     return reached;
   }
 
+  /// The free place that is nearest to [target]: the point itself if a circle
+  /// fits there; otherwise the point brought inside the bounds or out of the
+  /// zones; and, if that does not fit either, the centre of the nearest free
+  /// cell. It is null only if no cell is free.
+  MapPoint? nearestFreePoint(MapPoint target) {
+    if (isPointFree(target)) return target;
+
+    final inside = _insideBounds(target);
+    if (isPointFree(inside)) return inside;
+
+    final pushed = _resolver.pushOut(inside, radius, _shapes);
+    if (pushed != null) {
+      final brought = _insideBounds(pushed);
+      if (isPointFree(brought)) return brought;
+    }
+
+    MapPoint? best;
+    var bestDistance = double.infinity;
+    for (var row = 0; row < rows; row++) {
+      for (var column = 0; column < columns; column++) {
+        if (!isFree(column, row)) continue;
+        final centre = centerOf(column, row);
+        final dx = centre.x - target.x;
+        final dy = centre.y - target.y;
+        final distance = dx * dx + dy * dy;
+        // Cells are visited by rows and then by columns, so on a tie the
+        // first one has the lower y and then the lower x.
+        if (distance < bestDistance - 1e-12) {
+          best = centre;
+          bestDistance = distance;
+        }
+      }
+    }
+    return best;
+  }
+
+  /// [point] moved, if it needs it, so that a circle at it is inside the
+  /// bounds.
+  MapPoint _insideBounds(MapPoint point) {
+    double limit(double value, double from, double to) {
+      final low = from + radius;
+      final high = to - radius;
+      if (high < low) return (from + to) / 2;
+      return value.clamp(low, high);
+    }
+
+    return MapPoint(
+      x: limit(point.x, bounds.x0, bounds.x1),
+      y: limit(point.y, bounds.y0, bounds.y1),
+    );
+  }
+
   /// Whether a circle of the radius of the grid fits at [point]: inside the
   /// bounds and clear of every zone.
   bool isPointFree(MapPoint point) {

@@ -271,6 +271,30 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Idioma'**
   String get debugLanguageLabel;
+
+  /// No description provided for @mapTestOpen.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir mapa'**
+  String get mapTestOpen;
+
+  /// No description provided for @mapTestLoading.
+  ///
+  /// In es, this message translates to:
+  /// **'Cargando el mapa…'**
+  String get mapTestLoading;
+
+  /// No description provided for @errorMapTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'El mapa no es válido'**
+  String get errorMapTitle;
+
+  /// No description provided for @errorMapBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Estos archivos del mapa tienen errores. Corrígelos y vuelve a abrir el mapa.'**
+  String get errorMapBody;
 }
 
 class _AppLocalizationsDelegate

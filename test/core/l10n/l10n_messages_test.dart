@@ -141,4 +141,33 @@ void main() {
       expect(en.errorStorageBody, contains('has not been changed'));
     });
   });
+
+  group('the texts of the test map', () {
+    // Button up to 14 characters, notice up to 28, dialogue up to 120.
+    test('the button fits 14 characters', () {
+      for (final texts in [es, en]) {
+        expect(texts.mapTestOpen.length, lessThanOrEqualTo(14));
+      }
+    });
+
+    test('the notices fit 28 characters', () {
+      for (final texts in [es, en]) {
+        expect(texts.mapTestLoading.length, lessThanOrEqualTo(28));
+        expect(texts.errorMapTitle.length, lessThanOrEqualTo(28));
+      }
+    });
+
+    test('the message fits a balloon: 120 characters', () {
+      for (final texts in [es, en]) {
+        expect(texts.errorMapBody.length, lessThanOrEqualTo(120));
+      }
+    });
+
+    test('they exist in both languages and are different', () {
+      expect(es.mapTestOpen, isNot(en.mapTestOpen));
+      expect(es.mapTestLoading, isNot(en.mapTestLoading));
+      expect(es.errorMapTitle, isNot(en.errorMapTitle));
+      expect(es.errorMapBody, isNot(en.errorMapBody));
+    });
+  });
 }

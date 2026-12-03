@@ -27,5 +27,9 @@
   "debugSkipDays": "{n, plural, =1{Skip 1 day} other{Skip {n} days}}",
   "debugSimulateAbsence": "{n, plural, =1{Simulate an absence of 1 day} other{Simulate an absence of {n} days}}",
   "debugAbsenceDone": "Absence simulated. Close the app and open it again to see it.",
-  "debugLanguageLabel": "Language"
+  "debugLanguageLabel": "Language",
+  "mapTestOpen": "Open map",
+  "mapTestLoading": "Loading the map…",
+  "errorMapTitle": "The map is not valid",
+  "errorMapBody": "These map files have errors. Fix them and open the map again."
 }

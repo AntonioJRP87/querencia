@@ -135,4 +135,17 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get debugLanguageLabel => 'Idioma';
+
+  @override
+  String get mapTestOpen => 'Abrir mapa';
+
+  @override
+  String get mapTestLoading => 'Cargando el mapa…';
+
+  @override
+  String get errorMapTitle => 'El mapa no es válido';
+
+  @override
+  String get errorMapBody =>
+      'Estos archivos del mapa tienen errores. Corrígelos y vuelve a abrir el mapa.';
 }

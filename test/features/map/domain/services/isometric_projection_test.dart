@@ -10,6 +10,7 @@ void main() {
     tileHeight: 64,
     renderScale: 2,
     testObjectBaseTiles: 0.5,
+    cameraMarginTiles: 2,
   );
 
   /// A map of 12 × 12 tiles: the one of the tests and of the first version.
@@ -158,6 +159,64 @@ void main() {
       const point = MapPoint(x: 2.5, y: 4.25);
 
       expect(other.toMap(other.toScreen(point)), nearMap(point));
+    });
+  });
+
+  group('a staggered map', () {
+    // Its origin is the top left corner of the drawn file, not a shift that
+    // depends on the height of the map.
+    final staggered = IsometricProjection.forStaggered(rules: rules);
+
+    test('has its origin at the corner of the file', () {
+      expect(
+        staggered.toScreen(MapPoint.zero),
+        near(const ScreenPoint(x: 0, y: 0)),
+      );
+    });
+
+    test('a step in x goes right and down, a step in y left and down', () {
+      expect(
+        staggered.toScreen(const MapPoint(x: 1, y: 0)),
+        near(const ScreenPoint(x: 64, y: 32)),
+      );
+      expect(
+        staggered.toScreen(const MapPoint(x: 0, y: 1)),
+        near(const ScreenPoint(x: -64, y: 32)),
+      );
+    });
+
+    test('goes to the screen and back, with negative values too', () {
+      for (final point in const [
+        MapPoint(x: 3, y: 1),
+        MapPoint(x: 49.5, y: -45.5),
+        MapPoint(x: -2.25, y: 7.75),
+        MapPoint(x: 0, y: -12),
+      ]) {
+        expect(staggered.toMap(staggered.toScreen(point)), nearMap(point));
+      }
+    });
+
+    test('has the same tile as an isometric map, only the origin changes', () {
+      final isometric = IsometricProjection.forMap(
+        rules: rules,
+        heightInTiles: 12,
+      );
+      final a = staggered.toScreen(const MapPoint(x: 5, y: 2));
+      final b = isometric.toScreen(const MapPoint(x: 5, y: 2));
+
+      expect(b.x - a.x, 768);
+      expect(b.y - a.y, 0);
+    });
+
+    test('puts the corners of the zone of the big map at their pixels', () {
+      expect(
+        staggered.toMap(const ScreenPoint(x: 128, y: 128)),
+        nearMap(const MapPoint(x: 3, y: 1)),
+      );
+      expect(
+        staggered.toMap(const ScreenPoint(x: 6080, y: 1056)),
+        nearMap(const MapPoint(x: 64, y: -31)),
+      );
     });
   });
 }

@@ -15,6 +15,7 @@ void main() {
     tileHeight: 64,
     renderScale: 2,
     testObjectBaseTiles: 0.5,
+    cameraMarginTiles: 2,
   );
 
   const house = MapObject(

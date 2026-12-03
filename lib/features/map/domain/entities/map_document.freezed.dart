@@ -14,7 +14,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$MapDocument {
 
- String get fileName; MapOrientation get orientation; int get tileWidth; int get tileHeight; int get widthInTiles; int get heightInTiles; List<MapLayerInfo> get layers; List<MapObject> get objects; List<CollisionShape> get collisions; List<String> get missingImages; MapPoint? get start;
+ String get fileName; MapOrientation get orientation; int get tileWidth; int get tileHeight; int get widthInTiles; int get heightInTiles; List<MapLayerInfo> get layers; List<MapObject> get objects; List<CollisionShape> get collisions; List<String> get missingImages; MapPoint? get start; MapStaggerAxis? get staggerAxis; WalkableArea? get walkable;
 /// Create a copy of MapDocument
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -25,16 +25,16 @@ $MapDocumentCopyWith<MapDocument> get copyWith => _$MapDocumentCopyWithImpl<MapD
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is MapDocument&&(identical(other.fileName, fileName) || other.fileName == fileName)&&(identical(other.orientation, orientation) || other.orientation == orientation)&&(identical(other.tileWidth, tileWidth) || other.tileWidth == tileWidth)&&(identical(other.tileHeight, tileHeight) || other.tileHeight == tileHeight)&&(identical(other.widthInTiles, widthInTiles) || other.widthInTiles == widthInTiles)&&(identical(other.heightInTiles, heightInTiles) || other.heightInTiles == heightInTiles)&&const DeepCollectionEquality().equals(other.layers, layers)&&const DeepCollectionEquality().equals(other.objects, objects)&&const DeepCollectionEquality().equals(other.collisions, collisions)&&const DeepCollectionEquality().equals(other.missingImages, missingImages)&&(identical(other.start, start) || other.start == start));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is MapDocument&&(identical(other.fileName, fileName) || other.fileName == fileName)&&(identical(other.orientation, orientation) || other.orientation == orientation)&&(identical(other.tileWidth, tileWidth) || other.tileWidth == tileWidth)&&(identical(other.tileHeight, tileHeight) || other.tileHeight == tileHeight)&&(identical(other.widthInTiles, widthInTiles) || other.widthInTiles == widthInTiles)&&(identical(other.heightInTiles, heightInTiles) || other.heightInTiles == heightInTiles)&&const DeepCollectionEquality().equals(other.layers, layers)&&const DeepCollectionEquality().equals(other.objects, objects)&&const DeepCollectionEquality().equals(other.collisions, collisions)&&const DeepCollectionEquality().equals(other.missingImages, missingImages)&&(identical(other.start, start) || other.start == start)&&(identical(other.staggerAxis, staggerAxis) || other.staggerAxis == staggerAxis)&&(identical(other.walkable, walkable) || other.walkable == walkable));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,fileName,orientation,tileWidth,tileHeight,widthInTiles,heightInTiles,const DeepCollectionEquality().hash(layers),const DeepCollectionEquality().hash(objects),const DeepCollectionEquality().hash(collisions),const DeepCollectionEquality().hash(missingImages),start);
+int get hashCode => Object.hash(runtimeType,fileName,orientation,tileWidth,tileHeight,widthInTiles,heightInTiles,const DeepCollectionEquality().hash(layers),const DeepCollectionEquality().hash(objects),const DeepCollectionEquality().hash(collisions),const DeepCollectionEquality().hash(missingImages),start,staggerAxis,walkable);
 
 @override
 String toString() {
-  return 'MapDocument(fileName: $fileName, orientation: $orientation, tileWidth: $tileWidth, tileHeight: $tileHeight, widthInTiles: $widthInTiles, heightInTiles: $heightInTiles, layers: $layers, objects: $objects, collisions: $collisions, missingImages: $missingImages, start: $start)';
+  return 'MapDocument(fileName: $fileName, orientation: $orientation, tileWidth: $tileWidth, tileHeight: $tileHeight, widthInTiles: $widthInTiles, heightInTiles: $heightInTiles, layers: $layers, objects: $objects, collisions: $collisions, missingImages: $missingImages, start: $start, staggerAxis: $staggerAxis, walkable: $walkable)';
 }
 
 
@@ -45,11 +45,11 @@ abstract mixin class $MapDocumentCopyWith<$Res>  {
   factory $MapDocumentCopyWith(MapDocument value, $Res Function(MapDocument) _then) = _$MapDocumentCopyWithImpl;
 @useResult
 $Res call({
- String fileName, MapOrientation orientation, int tileWidth, int tileHeight, int widthInTiles, int heightInTiles, List<MapLayerInfo> layers, List<MapObject> objects, List<CollisionShape> collisions, List<String> missingImages, MapPoint? start
+ String fileName, MapOrientation orientation, int tileWidth, int tileHeight, int widthInTiles, int heightInTiles, List<MapLayerInfo> layers, List<MapObject> objects, List<CollisionShape> collisions, List<String> missingImages, MapPoint? start, MapStaggerAxis? staggerAxis, WalkableArea? walkable
 });
 
 
-$MapPointCopyWith<$Res>? get start;
+$MapPointCopyWith<$Res>? get start;$WalkableAreaCopyWith<$Res>? get walkable;
 
 }
 /// @nodoc
@@ -62,7 +62,7 @@ class _$MapDocumentCopyWithImpl<$Res>
 
 /// Create a copy of MapDocument
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? fileName = null,Object? orientation = null,Object? tileWidth = null,Object? tileHeight = null,Object? widthInTiles = null,Object? heightInTiles = null,Object? layers = null,Object? objects = null,Object? collisions = null,Object? missingImages = null,Object? start = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? fileName = null,Object? orientation = null,Object? tileWidth = null,Object? tileHeight = null,Object? widthInTiles = null,Object? heightInTiles = null,Object? layers = null,Object? objects = null,Object? collisions = null,Object? missingImages = null,Object? start = freezed,Object? staggerAxis = freezed,Object? walkable = freezed,}) {
   return _then(_self.copyWith(
 fileName: null == fileName ? _self.fileName : fileName // ignore: cast_nullable_to_non_nullable
 as String,orientation: null == orientation ? _self.orientation : orientation // ignore: cast_nullable_to_non_nullable
@@ -75,7 +75,9 @@ as List<MapLayerInfo>,objects: null == objects ? _self.objects : objects // igno
 as List<MapObject>,collisions: null == collisions ? _self.collisions : collisions // ignore: cast_nullable_to_non_nullable
 as List<CollisionShape>,missingImages: null == missingImages ? _self.missingImages : missingImages // ignore: cast_nullable_to_non_nullable
 as List<String>,start: freezed == start ? _self.start : start // ignore: cast_nullable_to_non_nullable
-as MapPoint?,
+as MapPoint?,staggerAxis: freezed == staggerAxis ? _self.staggerAxis : staggerAxis // ignore: cast_nullable_to_non_nullable
+as MapStaggerAxis?,walkable: freezed == walkable ? _self.walkable : walkable // ignore: cast_nullable_to_non_nullable
+as WalkableArea?,
   ));
 }
 /// Create a copy of MapDocument
@@ -89,6 +91,18 @@ $MapPointCopyWith<$Res>? get start {
 
   return $MapPointCopyWith<$Res>(_self.start!, (value) {
     return _then(_self.copyWith(start: value));
+  });
+}/// Create a copy of MapDocument
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$WalkableAreaCopyWith<$Res>? get walkable {
+    if (_self.walkable == null) {
+    return null;
+  }
+
+  return $WalkableAreaCopyWith<$Res>(_self.walkable!, (value) {
+    return _then(_self.copyWith(walkable: value));
   });
 }
 }
@@ -172,10 +186,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String fileName,  MapOrientation orientation,  int tileWidth,  int tileHeight,  int widthInTiles,  int heightInTiles,  List<MapLayerInfo> layers,  List<MapObject> objects,  List<CollisionShape> collisions,  List<String> missingImages,  MapPoint? start)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String fileName,  MapOrientation orientation,  int tileWidth,  int tileHeight,  int widthInTiles,  int heightInTiles,  List<MapLayerInfo> layers,  List<MapObject> objects,  List<CollisionShape> collisions,  List<String> missingImages,  MapPoint? start,  MapStaggerAxis? staggerAxis,  WalkableArea? walkable)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _MapDocument() when $default != null:
-return $default(_that.fileName,_that.orientation,_that.tileWidth,_that.tileHeight,_that.widthInTiles,_that.heightInTiles,_that.layers,_that.objects,_that.collisions,_that.missingImages,_that.start);case _:
+return $default(_that.fileName,_that.orientation,_that.tileWidth,_that.tileHeight,_that.widthInTiles,_that.heightInTiles,_that.layers,_that.objects,_that.collisions,_that.missingImages,_that.start,_that.staggerAxis,_that.walkable);case _:
   return orElse();
 
 }
@@ -193,10 +207,10 @@ return $default(_that.fileName,_that.orientation,_that.tileWidth,_that.tileHeigh
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String fileName,  MapOrientation orientation,  int tileWidth,  int tileHeight,  int widthInTiles,  int heightInTiles,  List<MapLayerInfo> layers,  List<MapObject> objects,  List<CollisionShape> collisions,  List<String> missingImages,  MapPoint? start)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String fileName,  MapOrientation orientation,  int tileWidth,  int tileHeight,  int widthInTiles,  int heightInTiles,  List<MapLayerInfo> layers,  List<MapObject> objects,  List<CollisionShape> collisions,  List<String> missingImages,  MapPoint? start,  MapStaggerAxis? staggerAxis,  WalkableArea? walkable)  $default,) {final _that = this;
 switch (_that) {
 case _MapDocument():
-return $default(_that.fileName,_that.orientation,_that.tileWidth,_that.tileHeight,_that.widthInTiles,_that.heightInTiles,_that.layers,_that.objects,_that.collisions,_that.missingImages,_that.start);case _:
+return $default(_that.fileName,_that.orientation,_that.tileWidth,_that.tileHeight,_that.widthInTiles,_that.heightInTiles,_that.layers,_that.objects,_that.collisions,_that.missingImages,_that.start,_that.staggerAxis,_that.walkable);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -213,10 +227,10 @@ return $default(_that.fileName,_that.orientation,_that.tileWidth,_that.tileHeigh
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String fileName,  MapOrientation orientation,  int tileWidth,  int tileHeight,  int widthInTiles,  int heightInTiles,  List<MapLayerInfo> layers,  List<MapObject> objects,  List<CollisionShape> collisions,  List<String> missingImages,  MapPoint? start)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String fileName,  MapOrientation orientation,  int tileWidth,  int tileHeight,  int widthInTiles,  int heightInTiles,  List<MapLayerInfo> layers,  List<MapObject> objects,  List<CollisionShape> collisions,  List<String> missingImages,  MapPoint? start,  MapStaggerAxis? staggerAxis,  WalkableArea? walkable)?  $default,) {final _that = this;
 switch (_that) {
 case _MapDocument() when $default != null:
-return $default(_that.fileName,_that.orientation,_that.tileWidth,_that.tileHeight,_that.widthInTiles,_that.heightInTiles,_that.layers,_that.objects,_that.collisions,_that.missingImages,_that.start);case _:
+return $default(_that.fileName,_that.orientation,_that.tileWidth,_that.tileHeight,_that.widthInTiles,_that.heightInTiles,_that.layers,_that.objects,_that.collisions,_that.missingImages,_that.start,_that.staggerAxis,_that.walkable);case _:
   return null;
 
 }
@@ -228,7 +242,7 @@ return $default(_that.fileName,_that.orientation,_that.tileWidth,_that.tileHeigh
 
 
 class _MapDocument extends MapDocument {
-  const _MapDocument({required this.fileName, required this.orientation, required this.tileWidth, required this.tileHeight, required this.widthInTiles, required this.heightInTiles, required final  List<MapLayerInfo> layers, required final  List<MapObject> objects, required final  List<CollisionShape> collisions, final  List<String> missingImages = const [], this.start}): _layers = layers,_objects = objects,_collisions = collisions,_missingImages = missingImages,super._();
+  const _MapDocument({required this.fileName, required this.orientation, required this.tileWidth, required this.tileHeight, required this.widthInTiles, required this.heightInTiles, required final  List<MapLayerInfo> layers, required final  List<MapObject> objects, required final  List<CollisionShape> collisions, final  List<String> missingImages = const [], this.start, this.staggerAxis, this.walkable}): _layers = layers,_objects = objects,_collisions = collisions,_missingImages = missingImages,super._();
   
 
 @override final  String fileName;
@@ -266,6 +280,8 @@ class _MapDocument extends MapDocument {
 }
 
 @override final  MapPoint? start;
+@override final  MapStaggerAxis? staggerAxis;
+@override final  WalkableArea? walkable;
 
 /// Create a copy of MapDocument
 /// with the given fields replaced by the non-null parameter values.
@@ -277,16 +293,16 @@ _$MapDocumentCopyWith<_MapDocument> get copyWith => __$MapDocumentCopyWithImpl<_
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _MapDocument&&(identical(other.fileName, fileName) || other.fileName == fileName)&&(identical(other.orientation, orientation) || other.orientation == orientation)&&(identical(other.tileWidth, tileWidth) || other.tileWidth == tileWidth)&&(identical(other.tileHeight, tileHeight) || other.tileHeight == tileHeight)&&(identical(other.widthInTiles, widthInTiles) || other.widthInTiles == widthInTiles)&&(identical(other.heightInTiles, heightInTiles) || other.heightInTiles == heightInTiles)&&const DeepCollectionEquality().equals(other._layers, _layers)&&const DeepCollectionEquality().equals(other._objects, _objects)&&const DeepCollectionEquality().equals(other._collisions, _collisions)&&const DeepCollectionEquality().equals(other._missingImages, _missingImages)&&(identical(other.start, start) || other.start == start));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _MapDocument&&(identical(other.fileName, fileName) || other.fileName == fileName)&&(identical(other.orientation, orientation) || other.orientation == orientation)&&(identical(other.tileWidth, tileWidth) || other.tileWidth == tileWidth)&&(identical(other.tileHeight, tileHeight) || other.tileHeight == tileHeight)&&(identical(other.widthInTiles, widthInTiles) || other.widthInTiles == widthInTiles)&&(identical(other.heightInTiles, heightInTiles) || other.heightInTiles == heightInTiles)&&const DeepCollectionEquality().equals(other._layers, _layers)&&const DeepCollectionEquality().equals(other._objects, _objects)&&const DeepCollectionEquality().equals(other._collisions, _collisions)&&const DeepCollectionEquality().equals(other._missingImages, _missingImages)&&(identical(other.start, start) || other.start == start)&&(identical(other.staggerAxis, staggerAxis) || other.staggerAxis == staggerAxis)&&(identical(other.walkable, walkable) || other.walkable == walkable));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,fileName,orientation,tileWidth,tileHeight,widthInTiles,heightInTiles,const DeepCollectionEquality().hash(_layers),const DeepCollectionEquality().hash(_objects),const DeepCollectionEquality().hash(_collisions),const DeepCollectionEquality().hash(_missingImages),start);
+int get hashCode => Object.hash(runtimeType,fileName,orientation,tileWidth,tileHeight,widthInTiles,heightInTiles,const DeepCollectionEquality().hash(_layers),const DeepCollectionEquality().hash(_objects),const DeepCollectionEquality().hash(_collisions),const DeepCollectionEquality().hash(_missingImages),start,staggerAxis,walkable);
 
 @override
 String toString() {
-  return 'MapDocument(fileName: $fileName, orientation: $orientation, tileWidth: $tileWidth, tileHeight: $tileHeight, widthInTiles: $widthInTiles, heightInTiles: $heightInTiles, layers: $layers, objects: $objects, collisions: $collisions, missingImages: $missingImages, start: $start)';
+  return 'MapDocument(fileName: $fileName, orientation: $orientation, tileWidth: $tileWidth, tileHeight: $tileHeight, widthInTiles: $widthInTiles, heightInTiles: $heightInTiles, layers: $layers, objects: $objects, collisions: $collisions, missingImages: $missingImages, start: $start, staggerAxis: $staggerAxis, walkable: $walkable)';
 }
 
 
@@ -297,11 +313,11 @@ abstract mixin class _$MapDocumentCopyWith<$Res> implements $MapDocumentCopyWith
   factory _$MapDocumentCopyWith(_MapDocument value, $Res Function(_MapDocument) _then) = __$MapDocumentCopyWithImpl;
 @override @useResult
 $Res call({
- String fileName, MapOrientation orientation, int tileWidth, int tileHeight, int widthInTiles, int heightInTiles, List<MapLayerInfo> layers, List<MapObject> objects, List<CollisionShape> collisions, List<String> missingImages, MapPoint? start
+ String fileName, MapOrientation orientation, int tileWidth, int tileHeight, int widthInTiles, int heightInTiles, List<MapLayerInfo> layers, List<MapObject> objects, List<CollisionShape> collisions, List<String> missingImages, MapPoint? start, MapStaggerAxis? staggerAxis, WalkableArea? walkable
 });
 
 
-@override $MapPointCopyWith<$Res>? get start;
+@override $MapPointCopyWith<$Res>? get start;@override $WalkableAreaCopyWith<$Res>? get walkable;
 
 }
 /// @nodoc
@@ -314,7 +330,7 @@ class __$MapDocumentCopyWithImpl<$Res>
 
 /// Create a copy of MapDocument
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? fileName = null,Object? orientation = null,Object? tileWidth = null,Object? tileHeight = null,Object? widthInTiles = null,Object? heightInTiles = null,Object? layers = null,Object? objects = null,Object? collisions = null,Object? missingImages = null,Object? start = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? fileName = null,Object? orientation = null,Object? tileWidth = null,Object? tileHeight = null,Object? widthInTiles = null,Object? heightInTiles = null,Object? layers = null,Object? objects = null,Object? collisions = null,Object? missingImages = null,Object? start = freezed,Object? staggerAxis = freezed,Object? walkable = freezed,}) {
   return _then(_MapDocument(
 fileName: null == fileName ? _self.fileName : fileName // ignore: cast_nullable_to_non_nullable
 as String,orientation: null == orientation ? _self.orientation : orientation // ignore: cast_nullable_to_non_nullable
@@ -327,7 +343,9 @@ as List<MapLayerInfo>,objects: null == objects ? _self._objects : objects // ign
 as List<MapObject>,collisions: null == collisions ? _self._collisions : collisions // ignore: cast_nullable_to_non_nullable
 as List<CollisionShape>,missingImages: null == missingImages ? _self._missingImages : missingImages // ignore: cast_nullable_to_non_nullable
 as List<String>,start: freezed == start ? _self.start : start // ignore: cast_nullable_to_non_nullable
-as MapPoint?,
+as MapPoint?,staggerAxis: freezed == staggerAxis ? _self.staggerAxis : staggerAxis // ignore: cast_nullable_to_non_nullable
+as MapStaggerAxis?,walkable: freezed == walkable ? _self.walkable : walkable // ignore: cast_nullable_to_non_nullable
+as WalkableArea?,
   ));
 }
 
@@ -342,6 +360,18 @@ $MapPointCopyWith<$Res>? get start {
 
   return $MapPointCopyWith<$Res>(_self.start!, (value) {
     return _then(_self.copyWith(start: value));
+  });
+}/// Create a copy of MapDocument
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$WalkableAreaCopyWith<$Res>? get walkable {
+    if (_self.walkable == null) {
+    return null;
+  }
+
+  return $WalkableAreaCopyWith<$Res>(_self.walkable!, (value) {
+    return _then(_self.copyWith(walkable: value));
   });
 }
 }

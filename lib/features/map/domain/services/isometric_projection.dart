@@ -14,7 +14,15 @@ class IsometricProjection {
   const IsometricProjection({
     required this.tileWidth,
     required this.tileHeight,
-    required this.mapHeightInTiles,
+    required int mapHeightInTiles,
+  }) : originX = mapHeightInTiles * tileWidth / 2;
+
+  /// Creates the projection with the origin of the map at [originX] pixels
+  /// from the left of the drawing.
+  const IsometricProjection.withOrigin({
+    required this.tileWidth,
+    required this.tileHeight,
+    required this.originX,
   });
 
   /// Creates the projection of a map [heightInTiles] tiles high with the tile
@@ -28,26 +36,38 @@ class IsometricProjection {
     mapHeightInTiles: heightInTiles,
   );
 
+  /// Creates the projection of a staggered map with the tile of [rules].
+  ///
+  /// A staggered map is the same tiling as an isometric one, cut into a
+  /// rectangle, and its drawing starts at the origin: so the origin of the map
+  /// is at the top left corner of the drawing, and points of the map that are
+  /// inside the drawing can have a negative `y`.
+  factory IsometricProjection.forStaggered({required MapRules rules}) =>
+      IsometricProjection.withOrigin(
+        tileWidth: rules.tileWidth.toDouble(),
+        tileHeight: rules.tileHeight.toDouble(),
+        originX: 0,
+      );
+
   /// Width of the logical tile, in pixels.
   final double tileWidth;
 
   /// Height of the logical tile, in pixels.
   final double tileHeight;
 
-  /// Height of the map, in tiles.
-  final int mapHeightInTiles;
-
-  double get _originX => mapHeightInTiles * tileWidth / 2;
+  /// Where the origin of the map is seen, in pixels from the left of the
+  /// drawing; the origin is at the top of the drawing.
+  final double originX;
 
   /// Where the point of the map [tile] is seen.
   ScreenPoint toScreen(MapPoint tile) => ScreenPoint(
-    x: (tile.x - tile.y) * tileWidth / 2 + _originX,
+    x: (tile.x - tile.y) * tileWidth / 2 + originX,
     y: (tile.x + tile.y) * tileHeight / 2,
   );
 
   /// The point of the map that is seen at [screen].
   MapPoint toMap(ScreenPoint screen) {
-    final shifted = screen.x - _originX;
+    final shifted = screen.x - originX;
     return MapPoint(
       x: shifted / tileWidth + screen.y / tileHeight,
       y: screen.y / tileHeight - shifted / tileWidth,

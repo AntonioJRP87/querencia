@@ -67,6 +67,7 @@ void main() {
       expect(json['tileHeight'], 64);
       expect(json['renderScale'], 2);
       expect(json['testObjectBaseTiles'], 0.5);
+      expect(json['cameraMarginTiles'], 2);
     });
 
     test(
@@ -209,6 +210,18 @@ void main() {
       expect(
         checkDesignDataFolder(copy).single,
         contains('testObjectBaseTiles'),
+      );
+    });
+
+    test('a margin of the camera that is not positive fails', () {
+      final file = File('${copy.path}/map_rules.json');
+      final json = jsonDecode(file.readAsStringSync()) as Map<String, Object?>;
+      json['cameraMarginTiles'] = 0;
+      file.writeAsStringSync(jsonEncode(json));
+
+      expect(
+        checkDesignDataFolder(copy).single,
+        contains('cameraMarginTiles'),
       );
     });
 

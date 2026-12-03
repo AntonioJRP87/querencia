@@ -3,6 +3,7 @@ import 'package:querencia/features/map/domain/entities/collision_shape.dart';
 import 'package:querencia/features/map/domain/entities/map_layer_info.dart';
 import 'package:querencia/features/map/domain/entities/map_object.dart';
 import 'package:querencia/features/map/domain/entities/map_point.dart';
+import 'package:querencia/features/map/domain/entities/walkable_area.dart';
 
 export 'package:querencia/features/map/domain/entities/map_layer_info.dart';
 
@@ -16,8 +17,21 @@ enum MapOrientation {
   /// Square tiles seen from above.
   orthogonal,
 
-  /// Any other layout (staggered, hexagonal).
+  /// Isometric tiles laid out in staggered rows or columns, which makes the
+  /// map a rectangle on the screen.
+  staggered,
+
+  /// Any other layout (hexagonal).
   other,
+}
+
+/// The axis along which the tiles of a staggered map are shifted.
+enum MapStaggerAxis {
+  /// Every other row is shifted sideways (the layout of the game).
+  rows,
+
+  /// Every other column is shifted up and down.
+  columns,
 }
 
 /// What was found in the file of a map, before checking whether it is valid.
@@ -40,6 +54,8 @@ abstract class MapDocument with _$MapDocument {
     required List<CollisionShape> collisions,
     @Default([]) List<String> missingImages,
     MapPoint? start,
+    MapStaggerAxis? staggerAxis,
+    WalkableArea? walkable,
   }) = _MapDocument;
 
   const MapDocument._();

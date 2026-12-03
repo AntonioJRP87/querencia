@@ -1,11 +1,15 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:querencia/features/map/domain/entities/collision_shape.dart';
+import 'package:querencia/features/map/domain/entities/map_bounds.dart';
 import 'package:querencia/features/map/domain/entities/map_document.dart';
 import 'package:querencia/features/map/domain/entities/map_object.dart';
 import 'package:querencia/features/map/domain/entities/map_point.dart';
 import 'package:querencia/features/map/domain/entities/map_rules.dart';
 import 'package:querencia/features/map/domain/entities/screen_point.dart';
+import 'package:querencia/features/map/domain/entities/screen_rect.dart';
+import 'package:querencia/features/map/domain/entities/walkable_area.dart';
 import 'package:querencia/features/map/domain/entities/world_map.dart';
+import 'package:querencia/features/map/domain/services/isometric_projection.dart';
 
 void main() {
   const rules = MapRules(
@@ -13,6 +17,7 @@ void main() {
     tileHeight: 64,
     renderScale: 2,
     testObjectBaseTiles: 0.5,
+    cameraMarginTiles: 2,
   );
 
   const house = MapObject(
@@ -66,6 +71,11 @@ void main() {
     test('the tile of the file is the logical one times the scale', () {
       expect(rules.fileTileWidth, 256);
       expect(rules.fileTileHeight, 128);
+    });
+
+    test('the margin of the camera is in heights of tile, in pixels', () {
+      expect(rules.cameraMarginPx, 128);
+      expect(rules.copyWith(cameraMarginTiles: 1.5).cameraMarginPx, 96);
     });
 
     test('the test object is as wide as its base, so it has half of it as '
@@ -156,6 +166,106 @@ void main() {
 
     test('may have no start', () {
       expect(map.copyWith(start: null).start, isNull);
+    });
+  });
+
+  group('MapDocument of a staggered map', () {
+    const document = MapDocument(
+      fileName: 'a.tmx',
+      orientation: MapOrientation.staggered,
+      tileWidth: 256,
+      tileHeight: 128,
+      widthInTiles: 48,
+      heightInTiles: 36,
+      layers: [],
+      objects: [],
+      collisions: [],
+    );
+
+    test('has a staggered layout and no axis nor walkable zone by default', () {
+      expect(document.orientation, MapOrientation.staggered);
+      expect(document.staggerAxis, isNull);
+      expect(document.walkable, isNull);
+    });
+
+    test('keeps the axis and the walkable zone it is given', () {
+      final projection = IsometricProjection.forStaggered(rules: rules);
+      final area = WalkableArea.fromScreenRect(
+        const ScreenRect(left: 128, top: 128, right: 6080, bottom: 1056),
+        projection,
+      );
+
+      final full = document.copyWith(
+        staggerAxis: MapStaggerAxis.rows,
+        walkable: area,
+      );
+
+      expect(full.staggerAxis, MapStaggerAxis.rows);
+      expect(full.walkable, area);
+      expect(full, isNot(document));
+    });
+
+    test('the two axes of a staggered map are told apart', () {
+      expect(MapStaggerAxis.values, [
+        MapStaggerAxis.rows,
+        MapStaggerAxis.columns,
+      ]);
+    });
+  });
+
+  group('WorldMap and its limits', () {
+    const plain = WorldMap(
+      fileName: 'a.tmx',
+      widthInTiles: 12,
+      heightInTiles: 10,
+      rules: rules,
+      objects: [],
+      collisions: [wall],
+    );
+    final projection = IsometricProjection.forStaggered(rules: rules);
+    final area = WalkableArea.fromScreenRect(
+      const ScreenRect(left: 128, top: 128, right: 6080, bottom: 1056),
+      projection,
+    );
+
+    test('without a walkable zone the limits are the whole map', () {
+      expect(plain.walkable, isNull);
+      expect(
+        plain.bounds,
+        const MapBounds(x0: 0, y0: 0, x1: 12, y1: 10),
+      );
+    });
+
+    test('without a walkable zone the blocked zones are the collisions', () {
+      expect(plain.blockedZones, [wall]);
+    });
+
+    test('with one, the limits are the box of the zone', () {
+      final map = plain.copyWith(walkable: area);
+
+      expect(map.bounds, area.bounds);
+    });
+
+    test(
+      'with one, the blocked zones are the collisions and the triangles',
+      () {
+        final map = plain.copyWith(walkable: area);
+
+        expect(map.blockedZones, [wall, ...area.blockedTriangles]);
+        expect(map.blockedZones, hasLength(5));
+        // What is in the file stays as it was.
+        expect(map.collisions, [wall]);
+      },
+    );
+
+    test('an isometric map does not get any triangle', () {
+      expect(plain.blockedZones, hasLength(1));
+    });
+
+    test('the blocked zones of a map without collisions are the triangles', () {
+      final map = plain.copyWith(walkable: area, collisions: []);
+
+      expect(map.blockedZones, area.blockedTriangles);
     });
   });
 }

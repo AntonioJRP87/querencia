@@ -14,7 +14,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$WorldMap {
 
- String get fileName; int get widthInTiles; int get heightInTiles; MapRules get rules; List<MapObject> get objects; List<CollisionShape> get collisions; MapPoint? get start;
+ String get fileName; int get widthInTiles; int get heightInTiles; MapRules get rules; List<MapObject> get objects; List<CollisionShape> get collisions; MapPoint? get start; WalkableArea? get walkable;
 /// Create a copy of WorldMap
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -25,16 +25,16 @@ $WorldMapCopyWith<WorldMap> get copyWith => _$WorldMapCopyWithImpl<WorldMap>(thi
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is WorldMap&&(identical(other.fileName, fileName) || other.fileName == fileName)&&(identical(other.widthInTiles, widthInTiles) || other.widthInTiles == widthInTiles)&&(identical(other.heightInTiles, heightInTiles) || other.heightInTiles == heightInTiles)&&(identical(other.rules, rules) || other.rules == rules)&&const DeepCollectionEquality().equals(other.objects, objects)&&const DeepCollectionEquality().equals(other.collisions, collisions)&&(identical(other.start, start) || other.start == start));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is WorldMap&&(identical(other.fileName, fileName) || other.fileName == fileName)&&(identical(other.widthInTiles, widthInTiles) || other.widthInTiles == widthInTiles)&&(identical(other.heightInTiles, heightInTiles) || other.heightInTiles == heightInTiles)&&(identical(other.rules, rules) || other.rules == rules)&&const DeepCollectionEquality().equals(other.objects, objects)&&const DeepCollectionEquality().equals(other.collisions, collisions)&&(identical(other.start, start) || other.start == start)&&(identical(other.walkable, walkable) || other.walkable == walkable));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,fileName,widthInTiles,heightInTiles,rules,const DeepCollectionEquality().hash(objects),const DeepCollectionEquality().hash(collisions),start);
+int get hashCode => Object.hash(runtimeType,fileName,widthInTiles,heightInTiles,rules,const DeepCollectionEquality().hash(objects),const DeepCollectionEquality().hash(collisions),start,walkable);
 
 @override
 String toString() {
-  return 'WorldMap(fileName: $fileName, widthInTiles: $widthInTiles, heightInTiles: $heightInTiles, rules: $rules, objects: $objects, collisions: $collisions, start: $start)';
+  return 'WorldMap(fileName: $fileName, widthInTiles: $widthInTiles, heightInTiles: $heightInTiles, rules: $rules, objects: $objects, collisions: $collisions, start: $start, walkable: $walkable)';
 }
 
 
@@ -45,11 +45,11 @@ abstract mixin class $WorldMapCopyWith<$Res>  {
   factory $WorldMapCopyWith(WorldMap value, $Res Function(WorldMap) _then) = _$WorldMapCopyWithImpl;
 @useResult
 $Res call({
- String fileName, int widthInTiles, int heightInTiles, MapRules rules, List<MapObject> objects, List<CollisionShape> collisions, MapPoint? start
+ String fileName, int widthInTiles, int heightInTiles, MapRules rules, List<MapObject> objects, List<CollisionShape> collisions, MapPoint? start, WalkableArea? walkable
 });
 
 
-$MapRulesCopyWith<$Res> get rules;$MapPointCopyWith<$Res>? get start;
+$MapRulesCopyWith<$Res> get rules;$MapPointCopyWith<$Res>? get start;$WalkableAreaCopyWith<$Res>? get walkable;
 
 }
 /// @nodoc
@@ -62,7 +62,7 @@ class _$WorldMapCopyWithImpl<$Res>
 
 /// Create a copy of WorldMap
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? fileName = null,Object? widthInTiles = null,Object? heightInTiles = null,Object? rules = null,Object? objects = null,Object? collisions = null,Object? start = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? fileName = null,Object? widthInTiles = null,Object? heightInTiles = null,Object? rules = null,Object? objects = null,Object? collisions = null,Object? start = freezed,Object? walkable = freezed,}) {
   return _then(_self.copyWith(
 fileName: null == fileName ? _self.fileName : fileName // ignore: cast_nullable_to_non_nullable
 as String,widthInTiles: null == widthInTiles ? _self.widthInTiles : widthInTiles // ignore: cast_nullable_to_non_nullable
@@ -71,7 +71,8 @@ as int,rules: null == rules ? _self.rules : rules // ignore: cast_nullable_to_no
 as MapRules,objects: null == objects ? _self.objects : objects // ignore: cast_nullable_to_non_nullable
 as List<MapObject>,collisions: null == collisions ? _self.collisions : collisions // ignore: cast_nullable_to_non_nullable
 as List<CollisionShape>,start: freezed == start ? _self.start : start // ignore: cast_nullable_to_non_nullable
-as MapPoint?,
+as MapPoint?,walkable: freezed == walkable ? _self.walkable : walkable // ignore: cast_nullable_to_non_nullable
+as WalkableArea?,
   ));
 }
 /// Create a copy of WorldMap
@@ -94,6 +95,18 @@ $MapPointCopyWith<$Res>? get start {
 
   return $MapPointCopyWith<$Res>(_self.start!, (value) {
     return _then(_self.copyWith(start: value));
+  });
+}/// Create a copy of WorldMap
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$WalkableAreaCopyWith<$Res>? get walkable {
+    if (_self.walkable == null) {
+    return null;
+  }
+
+  return $WalkableAreaCopyWith<$Res>(_self.walkable!, (value) {
+    return _then(_self.copyWith(walkable: value));
   });
 }
 }
@@ -177,10 +190,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String fileName,  int widthInTiles,  int heightInTiles,  MapRules rules,  List<MapObject> objects,  List<CollisionShape> collisions,  MapPoint? start)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String fileName,  int widthInTiles,  int heightInTiles,  MapRules rules,  List<MapObject> objects,  List<CollisionShape> collisions,  MapPoint? start,  WalkableArea? walkable)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _WorldMap() when $default != null:
-return $default(_that.fileName,_that.widthInTiles,_that.heightInTiles,_that.rules,_that.objects,_that.collisions,_that.start);case _:
+return $default(_that.fileName,_that.widthInTiles,_that.heightInTiles,_that.rules,_that.objects,_that.collisions,_that.start,_that.walkable);case _:
   return orElse();
 
 }
@@ -198,10 +211,10 @@ return $default(_that.fileName,_that.widthInTiles,_that.heightInTiles,_that.rule
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String fileName,  int widthInTiles,  int heightInTiles,  MapRules rules,  List<MapObject> objects,  List<CollisionShape> collisions,  MapPoint? start)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String fileName,  int widthInTiles,  int heightInTiles,  MapRules rules,  List<MapObject> objects,  List<CollisionShape> collisions,  MapPoint? start,  WalkableArea? walkable)  $default,) {final _that = this;
 switch (_that) {
 case _WorldMap():
-return $default(_that.fileName,_that.widthInTiles,_that.heightInTiles,_that.rules,_that.objects,_that.collisions,_that.start);case _:
+return $default(_that.fileName,_that.widthInTiles,_that.heightInTiles,_that.rules,_that.objects,_that.collisions,_that.start,_that.walkable);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -218,10 +231,10 @@ return $default(_that.fileName,_that.widthInTiles,_that.heightInTiles,_that.rule
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String fileName,  int widthInTiles,  int heightInTiles,  MapRules rules,  List<MapObject> objects,  List<CollisionShape> collisions,  MapPoint? start)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String fileName,  int widthInTiles,  int heightInTiles,  MapRules rules,  List<MapObject> objects,  List<CollisionShape> collisions,  MapPoint? start,  WalkableArea? walkable)?  $default,) {final _that = this;
 switch (_that) {
 case _WorldMap() when $default != null:
-return $default(_that.fileName,_that.widthInTiles,_that.heightInTiles,_that.rules,_that.objects,_that.collisions,_that.start);case _:
+return $default(_that.fileName,_that.widthInTiles,_that.heightInTiles,_that.rules,_that.objects,_that.collisions,_that.start,_that.walkable);case _:
   return null;
 
 }
@@ -232,8 +245,8 @@ return $default(_that.fileName,_that.widthInTiles,_that.heightInTiles,_that.rule
 /// @nodoc
 
 
-class _WorldMap implements WorldMap {
-  const _WorldMap({required this.fileName, required this.widthInTiles, required this.heightInTiles, required this.rules, required final  List<MapObject> objects, required final  List<CollisionShape> collisions, this.start}): _objects = objects,_collisions = collisions;
+class _WorldMap extends WorldMap {
+  const _WorldMap({required this.fileName, required this.widthInTiles, required this.heightInTiles, required this.rules, required final  List<MapObject> objects, required final  List<CollisionShape> collisions, this.start, this.walkable}): _objects = objects,_collisions = collisions,super._();
   
 
 @override final  String fileName;
@@ -255,6 +268,7 @@ class _WorldMap implements WorldMap {
 }
 
 @override final  MapPoint? start;
+@override final  WalkableArea? walkable;
 
 /// Create a copy of WorldMap
 /// with the given fields replaced by the non-null parameter values.
@@ -266,16 +280,16 @@ _$WorldMapCopyWith<_WorldMap> get copyWith => __$WorldMapCopyWithImpl<_WorldMap>
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _WorldMap&&(identical(other.fileName, fileName) || other.fileName == fileName)&&(identical(other.widthInTiles, widthInTiles) || other.widthInTiles == widthInTiles)&&(identical(other.heightInTiles, heightInTiles) || other.heightInTiles == heightInTiles)&&(identical(other.rules, rules) || other.rules == rules)&&const DeepCollectionEquality().equals(other._objects, _objects)&&const DeepCollectionEquality().equals(other._collisions, _collisions)&&(identical(other.start, start) || other.start == start));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _WorldMap&&(identical(other.fileName, fileName) || other.fileName == fileName)&&(identical(other.widthInTiles, widthInTiles) || other.widthInTiles == widthInTiles)&&(identical(other.heightInTiles, heightInTiles) || other.heightInTiles == heightInTiles)&&(identical(other.rules, rules) || other.rules == rules)&&const DeepCollectionEquality().equals(other._objects, _objects)&&const DeepCollectionEquality().equals(other._collisions, _collisions)&&(identical(other.start, start) || other.start == start)&&(identical(other.walkable, walkable) || other.walkable == walkable));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,fileName,widthInTiles,heightInTiles,rules,const DeepCollectionEquality().hash(_objects),const DeepCollectionEquality().hash(_collisions),start);
+int get hashCode => Object.hash(runtimeType,fileName,widthInTiles,heightInTiles,rules,const DeepCollectionEquality().hash(_objects),const DeepCollectionEquality().hash(_collisions),start,walkable);
 
 @override
 String toString() {
-  return 'WorldMap(fileName: $fileName, widthInTiles: $widthInTiles, heightInTiles: $heightInTiles, rules: $rules, objects: $objects, collisions: $collisions, start: $start)';
+  return 'WorldMap(fileName: $fileName, widthInTiles: $widthInTiles, heightInTiles: $heightInTiles, rules: $rules, objects: $objects, collisions: $collisions, start: $start, walkable: $walkable)';
 }
 
 
@@ -286,11 +300,11 @@ abstract mixin class _$WorldMapCopyWith<$Res> implements $WorldMapCopyWith<$Res>
   factory _$WorldMapCopyWith(_WorldMap value, $Res Function(_WorldMap) _then) = __$WorldMapCopyWithImpl;
 @override @useResult
 $Res call({
- String fileName, int widthInTiles, int heightInTiles, MapRules rules, List<MapObject> objects, List<CollisionShape> collisions, MapPoint? start
+ String fileName, int widthInTiles, int heightInTiles, MapRules rules, List<MapObject> objects, List<CollisionShape> collisions, MapPoint? start, WalkableArea? walkable
 });
 
 
-@override $MapRulesCopyWith<$Res> get rules;@override $MapPointCopyWith<$Res>? get start;
+@override $MapRulesCopyWith<$Res> get rules;@override $MapPointCopyWith<$Res>? get start;@override $WalkableAreaCopyWith<$Res>? get walkable;
 
 }
 /// @nodoc
@@ -303,7 +317,7 @@ class __$WorldMapCopyWithImpl<$Res>
 
 /// Create a copy of WorldMap
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? fileName = null,Object? widthInTiles = null,Object? heightInTiles = null,Object? rules = null,Object? objects = null,Object? collisions = null,Object? start = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? fileName = null,Object? widthInTiles = null,Object? heightInTiles = null,Object? rules = null,Object? objects = null,Object? collisions = null,Object? start = freezed,Object? walkable = freezed,}) {
   return _then(_WorldMap(
 fileName: null == fileName ? _self.fileName : fileName // ignore: cast_nullable_to_non_nullable
 as String,widthInTiles: null == widthInTiles ? _self.widthInTiles : widthInTiles // ignore: cast_nullable_to_non_nullable
@@ -312,7 +326,8 @@ as int,rules: null == rules ? _self.rules : rules // ignore: cast_nullable_to_no
 as MapRules,objects: null == objects ? _self._objects : objects // ignore: cast_nullable_to_non_nullable
 as List<MapObject>,collisions: null == collisions ? _self._collisions : collisions // ignore: cast_nullable_to_non_nullable
 as List<CollisionShape>,start: freezed == start ? _self.start : start // ignore: cast_nullable_to_non_nullable
-as MapPoint?,
+as MapPoint?,walkable: freezed == walkable ? _self.walkable : walkable // ignore: cast_nullable_to_non_nullable
+as WalkableArea?,
   ));
 }
 
@@ -336,6 +351,18 @@ $MapPointCopyWith<$Res>? get start {
 
   return $MapPointCopyWith<$Res>(_self.start!, (value) {
     return _then(_self.copyWith(start: value));
+  });
+}/// Create a copy of WorldMap
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$WalkableAreaCopyWith<$Res>? get walkable {
+    if (_self.walkable == null) {
+    return null;
+  }
+
+  return $WalkableAreaCopyWith<$Res>(_self.walkable!, (value) {
+    return _then(_self.copyWith(walkable: value));
   });
 }
 }

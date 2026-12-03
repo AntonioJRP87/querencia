@@ -16,6 +16,8 @@ import 'package:querencia/core/time/game_clock.dart';
 import 'package:querencia/core/time/system_game_clock.dart';
 import 'package:querencia/core/time/ticker.dart';
 import 'package:querencia/core/time/time_rules.dart';
+import 'package:querencia/features/design_data/domain/repositories/design_data_repository.dart';
+import 'package:querencia/features/design_data/domain/usecases/validate_design_data.dart';
 import 'package:querencia/features/home_test/presentation/bloc/home_test_bloc.dart';
 import 'package:querencia/features/session/data/repositories/session_repository_impl.dart';
 import 'package:querencia/features/session/domain/repositories/session_repository.dart';
@@ -154,6 +156,26 @@ void main() {
       await configure();
 
       expect(getIt<GoRouter>(), same(getIt<GoRouter>()));
+    });
+  });
+
+  group('design data', () {
+    test('the repository and the validation are lazy singletons', () async {
+      await configure();
+
+      expect(
+        getIt<DesignDataRepository>(),
+        same(getIt<DesignDataRepository>()),
+      );
+      expect(getIt<ValidateDesignData>(), same(getIt<ValidateDesignData>()));
+    });
+
+    test('they need no database, so they work before it is open', () async {
+      await configure();
+
+      final result = await getIt<ValidateDesignData>()(const NoParams());
+
+      expect(result.isRight(), isTrue, reason: '${result.getLeft()}');
     });
   });
 

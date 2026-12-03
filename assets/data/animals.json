@@ -3,7 +3,7 @@
   "items": [
     {
       "id": "example",
-      "lifespanDays": 1
+      "lifespanDays": "long"
     }
   ]
 }

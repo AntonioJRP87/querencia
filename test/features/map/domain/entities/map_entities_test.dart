@@ -296,4 +296,112 @@ void main() {
       expect(map.blockedZones, area.blockedTriangles);
     });
   });
+
+  group('WorldMap and what is inside it', () {
+    const plain = WorldMap(
+      fileName: 'a.tmx',
+      widthInTiles: 12,
+      heightInTiles: 10,
+      rules: rules,
+      objects: [],
+      collisions: [],
+    );
+
+    test('an isometric map has no drawing of its own', () {
+      expect(plain.drawing, isNull);
+    });
+
+    test('an isometric map contains the points of its rectangle', () {
+      expect(plain.contains(const MapPoint(x: 5, y: 5)), isTrue);
+      expect(plain.contains(MapPoint.zero), isTrue);
+      expect(plain.contains(const MapPoint(x: 12, y: 10)), isTrue);
+      expect(plain.contains(const MapPoint(x: -0.01, y: 5)), isFalse);
+      expect(plain.contains(const MapPoint(x: 5, y: 10.01)), isFalse);
+      expect(plain.contains(const MapPoint(x: 12.01, y: 5)), isFalse);
+    });
+
+    test('a staggered map contains the points of its drawing', () {
+      final projection = IsometricProjection.forStaggered(rules: rules);
+      final staggered = plain.copyWith(
+        drawing: const ScreenRect(left: 0, top: 0, right: 6208, bottom: 1184),
+      );
+
+      expect(
+        staggered.contains(
+          projection.toMap(const ScreenPoint(x: 3000, y: 600)),
+        ),
+        isTrue,
+      );
+      expect(
+        staggered.contains(projection.toMap(const ScreenPoint(x: 0, y: 0))),
+        isTrue,
+      );
+      expect(
+        staggered.contains(
+          projection.toMap(const ScreenPoint(x: 6208, y: 1184)),
+        ),
+        isTrue,
+      );
+      expect(
+        staggered.contains(projection.toMap(const ScreenPoint(x: -1, y: 600))),
+        isFalse,
+      );
+      expect(
+        staggered.contains(
+          projection.toMap(const ScreenPoint(x: 6209, y: 600)),
+        ),
+        isFalse,
+      );
+      expect(
+        staggered.contains(projection.toMap(const ScreenPoint(x: 100, y: -1))),
+        isFalse,
+      );
+      expect(
+        staggered.contains(
+          projection.toMap(const ScreenPoint(x: 100, y: 1185)),
+        ),
+        isFalse,
+      );
+    });
+
+    test('keeps the drawing it is given', () {
+      const drawing = ScreenRect(left: 0, top: 0, right: 10, bottom: 10);
+
+      expect(plain.copyWith(drawing: drawing).drawing, drawing);
+    });
+  });
+
+  group('MapDocument and its drawing', () {
+    const document = MapDocument(
+      fileName: 'a.tmx',
+      orientation: MapOrientation.staggered,
+      tileWidth: 256,
+      tileHeight: 128,
+      widthInTiles: 48,
+      heightInTiles: 36,
+      layers: [],
+      objects: [],
+      collisions: [],
+    );
+
+    test('a staggered map is drawn with its columns and half rows', () {
+      // 48 columns of 128 px and half a column of the shift; 36 rows of half
+      // a tile high and half a row more.
+      expect(
+        document.drawingFor(rules),
+        const ScreenRect(left: 0, top: 0, right: 6208, bottom: 1184),
+      );
+    });
+
+    test('an isometric map has none', () {
+      expect(
+        document
+            .copyWith(orientation: MapOrientation.isometric)
+            .drawingFor(
+              rules,
+            ),
+        isNull,
+      );
+    });
+  });
 }

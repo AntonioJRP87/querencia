@@ -70,6 +70,22 @@ abstract class MapDocument with _$MapDocument {
 
   const MapDocument._();
 
+  /// The rectangle that a staggered map is drawn in, in pixels of the screen
+  /// with the tile of [rules]: the columns are a tile wide and the rows half a
+  /// tile high, and the shift of the rows adds half a tile to the width and
+  /// half a row to the height. Null for any other layout.
+  ScreenRect? drawingFor(MapRules rules) {
+    if (orientation != MapOrientation.staggered) return null;
+    final width = rules.tileWidth.toDouble();
+    final height = rules.tileHeight.toDouble();
+    return ScreenRect(
+      left: 0,
+      top: 0,
+      right: widthInTiles * width + width / 2,
+      bottom: (heightInTiles + 1) * height / 2,
+    );
+  }
+
   /// The walkable zone of a staggered map, on the screen and on the plane of
   /// the map, as it is with the tile and the scale of [rules]; null if the
   /// file does not have one.

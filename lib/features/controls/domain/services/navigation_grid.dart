@@ -117,6 +117,37 @@ class NavigationGrid {
     return _free[row * columns + column] == 1;
   }
 
+  /// The number of the cell at [column] and [row], which names it in the sets
+  /// that [reachableFrom] gives.
+  int indexOf(int column, int row) => row * columns + column;
+
+  /// The cells that can be reached from the cell at [column] and [row], by
+  /// steps to the eight neighbours that are free (a diagonal step needs the
+  /// two cells at its sides to be free too, the same rule as the search of
+  /// paths), as their numbers. The cell where it starts is always in it, free
+  /// or not: the object is already there.
+  Set<int> reachableFrom(int column, int row) {
+    final reached = <int>{indexOf(column, row)};
+    final queue = <int>[indexOf(column, row)];
+    for (var head = 0; head < queue.length; head++) {
+      final c = queue[head] % columns;
+      final r = queue[head] ~/ columns;
+      for (var dy = -1; dy <= 1; dy++) {
+        for (var dx = -1; dx <= 1; dx++) {
+          if (dx == 0 && dy == 0) continue;
+          if (!isFree(c + dx, r + dy)) continue;
+          if (dx != 0 && dy != 0 && !(isFree(c + dx, r) && isFree(c, r + dy))) {
+            continue;
+          }
+          if (reached.add(indexOf(c + dx, r + dy))) {
+            queue.add(indexOf(c + dx, r + dy));
+          }
+        }
+      }
+    }
+    return reached;
+  }
+
   /// Whether a circle of the radius of the grid fits at [point]: inside the
   /// bounds and clear of every zone.
   bool isPointFree(MapPoint point) {

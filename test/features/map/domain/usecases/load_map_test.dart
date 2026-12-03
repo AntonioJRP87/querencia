@@ -312,6 +312,23 @@ void main() {
       expect(map.blockedZones.first, wall);
     });
 
+    test('has the rectangle that it is drawn in', () async {
+      serve(staggered);
+
+      final map = (await run()).getRight().toNullable()!;
+
+      expect(
+        map.drawing,
+        const ScreenRect(left: 0, top: 0, right: 6208, bottom: 1184),
+      );
+    });
+
+    test('an isometric map has no drawing', () async {
+      final map = (await run()).getRight().toNullable()!;
+
+      expect(map.drawing, isNull);
+    });
+
     test(
       'keeps the zone when it is there even if it is not required',
       () async {

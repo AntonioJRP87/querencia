@@ -73,6 +73,7 @@ class LoadMap implements UseCase<WorldMap, LoadMapParams> {
         collisions: document.collisions,
         start: document.start,
         walkable: document.walkableAreaFor(rules),
+        drawing: document.drawingFor(rules),
       ),
     );
   }

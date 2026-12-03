@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:querencia/features/map/domain/entities/collision_shape.dart';
+import 'package:querencia/features/map/domain/entities/map_bounds.dart';
 import 'package:querencia/features/map/domain/entities/map_document.dart';
 import 'package:querencia/features/map/domain/entities/map_point.dart';
 import 'package:querencia/features/map/domain/entities/map_rules.dart';
@@ -139,8 +140,7 @@ void main() {
               to: point,
               radius: rules.testObjectRadius,
               shapes: document.collisions,
-              width: 12,
-              height: 12,
+              bounds: const MapBounds(x0: 0, y0: 0, x1: 12, y1: 12),
             );
             if ((arrived.x - point.x).abs() > 1e-6 ||
                 (arrived.y - point.y).abs() > 1e-6) {
@@ -165,8 +165,7 @@ void main() {
         to: MapPoint(x: house.x - 1, y: house.y - 1),
         radius: rules.testObjectRadius,
         shapes: document.collisions,
-        width: 12,
-        height: 12,
+        bounds: const MapBounds(x0: 0, y0: 0, x1: 12, y1: 12),
       );
 
       expect(

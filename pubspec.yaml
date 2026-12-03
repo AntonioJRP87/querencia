@@ -70,6 +70,10 @@ flutter:
   assets:
     - assets/data/
     - assets/data/schemas/
+    # Maps of the game: only the dev flavor has the test map.
+    - path: assets/tiles/
+      flavors:
+        - dev
 
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in

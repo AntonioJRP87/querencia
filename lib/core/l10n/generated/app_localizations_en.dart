@@ -32,6 +32,21 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your data is still saved and has not been changed. Close the game and open it again; if the problem continues, contact support.';
 
   @override
+  String get errorDesignDataTitle => 'Design data is not valid';
+
+  @override
+  String get errorDesignDataBody =>
+      'These files do not follow their schema. Fix them and start the game again.';
+
+  @override
+  String errorDesignDataItem(Object field, Object file, Object reason) {
+    return '$file · $field · $reason';
+  }
+
+  @override
+  String get errorDesignDataWholeFile => '(whole file)';
+
+  @override
   String get homeTestTitle => 'Test screen';
 
   @override

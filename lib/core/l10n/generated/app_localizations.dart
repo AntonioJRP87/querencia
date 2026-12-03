@@ -140,6 +140,30 @@ abstract class AppLocalizations {
   /// **'Tus datos siguen guardados y no se han modificado. Cierra el juego y vuelve a abrirlo; si el problema continúa, contacta con el soporte.'**
   String get errorStorageBody;
 
+  /// No description provided for @errorDesignDataTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Los datos de diseño no son válidos'**
+  String get errorDesignDataTitle;
+
+  /// No description provided for @errorDesignDataBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Estos archivos no cumplen su esquema. Corrígelos y vuelve a abrir el juego.'**
+  String get errorDesignDataBody;
+
+  /// No description provided for @errorDesignDataItem.
+  ///
+  /// In es, this message translates to:
+  /// **'{file} · {field} · {reason}'**
+  String errorDesignDataItem(Object field, Object file, Object reason);
+
+  /// No description provided for @errorDesignDataWholeFile.
+  ///
+  /// In es, this message translates to:
+  /// **'(todo el archivo)'**
+  String get errorDesignDataWholeFile;
+
   /// No description provided for @homeTestTitle.
   ///
   /// In es, this message translates to:

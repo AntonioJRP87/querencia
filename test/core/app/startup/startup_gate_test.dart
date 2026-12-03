@@ -7,6 +7,8 @@ import 'package:querencia/core/app/startup/startup_bloc.dart';
 import 'package:querencia/core/errors/failure.dart';
 import 'package:querencia/core/router/app_router.dart';
 import 'package:querencia/core/time/catch_up.dart';
+import 'package:querencia/features/design_data/domain/entities/design_data_failure.dart';
+import 'package:querencia/features/design_data/domain/entities/design_data_issue.dart';
 import '../../../support/fake_has_saved_game.dart';
 
 class _MockStartupBloc extends MockBloc<StartupEvent, StartupState>
@@ -27,6 +29,7 @@ void main() {
     StartupState state, {
     Locale device = const Locale('es'),
     double textScale = 1,
+    bool showTechnicalDetails = false,
   }) async {
     tester.view
       ..physicalSize = const Size(800, 360)
@@ -44,6 +47,7 @@ void main() {
       App(
         router: createRouter(hasSavedGame: FakeHasSavedGame()),
         startupBloc: bloc,
+        showTechnicalDetails: showTechnicalDetails,
       ),
     );
     await tester.pump();
@@ -156,6 +160,105 @@ void main() {
 
       expect(tester.takeException(), isNull);
       expect(find.text('No se puede abrir tu partida'), findsOneWidget);
+    });
+  });
+
+  group('when the design data is not valid', () {
+    const failure = DesignDataFailure([
+      DesignDataIssue(
+        file: 'animals.json',
+        path: 'items[0].lifespanDays',
+        reason: 'is required',
+      ),
+      DesignDataIssue(
+        file: 'time_rules.json',
+        path: '',
+        reason: 'is not valid JSON: Unexpected end of input',
+      ),
+    ]);
+
+    testWidgets('in dev lists file, field and reason, in Spanish', (
+      tester,
+    ) async {
+      await pumpApp(
+        tester,
+        const StartupFailed(failure),
+        showTechnicalDetails: true,
+      );
+
+      expect(find.text('Los datos de diseño no son válidos'), findsOneWidget);
+      expect(
+        find.text('animals.json · items[0].lifespanDays · is required'),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining(
+          'time_rules.json · (todo el archivo) · is not valid',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Próximamente'), findsNothing);
+    });
+
+    testWidgets('in dev lists them in English too', (tester) async {
+      await pumpApp(
+        tester,
+        const StartupFailed(failure),
+        device: const Locale('en'),
+        showTechnicalDetails: true,
+      );
+
+      expect(find.text('Design data is not valid'), findsOneWidget);
+      expect(
+        find.textContaining('time_rules.json · (whole file) · is not valid'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('in prod shows the generic error and no detail', (
+      tester,
+    ) async {
+      await pumpApp(tester, const StartupFailed(failure));
+
+      expect(find.text('Algo ha ido mal'), findsOneWidget);
+      expect(find.textContaining('animals.json'), findsNothing);
+      expect(find.textContaining('items[0]'), findsNothing);
+      expect(find.text('Los datos de diseño no son válidos'), findsNothing);
+      expect(find.text('Próximamente'), findsNothing);
+    });
+
+    testWidgets('in dev does not overflow with many issues at 150 %', (
+      tester,
+    ) async {
+      final many = DesignDataFailure([
+        for (var i = 0; i < 30; i++)
+          DesignDataIssue(
+            file: 'quests.json',
+            path: 'items[$i].rewardCoins',
+            reason: 'must be of type integer but is string',
+          ),
+      ]);
+
+      await pumpApp(
+        tester,
+        StartupFailed(many),
+        textScale: 1.5,
+        showTechnicalDetails: true,
+      );
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('Los datos de diseño no son válidos'), findsOneWidget);
+    });
+
+    testWidgets('offers nothing to press', (tester) async {
+      await pumpApp(
+        tester,
+        const StartupFailed(failure),
+        showTechnicalDetails: true,
+      );
+
+      expect(find.byType(FilledButton), findsNothing);
+      expect(find.byType(TextButton), findsNothing);
     });
   });
 

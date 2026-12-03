@@ -36,6 +36,7 @@ Future<void> bootstrap(
       localeBloc: getIt<LocaleBloc>(),
       startupBloc: getIt<StartupBloc>()..add(const StartupRequested()),
       autosaveBloc: getIt<AutosaveBloc>(),
+      showTechnicalDetails: config.isDev,
     ),
   );
 }

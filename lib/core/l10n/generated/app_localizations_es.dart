@@ -32,6 +32,21 @@ class AppLocalizationsEs extends AppLocalizations {
       'Tus datos siguen guardados y no se han modificado. Cierra el juego y vuelve a abrirlo; si el problema continúa, contacta con el soporte.';
 
   @override
+  String get errorDesignDataTitle => 'Los datos de diseño no son válidos';
+
+  @override
+  String get errorDesignDataBody =>
+      'Estos archivos no cumplen su esquema. Corrígelos y vuelve a abrir el juego.';
+
+  @override
+  String errorDesignDataItem(Object field, Object file, Object reason) {
+    return '$file · $field · $reason';
+  }
+
+  @override
+  String get errorDesignDataWholeFile => '(todo el archivo)';
+
+  @override
   String get homeTestTitle => 'Pantalla de prueba';
 
   @override

@@ -26,8 +26,8 @@ void main() {
       expect(checkDesignDataFolder(data), isEmpty);
     });
 
-    test('the seven collections and the time rules exist', () {
-      for (final name in [...collections, 'time_rules']) {
+    test('the seven collections, the time rules and the map rules exist', () {
+      for (final name in [...collections, 'time_rules', 'map_rules']) {
         expect(
           File('assets/data/$name.json').existsSync(),
           isTrue,
@@ -50,6 +50,17 @@ void main() {
         expect(json['items'], isA<List<Object?>>(), reason: name);
         expect(json['items'], isNotEmpty, reason: '$name has an example');
       }
+    });
+
+    test('the map rules have the values of the GDD (section 13)', () {
+      final json =
+          jsonDecode(File('assets/data/map_rules.json').readAsStringSync())
+              as Map<String, Object?>;
+
+      expect(json['tileWidth'], 128);
+      expect(json['tileHeight'], 64);
+      expect(json['renderScale'], 2);
+      expect(json['testObjectBaseTiles'], 0.5);
     });
 
     test('pubspec declares both folders as assets', () {
@@ -135,6 +146,51 @@ void main() {
       expect(problems.single, contains('time_rules.json'));
       expect(problems.single, contains('surprise'));
       expect(problems.single, contains('is not allowed'));
+    });
+
+    test('a map rule that is not positive fails', () {
+      final file = File('${copy.path}/map_rules.json');
+      final json = jsonDecode(file.readAsStringSync()) as Map<String, Object?>;
+      json['renderScale'] = 0;
+      file.writeAsStringSync(jsonEncode(json));
+
+      final problems = checkDesignDataFolder(copy);
+
+      expect(problems.single, contains('map_rules.json'));
+      expect(problems.single, contains('renderScale'));
+    });
+
+    test('a base of the test object that is too big fails', () {
+      final file = File('${copy.path}/map_rules.json');
+      final json = jsonDecode(file.readAsStringSync()) as Map<String, Object?>;
+      json['testObjectBaseTiles'] = 5;
+      file.writeAsStringSync(jsonEncode(json));
+
+      expect(
+        checkDesignDataFolder(copy).single,
+        contains('testObjectBaseTiles'),
+      );
+    });
+
+    test('a map rule that is missing fails', () {
+      final file = File('${copy.path}/map_rules.json');
+      final json = jsonDecode(file.readAsStringSync()) as Map<String, Object?>
+        ..remove('tileHeight');
+      file.writeAsStringSync(jsonEncode(json));
+
+      final problems = checkDesignDataFolder(copy);
+
+      expect(problems.single, contains('tileHeight'));
+      expect(problems.single, contains('is required'));
+    });
+
+    test('a map rule that the schema does not know fails', () {
+      final file = File('${copy.path}/map_rules.json');
+      final json = jsonDecode(file.readAsStringSync()) as Map<String, Object?>;
+      json['surprise'] = 1;
+      file.writeAsStringSync(jsonEncode(json));
+
+      expect(checkDesignDataFolder(copy).single, contains('is not allowed'));
     });
 
     test('a time rule that is not positive fails', () {

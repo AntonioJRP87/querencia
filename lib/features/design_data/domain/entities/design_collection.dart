@@ -25,7 +25,11 @@ enum DesignCollection {
   quests('quests'),
 
   /// The time rules (step, longest absence, autosave interval).
-  timeRules('time_rules');
+  timeRules('time_rules'),
+
+  /// The map rules (size of the tile, scale of the art, base of the test
+  /// object).
+  mapRules('map_rules');
 
   const DesignCollection(this.baseName);
 

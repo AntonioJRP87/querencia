@@ -76,7 +76,13 @@ class DebugMenuBloc extends Bloc<DebugMenuEvent, DebugMenuState> {
         _logger.error(failure.message, error: failure.cause ?? failure);
         emit(state.copyWith(failed: true));
       },
-      (_) => emit(state.copyWith(absenceSimulated: true, failed: false)),
+      (_) {
+        // The absence was written from the game time of now, which includes
+        // what the accelerated time has advanced since it was last saved.
+        // Save that too, or reopening would lose it and the absence with it.
+        _clock.reportState();
+        emit(state.copyWith(absenceSimulated: true, failed: false));
+      },
     );
   }
 

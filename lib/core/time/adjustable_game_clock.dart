@@ -62,6 +62,15 @@ class AdjustableGameClock implements GameClock {
     onChanged?.call(_speed, _offset);
   }
 
+  /// Reports the speed and the offset the clock has right now to
+  /// [onChanged], without changing anything.
+  ///
+  /// The offset is only reported when something changes, so the progress made
+  /// at an accelerated speed since then is not in the last report. Whoever is
+  /// about to rely on the game time having that progress (a simulated
+  /// absence, which is written from it) calls this to have it saved too.
+  void reportState() => onChanged?.call(_speed, offset);
+
   /// Puts the clock at [speed] and [offset] (game time minus base time), as
   /// they were saved in an earlier session.
   ///

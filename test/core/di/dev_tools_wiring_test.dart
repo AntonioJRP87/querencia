@@ -11,6 +11,7 @@ import 'package:querencia/core/app/startup/startup_bloc.dart';
 import 'package:querencia/core/config/app_config.dart';
 import 'package:querencia/core/config/flavor.dart';
 import 'package:querencia/core/database/database_opener.dart';
+import 'package:querencia/core/di/deferred_use_case.dart';
 import 'package:querencia/core/di/flavor_extensions_of.dart';
 import 'package:querencia/core/di/injection_container.dart';
 import 'package:querencia/core/di/register_debug_tools.dart';
@@ -23,6 +24,7 @@ import 'package:querencia/core/time/catch_up.dart';
 import 'package:querencia/core/time/game_clock.dart';
 import 'package:querencia/core/time/system_game_clock.dart';
 import 'package:querencia/core/ui/app_theme.dart';
+import 'package:querencia/features/debug_tools/presentation/bloc/debug_menu_bloc.dart';
 import 'package:querencia/features/session/domain/usecases/load_dev_time_state.dart';
 import 'package:querencia/features/session/domain/usecases/restore_dev_time.dart';
 import 'package:querencia/features/session/domain/usecases/save_dev_time_state.dart';
@@ -230,6 +232,41 @@ void main() {
       await start();
       final simulated = await getIt<SimulateAbsence>()(3);
       expect(simulated.isRight(), isTrue);
+      await closeDatabase();
+
+      await resetDependencies();
+      await configure(dev: true);
+      final catchUp = await start();
+
+      expect(catchUp.steps, greaterThanOrEqualTo(288));
+      expect(catchUp.steps, lessThan(290));
+      expect(catchUp.wasCapped, isFalse);
+      await closeDatabase();
+    });
+
+    test('a simulated absence of three days is the same at any speed: with '
+        'x1440 and progress that was never saved, still 288 steps', () async {
+      await configure(dev: true);
+      await start();
+      final clock = getIt<AdjustableGameClock>()..setSpeed(1440);
+      // 300 ms of real time are about 7 minutes of game time, not saved yet.
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+      final debug = DebugMenuBloc(
+        clock: clock,
+        simulateAbsence: DeferredUseCase(getIt.get<SimulateAbsence>),
+        autosaveBloc: _MockAutosaveBloc(),
+        localeBloc: _MockLocaleBloc(),
+        logger: getIt<AppLogger>(),
+      )..add(const DebugMenuEvent.absenceSimulated(3));
+      await debug.stream.firstWhere((state) => state.absenceSimulated);
+      final saved = await _until(() async {
+        final state = (await getIt<LoadDevTimeState>()(
+          const NoParams(),
+        )).getRight().toNullable()!;
+        return state.offset >= const Duration(minutes: 5);
+      });
+      expect(saved, isTrue, reason: 'the progress was never saved');
+      await debug.close();
       await closeDatabase();
 
       await resetDependencies();

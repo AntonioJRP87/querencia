@@ -258,4 +258,35 @@ void main() {
       expect(c.now(), base.now().add(const Duration(minutes: 59)));
     });
   });
+
+  group('reportState', () {
+    test('reports the speed and the offset it has now, accelerated progress '
+        'included', () {
+      final c = clock()..setSpeed(60);
+      changes.clear();
+      base.advance(const Duration(minutes: 1));
+
+      c.reportState();
+
+      expect(changes, [(60, const Duration(minutes: 59))]);
+    });
+
+    test('changes nothing in the clock', () {
+      final c = clock()..setSpeed(1440);
+      base.advance(const Duration(minutes: 1));
+      final before = c.now();
+
+      c.reportState();
+
+      expect(c.now(), before);
+      expect(c.speed, 1440);
+    });
+
+    test('works without a listener', () {
+      expect(
+        () => AdjustableGameClock(base: base).reportState(),
+        returnsNormally,
+      );
+    });
+  });
 }

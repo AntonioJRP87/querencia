@@ -32,6 +32,7 @@ void main() {
   late _MockLocaleBloc locale;
   late FakeAppLogger logger;
   late List<String> order;
+  late List<(int, Duration)> savedStates;
 
   setUpAll(() {
     registerFallbackValue(const AutosaveStarted());
@@ -40,7 +41,11 @@ void main() {
 
   setUp(() {
     base = FakeGameClock(start);
-    clock = AdjustableGameClock(base: base);
+    savedStates = [];
+    clock = AdjustableGameClock(
+      base: base,
+      onChanged: (speed, offset) => savedStates.add((speed, offset)),
+    );
     simulate = _MockSimulateAbsence();
     autosave = _MockAutosaveBloc();
     locale = _MockLocaleBloc();
@@ -185,6 +190,33 @@ void main() {
         const DebugMenuState(speed: 60),
         const DebugMenuState(speed: 60, absenceSimulated: true),
       ],
+    );
+  });
+
+  group('the accelerated time and a simulated absence', () {
+    blocTest<DebugMenuBloc, DebugMenuState>(
+      'the offset of the clock is saved when the absence is simulated, so '
+      'the progress made since the last change is not lost',
+      setUp: () {
+        clock.setSpeed(1440);
+        savedStates.clear();
+        base.advance(const Duration(minutes: 5));
+      },
+      build: bloc,
+      act: (b) => b.add(const DebugMenuEvent.absenceSimulated(3)),
+      verify: (_) => expect(savedStates, [
+        (1440, const Duration(days: 5) - const Duration(minutes: 5)),
+      ]),
+    );
+
+    blocTest<DebugMenuBloc, DebugMenuState>(
+      'nothing is saved if the absence could not be simulated',
+      setUp: () => when(() => simulate(any())).thenAnswer(
+        (_) async => left(const StorageFailure('cannot save')),
+      ),
+      build: bloc,
+      act: (b) => b.add(const DebugMenuEvent.absenceSimulated(3)),
+      verify: (_) => expect(savedStates, isEmpty),
     );
   });
 

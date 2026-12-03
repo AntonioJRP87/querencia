@@ -10,6 +10,8 @@ import 'package:querencia/core/router/app_router.dart';
 import 'package:querencia/core/time/game_clock.dart';
 import 'package:querencia/core/time/system_game_clock.dart';
 import 'package:querencia/core/time/ticker.dart';
+import 'package:querencia/features/home_test/presentation/bloc/home_test_bloc.dart';
+import 'package:querencia/features/home_test/presentation/pages/home_test_route.dart';
 import 'package:querencia/features/session/domain/usecases/has_saved_game.dart';
 
 /// Registers what every part of the app shares: the configuration, the
@@ -37,6 +39,8 @@ void registerCore(GetIt container, AppConfig config) {
     ..registerLazySingleton<GoRouter>(
       () => createRouter(
         hasSavedGame: DeferredUseCase(() => container<HasSavedGame>()),
+        homeTestBuilder: (context) =>
+            HomeTestRoute(createBloc: () => container<HomeTestBloc>()),
       ),
     );
 }

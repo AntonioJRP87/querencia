@@ -16,6 +16,7 @@ import 'package:querencia/core/time/game_clock.dart';
 import 'package:querencia/core/time/system_game_clock.dart';
 import 'package:querencia/core/time/ticker.dart';
 import 'package:querencia/core/time/time_rules.dart';
+import 'package:querencia/features/home_test/presentation/bloc/home_test_bloc.dart';
 import 'package:querencia/features/session/data/repositories/session_repository_impl.dart';
 import 'package:querencia/features/session/domain/repositories/session_repository.dart';
 import 'package:querencia/features/session/domain/usecases/get_session_snapshot.dart';
@@ -173,6 +174,17 @@ void main() {
 
       final first = getIt<AutosaveBloc>();
       final second = getIt<AutosaveBloc>();
+
+      expect(first, isNot(same(second)));
+      await first.close();
+      await second.close();
+    });
+
+    test('HomeTestBloc is new on every request', () async {
+      await configure();
+
+      final first = getIt<HomeTestBloc>();
+      final second = getIt<HomeTestBloc>();
 
       expect(first, isNot(same(second)));
       await first.close();

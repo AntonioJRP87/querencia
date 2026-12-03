@@ -55,6 +55,34 @@ void main() {
     });
   });
 
+  group('dateTimeWithSeconds', () {
+    final withSeconds = DateTime(2026, 3, 10, 13, 5, 9);
+
+    test('puts the date and the time with seconds together in Spanish', () {
+      expect(spanish.dateTimeWithSeconds(withSeconds), contains('10/3/2026'));
+      expect(spanish.dateTimeWithSeconds(withSeconds), contains('13:05:09'));
+    });
+
+    test('puts the date and the time with seconds together in English', () {
+      expect(english.dateTimeWithSeconds(withSeconds), contains('3/10/2026'));
+      expect(
+        english.dateTimeWithSeconds(withSeconds),
+        matches(RegExp(r'1:05:09\sPM$')),
+      );
+    });
+
+    test('changes every second', () {
+      expect(
+        spanish.dateTimeWithSeconds(withSeconds),
+        isNot(
+          spanish.dateTimeWithSeconds(
+            withSeconds.add(const Duration(seconds: 1)),
+          ),
+        ),
+      );
+    });
+  });
+
   group('number', () {
     test(
       'groups thousands with a dot and decimals with a comma in Spanish',

@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:querencia/core/errors/use_case.dart';
 import 'package:querencia/core/router/placeholder_page.dart';
@@ -12,7 +13,13 @@ import 'package:querencia/core/router/route_names.dart';
 /// Entering the game, or any panel over it, without a saved game sends the
 /// player to create the character. `hasSavedGame` is asked every time, only
 /// for those routes; if it cannot tell, there is taken to be no saved game.
-GoRouter createRouter({required UseCase<bool, NoParams> hasSavedGame}) {
+///
+/// `homeTestBuilder` builds the test screen, the start of the app; without it
+/// that route is a [PlaceholderPage] like the rest.
+GoRouter createRouter({
+  required UseCase<bool, NoParams> hasSavedGame,
+  WidgetBuilder? homeTestBuilder,
+}) {
   GoRoute page(String path, String name, {List<RouteBase> routes = const []}) {
     return GoRoute(
       path: path,
@@ -48,7 +55,12 @@ GoRouter createRouter({required UseCase<bool, NoParams> hasSavedGame}) {
       page(RoutePaths.map, RouteNames.map),
       page(RoutePaths.settings, RouteNames.settings),
       page(RoutePaths.credits, RouteNames.credits),
-      page(RoutePaths.homeTest, RouteNames.homeTest),
+      GoRoute(
+        path: RoutePaths.homeTest,
+        name: RouteNames.homeTest,
+        builder: (context, state) =>
+            homeTestBuilder?.call(context) ?? const PlaceholderPage(),
+      ),
     ],
   );
 }

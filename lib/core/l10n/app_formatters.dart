@@ -24,6 +24,11 @@ class AppFormatters {
   String dateTime(DateTime value) =>
       DateFormat.yMd(_locale).add_jm().format(value);
 
+  /// A date followed by the time of day with its seconds, such as
+  /// `10/3/2026 13:05:09`.
+  String dateTimeWithSeconds(DateTime value) =>
+      DateFormat.yMd(_locale).add_jms().format(value);
+
   /// A number with the grouping and decimal separators of the language.
   String number(num value) =>
       NumberFormat.decimalPattern(_locale).format(value);

@@ -72,6 +72,25 @@ void main() {
       }
     });
 
+    testWidgets('the start screen can be replaced by the one it is given', (
+      tester,
+    ) async {
+      final router = createRouter(
+        hasSavedGame: FakeHasSavedGame(),
+        homeTestBuilder: (context) => const Text('the real test screen'),
+      );
+      await pumpRouter(tester, router);
+
+      expect(find.text('the real test screen'), findsOneWidget);
+      expect(find.byType(PlaceholderPage), findsNothing);
+
+      router.go(RoutePaths.menu);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(PlaceholderPage), findsOneWidget);
+      expect(find.text('the real test screen'), findsNothing);
+    });
+
     test('backpack, profiles and shop are children of the game route', () {
       final router = createRouter(hasSavedGame: FakeHasSavedGame());
 

@@ -137,7 +137,7 @@ abstract class AppLocalizations {
   /// No description provided for @errorStorageBody.
   ///
   /// In es, this message translates to:
-  /// **'Tus datos siguen guardados y no se han modificado. Cierra el juego y vuelve a abrirlo; si el problema continúa, contacta con el soporte.'**
+  /// **'Tus datos están a salvo y no se han modificado. Cierra el juego y ábrelo otra vez; si sigue igual, escribe a soporte.'**
   String get errorStorageBody;
 
   /// No description provided for @errorDesignDataTitle.

@@ -5,7 +5,7 @@
   "errorGenericTitle": "Algo ha ido mal",
   "errorGenericBody": "No se ha podido iniciar el juego. Vuelve a intentarlo más tarde.",
   "errorStorageTitle": "No se puede abrir tu partida",
-  "errorStorageBody": "Tus datos siguen guardados y no se han modificado. Cierra el juego y vuelve a abrirlo; si el problema continúa, contacta con el soporte.",
+  "errorStorageBody": "Tus datos están a salvo y no se han modificado. Cierra el juego y ábrelo otra vez; si sigue igual, escribe a soporte.",
   "errorDesignDataTitle": "Los datos de diseño no son válidos",
   "errorDesignDataBody": "Estos archivos no cumplen su esquema. Corrígelos y vuelve a abrir el juego.",
   "errorDesignDataItem": "{file} · {field} · {reason}",

@@ -6,6 +6,7 @@ import 'package:querencia/features/map/data/datasources/map_document_parser.dart
 import 'package:querencia/features/map/domain/entities/collision_shape.dart';
 import 'package:querencia/features/map/domain/entities/map_document.dart';
 import 'package:querencia/features/map/domain/entities/map_point.dart';
+import 'package:querencia/features/map/domain/entities/screen_rect.dart';
 
 /// A map made in Tiled, as text, with the tile of the file at 256 × 128.
 ///
@@ -46,11 +47,12 @@ String tmx({
   int size = 12,
   String? tilesets,
   String? layers,
+  String attributes = '',
 }) =>
     '<?xml version="1.0" encoding="UTF-8"?>\n'
     '<map version="1.10" orientation="$orientation" renderorder="right-down" '
     'width="$size" height="$size" tilewidth="$tileWidth" '
-    'tileheight="$tileHeight" infinite="0">\n'
+    'tileheight="$tileHeight" infinite="0" $attributes>\n'
     '${tilesets ?? _tilesets}\n'
     '${layers ?? '${_ground(size: size)}\n$_objects\n$_collisions'}\n'
     '</map>';
@@ -347,15 +349,189 @@ void main() {
       );
     });
 
-    test('a staggered or hexagonal map is another layout', () {
+    test('a staggered map', () {
       expect(
         parse(tmx(orientation: 'staggered')).orientation,
-        MapOrientation.other,
+        MapOrientation.staggered,
       );
+    });
+
+    test('a hexagonal map is another layout', () {
       expect(
         parse(tmx(orientation: 'hexagonal')).orientation,
         MapOrientation.other,
       );
+    });
+  });
+
+  group('a staggered map', () {
+    // The same map as the isometric one, with the positions of Tiled in
+    // pixels of the screen: at (x, y) pixels it is at x / 256 + y / 128 in x
+    // and y / 128 - x / 256 in y, in tiles.
+    const attributes = 'staggeraxis="y" staggerindex="odd"';
+    const limits = '''
+ <objectgroup id="4" name="limites">
+  <object id="9" name="transitable" x="256" y="256" width="768" height="512"/>
+ </objectgroup>''';
+
+    String staggered({
+      String? alignment,
+      String extraLayers = '',
+      String attrs = attributes,
+    }) => tmx(
+      orientation: 'staggered',
+      attributes: attrs,
+      tilesets: alignment == null
+          ? null
+          : _tilesets.replaceFirst(
+              'name="objetos"',
+              'name="objetos" objectalignment="$alignment"',
+            ),
+      layers: '${_ground()}\n$_objects\n$_collisions\n$extraLayers',
+    );
+
+    Matcher near(MapPoint p) => predicate<MapPoint>(
+      (v) => (v.x - p.x).abs() < 1e-9 && (v.y - p.y).abs() < 1e-9,
+      'is near (${p.x}, ${p.y})',
+    );
+
+    test('says along which axis it is staggered', () {
+      expect(parse(staggered()).staggerAxis, MapStaggerAxis.rows);
+      expect(
+        parse(
+          staggered(attrs: 'staggeraxis="x" staggerindex="odd"'),
+        ).staggerAxis,
+        MapStaggerAxis.columns,
+      );
+      expect(parse(staggered(attrs: '')).staggerAxis, isNull);
+    });
+
+    test('an isometric map has no axis', () {
+      expect(parse(tmx()).staggerAxis, isNull);
+    });
+
+    test('converts the objects from pixels of the screen to tiles', () {
+      final document = parse(staggered());
+
+      expect(document.objects[0].base, near(const MapPoint(x: 7, y: 3)));
+      expect(
+        document.objects[1].base,
+        near(
+          const MapPoint(x: 1024 / 256 + 384 / 128, y: 384 / 128 - 1024 / 256),
+        ),
+      );
+    });
+
+    test('converts the start', () {
+      expect(parse(staggered()).start, near(const MapPoint(x: 3, y: 1)));
+    });
+
+    test('converts a rectangle into the four corners it has on the map', () {
+      final points = parse(staggered()).collisions.first.points;
+
+      expect(points, hasLength(4));
+      expect(points[0], near(const MapPoint(x: 6, y: 2)));
+      expect(points[1], near(const MapPoint(x: 7, y: 1)));
+      expect(points[2], near(const MapPoint(x: 9, y: 3)));
+      expect(points[3], near(const MapPoint(x: 8, y: 4)));
+    });
+
+    test('converts a polygon point by point', () {
+      final points = parse(staggered()).collisions[1].points;
+
+      expect(points, hasLength(3));
+      expect(points[0], near(const MapPoint(x: 12, y: 4)));
+      expect(points[1], near(const MapPoint(x: 13, y: 3)));
+      expect(points[2], near(const MapPoint(x: 14.0625, y: 5.0625)));
+    });
+
+    test('puts an object that Tiled aligns at the bottom where it says', () {
+      for (final alignment in [null, 'bottom']) {
+        final document = parse(staggered(alignment: alignment));
+
+        expect(
+          document.objects.first.base,
+          near(const MapPoint(x: 7, y: 3)),
+          reason: '$alignment',
+        );
+        expect(document.badAlignments, isEmpty, reason: '$alignment');
+      }
+    });
+
+    test('puts an object aligned at the bottom left at the middle of its '
+        'width', () {
+      final document = parse(staggered(alignment: 'bottomleft'));
+
+      // The house is 256 px wide: its base is 128 px to the right of the
+      // position (512, 640).
+      expect(document.objects.first.base, near(const MapPoint(x: 7.5, y: 2.5)));
+      expect(document.badAlignments, isEmpty);
+    });
+
+    test('lists a tileset whose objects have an alignment that it does not '
+        'know how to place', () {
+      final document = parse(staggered(alignment: 'center'));
+
+      expect(document.badAlignments, ['objetos']);
+    });
+
+    test('does not list a tileset that no object uses', () {
+      final text = tmx(
+        orientation: 'staggered',
+        attributes: attributes,
+        tilesets: _tilesets.replaceFirst(
+          'name="suelo"',
+          'name="suelo" objectalignment="center"',
+        ),
+      );
+
+      expect(parse(text).badAlignments, isEmpty);
+    });
+
+    test('an isometric map does not look at the alignment', () {
+      final text = tmx(
+        tilesets: _tilesets.replaceFirst(
+          'name="objetos"',
+          'name="objetos" objectalignment="center"',
+        ),
+      );
+      final document = parse(text);
+
+      expect(document.badAlignments, isEmpty);
+      expect(document.objects.first.base, const MapPoint(x: 4, y: 5));
+    });
+
+    test('reads the walkable zone in pixels of the file', () {
+      final document = parse(staggered(extraLayers: limits));
+
+      expect(
+        document.walkableRect,
+        const ScreenRect(left: 256, top: 256, right: 1024, bottom: 768),
+      );
+      expect(document.layerNamed('limites')!.kind, MapLayerKind.objects);
+    });
+
+    test('without the layer of limits there is no walkable zone', () {
+      expect(parse(staggered()).walkableRect, isNull);
+    });
+
+    test('a layer of limits without the rectangle has no zone either', () {
+      final text = staggered(
+        extraLayers: limits.replaceFirst('transitable', 'otra'),
+      );
+
+      expect(parse(text).walkableRect, isNull);
+    });
+
+    test('a zone that is not a rectangle is not a zone', () {
+      final text = staggered(
+        extraLayers: limits.replaceFirst(
+          'width="768" height="512"/>',
+          '><polygon points="0,0 100,0 50,50"/></object>',
+        ),
+      );
+
+      expect(parse(text).walkableRect, isNull);
     });
   });
 

@@ -3,7 +3,10 @@ import 'package:querencia/features/map/domain/entities/collision_shape.dart';
 import 'package:querencia/features/map/domain/entities/map_layer_info.dart';
 import 'package:querencia/features/map/domain/entities/map_object.dart';
 import 'package:querencia/features/map/domain/entities/map_point.dart';
+import 'package:querencia/features/map/domain/entities/map_rules.dart';
+import 'package:querencia/features/map/domain/entities/screen_rect.dart';
 import 'package:querencia/features/map/domain/entities/walkable_area.dart';
+import 'package:querencia/features/map/domain/services/isometric_projection.dart';
 
 export 'package:querencia/features/map/domain/entities/map_layer_info.dart';
 
@@ -39,6 +42,12 @@ enum MapStaggerAxis {
 /// The validator reads this and says everything that is wrong with it; the
 /// valid ones become a `WorldMap`. Sizes of the tile are the ones written in
 /// the file, in pixels.
+///
+/// [walkableRect] is the rectangle of the walkable zone as it is written in
+/// the file, in pixels of the file (the drawing is `renderScale` times
+/// smaller on the screen), and [badAlignments] has the names of the tilesets
+/// whose objects are aligned in a way that the reader does not know how to
+/// place.
 @freezed
 abstract class MapDocument with _$MapDocument {
   /// Creates the description of a map file.
@@ -55,10 +64,29 @@ abstract class MapDocument with _$MapDocument {
     @Default([]) List<String> missingImages,
     MapPoint? start,
     MapStaggerAxis? staggerAxis,
-    WalkableArea? walkable,
+    ScreenRect? walkableRect,
+    @Default([]) List<String> badAlignments,
   }) = _MapDocument;
 
   const MapDocument._();
+
+  /// The walkable zone of a staggered map, on the screen and on the plane of
+  /// the map, as it is with the tile and the scale of [rules]; null if the
+  /// file does not have one.
+  WalkableArea? walkableAreaFor(MapRules rules) {
+    final rect = walkableRect;
+    if (rect == null) return null;
+    final scale = rules.renderScale.toDouble();
+    return WalkableArea.fromScreenRect(
+      ScreenRect(
+        left: rect.left / scale,
+        top: rect.top / scale,
+        right: rect.right / scale,
+        bottom: rect.bottom / scale,
+      ),
+      IsometricProjection.forStaggered(rules: rules),
+    );
+  }
 
   /// The layer called [name], or null if the file has none.
   MapLayerInfo? layerNamed(String name) {

@@ -10,14 +10,15 @@ import 'package:querencia/features/map/domain/services/map_validator.dart';
 
 part 'load_map.freezed.dart';
 
-/// What `LoadMap` needs: the file of the map and whether it has to say where
-/// the test object starts.
+/// What `LoadMap` needs: the file of the map, whether it has to say where
+/// the test object starts and whether it has to have a walkable zone.
 @freezed
 abstract class LoadMapParams with _$LoadMapParams {
   /// Creates the request to load the map called [fileName].
   const factory LoadMapParams({
     required String fileName,
     @Default(false) bool requireStart,
+    @Default(false) bool requireWalkable,
   }) = _LoadMapParams;
 }
 
@@ -58,6 +59,7 @@ class LoadMap implements UseCase<WorldMap, LoadMapParams> {
       document,
       rules,
       requireStart: params.requireStart,
+      requireWalkable: params.requireWalkable,
     );
     if (found.isNotEmpty) return left(DesignDataFailure(found));
 
@@ -70,6 +72,7 @@ class LoadMap implements UseCase<WorldMap, LoadMapParams> {
         objects: document.objects,
         collisions: document.collisions,
         start: document.start,
+        walkable: document.walkableAreaFor(rules),
       ),
     );
   }

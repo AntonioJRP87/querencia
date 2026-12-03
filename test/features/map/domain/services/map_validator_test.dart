@@ -5,6 +5,7 @@ import 'package:querencia/features/map/domain/entities/map_document.dart';
 import 'package:querencia/features/map/domain/entities/map_object.dart';
 import 'package:querencia/features/map/domain/entities/map_point.dart';
 import 'package:querencia/features/map/domain/entities/map_rules.dart';
+import 'package:querencia/features/map/domain/entities/screen_rect.dart';
 import 'package:querencia/features/map/domain/services/map_validator.dart';
 
 void main() {
@@ -70,7 +71,13 @@ void main() {
     MapDocument document, {
     MapRules mapRules = rules,
     bool requireStart = false,
-  }) => validator.validate(document, mapRules, requireStart: requireStart);
+    bool requireWalkable = false,
+  }) => validator.validate(
+    document,
+    mapRules,
+    requireStart: requireStart,
+    requireWalkable: requireWalkable,
+  );
 
   group('a valid map', () {
     test('has no issues', () {
@@ -105,14 +112,19 @@ void main() {
     test('an orthogonal map is not isometric', () {
       expect(
         check(valid.copyWith(orientation: MapOrientation.orthogonal)),
-        [issue('orientation', 'must be isometric but is orthogonal')],
+        [
+          issue(
+            'orientation',
+            'must be isometric or staggered but is orthogonal',
+          ),
+        ],
       );
     });
 
     test('any other layout is not isometric either', () {
       expect(
         check(valid.copyWith(orientation: MapOrientation.other)),
-        [issue('orientation', 'must be isometric but is other')],
+        [issue('orientation', 'must be isometric or staggered but is other')],
       );
     });
   });
@@ -475,7 +487,7 @@ void main() {
       expect(
         issues.map((i) => '${i.path}: ${i.reason}'),
         [
-          'orientation: must be isometric but is orthogonal',
+          'orientation: must be isometric or staggered but is orthogonal',
           'tilewidth: must be 256 but is 128',
           'layer "objetos": is required',
           'layer "colisiones": is required',
@@ -486,6 +498,298 @@ void main() {
         ],
       );
       expect(issues.map((i) => i.file).toSet(), {'otro.tmx'});
+    });
+  });
+
+  group('a staggered map', () {
+    // 48 columns by 36 rows with the tile of the file at 256 × 128: it is
+    // drawn 12416 × 2368 px (48 × 256 + 128 wide, 37 × 64 high). The margin
+    // of the camera is 2 tiles of height, 256 px of the file.
+    const zone = ScreenRect(left: 256, top: 256, right: 12160, bottom: 2112);
+
+    final staggered = valid.copyWith(
+      orientation: MapOrientation.staggered,
+      staggerAxis: MapStaggerAxis.rows,
+      widthInTiles: 48,
+      heightInTiles: 36,
+      layers: [
+        ...valid.layers,
+        const MapLayerInfo(name: 'limites', kind: MapLayerKind.objects),
+      ],
+      collisions: const [],
+      objects: const [],
+      // At (1000, 1000) px of the file: x = 1000 / 256 + 1000 / 128 and
+      // y = 1000 / 128 - 1000 / 256.
+      start: const MapPoint(x: 11.71875, y: 3.90625),
+      walkableRect: zone,
+    );
+
+    test('is valid, with its start and its walkable zone required', () {
+      expect(
+        check(staggered, requireStart: true, requireWalkable: true),
+        isEmpty,
+      );
+    });
+
+    test('is valid without a walkable zone if it is not required', () {
+      final plain = staggered.copyWith(
+        walkableRect: null,
+        layers: valid.layers,
+        start: const MapPoint(x: 11.71875, y: 3.90625),
+      );
+
+      expect(check(plain), isEmpty);
+    });
+
+    test('has to be staggered along its rows', () {
+      expect(
+        check(staggered.copyWith(staggerAxis: MapStaggerAxis.columns)),
+        [issue('staggeraxis', 'must shift rows (y) but shifts columns (x)')],
+      );
+      expect(
+        check(staggered.copyWith(staggerAxis: null)),
+        [issue('staggeraxis', 'is required for a staggered map')],
+      );
+    });
+
+    test('the isometric map needs no axis', () {
+      expect(check(valid), isEmpty);
+    });
+
+    test('a tileset with an alignment that cannot be placed is reported', () {
+      expect(
+        check(staggered.copyWith(badAlignments: ['objetos'])),
+        [
+          issue(
+            'tileset "objetos"',
+            'has an objectalignment that is not supported: use bottom or '
+                'bottomleft',
+          ),
+        ],
+      );
+    });
+
+    group('and its walkable zone', () {
+      test('is required when asked for: the layer', () {
+        final without = staggered.copyWith(
+          walkableRect: null,
+          layers: valid.layers,
+        );
+
+        expect(
+          check(without, requireWalkable: true),
+          [issue('layer "limites"', 'is required')],
+        );
+      });
+
+      test('is required when asked for: the rectangle', () {
+        expect(
+          check(staggered.copyWith(walkableRect: null), requireWalkable: true),
+          [issue('limites["transitable"]', 'is required')],
+        );
+      });
+
+      test('the layer must be a layer of objects', () {
+        final wrong = staggered.copyWith(
+          layers: [
+            ...valid.layers,
+            const MapLayerInfo(name: 'limites', kind: MapLayerKind.tiles),
+          ],
+        );
+
+        expect(
+          check(wrong, requireWalkable: true),
+          [
+            issue(
+              'layer "limites"',
+              'must be a layer of objects but is a layer of tiles',
+            ),
+          ],
+        );
+      });
+
+      test('is not asked for in a map that does not require it', () {
+        expect(
+          check(staggered.copyWith(walkableRect: null)),
+          isEmpty,
+        );
+      });
+
+      test('on an isometric map it cannot be required', () {
+        expect(
+          check(valid, requireWalkable: true),
+          [
+            issue(
+              'orientation',
+              'must be staggered to have a walkable zone',
+            ),
+            issue('layer "limites"', 'is required'),
+          ],
+        );
+      });
+
+      test('exactly at the margin from every side is valid', () {
+        expect(
+          check(
+            staggered.copyWith(
+              walkableRect: const ScreenRect(
+                left: 256,
+                top: 256,
+                right: 12160,
+                bottom: 2112,
+              ),
+            ),
+            requireWalkable: true,
+          ),
+          isEmpty,
+        );
+      });
+
+      test('closer than the margin to one side is reported with the side', () {
+        final close = staggered.copyWith(
+          walkableRect: zone.copyWith(left: 100),
+        );
+
+        expect(
+          check(close, requireWalkable: true),
+          [
+            issue(
+              'limites["transitable"]',
+              'must be at least 256 px from every side of the map, but is '
+                  '100 px from the left',
+            ),
+          ],
+        );
+      });
+
+      test('closer to several sides says every one', () {
+        final close = staggered.copyWith(
+          walkableRect: zone.copyWith(top: 50, right: 12400),
+        );
+
+        expect(
+          check(close, requireWalkable: true),
+          [
+            issue(
+              'limites["transitable"]',
+              'must be at least 256 px from every side of the map, but is '
+                  '50 px from the top and 16 px from the right',
+            ),
+          ],
+        );
+      });
+
+      test('sticking out of the map is reported too', () {
+        final out = staggered.copyWith(
+          walkableRect: zone.copyWith(bottom: 2400),
+        );
+
+        expect(
+          check(out, requireWalkable: true).single.reason,
+          contains('-32 px from the bottom'),
+        );
+      });
+
+      test('with no size is reported', () {
+        final flat = staggered.copyWith(
+          walkableRect: zone.copyWith(right: 256),
+        );
+
+        expect(
+          check(flat, requireWalkable: true),
+          [issue('limites["transitable"]', 'needs a size above 0')],
+        );
+      });
+
+      test('is checked when it is there even if it is not required', () {
+        final close = staggered.copyWith(
+          walkableRect: zone.copyWith(left: 100),
+        );
+
+        expect(check(close), hasLength(1));
+      });
+
+      test('is not checked against the margin if the tile is wrong', () {
+        final wrongTile = staggered.copyWith(tileWidth: 128, tileHeight: 64);
+
+        // The tile is reported; the zone is not judged with a made-up size.
+        expect(
+          check(wrongTile).map((i) => i.path),
+          ['tilewidth', 'tileheight'],
+        );
+      });
+    });
+
+    group('and its start', () {
+      test('inside the walkable zone is valid', () {
+        expect(check(staggered, requireStart: true), isEmpty);
+      });
+
+      test('outside the walkable zone is reported', () {
+        // At (100, 100) px, in the border.
+        final border = staggered.copyWith(
+          start: const MapPoint(
+            x: 100 / 256 + 100 / 128,
+            y: 100 / 128 - 100 / 256,
+          ),
+        );
+
+        expect(
+          check(border),
+          [issue('inicio', 'is outside the walkable zone')],
+        );
+      });
+
+      test('outside the map without a zone is reported', () {
+        final far = staggered.copyWith(
+          walkableRect: null,
+          layers: valid.layers,
+          // At (13000, 100) px: wider than the map.
+          start: const MapPoint(
+            x: 13000 / 256 + 100 / 128,
+            y: 100 / 128 - 13000 / 256,
+          ),
+        );
+
+        expect(check(far), [issue('inicio', 'is outside the map')]);
+      });
+
+      test('inside a collision of the file is reported', () {
+        // The start is at (11.71875, 3.90625); the wall surrounds it.
+        final blocked = staggered.copyWith(
+          collisions: const [
+            CollisionShape(
+              points: [
+                MapPoint(x: 11, y: 3),
+                MapPoint(x: 12.5, y: 3),
+                MapPoint(x: 12.5, y: 4.5),
+                MapPoint(x: 11, y: 4.5),
+              ],
+            ),
+          ],
+        );
+
+        expect(
+          check(blocked),
+          [issue('inicio', 'is inside a blocked zone')],
+        );
+      });
+
+      test('with the base touching the edge of the zone is reported', () {
+        // Just inside the zone, at (270, 1000) px: 14 px from its left side,
+        // and the base of the test object is 0.25 tiles of radius.
+        final edge = staggered.copyWith(
+          start: const MapPoint(
+            x: 270 / 256 + 1000 / 128,
+            y: 1000 / 128 - 270 / 256,
+          ),
+        );
+
+        expect(
+          check(edge),
+          [issue('inicio', 'is inside a blocked zone')],
+        );
+      });
     });
   });
 }

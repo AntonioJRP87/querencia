@@ -185,24 +185,52 @@ void main() {
     test('has a staggered layout and no axis nor walkable zone by default', () {
       expect(document.orientation, MapOrientation.staggered);
       expect(document.staggerAxis, isNull);
-      expect(document.walkable, isNull);
+      expect(document.walkableRect, isNull);
     });
 
-    test('keeps the axis and the walkable zone it is given', () {
-      final projection = IsometricProjection.forStaggered(rules: rules);
-      final area = WalkableArea.fromScreenRect(
+    test(
+      'keeps the axis, the walkable zone and the alignments it is given',
+      () {
+        const rect = ScreenRect(left: 128, top: 128, right: 6080, bottom: 1056);
+
+        final full = document.copyWith(
+          staggerAxis: MapStaggerAxis.rows,
+          walkableRect: rect,
+          badAlignments: ['objetos'],
+        );
+
+        expect(full.staggerAxis, MapStaggerAxis.rows);
+        expect(full.walkableRect, rect);
+        expect(full.badAlignments, ['objetos']);
+        expect(full, isNot(document));
+      },
+    );
+
+    test('has no walkable zone and no bad alignment by default', () {
+      expect(document.walkableRect, isNull);
+      expect(document.badAlignments, isEmpty);
+      expect(document.walkableAreaFor(rules), isNull);
+    });
+
+    test('works out its walkable zone in pixels of the screen', () {
+      // The file is drawn twice as big as the screen.
+      final area = document
+          .copyWith(
+            walkableRect: const ScreenRect(
+              left: 256,
+              top: 256,
+              right: 12160,
+              bottom: 2112,
+            ),
+          )
+          .walkableAreaFor(rules)!;
+
+      expect(
+        area.screenRect,
         const ScreenRect(left: 128, top: 128, right: 6080, bottom: 1056),
-        projection,
       );
-
-      final full = document.copyWith(
-        staggerAxis: MapStaggerAxis.rows,
-        walkable: area,
-      );
-
-      expect(full.staggerAxis, MapStaggerAxis.rows);
-      expect(full.walkable, area);
-      expect(full, isNot(document));
+      expect(area.bounds.x0, closeTo(3, 1e-9));
+      expect(area.bounds.y1, closeTo(15.5, 1e-9));
     });
 
     test('the two axes of a staggered map are told apart', () {

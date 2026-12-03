@@ -261,7 +261,8 @@ void main() {
       expect(
         await checkMapFolder(copy),
         contains(
-          'mapa_prueba.tmx · orientation · must be isometric but is orthogonal',
+          'mapa_prueba.tmx · orientation · '
+          'must be isometric or staggered but is orthogonal',
         ),
       );
     });
@@ -331,9 +332,14 @@ void main() {
               ),
         );
 
-        expect(await checkMapFolder(copy), [
-          'otro.tmx · orientation · must be isometric but is orthogonal',
-        ]);
+        final problems = await checkMapFolder(copy);
+
+        expect(problems, hasLength(1));
+        expect(
+          problems.single,
+          'otro.tmx · orientation · '
+          'must be isometric or staggered but is orthogonal',
+        );
       },
     );
   });

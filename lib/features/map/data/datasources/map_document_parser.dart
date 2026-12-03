@@ -6,6 +6,9 @@ import 'package:querencia/features/map/domain/entities/collision_shape.dart';
 import 'package:querencia/features/map/domain/entities/map_document.dart';
 import 'package:querencia/features/map/domain/entities/map_object.dart';
 import 'package:querencia/features/map/domain/entities/map_point.dart';
+import 'package:querencia/features/map/domain/entities/screen_point.dart';
+import 'package:querencia/features/map/domain/entities/screen_rect.dart';
+import 'package:querencia/features/map/domain/services/isometric_projection.dart';
 import 'package:querencia/features/map/domain/services/map_validator.dart';
 import 'package:tiled/tiled.dart' as tiled;
 
@@ -19,9 +22,15 @@ import 'package:tiled/tiled.dart' as tiled;
 ///
 /// Tiled gives the positions of an isometric map in pixels of the file,
 /// measured in units of the **height** of the tile; here they are divided by
-/// it to have tiles. Tilesets have to be embedded in the map: one that lives
-/// in its own file is reported. A shape that is not a rectangle or a polygon
-/// (an ellipse, an open line) is read as a shape with no points, which the
+/// it to have tiles. In a staggered map they are plain pixels of the screen,
+/// and the same projection that draws the map turns them into tiles (with the
+/// origin at the corner of the drawing). A tile object of a staggered map is
+/// placed by the alignment of its tileset: at the bottom, which is what an
+/// unspecified one means as in an isometric map, or at the bottom left. Any
+/// other alignment is reported in `badAlignments`. Tilesets have to be
+/// embedded in the map: one that lives in its own file is reported. A shape
+/// that is not a rectangle or a polygon (an ellipse, an open line) is read as
+/// a shape with no points, which the
 /// validator reports, and the rotation of the shapes is not taken into
 /// account.
 class MapDocumentParser {
@@ -74,12 +83,21 @@ class MapDocumentParser {
       );
     }
 
+    final staggered = map.orientation == tiled.MapOrientation.staggered;
     // Tiled measures the positions of an isometric map in units of the height
-    // of the tile.
+    // of the tile; those of a staggered map are pixels of the screen.
     final unit = map.tileHeight.toDouble();
-    MapPoint toTiles(double x, double y) => MapPoint(x: x / unit, y: y / unit);
+    final projection = IsometricProjection.withOrigin(
+      tileWidth: map.tileWidth.toDouble(),
+      tileHeight: unit,
+      originX: 0,
+    );
+    MapPoint toTiles(double x, double y) => staggered
+        ? projection.toMap(ScreenPoint(x: x, y: y))
+        : MapPoint(x: x / unit, y: y / unit);
 
     final objects = <MapObject>[];
+    final badAlignments = <String>[];
     MapPoint? start;
     final objectsLayer = _objectGroup(map, MapValidator.objectsLayer);
     if (objectsLayer != null) {
@@ -89,11 +107,23 @@ class MapDocumentParser {
           continue;
         }
         final gid = object.gid;
+        var baseX = object.x;
+        if (staggered && gid != null) {
+          final alignment = _alignmentOf(map, gid);
+          final unplaceable = alignment.name;
+          if (unplaceable != null) {
+            if (!badAlignments.contains(unplaceable)) {
+              badAlignments.add(unplaceable);
+            }
+          } else if (alignment.leftAligned) {
+            baseX += object.width / 2;
+          }
+        }
         objects.add(
           MapObject(
             id: object.id,
             name: object.name,
-            base: toTiles(object.x, object.y),
+            base: toTiles(baseX, object.y),
             order: objects.length,
             graphicId: gid == null ? null : gid & ~_flipFlags,
           ),
@@ -124,6 +154,9 @@ class MapDocumentParser {
         collisions: collisions,
         missingImages: _missingImages(map, imageExists),
         start: start,
+        staggerAxis: _staggerAxis(map.staggerAxis),
+        walkableRect: _walkableRect(map),
+        badAlignments: badAlignments,
       ),
     );
   }
@@ -135,6 +168,53 @@ class MapDocumentParser {
     }
     return null;
   }
+
+  /// How the tile object with the number [gid] is aligned, by its tileset.
+  ///
+  /// `name` is the name of the tileset when the alignment cannot be placed,
+  /// and `leftAligned` says that the position is the bottom left corner of
+  /// the image and not the middle of its bottom.
+  ({String? name, bool leftAligned}) _alignmentOf(
+    tiled.TiledMap map,
+    int gid,
+  ) {
+    final tiled.Tileset tileset;
+    try {
+      tileset = map.tilesetByTileGId(gid & ~_flipFlags);
+    } on Object {
+      return (name: null, leftAligned: false);
+    }
+    return switch (tileset.objectAlignment) {
+      tiled.ObjectAlignment.unspecified ||
+      tiled.ObjectAlignment.bottom => (name: null, leftAligned: false),
+      tiled.ObjectAlignment.bottomLeft => (name: null, leftAligned: true),
+      _ => (name: tileset.name ?? '', leftAligned: false),
+    };
+  }
+
+  /// The rectangle called `transitable` of the layer of limits, in pixels of
+  /// the file, or null if there is no such layer or rectangle.
+  ScreenRect? _walkableRect(tiled.TiledMap map) {
+    final group = _objectGroup(map, MapValidator.limitsLayer);
+    if (group == null) return null;
+    for (final object in group.objects) {
+      if (object.name == MapValidator.walkableZone && object.isRectangle) {
+        return ScreenRect(
+          left: object.x,
+          top: object.y,
+          right: object.x + object.width,
+          bottom: object.y + object.height,
+        );
+      }
+    }
+    return null;
+  }
+
+  MapStaggerAxis? _staggerAxis(tiled.StaggerAxis? axis) => switch (axis) {
+    tiled.StaggerAxis.y => MapStaggerAxis.rows,
+    tiled.StaggerAxis.x => MapStaggerAxis.columns,
+    null => null,
+  };
 
   /// The corners of a rectangle or a polygon, in tiles; nothing for any other
   /// shape.
@@ -186,6 +266,7 @@ class MapDocumentParser {
   MapOrientation _orientation(tiled.MapOrientation? orientation) =>
       switch (orientation) {
         tiled.MapOrientation.isometric => MapOrientation.isometric,
+        tiled.MapOrientation.staggered => MapOrientation.staggered,
         tiled.MapOrientation.orthogonal => MapOrientation.orthogonal,
         _ => MapOrientation.other,
       };

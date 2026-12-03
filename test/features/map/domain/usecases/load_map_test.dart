@@ -9,6 +9,7 @@ import 'package:querencia/features/map/domain/entities/map_document.dart';
 import 'package:querencia/features/map/domain/entities/map_object.dart';
 import 'package:querencia/features/map/domain/entities/map_point.dart';
 import 'package:querencia/features/map/domain/entities/map_rules.dart';
+import 'package:querencia/features/map/domain/entities/screen_rect.dart';
 import 'package:querencia/features/map/domain/entities/world_map.dart';
 import 'package:querencia/features/map/domain/usecases/load_map.dart';
 
@@ -72,7 +73,14 @@ void main() {
   Future<Either<Failure, WorldMap>> run({
     String fileName = 'mapa_prueba.tmx',
     bool requireStart = false,
-  }) => loadMap(LoadMapParams(fileName: fileName, requireStart: requireStart));
+    bool requireWalkable = false,
+  }) => loadMap(
+    LoadMapParams(
+      fileName: fileName,
+      requireStart: requireStart,
+      requireWalkable: requireWalkable,
+    ),
+  );
 
   DesignDataIssue issue(String file, String path, String reason) =>
       DesignDataIssue(file: file, path: path, reason: reason);
@@ -243,6 +251,114 @@ void main() {
 
       // Only the issue of the rules: nothing about the map.
       expect(failure.issues, unreadableRules.issues);
+    });
+  });
+
+  group('a staggered map', () {
+    final staggered = document.copyWith(
+      fileName: 'mapa_grande.tmx',
+      orientation: MapOrientation.staggered,
+      staggerAxis: MapStaggerAxis.rows,
+      widthInTiles: 48,
+      heightInTiles: 36,
+      layers: [
+        ...document.layers,
+        const MapLayerInfo(name: 'limites', kind: MapLayerKind.objects),
+      ],
+      objects: const [],
+      collisions: const [wall],
+      // Shifted: the wall of the isometric map is not where it starts.
+      start: const MapPoint(x: 11.71875, y: 3.90625),
+      walkableRect: const ScreenRect(
+        left: 256,
+        top: 256,
+        right: 12160,
+        bottom: 2112,
+      ),
+    );
+
+    void serve(MapDocument map) => when(
+      () => repository.loadDocument(any()),
+    ).thenAnswer((_) async => right(map));
+
+    test(
+      'has its walkable zone in pixels of the screen, with its limits',
+      () async {
+        serve(staggered);
+
+        final map = (await run(
+          requireStart: true,
+          requireWalkable: true,
+        )).getRight().toNullable()!;
+
+        expect(
+          map.walkable!.screenRect,
+          const ScreenRect(left: 128, top: 128, right: 6080, bottom: 1056),
+        );
+        expect(map.bounds.x0, closeTo(3, 1e-9));
+        expect(map.bounds.y0, closeTo(-45.5, 1e-9));
+        expect(map.bounds.x1, closeTo(64, 1e-9));
+        expect(map.bounds.y1, closeTo(15.5, 1e-9));
+      },
+    );
+
+    test('blocks the collisions of the file and the four triangles', () async {
+      serve(staggered);
+
+      final map = (await run(requireWalkable: true)).getRight().toNullable()!;
+
+      expect(map.collisions, [wall]);
+      expect(map.blockedZones, hasLength(5));
+      expect(map.blockedZones.first, wall);
+    });
+
+    test(
+      'keeps the zone when it is there even if it is not required',
+      () async {
+        serve(staggered);
+
+        final map = (await run()).getRight().toNullable()!;
+
+        expect(map.walkable, isNotNull);
+      },
+    );
+
+    test(
+      'is a map like any other when it has no zone and none is required',
+      () async {
+        serve(staggered.copyWith(walkableRect: null, layers: document.layers));
+
+        final map = (await run()).getRight().toNullable()!;
+
+        expect(map.walkable, isNull);
+        expect(map.blockedZones, [wall]);
+      },
+    );
+
+    test(
+      'without a zone, when it is required, is a map that is not valid',
+      () async {
+        serve(staggered.copyWith(walkableRect: null));
+
+        final failure =
+            (await run(requireWalkable: true)).getLeft().toNullable()!
+                as DesignDataFailure;
+
+        expect(failure.issues, [
+          issue('mapa_grande.tmx', 'limites["transitable"]', 'is required'),
+        ]);
+      },
+    );
+
+    test('an isometric map cannot be asked for a walkable zone', () async {
+      final failure =
+          (await run(requireWalkable: true)).getLeft().toNullable()!
+              as DesignDataFailure;
+
+      expect(failure.issues.map((i) => i.path), [
+        'orientation',
+        'layer "limites"',
+      ]);
     });
   });
 }

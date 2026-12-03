@@ -14,7 +14,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$LoadMapParams {
 
- String get fileName; bool get requireStart;
+ String get fileName; bool get requireStart; bool get requireWalkable;
 /// Create a copy of LoadMapParams
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -25,16 +25,16 @@ $LoadMapParamsCopyWith<LoadMapParams> get copyWith => _$LoadMapParamsCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is LoadMapParams&&(identical(other.fileName, fileName) || other.fileName == fileName)&&(identical(other.requireStart, requireStart) || other.requireStart == requireStart));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is LoadMapParams&&(identical(other.fileName, fileName) || other.fileName == fileName)&&(identical(other.requireStart, requireStart) || other.requireStart == requireStart)&&(identical(other.requireWalkable, requireWalkable) || other.requireWalkable == requireWalkable));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,fileName,requireStart);
+int get hashCode => Object.hash(runtimeType,fileName,requireStart,requireWalkable);
 
 @override
 String toString() {
-  return 'LoadMapParams(fileName: $fileName, requireStart: $requireStart)';
+  return 'LoadMapParams(fileName: $fileName, requireStart: $requireStart, requireWalkable: $requireWalkable)';
 }
 
 
@@ -45,7 +45,7 @@ abstract mixin class $LoadMapParamsCopyWith<$Res>  {
   factory $LoadMapParamsCopyWith(LoadMapParams value, $Res Function(LoadMapParams) _then) = _$LoadMapParamsCopyWithImpl;
 @useResult
 $Res call({
- String fileName, bool requireStart
+ String fileName, bool requireStart, bool requireWalkable
 });
 
 
@@ -62,10 +62,11 @@ class _$LoadMapParamsCopyWithImpl<$Res>
 
 /// Create a copy of LoadMapParams
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? fileName = null,Object? requireStart = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? fileName = null,Object? requireStart = null,Object? requireWalkable = null,}) {
   return _then(_self.copyWith(
 fileName: null == fileName ? _self.fileName : fileName // ignore: cast_nullable_to_non_nullable
 as String,requireStart: null == requireStart ? _self.requireStart : requireStart // ignore: cast_nullable_to_non_nullable
+as bool,requireWalkable: null == requireWalkable ? _self.requireWalkable : requireWalkable // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }
@@ -151,10 +152,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String fileName,  bool requireStart)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String fileName,  bool requireStart,  bool requireWalkable)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _LoadMapParams() when $default != null:
-return $default(_that.fileName,_that.requireStart);case _:
+return $default(_that.fileName,_that.requireStart,_that.requireWalkable);case _:
   return orElse();
 
 }
@@ -172,10 +173,10 @@ return $default(_that.fileName,_that.requireStart);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String fileName,  bool requireStart)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String fileName,  bool requireStart,  bool requireWalkable)  $default,) {final _that = this;
 switch (_that) {
 case _LoadMapParams():
-return $default(_that.fileName,_that.requireStart);case _:
+return $default(_that.fileName,_that.requireStart,_that.requireWalkable);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -192,10 +193,10 @@ return $default(_that.fileName,_that.requireStart);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String fileName,  bool requireStart)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String fileName,  bool requireStart,  bool requireWalkable)?  $default,) {final _that = this;
 switch (_that) {
 case _LoadMapParams() when $default != null:
-return $default(_that.fileName,_that.requireStart);case _:
+return $default(_that.fileName,_that.requireStart,_that.requireWalkable);case _:
   return null;
 
 }
@@ -207,11 +208,12 @@ return $default(_that.fileName,_that.requireStart);case _:
 
 
 class _LoadMapParams implements LoadMapParams {
-  const _LoadMapParams({required this.fileName, this.requireStart = false});
+  const _LoadMapParams({required this.fileName, this.requireStart = false, this.requireWalkable = false});
   
 
 @override final  String fileName;
 @override@JsonKey() final  bool requireStart;
+@override@JsonKey() final  bool requireWalkable;
 
 /// Create a copy of LoadMapParams
 /// with the given fields replaced by the non-null parameter values.
@@ -223,16 +225,16 @@ _$LoadMapParamsCopyWith<_LoadMapParams> get copyWith => __$LoadMapParamsCopyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _LoadMapParams&&(identical(other.fileName, fileName) || other.fileName == fileName)&&(identical(other.requireStart, requireStart) || other.requireStart == requireStart));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _LoadMapParams&&(identical(other.fileName, fileName) || other.fileName == fileName)&&(identical(other.requireStart, requireStart) || other.requireStart == requireStart)&&(identical(other.requireWalkable, requireWalkable) || other.requireWalkable == requireWalkable));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,fileName,requireStart);
+int get hashCode => Object.hash(runtimeType,fileName,requireStart,requireWalkable);
 
 @override
 String toString() {
-  return 'LoadMapParams(fileName: $fileName, requireStart: $requireStart)';
+  return 'LoadMapParams(fileName: $fileName, requireStart: $requireStart, requireWalkable: $requireWalkable)';
 }
 
 
@@ -243,7 +245,7 @@ abstract mixin class _$LoadMapParamsCopyWith<$Res> implements $LoadMapParamsCopy
   factory _$LoadMapParamsCopyWith(_LoadMapParams value, $Res Function(_LoadMapParams) _then) = __$LoadMapParamsCopyWithImpl;
 @override @useResult
 $Res call({
- String fileName, bool requireStart
+ String fileName, bool requireStart, bool requireWalkable
 });
 
 
@@ -260,10 +262,11 @@ class __$LoadMapParamsCopyWithImpl<$Res>
 
 /// Create a copy of LoadMapParams
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? fileName = null,Object? requireStart = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? fileName = null,Object? requireStart = null,Object? requireWalkable = null,}) {
   return _then(_LoadMapParams(
 fileName: null == fileName ? _self.fileName : fileName // ignore: cast_nullable_to_non_nullable
 as String,requireStart: null == requireStart ? _self.requireStart : requireStart // ignore: cast_nullable_to_non_nullable
+as bool,requireWalkable: null == requireWalkable ? _self.requireWalkable : requireWalkable // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }

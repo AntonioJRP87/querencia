@@ -8,7 +8,7 @@ import 'package:querencia/features/map/domain/services/polygon_geometry.dart';
 ///
 /// An object is a circle (its base) and a blocked zone is a polygon, all in
 /// tiles. This class knows when they overlap and how to move the circle out of
-/// the zones; walking towards a target step by step is built on top of it.
+/// the zones, and from there how to walk towards a target.
 class CollisionResolver {
   /// Creates a resolver. [epsilon] is the small gap left between the circle
   /// and a zone it was pushed out of, so that it does not touch it; at most
@@ -66,6 +66,107 @@ class CollisionResolver {
     }
     return overlaps(position, radius, shapes) ? null : position;
   }
+
+  /// Walks the circle of [radius] from [from] towards [to] on a map of
+  /// [width] × [height] tiles, and returns where it ends.
+  ///
+  /// It goes in steps of half the radius from where it already is, so a step
+  /// can never end inside a zone nor jump over a thin one however far the
+  /// target is. A zone in the way stops it at its edge, and if the target is
+  /// slantwise it slides along the zone up to the target. The limits of the
+  /// map are blocked zones too. With no way out it stays where it is.
+  MapPoint move({
+    required MapPoint from,
+    required MapPoint to,
+    required double radius,
+    required List<CollisionShape> shapes,
+    required double width,
+    required double height,
+  }) {
+    final target = _clamped(to, radius, width, height);
+    final step = radius / 2;
+    final maxSteps = (_distance(from, target) / step).ceil() * 3 + 12;
+
+    var position = from;
+    for (var i = 0; i < maxSteps; i++) {
+      final remaining = _distance(position, target);
+      if (remaining < 1e-9) break;
+
+      // The step straight to the target.
+      final ahead = _advance(position, target, math.min(step, remaining));
+      final candidate = _clamped(ahead, radius, width, height);
+      final direct = pushOut(candidate, radius, shapes);
+
+      // If a zone was in the way, also a whole step along it: going straight
+      // at the target would spend most of the step against the zone.
+      MapPoint? along;
+      if (direct != null && _distance(direct, candidate) > 1e-9) {
+        final slide = _advance(position, direct, 1);
+        final reach = _projection(position, slide, target);
+        if (reach > 1e-9) {
+          along = pushOut(
+            _clamped(
+              _advance(position, slide, math.min(step, reach)),
+              radius,
+              width,
+              height,
+            ),
+            radius,
+            shapes,
+          );
+        }
+      }
+
+      MapPoint? best;
+      for (final option in [direct, along]) {
+        if (option == null || _distance(option, position) < 1e-9) continue;
+        if (best == null ||
+            _distance(option, target) < _distance(best, target)) {
+          best = option;
+        }
+      }
+      if (best == null) break;
+      position = best;
+    }
+    return position;
+  }
+
+  /// The point [length] away from [from] in the direction of [towards]; [from]
+  /// itself if they are the same point.
+  MapPoint _advance(MapPoint from, MapPoint towards, double length) {
+    final distance = _distance(from, towards);
+    if (distance < 1e-12) return from;
+    return MapPoint(
+      x: from.x + (towards.x - from.x) / distance * length,
+      y: from.y + (towards.y - from.y) / distance * length,
+    );
+  }
+
+  /// How far the target is from [from] measured along the direction towards
+  /// [direction] (negative if it lies behind).
+  double _projection(MapPoint from, MapPoint direction, MapPoint target) {
+    final length = _distance(from, direction);
+    if (length < 1e-12) return 0;
+    return ((target.x - from.x) * (direction.x - from.x) +
+            (target.y - from.y) * (direction.y - from.y)) /
+        length;
+  }
+
+  /// [p] moved, if it needs it, to the nearest position where a circle of
+  /// [radius] is inside the map. A map narrower than the circle keeps it in
+  /// the middle.
+  MapPoint _clamped(MapPoint p, double radius, double width, double height) {
+    double limit(double value, double size) {
+      final low = radius;
+      final high = size - radius;
+      if (high < low) return size / 2;
+      return value.clamp(low, high);
+    }
+
+    return MapPoint(x: limit(p.x, width), y: limit(p.y, height));
+  }
+
+  double _distance(MapPoint a, MapPoint b) => math.sqrt(_squaredDistance(a, b));
 
   bool _overlaps(MapPoint center, double radius, CollisionShape shape) {
     final points = shape.points;

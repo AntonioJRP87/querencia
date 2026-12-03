@@ -361,6 +361,265 @@ void main() {
     });
   });
 
+  group('move', () {
+    const width = 12.0;
+    const height = 12.0;
+
+    MapPoint move(
+      MapPoint from,
+      MapPoint to,
+      List<CollisionShape> shapes, {
+      double r = radius,
+    }) => resolver.move(
+      from: from,
+      to: to,
+      radius: r,
+      shapes: shapes,
+      width: width,
+      height: height,
+    );
+
+    test('with nothing in the way it arrives', () {
+      expect(
+        move(const MapPoint(x: 1, y: 1), const MapPoint(x: 8, y: 6), const []),
+        at(8, 6),
+      );
+    });
+
+    test('moving to where it already is changes nothing', () {
+      const here = MapPoint(x: 3, y: 3);
+
+      expect(move(here, here, [wall]), here);
+    });
+
+    test('a wall in the way stops it at the edge', () {
+      final result = move(
+        const MapPoint(x: 2, y: 5),
+        const MapPoint(x: 5, y: 5),
+        [wall],
+      );
+
+      expect(result, at(3.75, 5));
+    });
+
+    test('aiming into the wall, it ends at the nearest edge of the path', () {
+      final result = move(
+        const MapPoint(x: 2, y: 5),
+        const MapPoint(x: 5.5, y: 5),
+        [wall],
+      );
+
+      expect(result, at(3.75, 5));
+    });
+
+    test('a diagonal against a wall slides along it up to the target', () {
+      final tall = rectangle(4, 0, 4.5, 8);
+
+      final result = move(
+        const MapPoint(x: 3, y: 2),
+        const MapPoint(x: 5, y: 4),
+        [tall],
+      );
+
+      expect(result, at(3.75, 4));
+    });
+
+    test('a wall that is not in the way does not matter', () {
+      expect(
+        move(const MapPoint(x: 1, y: 1), const MapPoint(x: 3, y: 1), [wall]),
+        at(3, 1),
+      );
+    });
+
+    test('rubbing a wall and going past its corner does not snag', () {
+      // At y = 3.8 the circle is 0.2 from the bottom of the wall: it slides.
+      final result = move(
+        const MapPoint(x: 3.5, y: 3.8),
+        const MapPoint(x: 7, y: 3.8),
+        [wall],
+      );
+
+      expect(result, at(7, 3.8));
+    });
+
+    test('going round a corner: the path continues on the free side', () {
+      final result = move(
+        const MapPoint(x: 3, y: 3.9),
+        const MapPoint(x: 7, y: 7),
+        [wall],
+      );
+
+      expect(result, isNotNull);
+      expect(free(result, [wall]), isTrue);
+      expect(result.x, greaterThan(3.7));
+    });
+
+    test('a very long jump over a thin wall does not go through it', () {
+      final thin = rectangle(5, 0, 5.1, 10);
+
+      final result = move(
+        const MapPoint(x: 1, y: 5),
+        const MapPoint(x: 9, y: 5),
+        [thin],
+      );
+
+      expect(result.x, lessThan(5));
+      expect(result, at(4.75, 5));
+    });
+
+    test('a very long jump over a very thin wall, aimed slantwise', () {
+      final thin = rectangle(5, 0, 5.02, 12);
+
+      final result = move(
+        const MapPoint(x: 1, y: 2),
+        const MapPoint(x: 11, y: 10),
+        [thin],
+      );
+
+      expect(result.x, lessThan(5));
+      expect(free(result, [thin]), isTrue);
+    });
+
+    test('a target inside a wall ends at the border of the wall', () {
+      final result = move(
+        const MapPoint(x: 1, y: 5),
+        const MapPoint(x: 5, y: 5),
+        [wall],
+      );
+
+      expect(result, at(3.75, 5));
+    });
+
+    test('rubbing the inner corner of an L slides along its arm', () {
+      // Along the top of the arm that runs along x (y = 1), pressing down.
+      final result = move(
+        const MapPoint(x: 1.5, y: 1.5),
+        const MapPoint(x: 3.5, y: 0.9),
+        [ell],
+      );
+
+      expect(free(result, [ell]), isTrue);
+      expect(result.x, closeTo(3.5, 1e-3));
+      expect(result.y, closeTo(1.25, 1e-3));
+    });
+
+    test('no way out: it does not move', () {
+      final ring = [
+        rectangle(0, 0, 5, 2),
+        rectangle(0, 2.3, 5, 5),
+        rectangle(0, 2, 2, 2.3),
+        rectangle(2.3, 2, 5, 2.3),
+      ];
+      const stuck = MapPoint(x: 2.15, y: 2.15);
+
+      expect(move(stuck, const MapPoint(x: 4, y: 4), ring), stuck);
+    });
+  });
+
+  group('move: the limits of the map', () {
+    MapPoint move(
+      MapPoint from,
+      MapPoint to, {
+      List<CollisionShape> shapes = const [],
+    }) => resolver.move(
+      from: from,
+      to: to,
+      radius: radius,
+      shapes: shapes,
+      width: 12,
+      height: 8,
+    );
+
+    test('a target beyond the right side ends at the edge', () {
+      expect(
+        move(const MapPoint(x: 10, y: 4), const MapPoint(x: 20, y: 4)),
+        at(11.75, 4),
+      );
+    });
+
+    test('a target beyond the corner of the origin ends at the corner', () {
+      expect(
+        move(const MapPoint(x: 1, y: 1), const MapPoint(x: -5, y: -5)),
+        at(0.25, 0.25),
+      );
+    });
+
+    test('a target far below slides along the bottom side', () {
+      expect(
+        move(const MapPoint(x: 2, y: 7), const MapPoint(x: 9, y: 30)),
+        at(9, 7.75),
+      );
+    });
+
+    test('the map is as big as it says, not as big as another', () {
+      expect(
+        move(const MapPoint(x: 2, y: 2), const MapPoint(x: 2, y: 100)),
+        at(2, 7.75),
+      );
+    });
+
+    test('a map narrower than the circle keeps it in the middle', () {
+      final result = resolver.move(
+        from: const MapPoint(x: 0.2, y: 3),
+        to: const MapPoint(x: 0.2, y: 5),
+        radius: radius,
+        shapes: const [],
+        width: 0.4,
+        height: 8,
+      );
+
+      expect(result, at(0.2, 5));
+    });
+
+    test('a zone that crosses the limit of the map leaves no gap', () {
+      final crossing = rectangle(5, 6, 5.5, 20);
+
+      final result = move(
+        const MapPoint(x: 3, y: 7),
+        const MapPoint(x: 9, y: 7),
+        shapes: [crossing],
+      );
+
+      expect(result.x, lessThan(5));
+    });
+  });
+
+  group('move: whatever the path, the result is free and inside', () {
+    test('over many starts and targets around three shapes', () {
+      final shapes = [ell, rectangle(2, 2, 3.5, 3.5), rectangle(3, 3, 5, 4)];
+      var moved = 0;
+
+      for (var i = 0; i < 12; i++) {
+        for (var j = 0; j < 12; j++) {
+          final from = MapPoint(x: 5 + i * 0.4, y: 5 + j * 0.4);
+          if (resolver.overlaps(from, radius, shapes)) continue;
+          for (var k = 0; k < 6; k++) {
+            final to = MapPoint(x: -1 + k * 3.1, y: -1 + (i + j + k) * 0.9);
+            final result = resolver.move(
+              from: from,
+              to: to,
+              radius: radius,
+              shapes: shapes,
+              width: 12,
+              height: 12,
+            );
+
+            expect(
+              free(result, shapes),
+              isTrue,
+              reason: '$from -> $to = $result',
+            );
+            expect(result.x, inInclusiveRange(radius, 12 - radius));
+            expect(result.y, inInclusiveRange(radius, 12 - radius));
+            if (result != from) moved++;
+          }
+        }
+      }
+
+      expect(moved, greaterThan(100));
+    });
+  });
+
   test('polygonContains is what decides the centre inside', () {
     expect(polygonContains(wall.points, const MapPoint(x: 5, y: 5)), isTrue);
   });

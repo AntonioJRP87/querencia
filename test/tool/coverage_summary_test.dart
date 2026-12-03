@@ -31,10 +31,14 @@ void main() {
     final lcovFile = File('${folder.path}/lcov.info');
     if (content != null) lcovFile.writeAsStringSync(content);
     final summaryFile = File('${folder.path}/summary.md');
+    // Without the environment of the test run: in the CI it already has a
+    // GITHUB_STEP_SUMMARY (and a developer may have COVERAGE_* set).
     final result = Process.runSync(
       'bash',
       ['tool/coverage_summary.sh', lcovFile.path],
+      includeParentEnvironment: false,
       environment: {
+        'PATH': Platform.environment['PATH'] ?? '/usr/bin:/bin',
         if (toSummaryFile) 'GITHUB_STEP_SUMMARY': summaryFile.path,
         ...environment,
       },

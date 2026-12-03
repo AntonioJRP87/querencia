@@ -1,0 +1,29 @@
+{
+  "type": "object",
+  "required": [
+    "tileWidth",
+    "tileHeight",
+    "renderScale",
+    "testObjectBaseTiles"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "tileWidth": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "tileHeight": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "renderScale": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "testObjectBaseTiles": {
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 2
+    }
+  }
+}

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<map version="1.10" tiledversion="1.10.2" orientation="isometric" renderorder="right-down" width="12" height="12" tilewidth="256" tileheight="128" infinite="0" nextlayerid="4" nextobjectid="6">
+ <tileset firstgid="1" name="suelo" tilewidth="256" tileheight="128" tilecount="2" columns="2">
+  <grid orientation="isometric" width="256" height="128"/>
+  <image source="suelo.png" width="512" height="128"/>
+ </tileset>
+ <tileset firstgid="3" name="objetos" tilewidth="512" tileheight="512" tilecount="2" columns="0" objectalignment="bottom">
+  <grid orientation="isometric" width="256" height="128"/>
+  <tile id="0">
+   <image source="casa.png" width="512" height="512"/>
+  </tile>
+  <tile id="1">
+   <image source="arbol.png" width="256" height="384"/>
+  </tile>
+ </tileset>
+ <layer id="1" name="suelo" width="12" height="12">
+  <data encoding="csv">
+1,2,1,2,1,2,1,2,1,2,1,2,
+2,1,2,1,2,1,2,1,2,1,2,1,
+1,2,1,2,1,2,1,2,1,2,1,2,
+2,1,2,1,2,1,2,1,2,1,2,1,
+1,2,1,2,1,2,1,2,1,2,1,2,
+2,1,2,1,2,1,2,1,2,1,2,1,
+1,2,1,2,1,2,1,2,1,2,1,2,
+2,1,2,1,2,1,2,1,2,1,2,1,
+1,2,1,2,1,2,1,2,1,2,1,2,
+2,1,2,1,2,1,2,1,2,1,2,1,
+1,2,1,2,1,2,1,2,1,2,1,2,
+2,1,2,1,2,1,2,1,2,1,2,1
+</data>
+ </layer>
+ <objectgroup id="2" name="objetos">
+  <object id="1" name="casa" gid="3" x="768" y="768" width="512" height="512"/>
+  <object id="2" name="arbol" gid="4" x="1024" y="384" width="256" height="384"/>
+  <object id="3" name="inicio" x="256" y="256"><point/></object>
+ </objectgroup>
+ <objectgroup id="3" name="colisiones">
+  <object id="4" name="casa" x="512" y="512" width="256" height="256"/>
+  <object id="5" name="arbol" x="1024" y="384">
+   <polygon points="64,0 32,55 -32,55 -64,0 -32,-55 32,-55"/>
+  </object>
+ </objectgroup>
+</map>

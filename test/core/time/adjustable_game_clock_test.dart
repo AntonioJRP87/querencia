@@ -220,4 +220,42 @@ void main() {
       expect(c.speed, 60);
     });
   });
+
+  group('restore', () {
+    test('applies a speed and an offset to a clock that already runs', () {
+      final c = clock()
+        ..skipDays(5)
+        ..restore(speed: 60, offset: const Duration(days: 2));
+
+      expect(c.speed, 60);
+      expect(c.now(), start.add(const Duration(days: 2)));
+      base.advance(const Duration(minutes: 1));
+      expect(c.now(), start.add(const Duration(days: 2, hours: 1)));
+    });
+
+    test('does not report a change: it is not something the team did', () {
+      final c = clock()..restore(speed: 1440, offset: const Duration(days: 1));
+
+      expect(changes, isEmpty);
+      expect(c.speed, 1440);
+    });
+
+    test('a speed that is not allowed becomes x1', () {
+      final c = clock()..restore(speed: 9, offset: const Duration(hours: 1));
+
+      expect(c.speed, 1);
+      expect(c.now(), start.add(const Duration(hours: 1)));
+    });
+
+    test('counts the acceleration from the moment of restoring', () {
+      final c = clock();
+      base.advance(const Duration(minutes: 10));
+
+      c.restore(speed: 60, offset: Duration.zero);
+
+      expect(c.now(), base.now());
+      base.advance(const Duration(minutes: 1));
+      expect(c.now(), base.now().add(const Duration(minutes: 59)));
+    });
+  });
 }

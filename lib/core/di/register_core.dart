@@ -5,6 +5,7 @@ import 'package:querencia/core/config/app_config.dart';
 import 'package:querencia/core/database/app_database.dart';
 import 'package:querencia/core/database/database_opener.dart';
 import 'package:querencia/core/di/deferred_use_case.dart';
+import 'package:querencia/core/di/flavor_extensions_of.dart';
 import 'package:querencia/core/errors/app_logger.dart';
 import 'package:querencia/core/router/app_router.dart';
 import 'package:querencia/core/time/game_clock.dart';
@@ -15,7 +16,8 @@ import 'package:querencia/features/home_test/presentation/pages/home_test_route.
 import 'package:querencia/features/session/domain/usecases/has_saved_game.dart';
 
 /// Registers what every part of the app shares: the configuration, the
-/// single logger, the clock and the ticker, the database and the router.
+/// single logger, the clock and the ticker, the database and the router
+/// (with the routes and controls the flavor adds).
 ///
 /// The database is not opened here: [DatabaseOpener] opens it when the game
 /// starts, and [AppDatabase] can only be used after that. The router is
@@ -36,11 +38,17 @@ void registerCore(GetIt container, AppConfig config) {
     ..registerLazySingleton<AppDatabase>(
       () => container<DatabaseOpener>().database,
     )
-    ..registerLazySingleton<GoRouter>(
-      () => createRouter(
+    ..registerLazySingleton<GoRouter>(() {
+      // Looked up now, not at registration: the flavor registers its
+      // extensions after the core.
+      final extensions = flavorExtensionsOf(container);
+      return createRouter(
         hasSavedGame: DeferredUseCase(() => container<HasSavedGame>()),
-        homeTestBuilder: (context) =>
-            HomeTestRoute(createBloc: () => container<HomeTestBloc>()),
-      ),
-    );
+        homeTestBuilder: (context) => HomeTestRoute(
+          createBloc: () => container<HomeTestBloc>(),
+          debugControlsBuilder: extensions.homeTestControls,
+        ),
+        extraRoutes: extensions.routes,
+      );
+    });
 }

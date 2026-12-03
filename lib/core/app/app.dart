@@ -27,6 +27,7 @@ class App extends StatelessWidget {
     this.startupBloc,
     this.autosaveBloc,
     this.showTechnicalDetails = false,
+    this.aboveRouter,
     super.key,
   });
 
@@ -46,6 +47,10 @@ class App extends StatelessWidget {
   /// flavor) or only a generic message for the player.
   final bool showTechnicalDetails;
 
+  /// Wraps what a flavor adds above the router (the dev tools), available to
+  /// every route and able to read the other blocs of the app.
+  final Widget Function(Widget child)? aboveRouter;
+
   @override
   Widget build(BuildContext context) {
     final locale = localeBloc;
@@ -53,21 +58,22 @@ class App extends StatelessWidget {
     final autosave = autosaveBloc;
     final gated = startup != null;
 
-    Widget app = locale == null
-        ? _AppView(
-            router: router,
-            gated: gated,
-            showTechnicalDetails: showTechnicalDetails,
-          )
+    Widget view({Locale? shown}) {
+      final view = _AppView(
+        router: router,
+        gated: gated,
+        showTechnicalDetails: showTechnicalDetails,
+        locale: shown,
+      );
+      return aboveRouter?.call(view) ?? view;
+    }
+
+    var app = locale == null
+        ? view()
         : BlocProvider.value(
             value: locale,
             child: BlocBuilder<LocaleBloc, LocaleState>(
-              builder: (context, state) => _AppView(
-                router: router,
-                locale: state.locale,
-                gated: gated,
-                showTechnicalDetails: showTechnicalDetails,
-              ),
+              builder: (context, state) => view(shown: state.locale),
             ),
           );
 

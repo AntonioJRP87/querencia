@@ -33,7 +33,11 @@ void main() {
 
   tearDown(() => ticker.close());
 
-  Future<void> pumpRoute(WidgetTester tester, StartupState state) async {
+  Future<void> pumpRoute(
+    WidgetTester tester,
+    StartupState state, {
+    WidgetBuilder? debugControlsBuilder,
+  }) async {
     tester.view
       ..physicalSize = const Size(800, 360)
       ..devicePixelRatio = 1;
@@ -60,6 +64,7 @@ void main() {
               );
             },
             gameBuilder: (_) => const SizedBox.expand(),
+            debugControlsBuilder: debugControlsBuilder,
           ),
         ),
       ),
@@ -119,5 +124,23 @@ void main() {
     await tester.pump();
 
     expect(ticker.hasListener, isFalse);
+  });
+
+  testWidgets('shows the controls of the flavor under the texts, if given', (
+    tester,
+  ) async {
+    await pumpRoute(
+      tester,
+      const StartupReady(CatchUp.none),
+      debugControlsBuilder: (_) => const Text('controls of the team'),
+    );
+
+    expect(find.text('controls of the team'), findsOneWidget);
+  });
+
+  testWidgets('shows no controls when the flavor gives none', (tester) async {
+    await pumpRoute(tester, const StartupReady(CatchUp.none));
+
+    expect(find.text('controls of the team'), findsNothing);
   });
 }

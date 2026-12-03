@@ -11,8 +11,8 @@ import 'package:querencia/features/design_data/domain/entities/design_data_failu
 export 'package:querencia/core/app/startup/startup_event.dart';
 export 'package:querencia/core/app/startup/startup_state.dart';
 
-/// Starts the game: opens the local database, checks the design data and
-/// then opens the session.
+/// Starts the game: opens the local database, runs the steps of the flavor,
+/// checks the design data and then opens the session.
 ///
 /// If the database cannot be opened the game does not go on and the file is
 /// left exactly as it was: the bloc only reports the failure, so the screen
@@ -30,11 +30,13 @@ class StartupBloc extends Bloc<StartupEvent, StartupState> {
     required this._validateDesignData,
     required this._logger,
     required this._createOpenSession,
+    this._afterDatabaseOpen = const [],
   }) : super(const StartupInProgress()) {
     on<StartupRequested>(_onRequested);
   }
 
   final DatabaseOpener _databaseOpener;
+  final List<Future<void> Function()> _afterDatabaseOpen;
   final UseCase<Unit, NoParams> _validateDesignData;
   final AppLogger _logger;
   final UseCase<CatchUp, NoParams> Function() _createOpenSession;
@@ -50,6 +52,20 @@ class StartupBloc extends Bloc<StartupEvent, StartupState> {
     if (failure != null) {
       emit(StartupFailed(failure));
       return;
+    }
+
+    // Steps of the flavor (the dev tools restore the accelerated time) that
+    // must run before anything reads the game time. They never stop the game.
+    for (final step in _afterDatabaseOpen) {
+      try {
+        await step();
+      } on Object catch (error, stackTrace) {
+        _logger.error(
+          'A startup step of the flavor failed',
+          error: error,
+          stackTrace: stackTrace,
+        );
+      }
     }
 
     final design = await _validateDesignData(const NoParams());

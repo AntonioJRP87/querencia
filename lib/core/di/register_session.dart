@@ -3,6 +3,7 @@ import 'package:querencia/core/app/startup/startup_bloc.dart';
 import 'package:querencia/core/database/app_database.dart';
 import 'package:querencia/core/database/database_opener.dart';
 import 'package:querencia/core/di/deferred_use_case.dart';
+import 'package:querencia/core/di/flavor_extensions_of.dart';
 import 'package:querencia/core/errors/app_logger.dart';
 import 'package:querencia/core/time/game_clock.dart';
 import 'package:querencia/core/time/ticker.dart';
@@ -66,6 +67,7 @@ void registerSession(GetIt container) {
     ..registerFactory<StartupBloc>(
       () => StartupBloc(
         databaseOpener: container<DatabaseOpener>(),
+        afterDatabaseOpen: flavorExtensionsOf(container).afterDatabaseOpen,
         validateDesignData: container<ValidateDesignData>(),
         logger: container<AppLogger>(),
         createOpenSession: () => container<OpenSession>(),

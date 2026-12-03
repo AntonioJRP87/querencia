@@ -30,46 +30,55 @@ class DebugMenuPage extends StatelessWidget {
 
     return Scaffold(
       body: SafeZone(
-        child: SingleChildScrollView(
-          child: BlocBuilder<DebugMenuBloc, DebugMenuState>(
-            builder: (context, state) => Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // The way back stays in place while the rest scrolls.
+            Row(
               children: [
-                Row(
-                  children: [
-                    const BackButton(),
-                    Text(texts.debugMenuTitle, style: style.titleLarge),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.buttonGap),
-                const DebugTimeControls(),
-                const SizedBox(height: AppSpacing.buttonGap),
-                Wrap(
-                  spacing: AppSpacing.buttonGap,
-                  runSpacing: AppSpacing.buttonGap,
-                  children: [
-                    for (final days in absenceDays)
-                      DebugChoiceButton(
-                        label: texts.debugSimulateAbsence(days),
-                        onPressed: () =>
-                            bloc.add(DebugMenuEvent.absenceSimulated(days)),
-                      ),
-                  ],
-                ),
-                if (state.absenceSimulated)
-                  Text(texts.debugAbsenceDone, style: style.bodyMedium),
-                if (state.failed)
-                  Text(
-                    texts.errorGenericTitle,
-                    style: style.bodySmall?.copyWith(
-                      color: AppColors.terracotta,
-                    ),
-                  ),
-                const SizedBox(height: AppSpacing.buttonGap),
-                const _LanguageChoice(),
+                const BackButton(),
+                Text(texts.debugMenuTitle, style: style.titleLarge),
               ],
             ),
-          ),
+            const SizedBox(height: AppSpacing.buttonGap),
+            Expanded(
+              child: SingleChildScrollView(
+                child: BlocBuilder<DebugMenuBloc, DebugMenuState>(
+                  builder: (context, state) => Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const DebugTimeControls(),
+                      const SizedBox(height: AppSpacing.buttonGap),
+                      Wrap(
+                        spacing: AppSpacing.buttonGap,
+                        runSpacing: AppSpacing.buttonGap,
+                        children: [
+                          for (final days in absenceDays)
+                            DebugChoiceButton(
+                              label: texts.debugSimulateAbsence(days),
+                              onPressed: () => bloc.add(
+                                DebugMenuEvent.absenceSimulated(days),
+                              ),
+                            ),
+                        ],
+                      ),
+                      if (state.absenceSimulated)
+                        Text(texts.debugAbsenceDone, style: style.bodyMedium),
+                      if (state.failed)
+                        Text(
+                          texts.errorGenericTitle,
+                          style: style.bodySmall?.copyWith(
+                            color: AppColors.terracotta,
+                          ),
+                        ),
+                      const SizedBox(height: AppSpacing.buttonGap),
+                      const _LanguageChoice(),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );

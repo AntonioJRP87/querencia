@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:querencia/core/app/app.dart';
 import 'package:querencia/core/app/startup/startup_bloc.dart';
 import 'package:querencia/core/config/app_config.dart';
+import 'package:querencia/core/di/flavor_extensions_of.dart';
 import 'package:querencia/core/di/injection_container.dart';
 import 'package:querencia/core/errors/app_logger.dart';
 import 'package:querencia/features/session/presentation/bloc/autosave_bloc.dart';
@@ -37,6 +38,7 @@ Future<void> bootstrap(
       startupBloc: getIt<StartupBloc>()..add(const StartupRequested()),
       autosaveBloc: getIt<AutosaveBloc>(),
       showTechnicalDetails: config.isDev,
+      aboveRouter: flavorExtensionsOf(getIt).aboveRouter,
     ),
   );
 }

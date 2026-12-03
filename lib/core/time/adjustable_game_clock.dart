@@ -62,6 +62,17 @@ class AdjustableGameClock implements GameClock {
     onChanged?.call(_speed, _offset);
   }
 
+  /// Puts the clock at [speed] and [offset] (game time minus base time), as
+  /// they were saved in an earlier session.
+  ///
+  /// It does not report a change: restoring is not something the team did. A
+  /// speed that is not one of [speeds] becomes x1.
+  void restore({required int speed, required Duration offset}) {
+    _speed = speeds.contains(speed) ? speed : 1;
+    _offset = offset;
+    _anchor = _base.now();
+  }
+
   /// Moves the game time [days] days ahead.
   ///
   /// Throws an [ArgumentError] if [days] is not positive: the time only goes

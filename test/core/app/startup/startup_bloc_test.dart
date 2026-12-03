@@ -66,15 +66,17 @@ void main() {
 
   tearDown(() => database.close());
 
-  StartupBloc bloc() => StartupBloc(
-    databaseOpener: opener,
-    validateDesignData: validate,
-    logger: logger,
-    createOpenSession: () {
-      calls.add('createOpenSession');
-      return openSession;
-    },
-  );
+  StartupBloc bloc({List<Future<void> Function()> steps = const []}) =>
+      StartupBloc(
+        afterDatabaseOpen: steps,
+        databaseOpener: opener,
+        validateDesignData: validate,
+        logger: logger,
+        createOpenSession: () {
+          calls.add('createOpenSession');
+          return openSession;
+        },
+      );
 
   test('starts in progress', () {
     expect(bloc().state, const StartupInProgress());
@@ -203,6 +205,61 @@ void main() {
         verifyNever(() => openSession(any()));
         expect(logger.calls, isEmpty);
       },
+    );
+  });
+
+  group('the steps of a flavor after the database is open', () {
+    blocTest<StartupBloc, StartupState>(
+      'run in order, after opening the database and before validating',
+      build: () => bloc(
+        steps: [
+          () async => calls.add('step 1'),
+          () async => calls.add('step 2'),
+        ],
+      ),
+      act: (b) => b.add(const StartupRequested()),
+      verify: (_) => expect(calls, [
+        'open',
+        'step 1',
+        'step 2',
+        'validate',
+        'createOpenSession',
+        'openSession',
+      ]),
+    );
+
+    blocTest<StartupBloc, StartupState>(
+      'a step that fails is logged and the game still starts',
+      build: () => bloc(
+        steps: [
+          () async => throw Exception('dev tools broke'),
+          () async => calls.add('step 2'),
+        ],
+      ),
+      act: (b) => b.add(const StartupRequested()),
+      expect: () => [StartupReady(catchUp)],
+      verify: (_) {
+        expect(logger.errors, hasLength(1));
+        expect(logger.errors.single.message, contains('startup step'));
+        expect(calls, contains('step 2'));
+      },
+    );
+
+    blocTest<StartupBloc, StartupState>(
+      'do not run if the database cannot be opened',
+      setUp: () => when(() => opener.open()).thenAnswer(
+        (_) async => left(const StorageFailure('cannot open')),
+      ),
+      build: () => bloc(steps: [() async => calls.add('step')]),
+      act: (b) => b.add(const StartupRequested()),
+      verify: (_) => expect(calls, isNot(contains('step'))),
+    );
+
+    blocTest<StartupBloc, StartupState>(
+      'there are none by default',
+      build: bloc,
+      act: (b) => b.add(const StartupRequested()),
+      verify: (_) => expect(logger.calls, isEmpty),
     );
   });
 

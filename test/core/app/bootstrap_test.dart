@@ -61,8 +61,9 @@ void main() {
   group('bootstrap', () {
     testWidgets('registers dependencies and shows the app', (tester) async {
       mockPlatformChannel(tester);
-      await bootstrap(const AppConfig(Flavor.dev));
-      await tester.pumpAndSettle();
+      await tester.runAsync(() => bootstrap(const AppConfig(Flavor.dev)));
+      // The loading screen animates for ever, so settling would never end.
+      await tester.pump();
 
       expect(getIt<AppConfig>().flavor, Flavor.dev);
       expect(getIt<AppLogger>(), isA<DeveloperLogger>());
@@ -75,9 +76,11 @@ void main() {
       mockPlatformChannel(tester);
       var called = false;
 
-      await bootstrap(
-        const AppConfig(Flavor.dev),
-        extra: [(GetIt container) => called = true],
+      await tester.runAsync(
+        () => bootstrap(
+          const AppConfig(Flavor.dev),
+          extra: [(GetIt container) => called = true],
+        ),
       );
 
       expect(called, isTrue);
@@ -85,8 +88,9 @@ void main() {
 
     testWidgets('gives the app the router of the container', (tester) async {
       mockPlatformChannel(tester);
-      await bootstrap(const AppConfig(Flavor.prod));
-      await tester.pumpAndSettle();
+      await tester.runAsync(() => bootstrap(const AppConfig(Flavor.prod)));
+      // The loading screen animates for ever, so settling would never end.
+      await tester.pump();
 
       final app = tester.widget<App>(find.byType(App));
       expect(app.router, same(getIt<GoRouter>()));

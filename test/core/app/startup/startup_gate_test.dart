@@ -7,6 +7,7 @@ import 'package:querencia/core/app/startup/startup_bloc.dart';
 import 'package:querencia/core/errors/failure.dart';
 import 'package:querencia/core/router/app_router.dart';
 import 'package:querencia/core/time/catch_up.dart';
+import '../../../support/fake_has_saved_game.dart';
 
 class _MockStartupBloc extends MockBloc<StartupEvent, StartupState>
     implements StartupBloc {}
@@ -39,7 +40,12 @@ void main() {
     });
 
     when(() => bloc.state).thenReturn(state);
-    await tester.pumpWidget(App(router: createRouter(), startupBloc: bloc));
+    await tester.pumpWidget(
+      App(
+        router: createRouter(hasSavedGame: FakeHasSavedGame()),
+        startupBloc: bloc,
+      ),
+    );
     await tester.pump();
   }
 
@@ -178,7 +184,12 @@ void main() {
       tester.platformDispatcher.clearAllTestValues();
     });
 
-    await tester.pumpWidget(App(router: createRouter(), startupBloc: bloc));
+    await tester.pumpWidget(
+      App(
+        router: createRouter(hasSavedGame: FakeHasSavedGame()),
+        startupBloc: bloc,
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('Próximamente'), findsOneWidget);

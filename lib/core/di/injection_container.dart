@@ -1,6 +1,8 @@
 import 'package:get_it/get_it.dart';
 import 'package:querencia/core/config/app_config.dart';
 import 'package:querencia/core/di/register_core.dart';
+import 'package:querencia/core/di/register_session.dart';
+import 'package:querencia/core/di/register_settings.dart';
 
 /// The single dependency container of the app.
 ///
@@ -10,18 +12,24 @@ final GetIt getIt = GetIt.instance;
 /// A registration function for one feature, or for debugging tools.
 typedef Registration = void Function(GetIt container);
 
-/// Registers the core dependencies and then every [extra] registration.
+/// Registers the core, session and settings dependencies and then every
+/// [extra] registration, and waits for the ones that load asynchronously.
 ///
-/// Each feature exposes a `register<Feature>` function that the entry point
-/// passes in [extra].
+/// Each feature has its own `register<Feature>` function in `core/di`. The
+/// [extra] registrations are for what only some entry points need, such as the
+/// debugging tools of the dev flavor.
 Future<void> configureDependencies(
   AppConfig config, {
   List<Registration> extra = const [],
 }) async {
   registerCore(getIt, config);
+  registerSession(getIt);
+  registerSettings(getIt);
   for (final register in extra) {
     register(getIt);
   }
+  // The time rules are loaded asynchronously; wait until they are ready.
+  await getIt.allReady();
 }
 
 /// Empties the container. Tests call it to start from a clean state.

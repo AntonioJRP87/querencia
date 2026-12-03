@@ -1,12 +1,12 @@
 import 'dart:ui';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:fpdart/fpdart.dart';
 import 'package:querencia/core/errors/app_logger.dart';
 import 'package:querencia/core/errors/use_case.dart';
 import 'package:querencia/core/l10n/generated/app_localizations.dart';
 import 'package:querencia/core/l10n/locale_resolver.dart';
-import 'package:querencia/features/settings/domain/usecases/get_language.dart';
-import 'package:querencia/features/settings/domain/usecases/save_language.dart';
+import 'package:querencia/features/settings/domain/entities/app_language.dart';
 import 'package:querencia/features/settings/presentation/bloc/locale_event.dart';
 import 'package:querencia/features/settings/presentation/bloc/locale_state.dart';
 
@@ -33,8 +33,8 @@ class LocaleBloc extends Bloc<LocaleEvent, LocaleState> {
     on<LocaleChanged>(_onChanged);
   }
 
-  final GetLanguage _getLanguage;
-  final SaveLanguage _saveLanguage;
+  final UseCase<AppLanguage?, NoParams> _getLanguage;
+  final UseCase<Unit, AppLanguage> _saveLanguage;
   final AppLogger _logger;
   final LocaleState _deviceState;
 

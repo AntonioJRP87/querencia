@@ -14,6 +14,7 @@ import 'package:querencia/features/settings/domain/usecases/save_language.dart';
 import 'package:querencia/features/settings/presentation/bloc/locale_bloc.dart';
 
 import '../../support/fake_app_logger.dart';
+import '../../support/fake_has_saved_game.dart';
 
 class _MockGetLanguage extends Mock implements GetLanguage {}
 
@@ -36,7 +37,7 @@ void main() {
   setUp(() {
     getLanguage = _MockGetLanguage();
     saveLanguage = _MockSaveLanguage();
-    router = createRouter();
+    router = createRouter(hasSavedGame: FakeHasSavedGame());
     when(() => getLanguage(any())).thenAnswer(
       (_) async => right<Failure, AppLanguage?>(null),
     );
@@ -132,7 +133,9 @@ void main() {
     tester.platformDispatcher.localesTestValue = [const Locale('en', 'US')];
     addTearDown(tester.platformDispatcher.clearAllTestValues);
 
-    await tester.pumpWidget(App(router: createRouter()));
+    await tester.pumpWidget(
+      App(router: createRouter(hasSavedGame: FakeHasSavedGame())),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('Coming soon'), findsOneWidget);

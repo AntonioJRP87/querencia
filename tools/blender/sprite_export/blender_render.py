@@ -99,6 +99,9 @@ class BlenderRenderer:
         self.scene.cycles.seed = self.config.render_seed
         self.scene.cycles.use_animated_seed = False
         self.scene.cycles.use_denoising = False
+        # Keep the scene data between renders: most of the time of a frame is
+        # building the scene again, and every frame of an export is the same scene.
+        render.use_persistent_data = True
         render.film_transparent = True
         render.image_settings.file_format = "PNG"
         render.image_settings.color_mode = "RGBA"

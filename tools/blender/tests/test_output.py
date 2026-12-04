@@ -521,3 +521,20 @@ def test_a_folder_whose_sync_fails_does_not_stop_the_export(tmp_path, monkeypatc
     monkeypatch.setattr(os, "fsync", picky)
     export(tmp_path, {"a.png": b"A"})
     assert (tmp_path / "a.png").exists()
+
+
+def test_signal_handlers_installed_outside_python_are_restored_to_the_default(tmp_path, monkeypatch):
+    """Blender installs its own C handlers: Python sees them as None and
+    signal.signal refuses to set None back."""
+    calls = []
+
+    def fake_signal(number, handler):
+        if handler is None:
+            raise TypeError("signal handler must be signal.SIG_IGN, signal.SIG_DFL, or a callable object")
+        calls.append((number, handler))
+        return None  # what the previous handler looks like to Python
+
+    monkeypatch.setattr(signal, "signal", fake_signal)
+    export(tmp_path, {"a.png": b"A"})
+    assert (signal.SIGINT, signal.SIG_DFL) in calls
+    assert (signal.SIGTERM, signal.SIG_DFL) in calls

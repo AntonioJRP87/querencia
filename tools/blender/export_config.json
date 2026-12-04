@@ -1,0 +1,38 @@
+{
+  "format_version": "1",
+  "fps": 12,
+  "atlas": {
+    "max_size": 2048,
+    "margin": 2,
+    "max_per_pass": 99
+  },
+  "canvas": {
+    "default": 512,
+    "allowed": [512, 1024]
+  },
+  "directions": {
+    "eight": ["s", "sw", "w", "nw", "n", "ne", "e", "se"],
+    "four": ["sw", "nw", "ne", "se"],
+    "by_type": {
+      "player": 8,
+      "dog": 8,
+      "farm_animal": 8,
+      "neighbor": 8,
+      "wildlife": 4
+    }
+  },
+  "tolerances": {
+    "origin_tiles": 0.01,
+    "in_place_tiles": 0.01
+  },
+  "names": {
+    "max_length": 48,
+    "max_frames_per_direction": 999
+  },
+  "render": {
+    "samples_body": 48,
+    "samples_shadow": 128,
+    "seed": 0,
+    "shadow_alpha_floor": 0.03
+  }
+}

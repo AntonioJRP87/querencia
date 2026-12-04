@@ -49,3 +49,8 @@ app.*.map.json
 
 # Too big for GitHub (146 MB); the PNGs in docs/pantallas/ replace it
 docs/pantallas.pdf
+
+# Sprite export tools (tools/blender)
+.pytest_cache/
+.coverage
+__pycache__/

@@ -1,6 +1,8 @@
 # Spec 004 — Controles y cámara
 Estado: implementada
 
+Cambio del 4 dic 2026 (spec 005, botón de acción): RF-5, RF-18 y RF-40 y la definición del hueco del botón de acción. Sincronizado en 004a, 004b y el plan; el cambio de código va en el plan de la spec 005.
+
 Renombrada de «002-controles-camara» a 004-controles-camara porque ya existe specs/002-ci.
 Jira: QUER-35 (joystick flotante y tocar para ir; subtareas QUER-156, 157, 158) y QUER-36 (cámara que sigue al jugador; subtareas QUER-159, 160), ambas dentro de QUER-3 (prototipo de controles y cámara). GDD: secciones 5, 8, 12 y 19.5.
 Dependencias: requiere el mapa isométrico, el objeto de prueba y las colisiones de la spec 003 (integrada en develop).
@@ -41,7 +43,8 @@ Resultado visible: en dev, desde la pantalla de prueba se abre el mapa grande. E
 - **Borde no transitable:** franja decorativa (árboles o maleza de prueba) que rodea la zona transitable y que no se puede pisar. Se dibuja, pero nadie entra en ella.
 - **Rectángulo de cámara:** el rectángulo, alineado con la pantalla, dentro del cual puede estar lo que muestra la cámara. Está entero dentro de la parte dibujada del mapa (zona transitable más borde), de modo que nunca muestra vacío, y contiene toda la zona transitable.
 - **Lado del joystick:** izquierda (por defecto) o derecha. El joystick aparece en la mitad inferior de ese lado.
-- **Hueco del botón de acción:** zona de 96 × 96 dp en la esquina inferior del lado contrario al joystick, reservada para el botón de acción de la spec siguiente.
+- **Hueco del botón de acción:** zona de 96 × 96 dp en la esquina inferior del lado contrario al joystick, reservada para el botón de acción de la spec 005. Es interfaz, no suelo: lo que se toca dentro del hueco entero (no solo dentro del círculo del botón) no cuenta como un toque en el suelo.
+- **Gesto de movimiento:** el que mueve al jugador de prueba: manejar el joystick o «tocar para ir». Pulsar un botón de la interfaz, como el de acción, no lo es.
 
 ## Requisitos funcionales
 ### Joystick flotante (QUER-156)
@@ -49,7 +52,7 @@ Resultado visible: en dev, desde la pantalla de prueba se abre el mapa grande. E
 - RF-2. MIENTRAS el dedo se mueve sobre el joystick, EL SISTEMA desplaza el mando siguiendo el dedo sin salir de la base, y mueve al jugador de prueba en la dirección del mando, en cualquiera de las direcciones de la pantalla, no solo en las 4 u 8 principales.
 - RF-3. CUANDO el jugador levanta el dedo, EL SISTEMA detiene al jugador de prueba y deja el joystick en reposo con el 40 % de opacidad, en la posición de reposo del lado elegido.
 - RF-4. SI el dedo se apoya fuera de la mitad inferior del lado del joystick, ENTONCES EL SISTEMA no muestra el joystick y no mueve al jugador de prueba.
-- RF-5. MIENTRAS un dedo maneja el joystick, EL SISTEMA ignora cualquier otro dedo que toque el suelo (no lo trata como «tocar para ir»).
+- RF-5. MIENTRAS un dedo maneja el joystick, EL SISTEMA ignora cualquier otro dedo que toque el suelo (no lo trata como «tocar para ir»), pero no ignora uno que toque el hueco del botón de acción: ese dedo es una pulsación de la interfaz, aunque haya un dedo en el joystick.
 
 ### Caminar y correr
 - RF-6. MIENTRAS la inclinación del joystick es menor del 50 %, EL SISTEMA mueve al jugador de prueba en estado «caminar».
@@ -68,13 +71,13 @@ Resultado visible: en dev, desde la pantalla de prueba se abre el mapa grande. E
 - RF-15. CUANDO el jugador toca un punto libre y alcanzable del suelo, EL SISTEMA mueve al jugador de prueba hasta ese punto por el camino más corto que rodee las zonas bloqueadas, caminando.
 - RF-16. CUANDO el jugador de prueba llega al punto, EL SISTEMA lo detiene.
 - RF-17. CUANDO el jugador toca el suelo con una ruta en curso, EL SISTEMA descarta la ruta anterior y sigue la nueva.
-- RF-18. CUANDO el jugador mantiene o arrastra el dedo en la zona del joystick con una ruta en curso, EL SISTEMA cancela la ruta y pasa a mandar el joystick. Un toque corto en esa zona no manda el joystick: sustituye la ruta por la nueva (RF-17, RF-40). EL SISTEMA aplica siempre el último gesto.
+- RF-18. CUANDO el jugador mantiene o arrastra el dedo en la zona del joystick con una ruta en curso, EL SISTEMA cancela la ruta y pasa a mandar el joystick. Un toque corto en esa zona no manda el joystick: sustituye la ruta por la nueva (RF-17, RF-40). EL SISTEMA aplica siempre el último gesto de movimiento. Pulsar el botón de acción no es un gesto de movimiento: no cancela la ruta ni el joystick, ni sustituye la ruta.
 - RF-19. SI el punto tocado está dentro de una zona bloqueada o no se puede alcanzar, ENTONCES EL SISTEMA lleva al jugador de prueba al punto libre alcanzable más cercano al toque y lo detiene allí.
 - RF-20. SI el punto tocado está sobre un objeto del mapa (casa, árbol, animal), ENTONCES EL SISTEMA calcula el punto libre más cercano junto a ese objeto, de modo que al llegar el objeto quede delante del jugador de prueba.
 - RF-21. SI no existe ningún camino posible hacia el punto ni hacia un punto cercano, ENTONCES EL SISTEMA no mueve al jugador de prueba y registra el motivo para el equipo, sin mostrar ningún mensaje al jugador.
 - RF-22. SI el toque cae fuera del mapa, ENTONCES EL SISTEMA lo ignora y el jugador de prueba sigue como estaba.
 - RF-23. MIENTRAS el jugador de prueba sigue una ruta, EL SISTEMA no lo hace atravesar zonas bloqueadas ni salir del mapa (las mismas colisiones que con el joystick).
-- RF-40. SI el jugador apoya el dedo en la mitad inferior del lado del joystick y lo levanta con un toque corto, ENTONCES EL SISTEMA lo trata como «tocar para ir» al punto tocado (RF-15 a RF-23) y no muestra el joystick. Un toque corto en la mitad inferior del lado contrario o en cualquier otra parte del suelo es «tocar para ir» como cualquier otro.
+- RF-40. SI el jugador apoya el dedo en la mitad inferior del lado del joystick y lo levanta con un toque corto, ENTONCES EL SISTEMA lo trata como «tocar para ir» al punto tocado (RF-15 a RF-23) y no muestra el joystick. Un toque corto en la mitad inferior del lado contrario o en cualquier otra parte del suelo es «tocar para ir» como cualquier otro, salvo dentro del hueco del botón de acción: los toques sobre el hueco (apoyar, mantener, arrastrar o toque corto) no son «tocar para ir» ni muestran el joystick, tampoco cuando el botón aún no existe, y no mueven al jugador de prueba.
 - RF-41. CUANDO empieza una ruta de «tocar para ir», EL SISTEMA muestra una marca en el punto de destino que va a alcanzar el jugador de prueba (el punto libre ya resuelto según RF-19 y RF-20, no el punto exacto tocado si era imposible).
 - RF-42. CUANDO el jugador de prueba llega al destino, o la ruta se cancela o se sustituye, EL SISTEMA retira la marca; si la ruta se sustituye, la nueva marca aparece en el nuevo destino. Nunca hay más de una marca a la vez, y no hay marca sin ruta en curso (tampoco si no existe camino, RF-21).
 
@@ -111,7 +114,10 @@ Resultado visible: en dev, desde la pantalla de prueba se abre el mapa grande. E
 - RNF-8. Los valores de juego (velocidades, retraso de la cámara, umbral de caminar y correr, distancia del perro de prueba, el peso del perro en el punto que sigue la cámara) son ajustables por diseño sin tocar el código.
 
 ## Casos límite
-- El jugador apoya un segundo dedo mientras el primero está en el joystick: el segundo se ignora (el joystick tiene un solo dedo).
+- El jugador apoya un segundo dedo en el suelo mientras el primero está en el joystick: el segundo se ignora (el joystick tiene un solo dedo). Si lo apoya en el hueco del botón de acción, no se ignora: es una pulsación de la interfaz y el joystick sigue como estaba.
+- Un toque corto o largo en el hueco del botón de acción con una ruta en curso o con el joystick en uso: no cancela ni sustituye nada. Con el joystick a la derecha el hueco está abajo a la izquierda, y al cambiar de lado el hueco cambia con él.
+- Un dedo que empieza en el hueco y sale de él: no se convierte en «tocar para ir» ni en joystick. Un dedo que empieza en el suelo y entra en el hueco sigue siendo un gesto del suelo hasta que se levanta.
+- Un toque corto justo en el borde del hueco: dentro del rectángulo de 96 × 96 dp (bordes incluidos) es del hueco; fuera es del suelo.
 - Toque corto en la zona del joystick (menos de 200 ms y 8 dp o menos): es «tocar para ir», no joystick (RF-40). Con 200 ms exactos ya es mantener y sale el joystick; con 8 dp exactos sigue siendo un toque corto, y con más de 8 dp es arrastre. Un temblor del dedo de 8 dp o menos no lo convierte en arrastre.
 - Un dedo que se mueve más de 8 dp antes de los 200 ms: el joystick aparece enseguida, centrado donde se apoyó el dedo.
 - Dos toques cortos seguidos: el segundo sustituye la ruta y la marca del primero.
@@ -132,7 +138,7 @@ Resultado visible: en dev, desde la pantalla de prueba se abre el mapa grande. E
 ## Fuera de alcance
 - El jugador y el perro reales, su arte, su animación, su comportamiento propio (tumbarse, olfatear, menú rápido) y su sustitución por los objetos de prueba.
 - El gasto de energía al correr (1 punto por minuto): llegará con la energía. Solo se deja preparado el estado «correr» (RF-8).
-- El HUD completo: bandas superiores, barra de herramientas, botón de acción, avisos. Solo se reserva el hueco del botón de acción (RF-12, RF-13).
+- El HUD completo: bandas superiores, barra de herramientas, botón de acción, avisos. Solo se reserva el hueco del botón de acción (RF-12, RF-13); el botón, su detección de objetivo y lo que pasa al pulsarlo son de la spec 005.
 - La opción definitiva de joystick a la derecha en Ajustes y su guardado en el dispositivo: aquí solo hay un interruptor provisional en dev. Lo mismo para el tamaño del joystick (Pequeño, Normal, Grande), que la pantalla de Ajustes de docs/pantallas/20-ajustes-accesibilidad.png ya prevé: aquí el joystick tiene solo el tamaño del GDD (base de 112 dp).
 - Interacción con objetos, animales y vecinos al tocar; los toques sobre ellos solo sirven para calcular la ruta (RF-20).
 - Montar a caballo, velocidad según el terreno, energía agotada que ralentiza al jugador.
@@ -163,4 +169,6 @@ Resueltas por el usuario (3 dic 2026), que aceptó todas las propuestas:
 
 - Cambios del 3 dic 2026, antes de pasar al plan: el mapa grande es escalonado (rectangular en pantalla) con un borde fino, no un rombo con un 16 % transitable (RF-26, RF-32, criterios); la cámara sigue un punto ponderado, 75 % jugador y 25 % perro (RF-24, RNF-8).
 
-Ninguna duda abierta pendiente.
+- Cambio del 4 dic 2026 (spec 005, a petición del usuario): RF-5, RF-18 y RF-40 y la definición del hueco del botón de acción, para que el botón sea interfaz y no suelo. Confirmado por el usuario: los toques sobre el hueco se ignoran ya, aunque el botón todavía no exista.
+
+Ninguna otra duda abierta pendiente.

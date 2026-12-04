@@ -2,6 +2,7 @@
 Estado: implementada
 
 Parte de la spec 004 (dividida en 004a y 004b el 3 dic 2026). Los números de RF, HU y RNF son los de la spec maestra (specs/004-controles-camara/spec.md), que sigue siendo la referencia.
+Sincronizada el 4 dic 2026 con el cambio de la maestra (spec 005): hueco del botón de acción como interfaz, RF-5, RF-18 y RF-40. Las tareas no se reabren: el cambio de código va en el plan de la 005.
 Jira: QUER-35 (156, 157, 158) y QUER-36 (159, 160), en el dominio. GDD: secciones 5, 8, 12 y 19.5.
 Dependencias: requiere 001, 002 y 003 integradas en develop. La spec 004b (el juego y la pantalla) depende de esta.
 
@@ -27,7 +28,8 @@ Los de la spec maestra: equipo de desarrollo y diseño, y el jugador (indirecto)
 - **Borde no transitable:** franja decorativa (árboles o maleza de prueba) que rodea la zona transitable y que no se puede pisar. Se dibuja, pero nadie entra en ella.
 - **Rectángulo de cámara:** el rectángulo, alineado con la pantalla, dentro del cual puede estar lo que muestra la cámara. Está entero dentro de la parte dibujada del mapa (zona transitable más borde), de modo que nunca muestra vacío, y contiene toda la zona transitable.
 - **Lado del joystick:** izquierda (por defecto) o derecha. El joystick aparece en la mitad inferior de ese lado.
-- **Hueco del botón de acción:** zona de 96 × 96 dp en la esquina inferior del lado contrario al joystick, reservada para el botón de acción de la spec siguiente.
+- **Hueco del botón de acción:** zona de 96 × 96 dp en la esquina inferior del lado contrario al joystick, reservada para el botón de acción de la spec 005. Es interfaz, no suelo: lo que se toca dentro del hueco entero (no solo dentro del círculo del botón) no cuenta como un toque en el suelo.
+- **Gesto de movimiento:** el que mueve al jugador de prueba: manejar el joystick o «tocar para ir». Pulsar un botón de la interfaz, como el de acción, no lo es.
 
 ## Requisitos funcionales
 ### Joystick flotante (QUER-156)
@@ -36,7 +38,7 @@ Los de la spec maestra: equipo de desarrollo y diseño, y el jugador (indirecto)
 - RF-2. MIENTRAS el dedo se mueve sobre el joystick, EL SISTEMA desplaza el mando siguiendo el dedo sin salir de la base, y mueve al jugador de prueba en la dirección del mando, en cualquiera de las direcciones de la pantalla, no solo en las 4 u 8 principales.
 - RF-3. CUANDO el jugador levanta el dedo, EL SISTEMA detiene al jugador de prueba y deja el joystick en reposo con el 40 % de opacidad, en la posición de reposo del lado elegido.
 - RF-4. SI el dedo se apoya fuera de la mitad inferior del lado del joystick, ENTONCES EL SISTEMA no muestra el joystick y no mueve al jugador de prueba.
-- RF-5. MIENTRAS un dedo maneja el joystick, EL SISTEMA ignora cualquier otro dedo que toque el suelo (no lo trata como «tocar para ir»).
+- RF-5. MIENTRAS un dedo maneja el joystick, EL SISTEMA ignora cualquier otro dedo que toque el suelo (no lo trata como «tocar para ir»), pero no ignora uno que toque el hueco del botón de acción: ese dedo es una pulsación de la interfaz, aunque haya un dedo en el joystick.
 
 ### Caminar y correr
 
@@ -57,13 +59,13 @@ Los de la spec maestra: equipo de desarrollo y diseño, y el jugador (indirecto)
 - RF-15. CUANDO el jugador toca un punto libre y alcanzable del suelo, EL SISTEMA mueve al jugador de prueba hasta ese punto por el camino más corto que rodee las zonas bloqueadas, caminando.
 - RF-16. CUANDO el jugador de prueba llega al punto, EL SISTEMA lo detiene.
 - RF-17. CUANDO el jugador toca el suelo con una ruta en curso, EL SISTEMA descarta la ruta anterior y sigue la nueva.
-- RF-18. CUANDO el jugador mantiene o arrastra el dedo en la zona del joystick con una ruta en curso, EL SISTEMA cancela la ruta y pasa a mandar el joystick. Un toque corto en esa zona no manda el joystick: sustituye la ruta por la nueva (RF-17, RF-40). EL SISTEMA aplica siempre el último gesto.
+- RF-18. CUANDO el jugador mantiene o arrastra el dedo en la zona del joystick con una ruta en curso, EL SISTEMA cancela la ruta y pasa a mandar el joystick. Un toque corto en esa zona no manda el joystick: sustituye la ruta por la nueva (RF-17, RF-40). EL SISTEMA aplica siempre el último gesto de movimiento. Pulsar el botón de acción no es un gesto de movimiento: no cancela la ruta ni el joystick, ni sustituye la ruta.
 - RF-19. SI el punto tocado está dentro de una zona bloqueada o no se puede alcanzar, ENTONCES EL SISTEMA lleva al jugador de prueba al punto libre alcanzable más cercano al toque y lo detiene allí.
 - RF-20. SI el punto tocado está sobre un objeto del mapa (casa, árbol, animal), ENTONCES EL SISTEMA calcula el punto libre más cercano junto a ese objeto, de modo que al llegar el objeto quede delante del jugador de prueba.
 - RF-21. SI no existe ningún camino posible hacia el punto ni hacia un punto cercano, ENTONCES EL SISTEMA no mueve al jugador de prueba y registra el motivo para el equipo, sin mostrar ningún mensaje al jugador.
 - RF-22. SI el toque cae fuera del mapa, ENTONCES EL SISTEMA lo ignora y el jugador de prueba sigue como estaba.
 - RF-23. MIENTRAS el jugador de prueba sigue una ruta, EL SISTEMA no lo hace atravesar zonas bloqueadas ni salir del mapa (las mismas colisiones que con el joystick).
-- RF-40. SI el jugador apoya el dedo en la mitad inferior del lado del joystick y lo levanta con un toque corto, ENTONCES EL SISTEMA lo trata como «tocar para ir» al punto tocado (RF-15 a RF-23) y no muestra el joystick. Un toque corto en la mitad inferior del lado contrario o en cualquier otra parte del suelo es «tocar para ir» como cualquier otro.
+- RF-40. SI el jugador apoya el dedo en la mitad inferior del lado del joystick y lo levanta con un toque corto, ENTONCES EL SISTEMA lo trata como «tocar para ir» al punto tocado (RF-15 a RF-23) y no muestra el joystick. Un toque corto en la mitad inferior del lado contrario o en cualquier otra parte del suelo es «tocar para ir» como cualquier otro, salvo dentro del hueco del botón de acción: los toques sobre el hueco (apoyar, mantener, arrastrar o toque corto) no son «tocar para ir» ni muestran el joystick, tampoco cuando el botón aún no existe, y no mueven al jugador de prueba.
 
 ### Cámara (QUER-159, QUER-160)
 

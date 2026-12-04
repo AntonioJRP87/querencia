@@ -46,7 +46,7 @@ Joystick flotante, «tocar para ir» con camino más corto, cámara que sigue al
 **Servicios (puros, sin reloj ni Flutter)**
 | Servicio | Responsabilidad | RF |
 |---|---|---|
-| `TouchClassifier` | Máquina de estados del dedo: toque corto, mantener, arrastrar, un solo dedo | RF-1, 4, 5, 18, 40 |
+| `TouchClassifier` | Máquina de estados del dedo: toque corto, mantener, arrastrar, un solo dedo de suelo; los dedos que empiezan en el hueco del botón no cuentan | RF-1, 4, 5, 18, 40 |
 | `JoystickModel` | Origen y dedo → desplazamiento limitado, inclinación 0–1, dirección | RF-2, 3, 6, 7, 8 |
 | `MovementMapper` | Dirección en pantalla → movimiento en el mapa con velocidad uniforme en pantalla; estado por el umbral | RF-2, 6, 7, 8, 9 |
 | `NavigationGrid` | Rejilla de celdas de `pathCellTiles` sobre `bounds`; una celda es libre si el círculo de la base no solapa ninguna zona de `blockedZones` (`CollisionResolver.overlaps`) | RF-15, 23 |
@@ -125,21 +125,25 @@ Además, `lib/game/map/map_game.dart` y su suelo aprenden a dibujar un mapa esca
 ### 7.1 Clasificación del dedo (RF-1, 4, 5, 18, 40)
 ```
 estado: libre | indeciso(id, origen, t, enZona) | joystick(id, origen) | ignorado(id)
+interfaz: conjunto de dedos que empezaron en el hueco del botón de acción (no cuentan como dedo del suelo)
 
-bajar(id, pos, enZona):
-  si estado != libre: Ignored                          // un solo dedo (RF-5)
+bajar(id, pos, enZona, enHueco):
+  si enHueco: interfaz += id; Ignored                  // el hueco es interfaz, no suelo (RF-5, 40)
+  si estado != libre: Ignored                          // un solo dedo de suelo (RF-5)
   estado = indeciso(id, pos, t=0, enZona)
 
 avanzar(dt):
   si indeciso y enZona: t += dt; si t >= 200 ms: estado = joystick; JoystickShown(origen)
 
 mover(id, pos):
+  si id en interfaz: Ignored                          // no se vuelve ni ruta ni joystick al salir del hueco
   si indeciso y distancia(pos, origen) > 8 dp:
      si enZona: estado = joystick; JoystickShown(origen)   // arrastre antes de 200 ms
      sino:      estado = ignorado(id)                      // RF-4
   si joystick: JoystickMoved(pos - origen)
 
 subir(id):
+  si id en interfaz: interfaz -= id; Ignored
   si indeciso (t < 200 ms y distancia <= 8): ShortTap(origen)   // en cualquier zona
   si indeciso fuera de zona y no es corto:   Ignored
   si joystick: JoystickReleased
@@ -191,6 +195,7 @@ cada fotograma con ruta:
 
 nuevo ShortTap     : sustituye camino y marca                              // RF-17, 42
 JoystickShown      : cancela la ruta y quita la marca                      // RF-18, 42
+pulsar el botón    : no cancela ni sustituye ruta ni joystick               // RF-18 (no es gesto de movimiento)
 sin camino (RF-21) : ni ruta ni marca; se registra el motivo
 ```
 La marca se coloca en `MapPath.destination`, nunca en un toque imposible (RF-41).
@@ -290,7 +295,7 @@ La cámara, para su parte, usa el rectángulo de pantalla tal cual (RF-26, 28).
 Soporte nuevo: mapas de ejemplo en texto (isométricos y escalonados, con y sin `limites`, válidos y rotos), `FakeControlsRepository`, utilidades para simular punteros con `dt`.
 | Qué | Tests | RF |
 |---|---|---|
-| `TouchClassifier` | 199 ms y 8 dp = toque corto; 200 ms o 9 dp = joystick; origen donde bajó el dedo; segundo dedo ignorado; cancelar reinicia; fuera de zona: corto = ruta, largo o arrastre = nada | RF-1, 4, 5, 40 |
+| `TouchClassifier` | 199 ms y 8 dp = toque corto; 200 ms o 9 dp = joystick; origen donde bajó el dedo; segundo dedo de suelo ignorado; un segundo dedo en el hueco no se ignora ni cuenta como dedo de suelo; apoyar, mantener, arrastrar o toque corto en el hueco no da ruta ni joystick (borde del hueco incluido); un dedo que sale del hueco no pasa a ruta ni joystick; cancelar reinicia; fuera de zona: corto = ruta, largo o arrastre = nada | RF-1, 4, 5, 40 |
 | `JoystickModel`, `MovementMapper` | Recorrido máximo; inclinación 0, 49 %, 50 %, 100 %; estado y velocidad; velocidad uniforme; sin dirección = parado | RF-2, 3, 6 a 9 |
 | `NavigationGrid`, `Pathfinder` | Recto, rodeando un obstáculo, paso estrecho, hueco menor que el círculo, sin camino, origen igual al destino; nunca cruza una zona; tiempo de la ruta más larga | RF-15, 21, 23, RNF-4 |
 | `DestinationResolver`, `FindPath` | Punto libre, bloqueado, sobre objeto (junto a su base), inalcanzable, fuera del mapa | RF-15, 19 a 22 |

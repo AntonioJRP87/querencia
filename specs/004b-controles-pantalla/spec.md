@@ -2,6 +2,7 @@
 Estado: implementada
 
 Parte de la spec 004 (dividida en 004a y 004b el 3 dic 2026). Los números de RF, HU y RNF son los de la spec maestra (specs/004-controles-camara/spec.md), que sigue siendo la referencia.
+Sincronizada el 4 dic 2026 con el cambio de la maestra (spec 005): hueco del botón de acción como interfaz. Las tareas no se reabren: el cambio de código va en el plan de la 005.
 Jira: QUER-35 (156, 157, 158) y QUER-36 (159, 160), en pantalla. GDD: secciones 5, 8, 12 y 19.5.
 Dependencias: requiere 004a integrada en develop (reglas, mapas escalonados, casos de uso y servicios).
 
@@ -27,7 +28,8 @@ Los de la spec maestra: equipo de desarrollo y diseño, y el jugador (indirecto)
 - **Borde no transitable:** franja decorativa (árboles o maleza de prueba) que rodea la zona transitable y que no se puede pisar. Se dibuja, pero nadie entra en ella.
 - **Rectángulo de cámara:** el rectángulo, alineado con la pantalla, dentro del cual puede estar lo que muestra la cámara. Está entero dentro de la parte dibujada del mapa (zona transitable más borde), de modo que nunca muestra vacío, y contiene toda la zona transitable.
 - **Lado del joystick:** izquierda (por defecto) o derecha. El joystick aparece en la mitad inferior de ese lado.
-- **Hueco del botón de acción:** zona de 96 × 96 dp en la esquina inferior del lado contrario al joystick, reservada para el botón de acción de la spec siguiente.
+- **Hueco del botón de acción:** zona de 96 × 96 dp en la esquina inferior del lado contrario al joystick, reservada para el botón de acción de la spec 005. Es interfaz, no suelo: lo que se toca dentro del hueco entero (no solo dentro del círculo del botón) no cuenta como un toque en el suelo.
+- **Gesto de movimiento:** el que mueve al jugador de prueba: manejar el joystick o «tocar para ir». Pulsar un botón de la interfaz, como el de acción, no lo es.
 
 ## Requisitos funcionales
 ### Lado del joystick

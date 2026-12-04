@@ -1,8 +1,11 @@
 import 'package:flame/game.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:querencia/core/errors/app_logger.dart';
+import 'package:querencia/core/l10n/generated/app_localizations.dart';
 import 'package:querencia/features/controls/domain/entities/controls_setup.dart';
 import 'package:querencia/features/controls/domain/entities/joystick_side.dart';
+import 'package:querencia/features/controls/presentation/l10n_action_text_catalog.dart';
 import 'package:querencia/features/controls/presentation/widgets/touch_surface.dart';
 import 'package:querencia/game/controls/controls_game.dart';
 
@@ -60,9 +63,21 @@ class _ControlsGameViewState extends State<ControlsGameView> {
     if (oldWidget.side != widget.side) _game.joystickSide = widget.side;
   }
 
+  Map<String, String>? _texts;
+
   @override
-  Widget build(BuildContext context) => TouchSurface(
-    game: _game,
-    child: GameWidget(game: _game),
-  );
+  Widget build(BuildContext context) {
+    // The texts of the button come translated; a change of language rebuilds
+    // this (the localizations are an inherited widget) and the button shows
+    // the new ones at once.
+    final texts = L10nActionTextCatalog.textsOf(AppLocalizations.of(context));
+    if (!mapEquals(texts, _texts)) {
+      _texts = texts;
+      _game.actionTexts = texts;
+    }
+    return TouchSurface(
+      game: _game,
+      child: GameWidget(game: _game),
+    );
+  }
 }

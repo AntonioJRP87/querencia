@@ -9,6 +9,7 @@ import 'package:querencia/features/controls/domain/entities/action_rules.dart';
 import 'package:querencia/features/controls/domain/entities/controls_rules.dart';
 import 'package:querencia/features/controls/domain/entities/controls_setup.dart';
 import 'package:querencia/features/controls/domain/entities/joystick_side.dart';
+import 'package:querencia/features/controls/domain/usecases/find_action_target.dart';
 import 'package:querencia/features/controls/domain/usecases/find_path.dart';
 import 'package:querencia/features/map/domain/entities/map_point.dart';
 import 'package:querencia/features/map/domain/entities/screen_point.dart';
@@ -65,6 +66,7 @@ class ControlsGameHarness {
     ControlsSetup? with_,
     MoveOnMap moveOnMap = const MoveOnMap(),
     FindPath? findPath,
+    FindActionTarget? findActionTarget,
     AppLogger? logger,
     Size size = const Size(800, 360),
     JoystickSide side = JoystickSide.left,
@@ -80,6 +82,7 @@ class ControlsGameHarness {
       bundle: fixture.bundle,
       moveOnMap: moveOnMap,
       findPath: findPath,
+      findActionTarget: findActionTarget,
       logger: logger,
       joystickSide: side,
       actionTexts: actionTexts,

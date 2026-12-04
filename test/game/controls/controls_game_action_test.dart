@@ -28,18 +28,28 @@ void main() {
   final nearHoleEdge = Vector2(672, 256);
   final outHole = Vector2(400, 100);
 
+  /// The game, with the dog behind the player: at the start it sits on the
+  /// edge of what the player looks at, and these tests are not about it.
   Future<ControlsGame> pump(
     WidgetTester tester, {
     JoystickSide side = JoystickSide.left,
     Map<String, String> texts = const {},
     Size size = const Size(800, 360),
-  }) => h.pump(
-    tester,
-    logger: logger,
-    side: side,
-    actionTexts: texts,
-    size: size,
-  );
+  }) async {
+    final game = await h.pump(
+      tester,
+      logger: logger,
+      side: side,
+      actionTexts: texts,
+      size: size,
+    );
+    final f = game.facing.facing;
+    game.dog.base = MapPoint(
+      x: game.player.base.x - f.x * 2.5,
+      y: game.player.base.y - f.y * 2.5,
+    );
+    return game;
+  }
 
   List<String> debugs() => logger.debugs.map((c) => c.message).toList();
 
@@ -55,6 +65,44 @@ void main() {
       footprint: Footprint.polygon(points: house.footprint!.points),
       depth: 0,
     );
+  }
+
+  /// Puts the player one tile from the house, looking at it, and lets the
+  /// game find it as the target of the action.
+  Future<ActionCandidate> faceTheHouse(
+    WidgetTester tester,
+    ControlsGame game,
+  ) async {
+    final house = houseCandidate(game);
+    final footprint = house.footprint;
+    final from = MapPoint(
+      x:
+          game.objectComponents
+              .firstWhere((c) => c.object.name == 'casa')
+              .object
+              .base
+              .x -
+          3,
+      y:
+          game.objectComponents
+              .firstWhere((c) => c.object.name == 'casa')
+              .object
+              .base
+              .y -
+          3,
+    );
+    final near = footprint.nearestPoint(from)!;
+    final dx = from.x - near.x;
+    final dy = from.y - near.y;
+    final length = math.sqrt(dx * dx + dy * dy);
+    game.player.base = MapPoint(
+      x: near.x + dx / length,
+      y: near.y + dy / length,
+    );
+    game.facing.arrivedAt(base: game.player.base, footprint: footprint);
+    await h.advance(tester, game, 20);
+    expect(game.action.target?.id, house.id);
+    return house;
   }
 
   /// A finger down in the hole, with [milliseconds] of time going by.
@@ -163,15 +211,11 @@ void main() {
       tester,
     ) async {
       final game = await pump(tester);
-      final house = houseCandidate(game);
-      final component = game.objectComponents.firstWhere(
-        (c) => c.object.name == 'casa',
-      );
-      game.action.setTarget(house, component);
+      final house = await faceTheHouse(tester, game);
       expect(game.action.button.text, 'actionEnter');
       expect(game.action.button.opacity, 1);
 
-      await press(tester, game);
+      game.pointerDown(1, inHole);
       // The target changes while the finger is down: the action is still the
       // one that was seen.
       game.action.setTarget(null);
@@ -184,11 +228,9 @@ void main() {
       tester,
     ) async {
       final game = await pump(tester);
-      final component = game.objectComponents.firstWhere(
-        (c) => c.object.name == 'casa',
-      );
-      game.action.setTarget(houseCandidate(game), component);
-      await press(tester, game);
+      await faceTheHouse(tester, game);
+      game.pointerDown(1, inHole);
+      await h.advance(tester, game, 20);
       game.pointerUp(1);
       expect(game.action.contour.isBlinking, isTrue);
       await h.advance(tester, game, 150);

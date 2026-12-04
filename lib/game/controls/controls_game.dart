@@ -8,6 +8,8 @@ import 'package:querencia/core/ui/app_spacing.dart';
 import 'package:querencia/features/camera/domain/entities/camera_view.dart';
 import 'package:querencia/features/camera/domain/services/camera_bounds.dart';
 import 'package:querencia/features/camera/domain/services/camera_follow.dart';
+import 'package:querencia/features/controls/domain/entities/action_candidate.dart';
+import 'package:querencia/features/controls/domain/entities/action_rules.dart';
 import 'package:querencia/features/controls/domain/entities/controls_setup.dart';
 import 'package:querencia/features/controls/domain/entities/follower_plan.dart';
 import 'package:querencia/features/controls/domain/entities/footprint.dart';
@@ -16,6 +18,7 @@ import 'package:querencia/features/controls/domain/entities/map_path.dart';
 import 'package:querencia/features/controls/domain/entities/movement_state.dart';
 import 'package:querencia/features/controls/domain/entities/path_failures.dart';
 import 'package:querencia/features/controls/domain/entities/route_step.dart';
+import 'package:querencia/features/controls/domain/entities/target_state.dart';
 import 'package:querencia/features/controls/domain/entities/touch_event.dart';
 import 'package:querencia/features/controls/domain/services/facing_model.dart';
 import 'package:querencia/features/controls/domain/services/follower_planner.dart';
@@ -24,6 +27,7 @@ import 'package:querencia/features/controls/domain/services/movement_mapper.dart
 import 'package:querencia/features/controls/domain/services/navigation_grid.dart';
 import 'package:querencia/features/controls/domain/services/route_follower.dart';
 import 'package:querencia/features/controls/domain/services/touch_classifier.dart';
+import 'package:querencia/features/controls/domain/usecases/find_action_target.dart';
 import 'package:querencia/features/controls/domain/usecases/find_path.dart';
 import 'package:querencia/features/map/domain/entities/map_object.dart';
 import 'package:querencia/features/map/domain/entities/map_point.dart';
@@ -31,6 +35,7 @@ import 'package:querencia/features/map/domain/entities/screen_point.dart';
 import 'package:querencia/features/map/domain/entities/screen_rect.dart';
 import 'package:querencia/features/map/domain/usecases/move_on_map.dart';
 import 'package:querencia/game/controls/action_controller.dart';
+import 'package:querencia/game/controls/components/contour_target.dart';
 import 'package:querencia/game/controls/components/destination_marker.dart';
 import 'package:querencia/game/controls/components/dog_test_component.dart';
 import 'package:querencia/game/controls/components/floating_joystick_component.dart';
@@ -76,6 +81,7 @@ class ControlsGame extends MapSceneGame {
     super.bundle,
     this._moveOnMap = const MoveOnMap(),
     FindPath? findPath,
+    FindActionTarget? findActionTarget,
     this._logger,
     this._joystickSide = JoystickSide.left,
     this._actionTexts = const {},
@@ -84,6 +90,7 @@ class ControlsGame extends MapSceneGame {
       vertical: AppSpacing.safeVertical,
     ),
   }) : _findPath = findPath ?? FindPath(setup.controls),
+       _findTarget = findActionTarget ?? FindActionTarget(setup.action),
        _classifier = TouchClassifier(setup.controls),
        _model = JoystickModel(setup.controls),
        _mapper = MovementMapper(
@@ -100,6 +107,7 @@ class ControlsGame extends MapSceneGame {
 
   final MoveOnMap _moveOnMap;
   final FindPath _findPath;
+  final FindActionTarget _findTarget;
   final AppLogger? _logger;
   final TouchClassifier _classifier;
   final JoystickModel _model;
@@ -149,6 +157,15 @@ class ControlsGame extends MapSceneGame {
   // The object of the map that the route being walked goes to, if the player
   // tapped one: when the route ends there, the player turns towards it.
   MapObject? _routeObject;
+
+  // The objects of the map that have an action, worked out once, and what the
+  // last search for the target left. As for the moves, one search at a time:
+  // the time of the frames that pass meanwhile is added to the next one.
+  List<ActionCandidate> _objectCandidates = const [];
+  ActionDefinition? _dogAction;
+  late TargetState _targetState;
+  bool _targetBusy = false;
+  Duration _targetCarry = Duration.zero;
 
   // The points of the route that are still to be walked, or null.
   List<MapPoint>? _route;
@@ -238,6 +255,14 @@ class ControlsGame extends MapSceneGame {
     )..layout(_joystickSide, _safeArea(size));
     await camera.viewport.add(action.button);
     await world.add(action.contour);
+
+    _targetState = TargetState.initial(
+      Duration(milliseconds: setup.action.minSwitchMilliseconds),
+    );
+    _dogAction = setup.action.actionFor(_dogObjectName);
+    _objectCandidates = [
+      for (final component in objectComponents) ?_candidateOf(component.object),
+    ];
     _ready = true;
   }
 
@@ -293,6 +318,96 @@ class ControlsGame extends MapSceneGame {
     while (_working > 0) {
       await Future<void>.delayed(Duration.zero);
     }
+  }
+
+  // ----------------------------------------------------------------- target
+
+  /// The name that the rules give to the dog (it is not an object of the map).
+  static const String _dogObjectName = 'perro';
+
+  /// The id of the dog among the candidates.
+  static const String dogCandidateId = 'dog';
+
+  ActionCandidate? _candidateOf(MapObject object) {
+    final definition = setup.action.actionFor(object.name);
+    if (definition == null) return null;
+    return ActionCandidate(
+      id: '${object.id}',
+      definition: definition,
+      footprint: _footprintOf(object),
+      depth: projection.toScreen(object.base).y,
+    );
+  }
+
+  /// The objects that have an action, and the dog where it is now.
+  List<ActionCandidate> _candidates() {
+    final dogAction = _dogAction;
+    return [
+      ..._objectCandidates,
+      if (dogAction != null)
+        ActionCandidate(
+          id: dogCandidateId,
+          definition: dogAction,
+          footprint: Footprint.circle(
+            centre: dog.base,
+            radius: setup.action.footprintRadiusTiles,
+          ),
+          depth: projection.toScreen(dog.base).y,
+        ),
+    ];
+  }
+
+  /// The component whose silhouette the contour goes round for [id].
+  ContourTarget? _silhouetteOf(String id) {
+    if (id == dogCandidateId) return dog;
+    for (final component in objectComponents) {
+      if ('${component.object.id}' == id) return component;
+    }
+    return null;
+  }
+
+  /// Looks for the target of the action with what the frame gives. The button
+  /// and the contour are changed together when the answer comes.
+  void _updateTarget(Duration time) {
+    if (time <= Duration.zero) return;
+    if (_targetBusy) {
+      _targetCarry += time;
+      return;
+    }
+    final spent = time + _targetCarry;
+    _targetCarry = Duration.zero;
+    _targetBusy = true;
+    _working++;
+    final params = FindActionTargetParams(
+      player: player.base,
+      facing: facing.facing,
+      candidates: _candidates(),
+      state: _targetState,
+      elapsed: spent,
+    );
+    unawaited(() async {
+      try {
+        final result = await _findTarget(params);
+        result.match(
+          (failure) => _logger?.error(
+            'The target of the action could not be found',
+            error: failure,
+          ),
+          (found) {
+            _targetState = found.state;
+            final target = found.target;
+            if (target?.id == action.target?.id) return;
+            action.setTarget(
+              target,
+              target == null ? null : _silhouetteOf(target.id),
+            );
+          },
+        );
+      } finally {
+        _targetBusy = false;
+        _working--;
+      }
+    }());
   }
 
   // ---------------------------------------------------------------- fingers
@@ -517,6 +632,7 @@ class ControlsGame extends MapSceneGame {
       _handle(_classifier.tick(time));
       _advancePlayer(time);
       _advanceDog(time);
+      _updateTarget(time);
       _followWithCamera(dt);
     }
     super.update(dt);

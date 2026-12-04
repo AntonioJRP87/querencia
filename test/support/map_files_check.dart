@@ -12,6 +12,10 @@ import 'fake_asset_bundle.dart';
 /// The name of the map that has to say where the test object starts.
 const testMapFile = 'mapa_prueba.tmx';
 
+/// The name of the big test map, staggered, which has to say where the test
+/// object starts and to have a walkable zone.
+const bigMapFile = 'mapa_grande.tmx';
+
 /// The rules of the map, read from the file of the game on the disk.
 Future<MapRules> readMapRules() async {
   final text = File(MapRulesSource.assetPath).readAsStringSync();
@@ -61,7 +65,12 @@ Future<List<String>> checkMapFolder(Directory folder) async {
           (failure) => problems.add('$name: ${failure.message}'),
           (document) => problems.addAll(
             validator
-                .validate(document, rules, requireStart: name == testMapFile)
+                .validate(
+                  document,
+                  rules,
+                  requireStart: name == testMapFile || name == bigMapFile,
+                  requireWalkable: name == bigMapFile,
+                )
                 .map((issue) => issue.toString()),
           ),
         );

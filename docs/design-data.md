@@ -1,0 +1,37 @@
+# Datos de diseño
+
+Los valores de juego (tiempos, precios, edades, recetas…) viven en `assets/data/*.json`, nunca en el código. Diseño puede cambiarlos sin tocar Dart. Cada archivo tiene su esquema en `assets/data/schemas/<nombre>.schema.json`.
+
+## Archivos
+| Archivo | Qué es |
+|---|---|
+| `time_rules.json` | Reglas del tiempo: `stepMinutes` (paso de simulación), `maxCatchUpDays` (tope de ausencia) y `autosaveSeconds` (intervalo del autoguardado). Todos enteros positivos |
+| `map_rules.json` | Reglas del mapa: `tileWidth` y `tileHeight` (tile lógico, 128 × 64), `renderScale` (el arte y el archivo de Tiled miden el doble: 2), `testObjectBaseTiles` (ancho de la base del objeto de prueba, en tiles) y `cameraMarginTiles` (margen entre la zona transitable y el borde de lo que la cámara puede mostrar, en altos de tile; con el tile de 128 × 64, 2 son 128 px y nunca menos de medio ancho de tile, 64 px, para no llegar a las muescas de los bordes de un mapa escalonado) |
+| `controls_rules.json` | Reglas de los controles: el joystick (`joystickBaseDp` 112, `joystickThumbDp` 48, `joystickRestOpacity` 0,4, `restZoneDp` 128), el dedo (`holdMilliseconds` 200 y `tapSlopDp` 8 distinguen un toque corto de mantener), las velocidades (`walkTilesPerSecond` 3, `runTilesPerSecond` 5, `runTiltThreshold` 0,5 es la inclinación desde la que se corre), la búsqueda de camino (`pathCellTiles` 0,5, el lado de la celda de la rejilla: con 0,5 se encuentra todo paso de 1 tile o más, pero puede no encontrarse uno de entre 0,5 y 1 tile aunque el objeto quepa; con la mitad de la base del objeto, 0,25, se encuentran todos; y `stuckSeconds` 0,5) y el perro de prueba (`dogMinTiles` 2, `dogMaxTiles` 3, `dogTilesPerSecond` 6, `dogRepathSeconds` 0,5). Valores de partida del prototipo: se ajustan a mano |
+| `camera_rules.json` | Reglas de la cámara: `zoom` 1, `settleSeconds` 0,3 (tarda eso en recorrer el 98 % del camino hasta lo que sigue), `centralZoneFraction` 0,5 (parte del ancho y del alto de la pantalla que ocupa la zona central), `snapDp` 0,5 y `followerWeight` 0,25 (peso del perro en el punto que sigue la cámara; el del jugador es el resto) |
+| `animals`, `crops`, `recipes`, `prices`, `neighbors`, `schedules`, `quests` | Colecciones: `{ "schemaVersion": 1, "items": [ … ] }` |
+
+**Los registros actuales de las siete colecciones son de ejemplo** (un `id` y un número cualquiera): solo prueban el mecanismo de carga y validación. El contenido real llega con las funcionalidades de cada colección, que ampliarán el esquema a la vez que el JSON. Textos para el jugador: no van aquí, van en los ARB (es, en).
+
+## Esquemas: subconjunto de JSON Schema
+Los entiende `SchemaValidator` (`lib/features/design_data/domain/validation/schema_validator.dart`); no se usa ningún paquete de JSON Schema.
+
+| Palabra | Significado |
+|---|---|
+| `type` | `object`, `array`, `string`, `integer`, `number`, `boolean` o `null`. `integer` no admite decimales |
+| `required` | Lista de campos obligatorios de un objeto |
+| `properties` | Esquema de cada campo conocido |
+| `items` | Esquema de cada elemento de una lista |
+| `enum` | Lista de valores permitidos |
+| `minimum`, `maximum` | Límites (incluidos) de un número |
+| `additionalProperties` | Con `false`, un campo que no está en `properties` es un error |
+
+El validador devuelve **todos** los problemas, cada uno con archivo, campo (por ejemplo `items[0].price`) y motivo.
+
+## Quién valida
+- **CI:** `test/design_data/design_data_files_test.dart` lee del disco todos los archivos y falla si alguno no cumple su esquema, si un archivo no tiene esquema o si sobra un esquema (RF-49). Un JSON roto bloquea la integración.
+- **Arranque (dev y prod):** `StartupBloc` valida los datos al abrir la app. En dev se muestra el detalle; en prod se registra y se muestra una pantalla de error genérica (RF-23 a RF-25).
+
+## Añadir o cambiar un archivo
+1. Crea o edita `assets/data/<nombre>.json` y `assets/data/schemas/<nombre>.schema.json` (siempre los dos).
+2. Ejecuta `flutter test test/design_data` para comprobarlo.

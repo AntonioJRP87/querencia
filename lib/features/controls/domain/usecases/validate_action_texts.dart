@@ -13,7 +13,7 @@ import 'package:querencia/features/design_data/domain/entities/design_data_issue
 /// It checks the key of "use" and the one of every action of the rules, and
 /// fails with a [DesignDataFailure] with one issue for each problem.
 class ValidateActionTexts implements UseCase<Unit, ActionRules> {
-  /// Creates the use case with the [catalog] where the texts are.
+  /// Creates the use case with the `catalog` where the texts are.
   const ValidateActionTexts(this._catalog);
 
   final ActionTextCatalog _catalog;

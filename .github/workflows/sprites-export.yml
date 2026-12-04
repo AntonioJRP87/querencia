@@ -42,6 +42,8 @@ jobs:
     env:
       BLENDER_DIR: ${{ github.workspace }}/.blender
       LOG_DIR: ${{ github.workspace }}/.sprites-logs
+      OUT_DIR: ${{ github.workspace }}/.sprites-out
+      RAW_DIR: ${{ github.workspace }}/.sprites-raw
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -113,6 +115,16 @@ jobs:
             --python ci/scene_checks.py 2>&1 | tee "$LOG_DIR/scene_checks.log"
           { echo '```'; grep "^CHECK " "$LOG_DIR/scene_checks.log"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Export the test model
+        run: |
+          start=$(date +%s)
+          mkdir -p "$OUT_DIR" "$RAW_DIR"
+          "$BLENDER_DIR/blender" -b escena_plantilla.blend --python-exit-code 1 \
+            --python export_sprites.py -- --manifest models/test-quadruped.json \
+            --out "$OUT_DIR" --keep-raw "$RAW_DIR" 2>&1 | tee "$LOG_DIR/export.log"
+          echo "- Test model exported in $(( $(date +%s) - start )) s" >> "$GITHUB_STEP_SUMMARY"
+          ls "$OUT_DIR" | head -30
+
       - name: Upload the logs and the generated model
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -121,5 +133,23 @@ jobs:
           path: |
             .sprites-logs/
             tools/blender/test_assets/test-quadruped.blend
+          retention-days: 7
+          if-no-files-found: ignore
+
+      - name: Upload the exported sprites
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sprites-export-output
+          path: .sprites-out/
+          retention-days: 7
+          if-no-files-found: ignore
+
+      - name: Upload the untrimmed renders
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sprites-export-raw
+          path: .sprites-raw/
           retention-days: 7
           if-no-files-found: ignore

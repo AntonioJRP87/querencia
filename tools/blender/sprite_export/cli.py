@@ -114,6 +114,14 @@ def main(
     return int(ExitCode.OK)
 
 
+def arguments_after_separator(argv: list[str]) -> list[str]:
+    """The arguments meant for the tool when it runs inside Blender: those
+    after the first ``--`` (Blender keeps everything before it for itself)."""
+    if "--" not in argv:
+        return []
+    return argv[argv.index("--") + 1 :]
+
+
 def _model_folder(manifest_path: str, config: Config) -> str:
     """The identifier of the model, for the default folder. When the manifest
     cannot give one the export fails in validation before anything is written,

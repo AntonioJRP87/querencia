@@ -223,3 +223,19 @@ def test_scene_errors_and_warnings_are_both_shown(manifest_file, tmp_path):
     assert code == ExitCode.VALIDATION
     assert "Error: El origen no está en la base." in text
     assert "Aviso: Se ignora la luz Sun." in text
+
+
+# ---- arguments after the Blender separator ---------------------------------------------------------
+
+
+def test_only_the_arguments_after_the_separator_are_ours():
+    argv = ["blender", "-b", "escena.blend", "--python", "export_sprites.py", "--", "--manifest", "m.json"]
+    assert cli.arguments_after_separator(argv) == ["--manifest", "m.json"]
+
+
+def test_without_a_separator_there_are_no_arguments():
+    assert cli.arguments_after_separator(["blender", "-b"]) == []
+
+
+def test_only_the_first_separator_counts():
+    assert cli.arguments_after_separator(["b", "--", "--out", "--", "x"]) == ["--out", "--", "x"]

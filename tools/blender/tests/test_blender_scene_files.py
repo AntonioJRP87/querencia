@@ -68,3 +68,34 @@ def test_the_job_runs_the_scene_checks_with_the_template_scene():
 
 def test_the_test_model_script_can_build_the_model_in_a_given_scene():
     assert "build_model" in names(QUADRUPED, ast.FunctionDef)
+
+
+RENDER = TOOL / "sprite_export" / "blender_render.py"
+ENTRY = TOOL / "export_sprites.py"
+
+
+def test_the_renderer_implements_the_renderer_interface():
+    assert "BlenderRenderer" in names(RENDER, ast.ClassDef)
+    assert {"prepare", "render"} <= names(RENDER, ast.FunctionDef)
+
+
+def test_the_renderer_takes_its_fixed_figures_from_the_configuration():
+    text = RENDER.read_text(encoding="utf-8")
+    for field in ("render_samples_body", "render_samples_shadow", "render_seed"):
+        assert field in text
+    assert "visible_camera" in text and "hide_render" in text
+
+
+def test_the_entry_point_hands_the_arguments_after_the_separator_to_the_cli():
+    text = ENTRY.read_text(encoding="utf-8")
+    assert "arguments_after_separator" in text
+    assert "cli.main" in text
+    assert "BlenderRenderer" in text
+    assert "sys.exit" in text
+
+
+def test_the_job_exports_the_test_model_and_uploads_the_result():
+    text = WORKFLOW.read_text(encoding="utf-8")
+    assert "export_sprites.py" in text
+    assert "--keep-raw" in text
+    assert "sprites-export-output" in text

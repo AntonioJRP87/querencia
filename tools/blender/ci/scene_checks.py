@@ -92,6 +92,14 @@ def write_manifest(folder, name, blend, animations):
     return manifest
 
 
+def centre_of(obj):
+    """Centre of the bounding box of an object, in world space (the origin of
+    the parts of the test model is the origin of the model, so their own
+    translation says nothing about where they are)."""
+    corners = [obj.matrix_world @ Vector(corner) for corner in obj.bound_box]
+    return sum(corners, Vector((0.0, 0.0, 0.0))) / len(corners)
+
+
 def codes(info):
     return [error.code for error in info.errors]
 
@@ -149,7 +157,7 @@ def main():
         snout = bpy.data.objects["Snout"]
         for name, expected in directions.WORLD_ANGLE.items():
             scene.set_direction(name, base.front)
-            point = snout.matrix_world.translation
+            point = centre_of(snout)
             angle = math.degrees(math.atan2(point.y, point.x))
             difference = (angle - expected + 180.0) % 360.0 - 180.0
             assert abs(difference) < 0.5, (name, angle, expected)
@@ -160,7 +168,7 @@ def main():
         scene.set_direction("s", base.front)
         forward = scene.camera.matrix_world.to_quaternion() @ Vector((0.0, 0.0, -1.0))
         towards = Vector((-forward.x, -forward.y, 0.0)).normalized()
-        snout = bpy.data.objects["Snout"].matrix_world.translation
+        snout = centre_of(bpy.data.objects["Snout"])
         look = Vector((snout.x, snout.y, 0.0)).normalized()
         assert look.dot(towards) > 0.999, look.dot(towards)
         return f"dot={look.dot(towards):.4f}"

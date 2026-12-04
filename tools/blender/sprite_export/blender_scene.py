@@ -178,8 +178,7 @@ class ModelScene:
                     )
 
         objects = self._link_model(manifest, target)
-        self._ignore_cameras_and_lights(objects, warnings)
-        objects = [o for o in objects if o.name in bpy.data.objects]
+        objects = self._ignore_cameras_and_lights(objects, warnings)
         self._object_names = [o.name for o in objects]
         self._add_yaw_parent(objects)
         animated = self._find_animated(manifest, objects, errors)
@@ -204,14 +203,17 @@ class ModelScene:
                 bpy.data.objects.remove(obj)
         return objects
 
-    def _ignore_cameras_and_lights(self, objects: list, warnings: list[str]) -> None:
+    def _ignore_cameras_and_lights(self, objects: list, warnings: list[str]) -> list:
+        """Remove the cameras and lights of the model; returns the rest."""
         extras = [o for o in objects if o.type in ("CAMERA", "LIGHT")]
         if not extras:
-            return
+            return objects
+        kept = [o for o in objects if o.type not in ("CAMERA", "LIGHT")]
         names = ", ".join(f"«{o.name}»" for o in extras)
         warnings.append(f"Se ignoran las cámaras y luces del modelo: {names}. Se usan las de la escena plantilla.")
         for obj in extras:
             bpy.data.objects.remove(obj, do_unlink=True)
+        return kept
 
     def _add_yaw_parent(self, objects: list) -> None:
         present = {o.name for o in objects}

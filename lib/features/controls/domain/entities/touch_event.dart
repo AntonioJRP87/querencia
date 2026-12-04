@@ -28,6 +28,25 @@ sealed class TouchEvent with _$TouchEvent {
   /// A short tap at [position]: the player wants to go there.
   const factory TouchEvent.shortTap({required ScreenPoint position}) = ShortTap;
 
+  /// A finger went down inside the hole of the action button: it is interface,
+  /// never ground (no route, no joystick).
+  const factory TouchEvent.interfaceDown({
+    required int id,
+    required ScreenPoint position,
+  }) = InterfaceDown;
+
+  /// A finger of the interface moved to [position].
+  const factory TouchEvent.interfaceMoved({
+    required int id,
+    required ScreenPoint position,
+  }) = InterfaceMoved;
+
+  /// A finger of the interface was lifted, where it last was.
+  const factory TouchEvent.interfaceUp({
+    required int id,
+    required ScreenPoint position,
+  }) = InterfaceUp;
+
   /// The touch is not for the controls: another finger while one is in use, a
   /// long or dragged touch outside the zone of the joystick, or a finger that
   /// the classifier does not know.

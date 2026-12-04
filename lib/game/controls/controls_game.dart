@@ -339,6 +339,8 @@ class ControlsGame extends MapSceneGame {
         _state = MovementState.idle;
       case ShortTap(:final position):
         _tapOnCanvas(position);
+      case InterfaceDown() || InterfaceMoved() || InterfaceUp():
+      // The action button takes these in the next step of its spec.
       case TouchIgnored():
         break;
     }

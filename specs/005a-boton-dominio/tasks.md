@@ -24,7 +24,7 @@ Cada tarea: tests primero (en rojo), después el código; `flutter test` en verd
 - [x] **T7. Modelo del botón.** `ActionButtonModel` (primer dedo manda, segundo ignorado, entrar deslizando no pulsa, salir descarta, mantenido = una acción al soltar, cancelar sin registro) y `ActionPressed`. RF-16, RF-17, RF-19, RF-20
   - Hecho cuando: los tests pasan los siete casos anteriores con `ActionZone` y comprueban que la acción se captura al apoyar y se emite al levantar dentro del hueco.
 
-- [ ] **T8. `TouchClassifier` y `TouchEvent` (cambio de la 004).** `down` recibe `inHole`; nuevos `interfaceDown`, `interfaceMoved` e `interfaceUp`; los dedos de interfaz no cuentan como el único dedo de suelo. RF-19, RF-20 y RF-5, RF-18, RF-40 de la 004 [DEV: `build_runner`]
+- [x] **T8. `TouchClassifier` y `TouchEvent` (cambio de la 004).** `down` recibe `inHole`; nuevos `interfaceDown`, `interfaceMoved` e `interfaceUp`; los dedos de interfaz no cuentan como el único dedo de suelo. RF-19, RF-20 y RF-5, RF-18, RF-40 de la 004 [DEV: `build_runner`]
   - Hecho cuando: los tests de la 004 del clasificador siguen en verde y los nuevos comprueban apoyar, mantener, arrastrar y toque corto en el hueco (ni ruta ni joystick, con o sin dedo en el joystick), un segundo dedo en el hueco con el joystick activo, un dedo que sale del hueco, un dedo de suelo que entra y `cancel`.
 
 - [ ] **T9. Textos y su validación.** Claves ARB es/en (`actionEnter`, `actionPickUp`, `actionPet`, `actionUse`), `ActionTextCatalog`, `ValidateActionTexts` y `L10nActionTextCatalog`. RF-21, RF-30 [DEV: `flutter gen-l10n`]

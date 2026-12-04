@@ -479,6 +479,143 @@ void main() {
     });
   });
 
+  group('the hole of the action button is interface', () {
+    TouchEvent? holeDown(int id, {double x = 720, double y = 304}) =>
+        classifier.down(
+          id: id,
+          position: at(x, y),
+          inZone: false,
+          inHole: true,
+        );
+
+    test('a short tap in the hole is no tap to go and no joystick', () {
+      expect(
+        holeDown(1),
+        TouchEvent.interfaceDown(id: 1, position: at(720, 304)),
+      );
+      expect(classifier.tick(ms(100)), isNull);
+      expect(
+        classifier.up(1),
+        TouchEvent.interfaceUp(id: 1, position: at(720, 304)),
+      );
+      expect(classifier.hasFinger, isFalse);
+    });
+
+    test('held and dragged in the hole: never a route or the joystick', () {
+      holeDown(1);
+      expect(classifier.tick(ms(500)), isNull);
+      expect(
+        classifier.move(id: 1, position: at(700, 290)),
+        TouchEvent.interfaceMoved(id: 1, position: at(700, 290)),
+      );
+      expect(classifier.joystickShown, isFalse);
+      expect(
+        classifier.up(1),
+        TouchEvent.interfaceUp(id: 1, position: at(700, 290)),
+      );
+    });
+
+    test('a finger of the interface does not count as the ground finger', () {
+      holeDown(1);
+      expect(classifier.hasFinger, isFalse);
+      touch(id: 2);
+      expect(classifier.up(2), isA<ShortTap>());
+    });
+
+    test('with the joystick active, a second finger in the hole presses', () {
+      touch();
+      expect(classifier.tick(ms(200)), isA<JoystickShown>());
+      expect(holeDown(2), isA<InterfaceDown>());
+      expect(
+        classifier.move(id: 1, position: at(130, 300)),
+        isA<JoystickMoved>(),
+      );
+      expect(classifier.up(2), isA<InterfaceUp>());
+      expect(classifier.joystickShown, isTrue);
+      expect(classifier.up(1), isA<JoystickReleased>());
+    });
+
+    test('with a ground finger still deciding, the hole works too', () {
+      touch();
+      expect(holeDown(2), isA<InterfaceDown>());
+      expect(classifier.up(1), isA<ShortTap>());
+    });
+
+    test('an interface finger that slides out stays interface', () {
+      holeDown(1);
+      expect(
+        classifier.move(id: 1, position: at(400, 100)),
+        TouchEvent.interfaceMoved(id: 1, position: at(400, 100)),
+      );
+      expect(classifier.joystickShown, isFalse);
+      expect(
+        classifier.up(1),
+        TouchEvent.interfaceUp(id: 1, position: at(400, 100)),
+      );
+    });
+
+    test('a ground finger that slides into the hole stays ground', () {
+      touch(inZone: false, x: 400, y: 100);
+      expect(
+        classifier.move(id: 1, position: at(402, 102)),
+        isNull,
+      );
+      expect(classifier.up(1), isA<ShortTap>());
+
+      touch();
+      expect(
+        classifier.move(id: 1, position: at(300, 300)),
+        isA<JoystickShown>(),
+      );
+      expect(
+        classifier.move(id: 1, position: at(720, 304)),
+        isA<JoystickMoved>(),
+      );
+    });
+
+    test('two fingers in the hole are both followed (the model picks)', () {
+      expect(holeDown(1), isA<InterfaceDown>());
+      expect(holeDown(2, x: 700), isA<InterfaceDown>());
+      expect(classifier.up(2), isA<InterfaceUp>());
+      expect(classifier.up(1), isA<InterfaceUp>());
+    });
+
+    test('the same finger going down twice is ignored the second time', () {
+      holeDown(1);
+      expect(holeDown(1), isA<TouchIgnored>());
+    });
+
+    test('a ground finger cannot also go down in the hole', () {
+      touch();
+      expect(holeDown(1), isA<TouchIgnored>());
+    });
+
+    test('cancel forgets the interface fingers', () {
+      holeDown(1);
+      expect(classifier.cancel(), isNull);
+      expect(classifier.up(1), isA<TouchIgnored>());
+    });
+
+    test('cancel keeps releasing the joystick', () {
+      touch();
+      classifier.tick(ms(200));
+      holeDown(2);
+      expect(classifier.cancel(), isA<JoystickReleased>());
+      expect(classifier.up(2), isA<TouchIgnored>());
+    });
+
+    test('the events compare by value', () {
+      expect(
+        TouchEvent.interfaceDown(id: 1, position: at(1, 2)),
+        TouchEvent.interfaceDown(id: 1, position: at(1, 2)),
+      );
+      expect(
+        TouchEvent.interfaceUp(id: 1, position: at(1, 2)),
+        isNot(TouchEvent.interfaceUp(id: 2, position: at(1, 2))),
+      );
+    });
+  });
+
   group('TouchEvent', () {
     test('compare by value', () {
       expect(

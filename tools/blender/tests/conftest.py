@@ -27,3 +27,19 @@ def config():
 def config_data() -> dict:
     """A fresh, mutable copy of the real configuration as a dict."""
     return copy.deepcopy(json.loads(CONFIG_PATH.read_text(encoding="utf-8")))
+
+
+@pytest.fixture
+def manifest_data() -> dict:
+    """A valid manifest as a dict (every optional field left out)."""
+    return {
+        "model": "test-quadruped",
+        "type": "farm_animal",
+        "blend": "../test_assets/quadruped.blend",
+        "source": {"collection": "Quadruped"},
+        "directions": 8,
+        "animations": [
+            {"name": "idle", "action": "idle", "start": 1, "end": 48, "loop": True},
+            {"name": "walk", "action": "walk", "start": 1, "end": 24, "loop": True},
+        ],
+    }

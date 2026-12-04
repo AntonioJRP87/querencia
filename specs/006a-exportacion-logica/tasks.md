@@ -21,7 +21,7 @@ Cada tarea: tests primero (en rojo), después el código; `pytest` en verde (des
 - [x] **T6. Atlas y JSON.** `sprite_export/atlas.py` (compone un atlas con margen extruido de 2 px) y `atlas_json.py` (JSON del modelo según plan §5, pivote recortado, serialización ordenada). RF-22, RF-23, RF-26, RF-28, RNF-1
   - Hecho cuando: los tests comprueban el margen extruido, el tamaño ≤ 2048, que recolocar cada fotograma con su desplazamiento reproduce el original, todos los campos de RF-22, el orden fijo (animación, dirección, índice), la sombra vacía marcada, `shadow: false` sin sombra y dos construcciones idénticas con salida idéntica byte a byte.
 
-- [ ] **T7. Manifiesto y validación.** `sprite_export/manifest.py` (objetos inmutables, claves desconocidas rechazadas, rutas relativas al manifiesto, `frente`, `tipo`, `armazón`, `lienzo`, `sombra`) y `validation.py` (plan §1; acumula todos los errores). RF-1, RF-3, RF-4, RF-19
+- [x] **T7. Manifiesto y validación.** `sprite_export/manifest.py` (objetos inmutables, claves desconocidas rechazadas, rutas relativas al manifiesto, `frente`, `tipo`, `armazón`, `lienzo`, `sombra`) y `validation.py` (plan §1; acumula todos los errores). RF-1, RF-3, RF-4, RF-19
   - Hecho cuando: los tests cubren un manifiesto válido y cada fallo (campo obligatorio, clave desconocida, lienzo no permitido, rango invertido, sin animaciones, nombre repetido, 1000 fotogramas, direcciones que no coinciden con el tipo, frente no admitido) y que todos los errores salen a la vez con su modelo y campo.
 
 - [ ] **T8. Salida segura.** `sprite_export/output.py`: carpeta temporal, bloqueo, registro de lo escrito, confirmación con diario y recuperación (plan §3.5). RF-18, RF-29, RF-30, RF-31

@@ -54,3 +54,5 @@ docs/pantallas.pdf
 .pytest_cache/
 .coverage
 __pycache__/
+tools/blender/test_assets/*.blend
+tools/blender/test_assets/*.blend1

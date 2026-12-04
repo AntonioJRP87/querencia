@@ -11,6 +11,7 @@ void main() {
     renderScale: 2,
     testObjectBaseTiles: 0.5,
     cameraMarginTiles: 2,
+    cameraMarginVerticalTiles: 2,
   );
 
   /// A map of 12 × 12 tiles: the one of the tests and of the first version.

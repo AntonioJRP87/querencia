@@ -170,4 +170,51 @@ void main() {
       expect(es.errorMapBody, isNot(en.errorMapBody));
     });
   });
+
+  group('the texts of the big map and of the side of the joystick', () {
+    // Button up to 14 characters, notice up to 28, dialogue up to 120.
+    test('the buttons fit 14 characters', () {
+      for (final texts in [es, en]) {
+        expect(texts.bigMapOpen.length, lessThanOrEqualTo(14));
+        expect(texts.joystickSideLeft.length, lessThanOrEqualTo(14));
+        expect(texts.joystickSideRight.length, lessThanOrEqualTo(14));
+      }
+    });
+
+    test('the label fits a notice: 28 characters', () {
+      for (final texts in [es, en]) {
+        expect(texts.joystickSideLabel.length, lessThanOrEqualTo(28));
+      }
+    });
+
+    test('they have text in both languages', () {
+      for (final texts in [es, en]) {
+        for (final text in [
+          texts.bigMapOpen,
+          texts.joystickSideLabel,
+          texts.joystickSideLeft,
+          texts.joystickSideRight,
+        ]) {
+          expect(text.trim(), isNotEmpty);
+        }
+      }
+    });
+
+    test('they are different in Spanish and English', () {
+      expect(es.bigMapOpen, isNot(en.bigMapOpen));
+      expect(es.joystickSideLabel, isNot(en.joystickSideLabel));
+      expect(es.joystickSideLeft, isNot(en.joystickSideLeft));
+      expect(es.joystickSideRight, isNot(en.joystickSideRight));
+    });
+
+    test('the two sides are told apart in each language', () {
+      expect(es.joystickSideLeft, isNot(es.joystickSideRight));
+      expect(en.joystickSideLeft, isNot(en.joystickSideRight));
+    });
+
+    test('the big map does not take the name of the test map', () {
+      expect(es.bigMapOpen, isNot(es.mapTestOpen));
+      expect(en.bigMapOpen, isNot(en.mapTestOpen));
+    });
+  });
 }

@@ -24,6 +24,10 @@ import 'package:querencia/core/time/catch_up.dart';
 import 'package:querencia/core/time/game_clock.dart';
 import 'package:querencia/core/time/system_game_clock.dart';
 import 'package:querencia/core/ui/app_theme.dart';
+import 'package:querencia/features/controls/domain/repositories/controls_repository.dart';
+import 'package:querencia/features/controls/domain/usecases/load_controls_setup.dart';
+import 'package:querencia/features/controls/presentation/bloc/controls_test_bloc.dart';
+import 'package:querencia/features/controls/presentation/pages/controls_test_page.dart';
 import 'package:querencia/features/debug_tools/presentation/bloc/debug_menu_bloc.dart';
 import 'package:querencia/features/map/domain/repositories/map_repository.dart';
 import 'package:querencia/features/map/domain/usecases/load_map.dart';
@@ -125,6 +129,20 @@ void main() {
       );
     });
 
+    test('has no big map: no route, no use case, no bloc', () async {
+      await configure(dev: false);
+
+      expect(getIt.isRegistered<LoadControlsSetup>(), isFalse);
+      expect(getIt.isRegistered<ControlsRepository>(), isFalse);
+      expect(getIt.isRegistered<ControlsTestBloc>(), isFalse);
+      expect(
+        getIt<GoRouter>().configuration
+            .findMatch(Uri.parse(RoutePaths.controlsTest))
+            .isError,
+        isTrue,
+      );
+    });
+
     test('the router has no debug route', () async {
       await configure(dev: false);
 
@@ -154,7 +172,7 @@ void main() {
 
       expect(
         extensions.routes.map((r) => (r as GoRoute).path),
-        [RoutePaths.debug, RoutePaths.mapTest],
+        [RoutePaths.debug, RoutePaths.mapTest, RoutePaths.controlsTest],
       );
       expect(extensions.aboveRouter, isNotNull);
       expect(extensions.homeTestControls, isNotNull);
@@ -191,6 +209,30 @@ void main() {
       expect(getIt<LoadMap>(), same(getIt<LoadMap>()));
       final first = getIt<MapTestBloc>();
       final second = getIt<MapTestBloc>();
+      addTearDown(first.close);
+      addTearDown(second.close);
+      expect(first, isNot(same(second)));
+    });
+
+    test('the router has the big map route', () async {
+      await configure(dev: true);
+
+      expect(
+        getIt<GoRouter>().configuration
+            .findMatch(Uri.parse(RoutePaths.controlsTest))
+            .isError,
+        isFalse,
+      );
+    });
+
+    test('the big map is registered: repository and use case are lazy '
+        'singletons and the bloc is a factory', () async {
+      await configure(dev: true);
+
+      expect(getIt<ControlsRepository>(), same(getIt<ControlsRepository>()));
+      expect(getIt<LoadControlsSetup>(), same(getIt<LoadControlsSetup>()));
+      final first = getIt<ControlsTestBloc>();
+      final second = getIt<ControlsTestBloc>();
       addTearDown(first.close);
       addTearDown(second.close);
       expect(first, isNot(same(second)));
@@ -421,6 +463,26 @@ void main() {
       expect(find.text('Pantalla de prueba'), findsNothing);
     });
 
+    testWidgets('shows the button of the big map', (tester) async {
+      await pumpApp(tester, dev: true);
+
+      expect(find.text('Mapa grande'), findsOneWidget);
+    });
+
+    testWidgets('pressing the button opens the screen of the big map', (
+      tester,
+    ) async {
+      await pumpApp(tester, dev: true);
+
+      await tester.ensureVisible(find.text('Mapa grande'));
+      await tester.tap(find.text('Mapa grande'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+
+      expect(find.byType(ControlsTestPage), findsOneWidget);
+      expect(find.text('Pantalla de prueba'), findsNothing);
+    });
+
     testWidgets('in prod shows none of it', (tester) async {
       await pumpApp(tester, dev: false);
 
@@ -428,6 +490,7 @@ void main() {
       expect(find.text('Velocidad del tiempo'), findsNothing);
       expect(find.text('Abrir menú de depuración'), findsNothing);
       expect(find.text('Abrir mapa'), findsNothing);
+      expect(find.text('Mapa grande'), findsNothing);
     });
 
     testWidgets('pressing a speed changes the game clock', (tester) async {

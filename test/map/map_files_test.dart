@@ -281,6 +281,98 @@ void main() {
       );
     });
 
+    group('the big map', () {
+      File bigCopy() => copied(bigMapFile);
+
+      String bigText() => bigCopy().readAsStringSync();
+
+      test('without the layer of limits is reported', () async {
+        bigCopy().writeAsStringSync(
+          bigText().replaceFirst(
+            RegExp(
+              r'<objectgroup id="\d+" name="limites">.*?</objectgroup>',
+              dotAll: true,
+            ),
+            '',
+          ),
+        );
+
+        expect(
+          await checkMapFolder(copy),
+          contains('mapa_grande.tmx · layer "limites" · is required'),
+        );
+      });
+
+      test('with the zone stuck to the border is reported', () async {
+        bigCopy().writeAsStringSync(
+          bigText().replaceFirst(
+            RegExp(r'name="transitable" x="\d+"'),
+            'name="transitable" x="100"',
+          ),
+        );
+
+        final problems = await checkMapFolder(copy);
+
+        expect(
+          problems.where(
+            (p) => p.startsWith('mapa_grande.tmx · limites["transitable"] · '),
+          ),
+          hasLength(1),
+        );
+        expect(
+          problems.single,
+          contains('is too close to the edge of the map'),
+        );
+        expect(
+          problems.single,
+          contains('100 px from the left (at least 256)'),
+        );
+      });
+
+      test('without a start is reported', () async {
+        bigCopy().writeAsStringSync(
+          bigText().replaceFirst(
+            RegExp(r'\s*<object id="\d+" name="inicio"[^>]*><point/></object>'),
+            '',
+          ),
+        );
+
+        expect(
+          await checkMapFolder(copy),
+          contains(
+            'mapa_grande.tmx · inicio · '
+            'is required: it is where the test object starts',
+          ),
+        );
+      });
+
+      test('that is not staggered is reported', () async {
+        bigCopy().writeAsStringSync(
+          bigText().replaceFirst(
+            'orientation="staggered"',
+            'orientation="isometric"',
+          ),
+        );
+
+        expect(
+          await checkMapFolder(copy),
+          contains(
+            'mapa_grande.tmx · orientation · '
+            'must be staggered to have a walkable zone',
+          ),
+        );
+      });
+
+      test('with an image that is missing is reported', () async {
+        copied('maleza.png').deleteSync();
+
+        expect(
+          await checkMapFolder(copy),
+          contains('mapa_grande.tmx · image "maleza.png" · does not exist'),
+        );
+      });
+    });
+
     test('a file that is not a map is reported', () async {
       write('this is not a map');
 
@@ -301,7 +393,10 @@ void main() {
       );
       copied('arbol.png').deleteSync();
 
-      final problems = await checkMapFolder(copy);
+      // The tree is also used by the big map, which reports it as well.
+      final problems = (await checkMapFolder(copy)).where(
+        (problem) => problem.startsWith('mapa_prueba.tmx'),
+      );
 
       expect(problems, hasLength(4));
     });

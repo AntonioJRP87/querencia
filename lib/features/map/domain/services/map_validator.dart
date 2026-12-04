@@ -211,21 +211,36 @@ class MapValidator {
     if (rect.width <= 0 || rect.height <= 0) return 'needs a size above 0';
 
     final drawing = _drawing(document, rules);
-    final margin = rules.cameraMarginTiles * rules.fileTileHeight;
+    // The camera can go the margin beyond the zone, and the rows of a
+    // staggered map are shifted half a tile, so the edge of the drawing is a
+    // zigzag: ground is there in every place only from half a tile (wide) or
+    // half a row (high) inside it. The zone has to leave room for both, or the
+    // camera would show what is not drawn.
+    final side =
+        rules.cameraMarginTiles * rules.fileTileHeight +
+        rules.fileTileWidth / 2;
+    final height =
+        rules.cameraMarginVerticalTiles * rules.fileTileHeight +
+        rules.fileTileHeight / 2;
     final close = <String>[
-      for (final (side, distance) in [
-        ('left', rect.left - drawing.left),
-        ('top', rect.top - drawing.top),
-        ('right', drawing.right - rect.right),
-        ('bottom', drawing.bottom - rect.bottom),
+      for (final (name, distance, needed) in [
+        ('left', rect.left - drawing.left, side),
+        ('top', rect.top - drawing.top, height),
+        ('right', drawing.right - rect.right, side),
+        ('bottom', drawing.bottom - rect.bottom, height),
       ])
-        if (distance < margin) '${_pixels(distance)} px from the $side',
+        if (distance < needed) _tooClose(name, distance, needed),
     ];
     if (close.isEmpty) return null;
     final last = close.removeLast();
     final list = close.isEmpty ? last : '${close.join(', ')} and $last';
-    return 'must be at least ${_pixels(margin)} px from every side of the '
-        'map, but is $list';
+    return 'is too close to the edge of the map: $list';
+  }
+
+  String _tooClose(String side, double distance, double needed) {
+    final actual = _pixels(distance);
+    final at = _pixels(needed);
+    return '$actual px from the $side (at least $at)';
   }
 
   /// Whether [point] is inside the map, or inside its walkable zone if it has

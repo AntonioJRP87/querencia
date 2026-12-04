@@ -49,6 +49,22 @@ void main() {
     });
   });
 
+  group('the sizes of the joystick', () {
+    test('are the ones of the rules', () {
+      expect(model.baseDiameter, 112);
+      expect(model.thumbDiameter, 48);
+    });
+
+    test('follow the rules', () {
+      final bigger = JoystickModel(
+        rules.copyWith(joystickBaseDp: 140, joystickThumbDp: 60),
+      );
+
+      expect(bigger.baseDiameter, 140);
+      expect(bigger.thumbDiameter, 60);
+    });
+  });
+
   group('the travel of the thumb', () {
     test('is what is left of the base once the thumb is inside', () {
       // The base is 112 dp and the thumb 48: the thumb goes 32 dp from the

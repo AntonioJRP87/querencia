@@ -19,16 +19,17 @@ abstract class CameraBounds with _$CameraBounds {
   const factory CameraBounds(ScreenRect rect) = _CameraBounds;
 
   /// Creates the bounds of [zone]: the rectangle of the zone with the margin
-  /// of [rules] on each side.
+  /// of [rules] around it (one at the sides and one above and below).
   factory CameraBounds.forZone(WalkableArea zone, MapRules rules) {
-    final margin = rules.cameraMarginPx;
+    final side = rules.cameraMarginPx;
+    final height = rules.cameraMarginVerticalPx;
     final rect = zone.screenRect;
     return CameraBounds(
       ScreenRect(
-        left: rect.left - margin,
-        top: rect.top - margin,
-        right: rect.right + margin,
-        bottom: rect.bottom + margin,
+        left: rect.left - side,
+        top: rect.top - height,
+        right: rect.right + side,
+        bottom: rect.bottom + height,
       ),
     );
   }

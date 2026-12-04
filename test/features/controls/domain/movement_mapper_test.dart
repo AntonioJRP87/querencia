@@ -35,6 +35,7 @@ void main() {
     renderScale: 2,
     testObjectBaseTiles: 0.5,
     cameraMarginTiles: 2,
+    cameraMarginVerticalTiles: 2,
   );
   const mapper = MovementMapper(controls: controls, mapRules: mapRules);
   const model = JoystickModel(controls);
@@ -294,6 +295,219 @@ void main() {
       // The tile is twice as big: so is what it takes on the screen, and the
       // step on the map is the same.
       expect(delta.x, closeTo(3 * axis * 2 / 256, 1e-9));
+    });
+  });
+
+  group('the length of a step along a route', () {
+    test('along an axis of the tile it is the speed of walking', () {
+      final tiles = mapper.walkDistance(
+        from: MapPoint.zero,
+        towards: const MapPoint(x: 10, y: 0),
+        dt: const Duration(seconds: 1),
+      );
+
+      expect(tiles, closeTo(3, 1e-9));
+    });
+
+    test('along the other axis too', () {
+      final tiles = mapper.walkDistance(
+        from: const MapPoint(x: 2, y: 2),
+        towards: const MapPoint(x: 2, y: -8),
+        dt: const Duration(seconds: 1),
+      );
+
+      expect(tiles, closeTo(3, 1e-9));
+    });
+
+    test('to the right of the screen it takes fewer tiles, as it is wider', () {
+      // A tile along (1, -1) is 128 px wide on the screen, and the walk is
+      // 3 axes of a tile per second: 214.7 px, so 2.37 tiles of that slant.
+      final tiles = mapper.walkDistance(
+        from: MapPoint.zero,
+        towards: const MapPoint(x: 5, y: -5),
+        dt: const Duration(seconds: 1),
+      );
+
+      expect(tiles, closeTo(3 * axis / (128 / math.sqrt2), 1e-9));
+      expect(tiles, lessThan(3));
+    });
+
+    test('is as fast on the screen in every direction', () {
+      for (var degrees = 0; degrees < 360; degrees += 10) {
+        final angle = degrees * math.pi / 180;
+        final towards = MapPoint(x: math.cos(angle), y: math.sin(angle));
+
+        final tiles = mapper.walkDistance(
+          from: MapPoint.zero,
+          towards: towards,
+          dt: const Duration(seconds: 1),
+        );
+
+        final step = MapPoint(x: towards.x * tiles, y: towards.y * tiles);
+        expect(
+          length(onScreen(step)),
+          closeTo(3 * axis, 1e-9),
+          reason: '$degrees',
+        );
+      }
+    });
+
+    test(
+      'is the same as the one that the joystick makes in that direction',
+      () {
+        // The joystick to the right and a route to the right take the same way.
+        final joystick = mapper.displacement(
+          mapper.commandFor(reading(0.3)),
+          const Duration(seconds: 1),
+        );
+        final route = mapper.walkDistance(
+          from: MapPoint.zero,
+          towards: const MapPoint(x: 5, y: -5),
+          dt: const Duration(seconds: 1),
+        );
+
+        expect(
+          route,
+          closeTo(
+            math.sqrt(joystick.x * joystick.x + joystick.y * joystick.y),
+            1e-9,
+          ),
+        );
+      },
+    );
+
+    test('is proportional to the time', () {
+      const towards = MapPoint(x: 3, y: 1);
+
+      final whole = mapper.walkDistance(
+        from: MapPoint.zero,
+        towards: towards,
+        dt: const Duration(seconds: 1),
+      );
+      final part = mapper.walkDistance(
+        from: MapPoint.zero,
+        towards: towards,
+        dt: const Duration(milliseconds: 250),
+      );
+
+      expect(part, closeTo(whole / 4, 1e-9));
+    });
+
+    test('does not depend on how far the point is', () {
+      final near = mapper.walkDistance(
+        from: MapPoint.zero,
+        towards: const MapPoint(x: 1, y: 1),
+        dt: const Duration(seconds: 1),
+      );
+      final far = mapper.walkDistance(
+        from: MapPoint.zero,
+        towards: const MapPoint(x: 100, y: 100),
+        dt: const Duration(seconds: 1),
+      );
+
+      expect(near, closeTo(far, 1e-9));
+    });
+
+    test('is nothing with no time or when the point is the same', () {
+      expect(
+        mapper.walkDistance(
+          from: MapPoint.zero,
+          towards: const MapPoint(x: 5, y: 0),
+          dt: Duration.zero,
+        ),
+        0,
+      );
+      expect(
+        mapper.walkDistance(
+          from: MapPoint.zero,
+          towards: const MapPoint(x: 5, y: 0),
+          dt: const Duration(milliseconds: -5),
+        ),
+        0,
+      );
+      expect(
+        mapper.walkDistance(
+          from: const MapPoint(x: 2, y: 2),
+          towards: const MapPoint(x: 2, y: 2),
+          dt: const Duration(seconds: 1),
+        ),
+        0,
+      );
+    });
+
+    test('follows the speed of walking of the rules', () {
+      final faster = MovementMapper(
+        controls: controls.copyWith(walkTilesPerSecond: 4),
+        mapRules: mapRules,
+      );
+
+      final tiles = faster.walkDistance(
+        from: MapPoint.zero,
+        towards: const MapPoint(x: 10, y: 0),
+        dt: const Duration(seconds: 1),
+      );
+
+      expect(tiles, closeTo(4, 1e-9));
+    });
+  });
+
+  group('the length of a step at any speed', () {
+    test('at the speed of the dog along an axis of the tile', () {
+      final tiles = mapper.stepDistance(
+        tilesPerSecond: 6,
+        from: MapPoint.zero,
+        towards: const MapPoint(x: 10, y: 0),
+        dt: const Duration(seconds: 1),
+      );
+
+      expect(tiles, closeTo(6, 1e-9));
+    });
+
+    test('is the one of walking when the speed is the one of walking', () {
+      const from = MapPoint(x: 1, y: 2);
+      const towards = MapPoint(x: 9, y: -4);
+      const dt = Duration(milliseconds: 300);
+
+      expect(
+        mapper.stepDistance(
+          tilesPerSecond: controls.walkTilesPerSecond,
+          from: from,
+          towards: towards,
+          dt: dt,
+        ),
+        mapper.walkDistance(from: from, towards: towards, dt: dt),
+      );
+    });
+
+    test('is proportional to the speed', () {
+      const towards = MapPoint(x: 4, y: 7);
+
+      final slow = mapper.stepDistance(
+        tilesPerSecond: 2,
+        from: MapPoint.zero,
+        towards: towards,
+        dt: const Duration(seconds: 1),
+      );
+      final fast = mapper.stepDistance(
+        tilesPerSecond: 6,
+        from: MapPoint.zero,
+        towards: towards,
+        dt: const Duration(seconds: 1),
+      );
+
+      expect(fast, closeTo(slow * 3, 1e-9));
+    });
+
+    test('is nothing with no speed', () {
+      expect(
+        mapper.stepDistance(
+          tilesPerSecond: 0,
+          from: MapPoint.zero,
+          towards: const MapPoint(x: 5, y: 0),
+          dt: const Duration(seconds: 1),
+        ),
+        0,
+      );
     });
   });
 

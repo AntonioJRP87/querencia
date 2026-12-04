@@ -31,5 +31,9 @@
   "mapTestOpen": "Open map",
   "mapTestLoading": "Loading the map…",
   "errorMapTitle": "The map is not valid",
-  "errorMapBody": "These map files have errors. Fix them and open the map again."
+  "errorMapBody": "These map files have errors. Fix them and open the map again.",
+  "bigMapOpen": "Big map",
+  "joystickSideLabel": "Joystick side",
+  "joystickSideLeft": "Left",
+  "joystickSideRight": "Right"
 }

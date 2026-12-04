@@ -74,6 +74,7 @@ class MapRulesSource {
     final renderScale = positiveInt('renderScale');
     final base = positiveNumber('testObjectBaseTiles');
     final margin = positiveNumber('cameraMarginTiles');
+    final verticalMargin = positiveNumber('cameraMarginVerticalTiles');
 
     // The camera must not reach the notches that the edges of a staggered map
     // have, which are half a tile wide. Only values that are right on their
@@ -100,6 +101,7 @@ class MapRulesSource {
         renderScale: renderScale!,
         testObjectBaseTiles: base!,
         cameraMarginTiles: margin!,
+        cameraMarginVerticalTiles: verticalMargin!,
       ),
     );
   }

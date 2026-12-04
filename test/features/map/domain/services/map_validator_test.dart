@@ -16,7 +16,8 @@ void main() {
     tileHeight: 64,
     renderScale: 2,
     testObjectBaseTiles: 0.5,
-    cameraMarginTiles: 2,
+    cameraMarginTiles: 1,
+    cameraMarginVerticalTiles: 1.5,
   );
 
   const house = MapObject(
@@ -503,8 +504,10 @@ void main() {
 
   group('a staggered map', () {
     // 48 columns by 36 rows with the tile of the file at 256 × 128: it is
-    // drawn 12416 × 2368 px (48 × 256 + 128 wide, 37 × 64 high). The margin
-    // of the camera is 2 tiles of height, 256 px of the file.
+    // drawn 12416 × 2368 px (48 × 256 + 128 wide, 37 × 64 high). The zone has
+    // to be 256 px of the file from every side: the margin of the camera
+    // (1 tile of height at the sides, 1.5 above and below) plus the notches
+    // of the edge (half a tile wide, half a row high).
     const zone = ScreenRect(left: 256, top: 256, right: 12160, bottom: 2112);
 
     final staggered = valid.copyWith(
@@ -645,6 +648,31 @@ void main() {
         );
       });
 
+      test('the camera margin and the notches of the edge both count', () {
+        // A margin of 2 tiles is 256 px of the file; the edge of a staggered
+        // map has notches half a tile wide (128 px) and half a row high (64)
+        // that the camera must not show.
+        expect(
+          check(
+            staggered,
+            mapRules: rules.copyWith(
+              cameraMarginTiles: 2,
+              cameraMarginVerticalTiles: 2,
+            ),
+            requireWalkable: true,
+          ),
+          [
+            issue(
+              'limites["transitable"]',
+              'is too close to the edge of the map: '
+                  '256 px from the left (at least 384), 256 px from the top '
+                  '(at least 320), 256 px from the right (at least 384) and '
+                  '256 px from the bottom (at least 320)',
+            ),
+          ],
+        );
+      });
+
       test('closer than the margin to one side is reported with the side', () {
         final close = staggered.copyWith(
           walkableRect: zone.copyWith(left: 100),
@@ -655,8 +683,8 @@ void main() {
           [
             issue(
               'limites["transitable"]',
-              'must be at least 256 px from every side of the map, but is '
-                  '100 px from the left',
+              'is too close to the edge of the map: '
+                  '100 px from the left (at least 256)',
             ),
           ],
         );
@@ -672,8 +700,9 @@ void main() {
           [
             issue(
               'limites["transitable"]',
-              'must be at least 256 px from every side of the map, but is '
-                  '50 px from the top and 16 px from the right',
+              'is too close to the edge of the map: '
+                  '50 px from the top (at least 256) and 16 px from the right '
+                  '(at least 256)',
             ),
           ],
         );

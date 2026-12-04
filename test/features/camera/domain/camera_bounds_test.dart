@@ -14,6 +14,7 @@ void main() {
     renderScale: 2,
     testObjectBaseTiles: 0.5,
     cameraMarginTiles: 2,
+    cameraMarginVerticalTiles: 2,
   );
 
   /// The zone of the big map: 6208 × 1184 px drawn, with a border of 128 px.
@@ -89,12 +90,25 @@ void main() {
     test('follow the margin that the rules say', () {
       final bounds = CameraBounds.forZone(
         zone,
-        rules.copyWith(cameraMarginTiles: 1),
+        rules.copyWith(cameraMarginTiles: 1, cameraMarginVerticalTiles: 1),
       );
 
       expect(
         bounds.rect,
         const ScreenRect(left: 64, top: 64, right: 6144, bottom: 1120),
+      );
+    });
+
+    test('have their own margin above and below, for the height of what is '
+        'seen', () {
+      final bounds = CameraBounds.forZone(
+        zone,
+        rules.copyWith(cameraMarginTiles: 1, cameraMarginVerticalTiles: 1.5),
+      );
+
+      expect(
+        bounds.rect,
+        const ScreenRect(left: 64, top: 32, right: 6144, bottom: 1152),
       );
     });
 

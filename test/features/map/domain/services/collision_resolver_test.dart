@@ -678,6 +678,7 @@ void main() {
       renderScale: 2,
       testObjectBaseTiles: 0.5,
       cameraMarginTiles: 2,
+      cameraMarginVerticalTiles: 2,
     );
     final area = WalkableArea.fromScreenRect(
       const ScreenRect(left: 0, top: 0, right: 1280, bottom: 640),

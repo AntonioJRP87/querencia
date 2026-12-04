@@ -62,4 +62,49 @@ class MovementMapper {
       y: screenY / height - screenX / width,
     );
   }
+
+  /// How many tiles the player goes in [dt] when it walks from [from] towards
+  /// [towards], at the speed of walking and with the same speed on the screen
+  /// as the joystick: a route and the joystick take the same time over the
+  /// same distance on the screen, in any direction.
+  ///
+  /// It is the length, in tiles, along the line to [towards]; it does not
+  /// depend on how far that point is. It is nothing if [dt] is not above 0 or
+  /// the two points are the same.
+  double walkDistance({
+    required MapPoint from,
+    required MapPoint towards,
+    required Duration dt,
+  }) => stepDistance(
+    tilesPerSecond: _controls.walkTilesPerSecond,
+    from: from,
+    towards: towards,
+    dt: dt,
+  );
+
+  /// The same as [walkDistance] at any speed, given in tiles per second along
+  /// an axis of the tile (the speed of the dog, for example).
+  double stepDistance({
+    required double tilesPerSecond,
+    required MapPoint from,
+    required MapPoint towards,
+    required Duration dt,
+  }) {
+    if (dt <= Duration.zero) return 0;
+    final dx = towards.x - from.x;
+    final dy = towards.y - from.y;
+    final tiles = math.sqrt(dx * dx + dy * dy);
+    if (tiles == 0) return 0;
+
+    final width = _mapRules.tileWidth.toDouble();
+    final height = _mapRules.tileHeight.toDouble();
+    final seconds = dt.inMicroseconds / Duration.microsecondsPerSecond;
+    final axis = math.sqrt(width * width / 4 + height * height / 4);
+
+    // What the step takes on the screen, for each tile of it.
+    final screenX = (dx - dy) * width / 2;
+    final screenY = (dx + dy) * height / 2;
+    final perTile = math.sqrt(screenX * screenX + screenY * screenY) / tiles;
+    return tilesPerSecond * axis * seconds / perTile;
+  }
 }

@@ -37,10 +37,15 @@ bool isDevOnly(String path) =>
     // The test map (003b): every file of the map and of its game.
     path.startsWith('lib/features/map/') ||
     path.startsWith('lib/game/map/') ||
+    // The big map with the controls and the camera (004b).
+    path.startsWith('lib/features/controls/') ||
+    path.startsWith('lib/features/camera/') ||
+    path.startsWith('lib/game/controls/') ||
     const {
       'lib/core/time/adjustable_game_clock.dart',
       'lib/core/di/register_debug_tools.dart',
       'lib/core/di/register_map_test.dart',
+      'lib/core/di/register_controls_test.dart',
       'lib/features/session/domain/usecases/simulate_absence.dart',
       'lib/features/session/domain/usecases/restore_dev_time.dart',
       'lib/features/session/domain/usecases/load_dev_time_state.dart',
@@ -86,7 +91,7 @@ void main() {
           if (File(path).existsSync() &&
               RegExp(
                 'debug_tools|AdjustableGameClock|registerDebugTools|'
-                'registerMapTest',
+                'registerMapTest|registerControlsTest',
               ).hasMatch(_withoutComments(File(path).readAsStringSync())))
             path,
       ];
@@ -110,8 +115,27 @@ void main() {
           'lib/features/map/presentation/pages/map_test_route.dart',
           'lib/features/map/domain/usecases/load_map.dart',
           'lib/game/map/map_game.dart',
+          'lib/core/di/register_controls_test.dart',
+          'lib/features/controls/presentation/pages/controls_test_route.dart',
+          'lib/features/controls/domain/usecases/load_controls_setup.dart',
+          'lib/features/camera/domain/services/camera_follow.dart',
+          'lib/game/controls/controls_game.dart',
         ]),
       );
+    });
+
+    test('the controls and the camera are only reached from main_dev', () {
+      final reached = prod
+          .where(
+            (p) =>
+                p.startsWith('lib/features/controls/') ||
+                p.startsWith('lib/features/camera/') ||
+                p.startsWith('lib/game/controls/') ||
+                p == 'lib/core/di/register_controls_test.dart',
+          )
+          .toList();
+
+      expect(reached, isEmpty, reason: reached.join('\n'));
     });
 
     test('the test map is only reached from main_dev (RF-6)', () {

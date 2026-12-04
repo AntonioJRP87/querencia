@@ -22,6 +22,12 @@ class JoystickModel {
   /// The side where the joystick is until the player says another one.
   static const JoystickSide defaultSide = JoystickSide.left;
 
+  /// The diameter of the base, in dp.
+  double get baseDiameter => _rules.joystickBaseDp;
+
+  /// The diameter of the thumb, in dp.
+  double get thumbDiameter => _rules.joystickThumbDp;
+
   /// How far the centre of the thumb goes from the centre of the base.
   double get travel => (_rules.joystickBaseDp - _rules.joystickThumbDp) / 2;
 

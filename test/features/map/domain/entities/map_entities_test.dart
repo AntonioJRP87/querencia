@@ -18,6 +18,7 @@ void main() {
     renderScale: 2,
     testObjectBaseTiles: 0.5,
     cameraMarginTiles: 2,
+    cameraMarginVerticalTiles: 2,
   );
 
   const house = MapObject(
@@ -76,6 +77,11 @@ void main() {
     test('the margin of the camera is in heights of tile, in pixels', () {
       expect(rules.cameraMarginPx, 128);
       expect(rules.copyWith(cameraMarginTiles: 1.5).cameraMarginPx, 96);
+      expect(rules.cameraMarginVerticalPx, 128);
+      expect(
+        rules.copyWith(cameraMarginVerticalTiles: 1.5).cameraMarginVerticalPx,
+        96,
+      );
     });
 
     test('the test object is as wide as its base, so it has half of it as '

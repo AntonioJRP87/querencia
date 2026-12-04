@@ -295,6 +295,30 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Estos archivos del mapa tienen errores. Corrígelos y vuelve a abrir el mapa.'**
   String get errorMapBody;
+
+  /// No description provided for @bigMapOpen.
+  ///
+  /// In es, this message translates to:
+  /// **'Mapa grande'**
+  String get bigMapOpen;
+
+  /// No description provided for @joystickSideLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Lado del joystick'**
+  String get joystickSideLabel;
+
+  /// No description provided for @joystickSideLeft.
+  ///
+  /// In es, this message translates to:
+  /// **'Izquierda'**
+  String get joystickSideLeft;
+
+  /// No description provided for @joystickSideRight.
+  ///
+  /// In es, this message translates to:
+  /// **'Derecha'**
+  String get joystickSideRight;
 }
 
 class _AppLocalizationsDelegate

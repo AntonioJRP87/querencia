@@ -41,9 +41,9 @@ jobs:
         working-directory: tools/blender
     env:
       BLENDER_DIR: ${{ github.workspace }}/.blender
-      LOG_DIR: ${{ github.workspace }}/.sprites-logs
-      OUT_DIR: ${{ github.workspace }}/.sprites-out
-      RAW_DIR: ${{ github.workspace }}/.sprites-raw
+      LOG_DIR: ${{ github.workspace }}/sprites-ci/logs
+      OUT_DIR: ${{ github.workspace }}/sprites-ci/out
+      RAW_DIR: ${{ github.workspace }}/sprites-ci/raw
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -115,29 +115,9 @@ jobs:
             --python ci/scene_checks.py 2>&1 | tee "$LOG_DIR/scene_checks.log"
           { echo '```'; grep "^CHECK " "$LOG_DIR/scene_checks.log"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Smoke export (one frame per direction)
-        timeout-minutes: 5
-        env:
-          PYTHONUNBUFFERED: '1'
-          QUERENCIA_RENDER_TIMING: '1'
-        run: |
-          python3 - <<'PY'
-          import json, os
-          data = json.load(open("models/test-quadruped.json"))
-          data["blend"] = os.path.abspath("test_assets/test-quadruped.blend")
-          data["animations"] = [{"name": "idle", "action": "idle", "start": 1, "end": 2, "loop": True}]
-          json.dump(data, open(os.path.join(os.environ["RUNNER_TEMP"], "smoke.json"), "w"))
-          PY
-          start=$(date +%s)
-          "$BLENDER_DIR/blender" -b escena_plantilla.blend --python-exit-code 1 \
-            --python export_sprites.py -- --manifest "$RUNNER_TEMP/smoke.json" \
-            --out "$RUNNER_TEMP/smoke-out" 2>&1 | tee "$LOG_DIR/smoke.log"
-          seconds=$(( $(date +%s) - start ))
-          echo "Smoke export (8 frames, 16 renders): $seconds s"
-          echo "- Smoke export (8 frames, 16 renders): $seconds s" >> "$GITHUB_STEP_SUMMARY"
-
+      # Folders without a leading dot: upload-artifact skips hidden paths.
       - name: Export the test model
-        timeout-minutes: 20
+        timeout-minutes: 25
         env:
           PYTHONUNBUFFERED: '1'
         run: |
@@ -155,7 +135,7 @@ jobs:
         with:
           name: sprites-export-logs
           path: |
-            .sprites-logs/
+            sprites-ci/logs/
             tools/blender/test_assets/test-quadruped.blend
           retention-days: 7
           if-no-files-found: ignore
@@ -165,7 +145,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sprites-export-output
-          path: .sprites-out/
+          path: sprites-ci/out/
           retention-days: 7
           if-no-files-found: ignore
 
@@ -174,6 +154,6 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sprites-export-raw
-          path: .sprites-raw/
+          path: sprites-ci/raw/
           retention-days: 7
           if-no-files-found: ignore

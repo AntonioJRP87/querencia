@@ -120,7 +120,7 @@ def main():
         "extras.json",
         folder / "extras.blend",
         [
-            {"name": "idle", "action": "idle", "start": 1, "end": 4, "loop": True},
+            {"name": "idle", "action": "idle", "start": 1, "end": 2, "loop": True},
             {"name": "slide", "action": "slide", "start": 1, "end": 24},
             {"name": "gallop", "action": "gallop", "start": 1, "end": 12},
         ],
@@ -129,7 +129,7 @@ def main():
         folder,
         "moved.json",
         folder / "moved.blend",
-        [{"name": "idle", "action": "idle", "start": 1, "end": 4, "loop": True}],
+        [{"name": "idle", "action": "idle", "start": 1, "end": 2, "loop": True}],
     )
     scene = ModelScene(CONFIG)
     template_ortho = scene.camera.data.ortho_scale

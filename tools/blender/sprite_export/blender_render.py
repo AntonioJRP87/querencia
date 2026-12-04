@@ -10,6 +10,8 @@ cleaned (black, only alpha) later, in the pure modules.
 """
 from __future__ import annotations
 
+import os
+import time
 from pathlib import Path
 
 import bpy
@@ -50,11 +52,18 @@ class BlenderRenderer:
         self.model.set_direction(plan.direction, manifest.front)
         self.model.apply_frame(plan.animation, plan.source_frame)
         body = Path(raw_dir) / raw_filename(plan.name, BODY)
+        started = time.monotonic()
         self._render_body(body)
+        body_seconds = time.monotonic() - started
         shadow = None
+        shadow_seconds = 0.0
         if manifest.shadow:
             shadow = Path(raw_dir) / raw_filename(plan.name, SHADOW)
+            started = time.monotonic()
             self._render_shadow(shadow)
+            shadow_seconds = time.monotonic() - started
+        if os.environ.get("QUERENCIA_RENDER_TIMING"):
+            print(f"  tiempos de {plan.name}: cuerpo {body_seconds:.2f} s, sombra {shadow_seconds:.2f} s")
         return RenderedPaths(body, shadow)
 
     # ---- passes ----------------------------------------------------------------------

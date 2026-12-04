@@ -119,6 +119,7 @@ jobs:
         timeout-minutes: 5
         env:
           PYTHONUNBUFFERED: '1'
+          QUERENCIA_RENDER_TIMING: '1'
         run: |
           python3 - <<'PY'
           import json, os

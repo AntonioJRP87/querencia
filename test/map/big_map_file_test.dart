@@ -8,12 +8,14 @@ import 'package:querencia/features/controls/domain/entities/controls_rules.dart'
 import 'package:querencia/features/controls/domain/services/navigation_grid.dart';
 import 'package:querencia/features/controls/domain/usecases/find_path.dart';
 import 'package:querencia/features/map/domain/entities/map_document.dart';
+import 'package:querencia/features/map/domain/entities/map_object.dart';
 import 'package:querencia/features/map/domain/entities/map_point.dart';
 import 'package:querencia/features/map/domain/entities/map_rules.dart';
 import 'package:querencia/features/map/domain/entities/screen_point.dart';
 import 'package:querencia/features/map/domain/entities/world_map.dart';
 import 'package:querencia/features/map/domain/services/collision_resolver.dart';
 import 'package:querencia/features/map/domain/services/isometric_projection.dart';
+import 'package:querencia/features/map/domain/services/polygon_geometry.dart';
 
 import '../support/fake_asset_bundle.dart';
 import '../support/map_files_check.dart';
@@ -437,6 +439,69 @@ void main() {
           projection.toScreen(path.destination),
         ),
         isTrue,
+      );
+    });
+  });
+  group('the mushroom, which gives the action of picking up (RF-27)', () {
+    MapObject mushroom() =>
+        document.objects.singleWhere((o) => o.name == 'seta');
+
+    test('is one object of the map, with its image', () {
+      final object = mushroom();
+
+      expect(object.graphicId, isNotNull);
+      expect(document.missingImages, isEmpty);
+      expect(File('assets/tiles/seta.png').existsSync(), isTrue);
+    });
+
+    test('has no shape of its own: it does not block', () {
+      final object = mushroom();
+
+      expect(object.footprint, isNull);
+      for (final zone in world.blockedZones) {
+        expect(polygonContains(zone.points, object.base), isFalse);
+      }
+    });
+
+    test('is in the walkable zone, away from the blocked zones', () {
+      final object = mushroom();
+      final zone = world.walkable!.screenRect;
+
+      expect(zone.contains(projection.toScreen(object.base)), isTrue);
+      expect(
+        NavigationGrid.forMap(world, controls).isPointFree(object.base),
+        isTrue,
+      );
+    });
+
+    test('can be reached from the start', () async {
+      final object = mushroom();
+
+      final result = await FindPath(controls)(
+        FindPathParams(
+          map: world,
+          from: world.start!,
+          tapped: object.base,
+          tappedObjectBase: object.base,
+        ),
+      );
+
+      expect(result.isRight(), isTrue);
+    });
+
+    test('is in sight of the start on a canvas of 800 × 360', () {
+      final object = projection.toScreen(mushroom().base);
+      final start = projection.toScreen(world.start!);
+
+      expect((object.x - start.x).abs(), lessThan(400));
+      expect((object.y - start.y).abs(), lessThan(180));
+    });
+
+    test('is the only object of its kind and the map stays valid', () {
+      expect(document.objects.where((o) => o.name == 'seta'), hasLength(1));
+      expect(
+        world.objects.where((o) => o.name == 'seta').single.base,
+        mushroom().base,
       );
     });
   });

@@ -9,7 +9,7 @@ Cada tarea: tests primero (en rojo), después el código; `flutter test` en verd
 - [x] **T2. Huella en `MapObject` y en el parser.** `MapObject.footprint` (polígono de `colisiones`, opcional) y `MapDocumentParser` que lo enlaza por nombre y por origen (x, y) del archivo. RF-1 (huella), RF-27 [DEV: `build_runner`]
   - Hecho cuando: un test del parser da huella a la casa y a los árboles de `mapa_grande.tmx` y ninguna a un objeto sin colisión; el mapa de 12 × 12 sigue cargando igual y sus tests de 003 pasan sin cambios.
 
-- [ ] **T3. La seta en el mapa grande.** `assets/tiles/seta.png` provisional (PNG con alfa 0-255, con un script no versionado), un tile nuevo en el tileset `objetos` de `mapa_grande.tmx` (sin tileset externo) y el objeto `seta` en la capa `objetos`, sin forma en `colisiones`, cerca de la casa. RF-27
+- [x] **T3. La seta en el mapa grande.** `assets/tiles/seta.png` provisional (PNG con alfa 0-255, con un script no versionado), un tile nuevo en el tileset `objetos` de `mapa_grande.tmx` (sin tileset externo) y el objeto `seta` en la capa `objetos`, sin forma en `colisiones`, cerca de la casa. RF-27
   - Hecho cuando: el test de CI del mapa grande pasa (válido sin avisos), y comprueba que la seta está dentro de la zona transitable, fuera de las zonas bloqueadas, sin colisión y alcanzable desde el inicio con `FindPath`; el usuario abre el `.tmx` en Tiled y no da avisos (comprobación manual, se anota en la tarea).
 
 - [ ] **T4. Objetivo: huella y buscador.** `Footprint` (polígono y círculo con su punto más cercano), `ActionCandidate`, `TargetState`, `ActionTarget` y `ActionTargetFinder` según §7.4 del plan. RF-1, RF-2, RF-3, RF-4 [DEV: `build_runner`]

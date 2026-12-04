@@ -1,0 +1,7 @@
+[run]
+source = sprite_export
+# The Blender adapters need bpy and are checked by the sprites-export CI job.
+omit = sprite_export/blender_*.py
+
+[report]
+show_missing = True

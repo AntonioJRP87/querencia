@@ -53,6 +53,39 @@ jobs:
           path: coverage/lcov.info
           if-no-files-found: ignore
 
+  # Tests of the sprite export tool (tools/blender). They need no Blender and
+  # are independent of the Flutter checks: pure-Python modules, pytest, and at
+  # least 80 % coverage (the Blender adapters are left out in .coveragerc).
+  sprites-tools:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: tools/blender
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: tools/blender/requirements-ci.txt
+
+      - name: Install dependencies
+        run: pip install -r requirements-ci.txt
+
+      - name: Test with coverage
+        run: pytest --cov=sprite_export --cov-report=term-missing --cov-fail-under=80
+
+      - name: Coverage summary
+        if: always()
+        run: |
+          {
+            echo "### Sprite tools coverage"
+            echo
+            coverage report --format=markdown || echo "No coverage data."
+          } >> "$GITHUB_STEP_SUMMARY"
+
   # Builds of both flavors when a change is integrated into develop or main.
   # They wait for the checks and add no permissions or secrets: the release is
   # signed with the debug keys and the iOS app is not signed at all.

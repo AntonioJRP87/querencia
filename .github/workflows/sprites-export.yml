@@ -115,7 +115,30 @@ jobs:
             --python ci/scene_checks.py 2>&1 | tee "$LOG_DIR/scene_checks.log"
           { echo '```'; grep "^CHECK " "$LOG_DIR/scene_checks.log"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Smoke export (one frame per direction)
+        timeout-minutes: 5
+        env:
+          PYTHONUNBUFFERED: '1'
+        run: |
+          python3 - <<'PY'
+          import json, os
+          data = json.load(open("models/test-quadruped.json"))
+          data["blend"] = os.path.abspath("test_assets/test-quadruped.blend")
+          data["animations"] = [{"name": "idle", "action": "idle", "start": 1, "end": 2, "loop": True}]
+          json.dump(data, open(os.path.join(os.environ["RUNNER_TEMP"], "smoke.json"), "w"))
+          PY
+          start=$(date +%s)
+          "$BLENDER_DIR/blender" -b escena_plantilla.blend --python-exit-code 1 \
+            --python export_sprites.py -- --manifest "$RUNNER_TEMP/smoke.json" \
+            --out "$RUNNER_TEMP/smoke-out" 2>&1 | tee "$LOG_DIR/smoke.log"
+          seconds=$(( $(date +%s) - start ))
+          echo "Smoke export (8 frames, 16 renders): $seconds s"
+          echo "- Smoke export (8 frames, 16 renders): $seconds s" >> "$GITHUB_STEP_SUMMARY"
+
       - name: Export the test model
+        timeout-minutes: 20
+        env:
+          PYTHONUNBUFFERED: '1'
         run: |
           start=$(date +%s)
           mkdir -p "$OUT_DIR" "$RAW_DIR"

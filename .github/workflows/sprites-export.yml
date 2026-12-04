@@ -136,6 +136,15 @@ jobs:
           echo "Smoke export (8 frames, 16 renders): $seconds s"
           echo "- Smoke export (8 frames, 16 renders): $seconds s" >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Render probe (shadow time and quality, diagnostic)
+        timeout-minutes: 10
+        env:
+          PYTHONUNBUFFERED: '1'
+        run: |
+          "$BLENDER_DIR/blender" -b escena_plantilla.blend --python-exit-code 1 \
+            --python ci/render_probe.py 2>&1 | tee "$LOG_DIR/render_probe.log"
+          { echo '```'; grep "^PROBE " "$LOG_DIR/render_probe.log"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Export the test model
         timeout-minutes: 20
         env:

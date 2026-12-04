@@ -1,0 +1,119 @@
+name: Sprites export
+
+# Runs the sprite export tool (tools/blender) with the official Blender, headless,
+# on Linux. It only runs for changes in tools/blender and by hand, and it is not
+# a requirement of the Flutter check or of the protected branches. The pure
+# Python tests of the tool run in the `sprites-tools` job of ci.yml.
+on:
+  pull_request:
+    branches: [develop, main]
+    paths:
+      - 'tools/blender/**'
+      - '.github/workflows/sprites-export.yml'
+  push:
+    branches: [develop, main]
+    paths:
+      - 'tools/blender/**'
+      - '.github/workflows/sprites-export.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: sprites-export-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  BLENDER_VERSION: 5.3.0
+  BLENDER_URL: https://download.blender.org/release/Blender5.3/blender-5.3.0-linux-x64.tar.xz
+  # Checksum of the official tarball (download.blender.org/release/Blender5.3/blender-5.3.0.sha256).
+  # If the download does not match, the job fails.
+  BLENDER_SHA256: dacb8264197a3f7fda6001285a5a506fc97ee943881261c2c3bd63c882f22e05
+
+jobs:
+  sprites-export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: tools/blender
+    env:
+      BLENDER_DIR: ${{ github.workspace }}/.blender
+      LOG_DIR: ${{ github.workspace }}/.sprites-logs
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: tools/blender/requirements-ci.txt
+
+      - name: Install Python dependencies
+        run: pip install -r requirements-ci.txt
+
+      - name: Restore Blender
+        id: blender-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .blender
+          key: blender-5.3.0-linux-x64-${{ env.BLENDER_SHA256 }}
+
+      - name: Download and verify Blender
+        if: steps.blender-cache.outputs.cache-hit != 'true'
+        run: |
+          start=$(date +%s)
+          curl -fL --retry 3 --retry-delay 5 -o "$RUNNER_TEMP/blender.tar.xz" "$BLENDER_URL"
+          downloaded=$(date +%s)
+          echo "$BLENDER_SHA256  $RUNNER_TEMP/blender.tar.xz" | sha256sum -c -
+          mkdir -p "$BLENDER_DIR"
+          tar -xf "$RUNNER_TEMP/blender.tar.xz" -C "$BLENDER_DIR" --strip-components=1
+          rm "$RUNNER_TEMP/blender.tar.xz"
+          end=$(date +%s)
+          echo "Download: $((downloaded - start)) s; verification and extraction: $((end - downloaded)) s"
+          {
+            echo "- Blender downloaded: $((downloaded - start)) s, verified and extracted: $((end - downloaded)) s"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Report the cache
+        run: |
+          echo "- Blender cache hit: ${{ steps.blender-cache.outputs.cache-hit == 'true' }}" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Install the system libraries Blender links against
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libxkbcommon0 libsm6
+
+      - name: Versions of Blender, its Python and its numpy
+        run: |
+          mkdir -p "$LOG_DIR"
+          {
+            "$BLENDER_DIR/blender" --version | head -1
+            "$BLENDER_DIR/blender" -b --factory-startup --python-exit-code 1 --python-expr \
+              "import sys, numpy; print('Python %d.%d.%d' % sys.version_info[:3]); print('numpy ' + numpy.__version__)"
+          } 2>&1 | tee "$LOG_DIR/versions.log"
+          grep -q "Blender 5.3.0" "$LOG_DIR/versions.log"
+          grep -q "Python 3.13" "$LOG_DIR/versions.log"
+          grep -q "numpy 2.3.4" "$LOG_DIR/versions.log"
+          { echo '```'; grep -E "^(Blender|Python|numpy) " "$LOG_DIR/versions.log"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Generate the test model
+        run: |
+          start=$(date +%s)
+          "$BLENDER_DIR/blender" -b --factory-startup --python-exit-code 1 \
+            --python test_assets/make_test_quadruped.py 2>&1 | tee "$LOG_DIR/make_test_quadruped.log"
+          test -f test_assets/test-quadruped.blend
+          echo "- Test model generated in $(( $(date +%s) - start )) s" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the logs and the generated model
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sprites-export-logs
+          path: |
+            .sprites-logs/
+            tools/blender/test_assets/test-quadruped.blend
+          retention-days: 7
+          if-no-files-found: ignore

@@ -7,6 +7,7 @@ import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:querencia/core/config/flavor_extensions.dart';
 import 'package:querencia/core/di/deferred_use_case.dart';
+import 'package:querencia/core/di/register_controls_test.dart';
 import 'package:querencia/core/di/register_map_test.dart';
 import 'package:querencia/core/errors/app_logger.dart';
 import 'package:querencia/core/errors/use_case.dart';
@@ -16,6 +17,8 @@ import 'package:querencia/core/time/adjustable_game_clock.dart';
 import 'package:querencia/core/time/game_clock.dart';
 import 'package:querencia/core/time/system_game_clock.dart';
 import 'package:querencia/core/ui/app_spacing.dart';
+import 'package:querencia/features/controls/presentation/bloc/controls_test_bloc.dart';
+import 'package:querencia/features/controls/presentation/pages/controls_test_route.dart';
 import 'package:querencia/features/debug_tools/presentation/bloc/debug_menu_bloc.dart';
 import 'package:querencia/features/debug_tools/presentation/pages/debug_menu_page.dart';
 import 'package:querencia/features/debug_tools/presentation/widgets/debug_choice_button.dart';
@@ -44,6 +47,8 @@ import 'package:querencia/features/settings/presentation/bloc/locale_bloc.dart';
 ///   the accelerated time of the last session back.
 /// - The test map (`registerMapTest`) with its `/map-test` route and the
 ///   button that opens it on the test screen.
+/// - The big map with the controls (`registerControlsTest`), with its
+///   `/controls-test` route and its button.
 void registerDebugTools(GetIt container) {
   final base = SystemGameClock();
 
@@ -68,6 +73,7 @@ void registerDebugTools(GetIt container) {
   );
 
   registerMapTest(container);
+  registerControlsTest(container);
 
   // Nothing has asked for the clock yet: replace the one of the core.
   if (container.isRegistered<GameClock>()) {
@@ -110,6 +116,14 @@ void registerDebugTools(GetIt container) {
             name: RouteNames.mapTest,
             builder: (context, state) =>
                 MapTestRoute(create: () => container<MapTestBloc>()),
+          ),
+          GoRoute(
+            path: RoutePaths.controlsTest,
+            name: RouteNames.controlsTest,
+            builder: (context, state) => ControlsTestRoute(
+              create: () => container<ControlsTestBloc>(),
+              logger: container<AppLogger>(),
+            ),
           ),
         ],
         aboveRouter: (child) => BlocProvider<DebugMenuBloc>(
@@ -162,6 +176,11 @@ Widget _homeTestControls(BuildContext context) {
         DebugChoiceButton(
           label: texts.mapTestOpen,
           onPressed: () => unawaited(context.push(RoutePaths.mapTest)),
+        ),
+        const SizedBox(height: AppSpacing.buttonGap),
+        DebugChoiceButton(
+          label: texts.bigMapOpen,
+          onPressed: () => unawaited(context.push(RoutePaths.controlsTest)),
         ),
       ],
     ),

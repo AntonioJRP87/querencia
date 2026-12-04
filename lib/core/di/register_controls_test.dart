@@ -1,0 +1,42 @@
+import 'package:get_it/get_it.dart';
+import 'package:querencia/core/errors/app_logger.dart';
+import 'package:querencia/features/camera/data/datasources/camera_rules_source.dart';
+import 'package:querencia/features/controls/data/datasources/controls_rules_source.dart';
+import 'package:querencia/features/controls/data/repositories/controls_repository_impl.dart';
+import 'package:querencia/features/controls/domain/repositories/controls_repository.dart';
+import 'package:querencia/features/controls/domain/usecases/load_controls_setup.dart';
+import 'package:querencia/features/controls/presentation/bloc/controls_test_bloc.dart';
+import 'package:querencia/features/map/domain/usecases/load_map.dart';
+
+/// Registers the big map with the controls: the sources, the repository and
+/// the use case, as lazy singletons, and the bloc of its screen, which is a
+/// new one each time.
+///
+/// It uses the `LoadMap` of `registerMapTest`, which has to be registered
+/// first. `FindPath` is not here: it needs the rules, which are only known
+/// once they are loaded, so each game makes its own with them. Only
+/// `registerDebugTools` calls this, so the prod app does not contain any of it.
+void registerControlsTest(GetIt container) {
+  container
+    ..registerLazySingleton<ControlsRulesSource>(ControlsRulesSource.new)
+    ..registerLazySingleton<CameraRulesSource>(CameraRulesSource.new)
+    ..registerLazySingleton<ControlsRepository>(
+      () => ControlsRepositoryImpl(
+        controlsSource: container<ControlsRulesSource>(),
+        cameraSource: container<CameraRulesSource>(),
+        logger: container<AppLogger>(),
+      ),
+    )
+    ..registerLazySingleton<LoadControlsSetup>(
+      () => LoadControlsSetup(
+        loadMap: container<LoadMap>(),
+        repository: container<ControlsRepository>(),
+      ),
+    )
+    ..registerFactory<ControlsTestBloc>(
+      () => ControlsTestBloc(
+        loadSetup: container<LoadControlsSetup>(),
+        logger: container<AppLogger>(),
+      ),
+    );
+}

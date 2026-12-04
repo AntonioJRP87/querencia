@@ -3,7 +3,7 @@ Estado: aprobado (4 dic 2026). Spec: specs/005a-boton-dominio/spec.md · Plan: s
 
 Cada tarea: tests primero (en rojo), después el código; `flutter test` en verde, `flutter analyze` sin avisos, `dart format`, un commit con Conventional Commits en inglés y parar. Las marcadas [DEV] necesitan un comando que ejecuta el desarrollador.
 
-- [ ] **T1. Reglas de la acción (datos).** `assets/data/action_rules.json` y su esquema, `DesignCollection.actionRules`, `ActionRules` y `ActionDefinition`, `ActionRulesSource` con su validación y `loadActionRules()` en `ControlsRepository` y su implementación, más el helper de tests `readActionRules()`. RF-10, RF-30 [DEV: `dart run build_runner build --delete-conflicting-outputs`]
+- [x] **T1. Reglas de la acción (datos).** `assets/data/action_rules.json` y su esquema, `DesignCollection.actionRules`, `ActionRules` y `ActionDefinition`, `ActionRulesSource` con su validación y `loadActionRules()` en `ControlsRepository` y su implementación, más el helper de tests `readActionRules()`. RF-10, RF-30 [DEV: `dart run build_runner build --delete-conflicting-outputs`]
   - Hecho cuando: los tests de la fuente y del repositorio pasan con el JSON real del disco y con cada fallo (archivo ausente, JSON mal formado, cada valor inválido —alcance ≤ 0, cono fuera de 1–360°, margen < 0, acción sin `id`, `objectName` o `textKey`, `objectName` repetido, `holeDp` menor que `buttonDp`—, una fuente que explota); los tests de `design_data` que cuentan colecciones cuentan 12.
 
 - [ ] **T2. Huella en `MapObject` y en el parser.** `MapObject.footprint` (polígono de `colisiones`, opcional) y `MapDocumentParser` que lo enlaza por nombre y por origen (x, y) del archivo. RF-1 (huella), RF-27 [DEV: `build_runner`]

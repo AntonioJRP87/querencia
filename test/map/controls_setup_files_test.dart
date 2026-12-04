@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:querencia/features/camera/data/datasources/camera_rules_source.dart';
+import 'package:querencia/features/controls/data/datasources/action_rules_source.dart';
 import 'package:querencia/features/controls/data/datasources/controls_rules_source.dart';
 import 'package:querencia/features/controls/data/repositories/controls_repository_impl.dart';
 import 'package:querencia/features/controls/domain/usecases/load_controls_setup.dart';
@@ -65,6 +66,7 @@ void main() {
     repository: ControlsRepositoryImpl(
       controlsSource: ControlsRulesSource(bundle: bundle),
       cameraSource: CameraRulesSource(bundle: bundle),
+      actionSource: ActionRulesSource(bundle: bundle),
       logger: FakeAppLogger(),
     ),
   );

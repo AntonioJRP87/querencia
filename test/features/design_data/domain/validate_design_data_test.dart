@@ -73,7 +73,7 @@ void main() {
       verify(() => repository.loadDocument(collection)).called(1);
       verify(() => repository.loadSchema(collection)).called(1);
     }
-    expect(DesignCollection.values, hasLength(11));
+    expect(DesignCollection.values, hasLength(12));
   });
 
   test('a collection with no items is valid', () async {

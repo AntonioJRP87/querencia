@@ -1,6 +1,7 @@
 import 'package:get_it/get_it.dart';
 import 'package:querencia/core/errors/app_logger.dart';
 import 'package:querencia/features/camera/data/datasources/camera_rules_source.dart';
+import 'package:querencia/features/controls/data/datasources/action_rules_source.dart';
 import 'package:querencia/features/controls/data/datasources/controls_rules_source.dart';
 import 'package:querencia/features/controls/data/repositories/controls_repository_impl.dart';
 import 'package:querencia/features/controls/domain/repositories/controls_repository.dart';
@@ -20,10 +21,12 @@ void registerControlsTest(GetIt container) {
   container
     ..registerLazySingleton<ControlsRulesSource>(ControlsRulesSource.new)
     ..registerLazySingleton<CameraRulesSource>(CameraRulesSource.new)
+    ..registerLazySingleton<ActionRulesSource>(ActionRulesSource.new)
     ..registerLazySingleton<ControlsRepository>(
       () => ControlsRepositoryImpl(
         controlsSource: container<ControlsRulesSource>(),
         cameraSource: container<CameraRulesSource>(),
+        actionSource: container<ActionRulesSource>(),
         logger: container<AppLogger>(),
       ),
     )

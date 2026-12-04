@@ -1,0 +1,61 @@
+{
+  "type": "object",
+  "required": [
+    "reachTiles",
+    "animalReachTiles",
+    "coneDegrees",
+    "switchMarginTiles",
+    "tieTiles",
+    "minSwitchMilliseconds",
+    "footprintRadiusTiles",
+    "facingMinTilt",
+    "holeDp",
+    "buttonDp",
+    "pressMilliseconds",
+    "blinkMilliseconds",
+    "contourDp",
+    "idleOpacity",
+    "useAction",
+    "actions"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "reachTiles": { "type": "number", "minimum": 0.1 },
+    "animalReachTiles": { "type": "number", "minimum": 0.1 },
+    "coneDegrees": { "type": "number", "minimum": 1, "maximum": 360 },
+    "switchMarginTiles": { "type": "number", "minimum": 0 },
+    "tieTiles": { "type": "number", "minimum": 0 },
+    "minSwitchMilliseconds": { "type": "integer", "minimum": 0 },
+    "footprintRadiusTiles": { "type": "number", "minimum": 0.01 },
+    "facingMinTilt": { "type": "number", "minimum": 0, "maximum": 1 },
+    "holeDp": { "type": "number", "minimum": 48 },
+    "buttonDp": { "type": "number", "minimum": 48 },
+    "pressMilliseconds": { "type": "integer", "minimum": 1 },
+    "blinkMilliseconds": { "type": "integer", "minimum": 1 },
+    "contourDp": { "type": "number", "minimum": 0.5 },
+    "idleOpacity": { "type": "number", "minimum": 0.1, "maximum": 1 },
+    "useAction": {
+      "type": "object",
+      "required": ["id", "textKey"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "textKey": { "type": "string" }
+      }
+    },
+    "actions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["objectName", "id", "textKey", "reach"],
+        "additionalProperties": false,
+        "properties": {
+          "objectName": { "type": "string" },
+          "id": { "type": "string" },
+          "textKey": { "type": "string" },
+          "reach": { "type": "string", "enum": ["object", "animal"] }
+        }
+      }
+    }
+  }
+}

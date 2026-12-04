@@ -1,0 +1,40 @@
+{
+  "reachTiles": 1.5,
+  "animalReachTiles": 2,
+  "coneDegrees": 90,
+  "switchMarginTiles": 0.25,
+  "tieTiles": 0.05,
+  "minSwitchMilliseconds": 150,
+  "footprintRadiusTiles": 0.5,
+  "facingMinTilt": 0.1,
+  "holeDp": 96,
+  "buttonDp": 88,
+  "pressMilliseconds": 80,
+  "blinkMilliseconds": 150,
+  "contourDp": 2,
+  "idleOpacity": 0.5,
+  "useAction": {
+    "id": "use",
+    "textKey": "actionUse"
+  },
+  "actions": [
+    {
+      "objectName": "casa",
+      "id": "enter",
+      "textKey": "actionEnter",
+      "reach": "object"
+    },
+    {
+      "objectName": "seta",
+      "id": "pickUp",
+      "textKey": "actionPickUp",
+      "reach": "object"
+    },
+    {
+      "objectName": "perro",
+      "id": "pet",
+      "textKey": "actionPet",
+      "reach": "animal"
+    }
+  ]
+}

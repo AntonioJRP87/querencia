@@ -164,9 +164,8 @@ def make_walk(rig):
     return action
 
 
-def main():
-    bpy.ops.wm.read_factory_settings(use_empty=True)
-    scene = bpy.context.scene
+def build_model(scene):
+    """Build the quadruped in ``scene`` and return its collection and rig."""
     scene.render.fps = SOURCE_FPS
     scene.frame_start, scene.frame_end = 1, 48
 
@@ -180,7 +179,12 @@ def main():
     idle = make_idle(rig)
     rig.animation_data.action = idle
     scene.frame_set(1)
+    return collection, rig
 
+
+def main():
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    build_model(bpy.context.scene)
     path = os.path.join(os.path.dirname(os.path.abspath(__file__)), OUTPUT_NAME)
     bpy.ops.wm.save_as_mainfile(filepath=path)
     print(f"Modelo de prueba guardado en {path}")

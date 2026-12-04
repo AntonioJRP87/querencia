@@ -107,6 +107,12 @@ jobs:
           test -f test_assets/test-quadruped.blend
           echo "- Test model generated in $(( $(date +%s) - start )) s" >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Scene checks
+        run: |
+          "$BLENDER_DIR/blender" -b escena_plantilla.blend --python-exit-code 1 \
+            --python ci/scene_checks.py 2>&1 | tee "$LOG_DIR/scene_checks.log"
+          { echo '```'; grep "^CHECK " "$LOG_DIR/scene_checks.log"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Upload the logs and the generated model
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

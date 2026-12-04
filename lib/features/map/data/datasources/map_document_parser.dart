@@ -96,6 +96,17 @@ class MapDocumentParser {
         ? projection.toMap(ScreenPoint(x: x, y: y))
         : MapPoint(x: x / unit, y: y / unit);
 
+    final collisionsLayer = _objectGroup(map, MapValidator.collisionsLayer);
+    final collisionObjects = collisionsLayer?.objects ?? const [];
+    final collisions = [
+      for (final object in collisionObjects)
+        CollisionShape(points: _shape(object, toTiles)),
+    ];
+    // Where each shape starts, in tiles: the base of the object it belongs to.
+    final origins = [
+      for (final object in collisionObjects) toTiles(object.x, object.y),
+    ];
+
     final objects = <MapObject>[];
     final badAlignments = <String>[];
     MapPoint? start;
@@ -119,24 +130,25 @@ class MapDocumentParser {
             baseX += object.width / 2;
           }
         }
+        final base = toTiles(baseX, object.y);
         objects.add(
           MapObject(
             id: object.id,
             name: object.name,
-            base: toTiles(baseX, object.y),
+            base: base,
             order: objects.length,
             graphicId: gid == null ? null : gid & ~_flipFlags,
+            footprint: _footprintOf(
+              name: object.name,
+              base: base,
+              names: [for (final c in collisionObjects) c.name],
+              origins: origins,
+              shapes: collisions,
+            ),
           ),
         );
       }
     }
-
-    final collisionsLayer = _objectGroup(map, MapValidator.collisionsLayer);
-    final collisions = [
-      if (collisionsLayer != null)
-        for (final object in collisionsLayer.objects)
-          CollisionShape(points: _shape(object, toTiles)),
-    ];
 
     return right(
       MapDocument(
@@ -159,6 +171,27 @@ class MapDocumentParser {
         badAlignments: badAlignments,
       ),
     );
+  }
+
+  /// The shape of the layer of collisions that has the [name] of an object and
+  /// starts at its [base] (to a tenth of a millimetre of a tile), or null. A
+  /// shape with no name is never the footprint of an object.
+  CollisionShape? _footprintOf({
+    required String name,
+    required MapPoint base,
+    required List<String> names,
+    required List<MapPoint> origins,
+    required List<CollisionShape> shapes,
+  }) {
+    if (name.isEmpty) return null;
+    for (var i = 0; i < shapes.length; i++) {
+      if (names[i] != name) continue;
+      if ((origins[i].x - base.x).abs() < 1e-4 &&
+          (origins[i].y - base.y).abs() < 1e-4) {
+        return shapes[i];
+      }
+    }
+    return null;
   }
 
   /// The first layer of objects called [name], or null.

@@ -35,5 +35,9 @@
   "bigMapOpen": "Mapa grande",
   "joystickSideLabel": "Lado del joystick",
   "joystickSideLeft": "Izquierda",
-  "joystickSideRight": "Derecha"
+  "joystickSideRight": "Derecha",
+  "actionEnter": "Entrar",
+  "actionPickUp": "Recoger",
+  "actionPet": "Acariciar",
+  "actionUse": "Usar"
 }

@@ -55,14 +55,17 @@ extension TouchEventPatterns on TouchEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( JoystickShown value)?  joystickShown,TResult Function( JoystickMoved value)?  joystickMoved,TResult Function( JoystickReleased value)?  joystickReleased,TResult Function( ShortTap value)?  shortTap,TResult Function( TouchIgnored value)?  ignored,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( JoystickShown value)?  joystickShown,TResult Function( JoystickMoved value)?  joystickMoved,TResult Function( JoystickReleased value)?  joystickReleased,TResult Function( ShortTap value)?  shortTap,TResult Function( InterfaceDown value)?  interfaceDown,TResult Function( InterfaceMoved value)?  interfaceMoved,TResult Function( InterfaceUp value)?  interfaceUp,TResult Function( TouchIgnored value)?  ignored,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case JoystickShown() when joystickShown != null:
 return joystickShown(_that);case JoystickMoved() when joystickMoved != null:
 return joystickMoved(_that);case JoystickReleased() when joystickReleased != null:
 return joystickReleased(_that);case ShortTap() when shortTap != null:
-return shortTap(_that);case TouchIgnored() when ignored != null:
+return shortTap(_that);case InterfaceDown() when interfaceDown != null:
+return interfaceDown(_that);case InterfaceMoved() when interfaceMoved != null:
+return interfaceMoved(_that);case InterfaceUp() when interfaceUp != null:
+return interfaceUp(_that);case TouchIgnored() when ignored != null:
 return ignored(_that);case _:
   return orElse();
 
@@ -81,14 +84,17 @@ return ignored(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( JoystickShown value)  joystickShown,required TResult Function( JoystickMoved value)  joystickMoved,required TResult Function( JoystickReleased value)  joystickReleased,required TResult Function( ShortTap value)  shortTap,required TResult Function( TouchIgnored value)  ignored,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( JoystickShown value)  joystickShown,required TResult Function( JoystickMoved value)  joystickMoved,required TResult Function( JoystickReleased value)  joystickReleased,required TResult Function( ShortTap value)  shortTap,required TResult Function( InterfaceDown value)  interfaceDown,required TResult Function( InterfaceMoved value)  interfaceMoved,required TResult Function( InterfaceUp value)  interfaceUp,required TResult Function( TouchIgnored value)  ignored,}){
 final _that = this;
 switch (_that) {
 case JoystickShown():
 return joystickShown(_that);case JoystickMoved():
 return joystickMoved(_that);case JoystickReleased():
 return joystickReleased(_that);case ShortTap():
-return shortTap(_that);case TouchIgnored():
+return shortTap(_that);case InterfaceDown():
+return interfaceDown(_that);case InterfaceMoved():
+return interfaceMoved(_that);case InterfaceUp():
+return interfaceUp(_that);case TouchIgnored():
 return ignored(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
@@ -103,14 +109,17 @@ return ignored(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( JoystickShown value)?  joystickShown,TResult? Function( JoystickMoved value)?  joystickMoved,TResult? Function( JoystickReleased value)?  joystickReleased,TResult? Function( ShortTap value)?  shortTap,TResult? Function( TouchIgnored value)?  ignored,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( JoystickShown value)?  joystickShown,TResult? Function( JoystickMoved value)?  joystickMoved,TResult? Function( JoystickReleased value)?  joystickReleased,TResult? Function( ShortTap value)?  shortTap,TResult? Function( InterfaceDown value)?  interfaceDown,TResult? Function( InterfaceMoved value)?  interfaceMoved,TResult? Function( InterfaceUp value)?  interfaceUp,TResult? Function( TouchIgnored value)?  ignored,}){
 final _that = this;
 switch (_that) {
 case JoystickShown() when joystickShown != null:
 return joystickShown(_that);case JoystickMoved() when joystickMoved != null:
 return joystickMoved(_that);case JoystickReleased() when joystickReleased != null:
 return joystickReleased(_that);case ShortTap() when shortTap != null:
-return shortTap(_that);case TouchIgnored() when ignored != null:
+return shortTap(_that);case InterfaceDown() when interfaceDown != null:
+return interfaceDown(_that);case InterfaceMoved() when interfaceMoved != null:
+return interfaceMoved(_that);case InterfaceUp() when interfaceUp != null:
+return interfaceUp(_that);case TouchIgnored() when ignored != null:
 return ignored(_that);case _:
   return null;
 
@@ -128,13 +137,16 @@ return ignored(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( ScreenPoint origin,  ScreenPoint offset)?  joystickShown,TResult Function( ScreenPoint offset)?  joystickMoved,TResult Function()?  joystickReleased,TResult Function( ScreenPoint position)?  shortTap,TResult Function()?  ignored,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( ScreenPoint origin,  ScreenPoint offset)?  joystickShown,TResult Function( ScreenPoint offset)?  joystickMoved,TResult Function()?  joystickReleased,TResult Function( ScreenPoint position)?  shortTap,TResult Function( int id,  ScreenPoint position)?  interfaceDown,TResult Function( int id,  ScreenPoint position)?  interfaceMoved,TResult Function( int id,  ScreenPoint position)?  interfaceUp,TResult Function()?  ignored,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case JoystickShown() when joystickShown != null:
 return joystickShown(_that.origin,_that.offset);case JoystickMoved() when joystickMoved != null:
 return joystickMoved(_that.offset);case JoystickReleased() when joystickReleased != null:
 return joystickReleased();case ShortTap() when shortTap != null:
-return shortTap(_that.position);case TouchIgnored() when ignored != null:
+return shortTap(_that.position);case InterfaceDown() when interfaceDown != null:
+return interfaceDown(_that.id,_that.position);case InterfaceMoved() when interfaceMoved != null:
+return interfaceMoved(_that.id,_that.position);case InterfaceUp() when interfaceUp != null:
+return interfaceUp(_that.id,_that.position);case TouchIgnored() when ignored != null:
 return ignored();case _:
   return orElse();
 
@@ -153,13 +165,16 @@ return ignored();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( ScreenPoint origin,  ScreenPoint offset)  joystickShown,required TResult Function( ScreenPoint offset)  joystickMoved,required TResult Function()  joystickReleased,required TResult Function( ScreenPoint position)  shortTap,required TResult Function()  ignored,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( ScreenPoint origin,  ScreenPoint offset)  joystickShown,required TResult Function( ScreenPoint offset)  joystickMoved,required TResult Function()  joystickReleased,required TResult Function( ScreenPoint position)  shortTap,required TResult Function( int id,  ScreenPoint position)  interfaceDown,required TResult Function( int id,  ScreenPoint position)  interfaceMoved,required TResult Function( int id,  ScreenPoint position)  interfaceUp,required TResult Function()  ignored,}) {final _that = this;
 switch (_that) {
 case JoystickShown():
 return joystickShown(_that.origin,_that.offset);case JoystickMoved():
 return joystickMoved(_that.offset);case JoystickReleased():
 return joystickReleased();case ShortTap():
-return shortTap(_that.position);case TouchIgnored():
+return shortTap(_that.position);case InterfaceDown():
+return interfaceDown(_that.id,_that.position);case InterfaceMoved():
+return interfaceMoved(_that.id,_that.position);case InterfaceUp():
+return interfaceUp(_that.id,_that.position);case TouchIgnored():
 return ignored();}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -174,13 +189,16 @@ return ignored();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( ScreenPoint origin,  ScreenPoint offset)?  joystickShown,TResult? Function( ScreenPoint offset)?  joystickMoved,TResult? Function()?  joystickReleased,TResult? Function( ScreenPoint position)?  shortTap,TResult? Function()?  ignored,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( ScreenPoint origin,  ScreenPoint offset)?  joystickShown,TResult? Function( ScreenPoint offset)?  joystickMoved,TResult? Function()?  joystickReleased,TResult? Function( ScreenPoint position)?  shortTap,TResult? Function( int id,  ScreenPoint position)?  interfaceDown,TResult? Function( int id,  ScreenPoint position)?  interfaceMoved,TResult? Function( int id,  ScreenPoint position)?  interfaceUp,TResult? Function()?  ignored,}) {final _that = this;
 switch (_that) {
 case JoystickShown() when joystickShown != null:
 return joystickShown(_that.origin,_that.offset);case JoystickMoved() when joystickMoved != null:
 return joystickMoved(_that.offset);case JoystickReleased() when joystickReleased != null:
 return joystickReleased();case ShortTap() when shortTap != null:
-return shortTap(_that.position);case TouchIgnored() when ignored != null:
+return shortTap(_that.position);case InterfaceDown() when interfaceDown != null:
+return interfaceDown(_that.id,_that.position);case InterfaceMoved() when interfaceMoved != null:
+return interfaceMoved(_that.id,_that.position);case InterfaceUp() when interfaceUp != null:
+return interfaceUp(_that.id,_that.position);case TouchIgnored() when ignored != null:
 return ignored();case _:
   return null;
 
@@ -441,6 +459,237 @@ class _$ShortTapCopyWithImpl<$Res>
 @pragma('vm:prefer-inline') $Res call({Object? position = null,}) {
   return _then(ShortTap(
 position: null == position ? _self.position : position // ignore: cast_nullable_to_non_nullable
+as ScreenPoint,
+  ));
+}
+
+/// Create a copy of TouchEvent
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$ScreenPointCopyWith<$Res> get position {
+  
+  return $ScreenPointCopyWith<$Res>(_self.position, (value) {
+    return _then(_self.copyWith(position: value));
+  });
+}
+}
+
+/// @nodoc
+
+
+class InterfaceDown implements TouchEvent {
+  const InterfaceDown({required this.id, required this.position});
+  
+
+ final  int id;
+ final  ScreenPoint position;
+
+/// Create a copy of TouchEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$InterfaceDownCopyWith<InterfaceDown> get copyWith => _$InterfaceDownCopyWithImpl<InterfaceDown>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is InterfaceDown&&(identical(other.id, id) || other.id == id)&&(identical(other.position, position) || other.position == position));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,id,position);
+
+@override
+String toString() {
+  return 'TouchEvent.interfaceDown(id: $id, position: $position)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $InterfaceDownCopyWith<$Res> implements $TouchEventCopyWith<$Res> {
+  factory $InterfaceDownCopyWith(InterfaceDown value, $Res Function(InterfaceDown) _then) = _$InterfaceDownCopyWithImpl;
+@useResult
+$Res call({
+ int id, ScreenPoint position
+});
+
+
+$ScreenPointCopyWith<$Res> get position;
+
+}
+/// @nodoc
+class _$InterfaceDownCopyWithImpl<$Res>
+    implements $InterfaceDownCopyWith<$Res> {
+  _$InterfaceDownCopyWithImpl(this._self, this._then);
+
+  final InterfaceDown _self;
+  final $Res Function(InterfaceDown) _then;
+
+/// Create a copy of TouchEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? id = null,Object? position = null,}) {
+  return _then(InterfaceDown(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as int,position: null == position ? _self.position : position // ignore: cast_nullable_to_non_nullable
+as ScreenPoint,
+  ));
+}
+
+/// Create a copy of TouchEvent
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$ScreenPointCopyWith<$Res> get position {
+  
+  return $ScreenPointCopyWith<$Res>(_self.position, (value) {
+    return _then(_self.copyWith(position: value));
+  });
+}
+}
+
+/// @nodoc
+
+
+class InterfaceMoved implements TouchEvent {
+  const InterfaceMoved({required this.id, required this.position});
+  
+
+ final  int id;
+ final  ScreenPoint position;
+
+/// Create a copy of TouchEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$InterfaceMovedCopyWith<InterfaceMoved> get copyWith => _$InterfaceMovedCopyWithImpl<InterfaceMoved>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is InterfaceMoved&&(identical(other.id, id) || other.id == id)&&(identical(other.position, position) || other.position == position));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,id,position);
+
+@override
+String toString() {
+  return 'TouchEvent.interfaceMoved(id: $id, position: $position)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $InterfaceMovedCopyWith<$Res> implements $TouchEventCopyWith<$Res> {
+  factory $InterfaceMovedCopyWith(InterfaceMoved value, $Res Function(InterfaceMoved) _then) = _$InterfaceMovedCopyWithImpl;
+@useResult
+$Res call({
+ int id, ScreenPoint position
+});
+
+
+$ScreenPointCopyWith<$Res> get position;
+
+}
+/// @nodoc
+class _$InterfaceMovedCopyWithImpl<$Res>
+    implements $InterfaceMovedCopyWith<$Res> {
+  _$InterfaceMovedCopyWithImpl(this._self, this._then);
+
+  final InterfaceMoved _self;
+  final $Res Function(InterfaceMoved) _then;
+
+/// Create a copy of TouchEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? id = null,Object? position = null,}) {
+  return _then(InterfaceMoved(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as int,position: null == position ? _self.position : position // ignore: cast_nullable_to_non_nullable
+as ScreenPoint,
+  ));
+}
+
+/// Create a copy of TouchEvent
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$ScreenPointCopyWith<$Res> get position {
+  
+  return $ScreenPointCopyWith<$Res>(_self.position, (value) {
+    return _then(_self.copyWith(position: value));
+  });
+}
+}
+
+/// @nodoc
+
+
+class InterfaceUp implements TouchEvent {
+  const InterfaceUp({required this.id, required this.position});
+  
+
+ final  int id;
+ final  ScreenPoint position;
+
+/// Create a copy of TouchEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$InterfaceUpCopyWith<InterfaceUp> get copyWith => _$InterfaceUpCopyWithImpl<InterfaceUp>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is InterfaceUp&&(identical(other.id, id) || other.id == id)&&(identical(other.position, position) || other.position == position));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,id,position);
+
+@override
+String toString() {
+  return 'TouchEvent.interfaceUp(id: $id, position: $position)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $InterfaceUpCopyWith<$Res> implements $TouchEventCopyWith<$Res> {
+  factory $InterfaceUpCopyWith(InterfaceUp value, $Res Function(InterfaceUp) _then) = _$InterfaceUpCopyWithImpl;
+@useResult
+$Res call({
+ int id, ScreenPoint position
+});
+
+
+$ScreenPointCopyWith<$Res> get position;
+
+}
+/// @nodoc
+class _$InterfaceUpCopyWithImpl<$Res>
+    implements $InterfaceUpCopyWith<$Res> {
+  _$InterfaceUpCopyWithImpl(this._self, this._then);
+
+  final InterfaceUp _self;
+  final $Res Function(InterfaceUp) _then;
+
+/// Create a copy of TouchEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? id = null,Object? position = null,}) {
+  return _then(InterfaceUp(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as int,position: null == position ? _self.position : position // ignore: cast_nullable_to_non_nullable
 as ScreenPoint,
   ));
 }

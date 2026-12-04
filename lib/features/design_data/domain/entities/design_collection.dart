@@ -37,7 +37,11 @@ enum DesignCollection {
 
   /// The rules of the camera (zoom, delay, central zone and weight of the
   /// dog).
-  cameraRules('camera_rules');
+  cameraRules('camera_rules'),
+
+  /// The rules of the action button (reach and cone of the target, margins,
+  /// sizes and the action of each kind of object).
+  actionRules('action_rules');
 
   const DesignCollection(this.baseName);
 

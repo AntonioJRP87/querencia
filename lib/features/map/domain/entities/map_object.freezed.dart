@@ -14,7 +14,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$MapObject {
 
- int get id; String get name; MapPoint get base; int get order; int? get graphicId;
+ int get id; String get name; MapPoint get base; int get order; int? get graphicId; CollisionShape? get footprint;
 /// Create a copy of MapObject
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -25,16 +25,16 @@ $MapObjectCopyWith<MapObject> get copyWith => _$MapObjectCopyWithImpl<MapObject>
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is MapObject&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.base, base) || other.base == base)&&(identical(other.order, order) || other.order == order)&&(identical(other.graphicId, graphicId) || other.graphicId == graphicId));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is MapObject&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.base, base) || other.base == base)&&(identical(other.order, order) || other.order == order)&&(identical(other.graphicId, graphicId) || other.graphicId == graphicId)&&(identical(other.footprint, footprint) || other.footprint == footprint));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,name,base,order,graphicId);
+int get hashCode => Object.hash(runtimeType,id,name,base,order,graphicId,footprint);
 
 @override
 String toString() {
-  return 'MapObject(id: $id, name: $name, base: $base, order: $order, graphicId: $graphicId)';
+  return 'MapObject(id: $id, name: $name, base: $base, order: $order, graphicId: $graphicId, footprint: $footprint)';
 }
 
 
@@ -45,11 +45,11 @@ abstract mixin class $MapObjectCopyWith<$Res>  {
   factory $MapObjectCopyWith(MapObject value, $Res Function(MapObject) _then) = _$MapObjectCopyWithImpl;
 @useResult
 $Res call({
- int id, String name, MapPoint base, int order, int? graphicId
+ int id, String name, MapPoint base, int order, int? graphicId, CollisionShape? footprint
 });
 
 
-$MapPointCopyWith<$Res> get base;
+$MapPointCopyWith<$Res> get base;$CollisionShapeCopyWith<$Res>? get footprint;
 
 }
 /// @nodoc
@@ -62,14 +62,15 @@ class _$MapObjectCopyWithImpl<$Res>
 
 /// Create a copy of MapObject
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? base = null,Object? order = null,Object? graphicId = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? base = null,Object? order = null,Object? graphicId = freezed,Object? footprint = freezed,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,base: null == base ? _self.base : base // ignore: cast_nullable_to_non_nullable
 as MapPoint,order: null == order ? _self.order : order // ignore: cast_nullable_to_non_nullable
 as int,graphicId: freezed == graphicId ? _self.graphicId : graphicId // ignore: cast_nullable_to_non_nullable
-as int?,
+as int?,footprint: freezed == footprint ? _self.footprint : footprint // ignore: cast_nullable_to_non_nullable
+as CollisionShape?,
   ));
 }
 /// Create a copy of MapObject
@@ -80,6 +81,18 @@ $MapPointCopyWith<$Res> get base {
   
   return $MapPointCopyWith<$Res>(_self.base, (value) {
     return _then(_self.copyWith(base: value));
+  });
+}/// Create a copy of MapObject
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$CollisionShapeCopyWith<$Res>? get footprint {
+    if (_self.footprint == null) {
+    return null;
+  }
+
+  return $CollisionShapeCopyWith<$Res>(_self.footprint!, (value) {
+    return _then(_self.copyWith(footprint: value));
   });
 }
 }
@@ -163,10 +176,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  String name,  MapPoint base,  int order,  int? graphicId)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  String name,  MapPoint base,  int order,  int? graphicId,  CollisionShape? footprint)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _MapObject() when $default != null:
-return $default(_that.id,_that.name,_that.base,_that.order,_that.graphicId);case _:
+return $default(_that.id,_that.name,_that.base,_that.order,_that.graphicId,_that.footprint);case _:
   return orElse();
 
 }
@@ -184,10 +197,10 @@ return $default(_that.id,_that.name,_that.base,_that.order,_that.graphicId);case
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  String name,  MapPoint base,  int order,  int? graphicId)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  String name,  MapPoint base,  int order,  int? graphicId,  CollisionShape? footprint)  $default,) {final _that = this;
 switch (_that) {
 case _MapObject():
-return $default(_that.id,_that.name,_that.base,_that.order,_that.graphicId);case _:
+return $default(_that.id,_that.name,_that.base,_that.order,_that.graphicId,_that.footprint);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -204,10 +217,10 @@ return $default(_that.id,_that.name,_that.base,_that.order,_that.graphicId);case
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  String name,  MapPoint base,  int order,  int? graphicId)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  String name,  MapPoint base,  int order,  int? graphicId,  CollisionShape? footprint)?  $default,) {final _that = this;
 switch (_that) {
 case _MapObject() when $default != null:
-return $default(_that.id,_that.name,_that.base,_that.order,_that.graphicId);case _:
+return $default(_that.id,_that.name,_that.base,_that.order,_that.graphicId,_that.footprint);case _:
   return null;
 
 }
@@ -219,7 +232,7 @@ return $default(_that.id,_that.name,_that.base,_that.order,_that.graphicId);case
 
 
 class _MapObject implements MapObject {
-  const _MapObject({required this.id, required this.name, required this.base, required this.order, this.graphicId});
+  const _MapObject({required this.id, required this.name, required this.base, required this.order, this.graphicId, this.footprint});
   
 
 @override final  int id;
@@ -227,6 +240,7 @@ class _MapObject implements MapObject {
 @override final  MapPoint base;
 @override final  int order;
 @override final  int? graphicId;
+@override final  CollisionShape? footprint;
 
 /// Create a copy of MapObject
 /// with the given fields replaced by the non-null parameter values.
@@ -238,16 +252,16 @@ _$MapObjectCopyWith<_MapObject> get copyWith => __$MapObjectCopyWithImpl<_MapObj
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _MapObject&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.base, base) || other.base == base)&&(identical(other.order, order) || other.order == order)&&(identical(other.graphicId, graphicId) || other.graphicId == graphicId));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _MapObject&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.base, base) || other.base == base)&&(identical(other.order, order) || other.order == order)&&(identical(other.graphicId, graphicId) || other.graphicId == graphicId)&&(identical(other.footprint, footprint) || other.footprint == footprint));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,name,base,order,graphicId);
+int get hashCode => Object.hash(runtimeType,id,name,base,order,graphicId,footprint);
 
 @override
 String toString() {
-  return 'MapObject(id: $id, name: $name, base: $base, order: $order, graphicId: $graphicId)';
+  return 'MapObject(id: $id, name: $name, base: $base, order: $order, graphicId: $graphicId, footprint: $footprint)';
 }
 
 
@@ -258,11 +272,11 @@ abstract mixin class _$MapObjectCopyWith<$Res> implements $MapObjectCopyWith<$Re
   factory _$MapObjectCopyWith(_MapObject value, $Res Function(_MapObject) _then) = __$MapObjectCopyWithImpl;
 @override @useResult
 $Res call({
- int id, String name, MapPoint base, int order, int? graphicId
+ int id, String name, MapPoint base, int order, int? graphicId, CollisionShape? footprint
 });
 
 
-@override $MapPointCopyWith<$Res> get base;
+@override $MapPointCopyWith<$Res> get base;@override $CollisionShapeCopyWith<$Res>? get footprint;
 
 }
 /// @nodoc
@@ -275,14 +289,15 @@ class __$MapObjectCopyWithImpl<$Res>
 
 /// Create a copy of MapObject
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? base = null,Object? order = null,Object? graphicId = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? base = null,Object? order = null,Object? graphicId = freezed,Object? footprint = freezed,}) {
   return _then(_MapObject(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,base: null == base ? _self.base : base // ignore: cast_nullable_to_non_nullable
 as MapPoint,order: null == order ? _self.order : order // ignore: cast_nullable_to_non_nullable
 as int,graphicId: freezed == graphicId ? _self.graphicId : graphicId // ignore: cast_nullable_to_non_nullable
-as int?,
+as int?,footprint: freezed == footprint ? _self.footprint : footprint // ignore: cast_nullable_to_non_nullable
+as CollisionShape?,
   ));
 }
 
@@ -294,6 +309,18 @@ $MapPointCopyWith<$Res> get base {
   
   return $MapPointCopyWith<$Res>(_self.base, (value) {
     return _then(_self.copyWith(base: value));
+  });
+}/// Create a copy of MapObject
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$CollisionShapeCopyWith<$Res>? get footprint {
+    if (_self.footprint == null) {
+    return null;
+  }
+
+  return $CollisionShapeCopyWith<$Res>(_self.footprint!, (value) {
+    return _then(_self.copyWith(footprint: value));
   });
 }
 }

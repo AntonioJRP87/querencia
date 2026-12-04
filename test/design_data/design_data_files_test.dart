@@ -26,13 +26,14 @@ void main() {
       expect(checkDesignDataFolder(data), isEmpty);
     });
 
-    test('the seven collections and the four rules files exist', () {
+    test('the seven collections and the five rules files exist', () {
       for (final name in [
         ...collections,
         'time_rules',
         'map_rules',
         'controls_rules',
         'camera_rules',
+        'action_rules',
       ]) {
         expect(
           File('assets/data/$name.json').existsSync(),
@@ -103,6 +104,20 @@ void main() {
       expect(json['settleSeconds'], 0.3);
       expect(json['centralZoneFraction'], 0.5);
       expect(json['followerWeight'], 0.25);
+    });
+
+    test('the action rules have the values of the GDD (section 12)', () {
+      final json =
+          jsonDecode(File('assets/data/action_rules.json').readAsStringSync())
+              as Map<String, Object?>;
+
+      expect(json['reachTiles'], 1.5);
+      expect(json['animalReachTiles'], 2);
+      expect(json['coneDegrees'], 90);
+      expect(json['switchMarginTiles'], 0.25);
+      expect(json['minSwitchMilliseconds'], 150);
+      expect(json['holeDp'], 96);
+      expect(json['buttonDp'], 88);
     });
 
     test('pubspec declares both folders as assets', () {

@@ -106,6 +106,56 @@ class RulesFields {
     return null;
   }
 
+  /// A number from [min] to [max], both included.
+  double? numberFromTo(String key, {required double min, required double max}) {
+    if (!_has(key)) return null;
+    final value = _values[key];
+    if (value is num && value >= min && value <= max) return value.toDouble();
+    issue(key, 'must be a number from ${_plain(min)} to ${_plain(max)}');
+    return null;
+  }
+
+  /// A number of 0 or more.
+  double? nonNegativeNumber(String key) {
+    if (!_has(key)) return null;
+    final value = _values[key];
+    if (value is num && value >= 0) return value.toDouble();
+    issue(key, 'must be a number of 0 or more');
+    return null;
+  }
+
+  /// A whole number of 0 or more.
+  int? nonNegativeInt(String key) {
+    if (!_has(key)) return null;
+    final value = _values[key];
+    if (value is int && value >= 0) return value;
+    issue(key, 'must be a whole number of 0 or more');
+    return null;
+  }
+
+  /// A JSON object, as it is, for the caller to check its fields; `null` (with
+  /// an issue) if the field is missing or is not an object.
+  Map<String, Object?>? object(String key) {
+    if (!_has(key)) return null;
+    final value = _values[key];
+    if (value is Map<String, Object?>) return value;
+    issue(key, 'must be an object');
+    return null;
+  }
+
+  /// A JSON list, as it is, for the caller to check its items; `null` (with an
+  /// issue) if the field is missing or is not a list.
+  List<Object?>? list(String key) {
+    if (!_has(key)) return null;
+    final value = _values[key];
+    if (value is List<Object?>) return value;
+    issue(key, 'must be a list');
+    return null;
+  }
+
+  String _plain(double value) =>
+      value == value.roundToDouble() ? '${value.round()}' : '$value';
+
   /// Records an issue of the field [key].
   void issue(String key, String reason) =>
       issues.add(DesignDataIssue(file: _file, path: key, reason: reason));

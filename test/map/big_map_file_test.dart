@@ -8,12 +8,14 @@ import 'package:querencia/features/controls/domain/entities/controls_rules.dart'
 import 'package:querencia/features/controls/domain/services/navigation_grid.dart';
 import 'package:querencia/features/controls/domain/usecases/find_path.dart';
 import 'package:querencia/features/map/domain/entities/map_document.dart';
+import 'package:querencia/features/map/domain/entities/map_object.dart';
 import 'package:querencia/features/map/domain/entities/map_point.dart';
 import 'package:querencia/features/map/domain/entities/map_rules.dart';
 import 'package:querencia/features/map/domain/entities/screen_point.dart';
 import 'package:querencia/features/map/domain/entities/world_map.dart';
 import 'package:querencia/features/map/domain/services/collision_resolver.dart';
 import 'package:querencia/features/map/domain/services/isometric_projection.dart';
+import 'package:querencia/features/map/domain/services/polygon_geometry.dart';
 
 import '../support/fake_asset_bundle.dart';
 import '../support/map_files_check.dart';
@@ -261,6 +263,42 @@ void main() {
       expect(inTheBorder.length, greaterThanOrEqualTo(10));
     });
 
+    test('the house and the trees that block have the footprint of their '
+        'shape', () {
+      final withFootprint = document.objects.where((o) => o.footprint != null);
+
+      expect(withFootprint.where((o) => o.name == 'casa'), hasLength(1));
+      expect(
+        withFootprint.where((o) => o.name == 'arbol').length,
+        greaterThanOrEqualTo(7),
+      );
+      for (final object in withFootprint) {
+        expect(
+          document.collisions,
+          contains(object.footprint),
+          reason: '${object.name} ${object.id}',
+        );
+      }
+    });
+
+    test('a tree that is blocked by a barrier and not by its own shape has no '
+        'footprint', () {
+      final tree = document.objects.firstWhere((o) => o.id == 19);
+
+      expect(tree.name, 'arbol');
+      expect(tree.footprint, isNull);
+    });
+
+    test('the trees of the border have no footprint', () {
+      final zone = world.walkable!.screenRect;
+      final inTheBorder = document.objects.where(
+        (o) => o.name == 'arbol' && !zone.contains(projection.toScreen(o.base)),
+      );
+
+      expect(inTheBorder, isNotEmpty);
+      expect(inTheBorder.map((o) => o.footprint), everyElement(isNull));
+    });
+
     test('have blocked zones: the house, trees and two barriers', () {
       expect(document.collisions.length, greaterThanOrEqualTo(8));
       expect(document.collisions.every((c) => c.points.length >= 3), isTrue);
@@ -401,6 +439,69 @@ void main() {
           projection.toScreen(path.destination),
         ),
         isTrue,
+      );
+    });
+  });
+  group('the mushroom, which gives the action of picking up (RF-27)', () {
+    MapObject mushroom() =>
+        document.objects.singleWhere((o) => o.name == 'seta');
+
+    test('is one object of the map, with its image', () {
+      final object = mushroom();
+
+      expect(object.graphicId, isNotNull);
+      expect(document.missingImages, isEmpty);
+      expect(File('assets/tiles/seta.png').existsSync(), isTrue);
+    });
+
+    test('has no shape of its own: it does not block', () {
+      final object = mushroom();
+
+      expect(object.footprint, isNull);
+      for (final zone in world.blockedZones) {
+        expect(polygonContains(zone.points, object.base), isFalse);
+      }
+    });
+
+    test('is in the walkable zone, away from the blocked zones', () {
+      final object = mushroom();
+      final zone = world.walkable!.screenRect;
+
+      expect(zone.contains(projection.toScreen(object.base)), isTrue);
+      expect(
+        NavigationGrid.forMap(world, controls).isPointFree(object.base),
+        isTrue,
+      );
+    });
+
+    test('can be reached from the start', () async {
+      final object = mushroom();
+
+      final result = await FindPath(controls)(
+        FindPathParams(
+          map: world,
+          from: world.start!,
+          tapped: object.base,
+          tappedObjectBase: object.base,
+        ),
+      );
+
+      expect(result.isRight(), isTrue);
+    });
+
+    test('is in sight of the start on a canvas of 800 × 360', () {
+      final object = projection.toScreen(mushroom().base);
+      final start = projection.toScreen(world.start!);
+
+      expect((object.x - start.x).abs(), lessThan(400));
+      expect((object.y - start.y).abs(), lessThan(180));
+    });
+
+    test('is the only object of its kind and the map stays valid', () {
+      expect(document.objects.where((o) => o.name == 'seta'), hasLength(1));
+      expect(
+        world.objects.where((o) => o.name == 'seta').single.base,
+        mushroom().base,
       );
     });
   });

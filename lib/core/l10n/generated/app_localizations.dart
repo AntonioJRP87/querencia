@@ -319,6 +319,30 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Derecha'**
   String get joystickSideRight;
+
+  /// No description provided for @actionEnter.
+  ///
+  /// In es, this message translates to:
+  /// **'Entrar'**
+  String get actionEnter;
+
+  /// No description provided for @actionPickUp.
+  ///
+  /// In es, this message translates to:
+  /// **'Recoger'**
+  String get actionPickUp;
+
+  /// No description provided for @actionPet.
+  ///
+  /// In es, this message translates to:
+  /// **'Acariciar'**
+  String get actionPet;
+
+  /// No description provided for @actionUse.
+  ///
+  /// In es, this message translates to:
+  /// **'Usar'**
+  String get actionUse;
 }
 
 class _AppLocalizationsDelegate

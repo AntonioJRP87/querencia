@@ -160,4 +160,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get joystickSideRight => 'Right';
+
+  @override
+  String get actionEnter => 'Enter';
+
+  @override
+  String get actionPickUp => 'Pick up';
+
+  @override
+  String get actionPet => 'Pet';
+
+  @override
+  String get actionUse => 'Use';
 }

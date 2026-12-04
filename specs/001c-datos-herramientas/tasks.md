@@ -1,0 +1,56 @@
+# Tareas 001c — Datos de diseño, herramientas de equipo y CI
+Estado: aprobado. Spec: specs/001c-datos-herramientas/spec.md · Plan: specs/001c-datos-herramientas/plan.md · Rama: feat/001c-datos-herramientas (desde develop con 001e ya integrada).
+
+Orden de dependencia: T1 → T2 → … → T12. Cada tarea: tests primero (en rojo), código, `flutter test` en verde, `flutter analyze` sin avisos, commit y parar. Las marcadas [DEV] requieren un comando que ejecutas tú. Los tests que arrancan la app usan `mockPlatformChannel(tester)` (test/support). Estados y eventos de los Bloc y entidades con freezed (`dart run build_runner build --delete-conflicting-outputs`; los `.freezed.dart` se versionan). ARB sencillos, solo clave y valor; si un plural exige metadatos, se añaden solo a esa clave y te aviso. Usa el reloj, el ticker, la base de datos, `session`, `settings`, `StartupBloc`, `HomeTestPage.debugControlsBuilder` y `ErrorPage.details` que dejaron 001b y 001e.
+
+## Datos de diseño (QUER-29)
+
+- [x] **T1. Validador de esquemas.** Crear en `features/design_data/domain` `DesignDataIssue(file, path, reason)`, `DesignDataFailure(issues)` y `SchemaValidator` (Dart puro, subconjunto de JSON Schema: `type`, `required`, `properties`, `items`, `enum`, `minimum`, `maximum`, `additionalProperties`), que devuelve **todas** las incidencias con la ruta del campo (`items[0].price`). RF-23, RF-24
+  - Hecho cuando: los tests cubren documento válido, cada tipo de incumplimiento (tipo, campo que falta, valor fuera de `enum`, por debajo de `minimum`, por encima de `maximum`, campo extra) con archivo, ruta y motivo correctos, varias incidencias a la vez, lista vacía, y el test de capas confirma que el dominio no importa Flutter ni `data`.
+
+- [x] **T2. Datos de ejemplo, esquemas y test de CI de datos.** Crear en `assets/data/` `animals`, `crops`, `recipes`, `prices`, `neighbors`, `schedules` y `quests` (`schemaVersion` y `items` con un registro de ejemplo mínimo), un `schemas/<nombre>.schema.json` para cada archivo (incluido `time_rules`), declararlos en `pubspec.yaml` y documentar el formato y el validador en un README de datos. Test de CI que lee del disco todos los `assets/data/*.json`. RF-22, RF-49
+  - Hecho cuando: el test valida los 8 archivos con sus esquemas y pasa; falla si falta el esquema de un archivo o sobra un esquema sin archivo; y otro test con una copia rota en una carpeta temporal demuestra que un JSON inválido lo hace fallar (con archivo, campo y motivo en el mensaje).
+
+- [x] **T3. Repositorio y caso de uso de validación.** Crear `DesignDataRepository` (domain), `AssetDesignDataSource` y `DesignDataRepositoryImpl` (data, con `rootBundle`, todo dentro de `guard`), `ValidateDesignData` (valida las 8 colecciones y devuelve `Right(unit)` o `Left(DesignDataFailure)` con todos los problemas) y `register_design_data.dart`. RF-22, RF-23, RF-24, RF-25
+  - Hecho cuando: los tests con mocktail cubren éxito, `Left` con varias incidencias de varios archivos, colección vacía, archivo ilegible o JSON mal formado (error de almacenamiento, no un crash), y el test del contenedor comprueba que el repositorio y el caso de uso son singletons perezosos.
+
+- [x] **T4. [DEV] Validación en el arranque y pantallas de error de datos.** Añadir `ValidateDesignData` al `StartupBloc` entre abrir la base y `OpenSession` (en ambos sabores), un estado de fallo de datos con sus incidencias, y que `StartupGate` muestre en dev `ErrorPage` con la lista «archivo · campo · motivo» (`ErrorPage.details`) y en prod registre todo y muestre la pantalla genérica sin arrancar. Claves ARB `errorDesignDataTitle` y `errorDesignDataItem(file, field, reason)` en es y en; tú ejecutas `flutter gen-l10n`. RF-23, RF-24, RF-25
+  - Hecho cuando: los tests con bloc_test cubren datos válidos (Ready), datos inválidos (Failed con todas las incidencias y sin abrir la sesión) y base ilegible antes de validar; los de widget comprueban el detalle en dev, la pantalla genérica en prod (el logger recibe el error), es y en, sin desbordes al 150 %; y el test de paridad de claves pasa.
+
+## Herramientas de dev (QUER-28)
+
+- [x] **T5. Reloj acelerado.** Crear `AdjustableGameClock` en `core/time` (extiende `GameClock`; `setSpeed(1|60|1440)`, `skipDays(n)` solo hacia delante, ancla y desfase según el plan §5.2) que guarda su estado con `SaveDevTimeState`. RF-21, RF-48
+  - Hecho cuando: los tests con `FakeGameClock` de base cubren ×1, ×60 y ×1440 con el tiempo avanzando a esa velocidad, que cambiar de velocidad no da saltos en la hora, salto de días (3 días suma 3 días), salto de 0 o negativo rechazado, estado restaurado al crear el reloj y valores por defecto (×1, sin desfase) si no hay estado guardado.
+
+- [x] **T6. Casos de uso de dev y autoguardado suspendido.** Añadir `forceLastPlayedAt(DateTime)` a `SessionRepository` y su implementación, los casos de uso `SimulateAbsence(days)`, `LoadDevTimeState` y `SaveDevTimeState`, y el evento `AutosaveSuspended` en `AutosaveBloc` (con suspensión no guarda al tic ni al pasar a segundo plano; se reinicia al reabrir). RF-47, RF-48
+  - Hecho cuando: los tests cubren `SimulateAbsence` (éxito: la última vez jugada queda `now - N días`; error del repositorio devuelve `Left`; N no positivo rechazado), el estado del tiempo guardado y restaurado, y con bloc_test que tras `AutosaveSuspended` ni el tic ni el ciclo de vida guardan; y que `OpenSession` con la ausencia simulada recupera N días (3 días = 288 pasos) respetando el tope.
+
+- [x] **T7. [DEV] `DebugMenuBloc` y textos.** Crear `features/debug_tools/presentation` con `DebugMenuBloc` (velocidad, salto de días, ausencia simulada que envía `AutosaveSuspended` y avisa de cerrar y reabrir, selección de idioma que envía `LocaleChanged`). Claves ARB `homeTestOpenDebug`, `debugMenuTitle`, `debugSpeedLabel`, `debugSpeedValue(x)`, `debugSkipDays(n)` (plural), `debugSimulateAbsence(n)`, `debugAbsenceDone` y `debugLanguageLabel` en es y en; tú ejecutas `flutter gen-l10n`. RF-19, RF-21, RF-46, RF-47
+  - Hecho cuando: los tests con bloc_test cubren cada evento (velocidad ×1/×60/×1440, salto de días, ausencia simulada con aviso y autoguardado suspendido, idioma), el error de un caso de uso (estado de fallo y error registrado) y el plural en 0, 1 y 3; y pasa el test de paridad de claves.
+
+- [x] **T8. `DebugTimeControls` y página del menú.** Crear el widget `DebugTimeControls` (×1, ×60, ×1440 y salto de días, leyendo el estado del reloj para no desincronizarse) y `DebugMenuPage` (los controles, «Simular ausencia de N días» y el selector de idioma), solo presentación en `debug_tools`. RF-19, RF-21, RF-42, RF-46, RF-47
+  - Hecho cuando: los tests de widget con Blocs falsos cubren que cada botón envía su evento, que la velocidad activa se ve marcada, es y en, texto al 150 % sin desbordes, y que dos instancias de `DebugTimeControls` (menú y pantalla de prueba) muestran el mismo estado; y no hay lógica de negocio en los widgets.
+
+- [x] **T9. Registro y ruta solo en dev.** Crear `register_debug_tools.dart` (reloj ajustable en lugar del de sistema, casos de uso de dev y `DebugMenuBloc`) y completar `main_dev.dart` con ese registro extra, la ruta `/debug`, el botón de la pantalla de prueba que la abre y `DebugTimeControls` en `HomeTestPage.debugControlsBuilder`; `main_prod.dart` no cambia. Cargar y aplicar el estado del tiempo guardado al arrancar en dev. RF-19, RF-20, RF-42, RF-48
+  - Hecho cuando: el test del contenedor comprueba que dev registra el reloj ajustable y las herramientas y prod no; un test del grafo de imports alcanzable desde `main_prod.dart` confirma que no llega a `features/debug_tools` ni a `adjustable_game_clock`; el test de arranque en dev comprueba que velocidad y desfase se conservan entre aperturas; y los de widget comprueban que la pantalla de prueba muestra los controles en dev y no en prod.
+
+## Integración continua (QUER-27)
+
+- [x] **T10. Umbral de cobertura que bloquea.** Hacer que `tool/coverage_summary.sh` excluya el código generado (`*.g.dart`, `*.freezed.dart` y `lib/core/l10n/generated`) y **falle** si domain < 80 % o global < 60 %; con domain sin líneas sigue mostrando «sin datos» y no bloquea. RF-37, RNF-1
+  - Hecho cuando: un test del script (con ficheros lcov de ejemplo) comprueba código de salida 0 por encima de los umbrales, 1 con global bajo, 1 con domain bajo, 0 con domain sin líneas, y que los generados no cuentan; el texto del resumen ya no dice «informational only»; y con la cobertura real del repositorio el script pasa.
+
+- [x] **T11. Builds de Android e iOS en el CI.** Añadir a `.github/workflows/ci.yml` los jobs `build-android` (ubuntu) y `build-ios` (macos) con `if: github.event_name == 'push'` y matriz de sabores `dev` y `prod`: `flutter build apk --flavor <f> -t lib/main_<f>.dart` y `flutter build ios --flavor <f> -t lib/main_<f>.dart --no-codesign`, con las mismas acciones fijadas por SHA, sin permisos ni secretos nuevos y sin tocar el nombre del job `check`. RF-38
+  - Hecho cuando: el YAML es válido (`actionlint` o revisión), el job `check` sigue igual, cada job usa la versión de Flutter de `FLUTTER_VERSION`, y los comandos de build se han ejecutado en local con éxito para el sabor dev de Android (el de iOS se prueba con la solución de `xcodebuild` si `flutter build ios` falla en este equipo, ver MEMORY.md).
+
+## Cierre
+
+- [x] **T12. [DEV] Verificación manual, del CI y cierre.** Tú pruebas en el emulador en horizontal con `flutter run --flavor dev -t lib/main_dev.dart`: controles ×1/×60/×1440 y salto de días, «Simular ausencia de 3 días» y reabrir, cambio de idioma desde el menú, JSON roto, y el sabor prod sin menú ni controles. Verificas el CI con una PR de prueba (JSON roto, cobertura baja y válida) y un push a develop con los 4 builds. Yo actualizo MEMORY.md. RF-19, RF-20, RF-21, RF-24, RF-37, RF-38, RF-42, RF-46, RF-47, RF-48, RF-49
+  - Hecho cuando: «Simular ausencia de 3 días» y reabrir muestran 288 pasos recuperados; al romper un JSON se ve archivo, campo y motivo en dev; en prod no hay menú ni controles; la PR con JSON roto y la de cobertura baja fallan y la válida pasa; el push a develop genera los 4 builds; y `flutter analyze`, `dart format --set-exit-if-changed .` y `flutter test` pasan con la cobertura mínima.
+
+  - Verificado (2026-12-03): emulador Pixel_10 en horizontal, sabor dev: x60 avanza 6 min de juego en 6 s, salto de 7 días, menú con la misma velocidad, «Simular ausencia de 3 días» + reabrir = 288 pasos (el autoguardado no la pisa), idioma desde el menú y recordado; sabor prod sin menú ni controles y ambos instalados a la vez; JSON roto = lista archivo · campo · motivo. CI con tres PRs de prueba (cerradas): válida pasa, JSON roto falla en design_data_files_test, cobertura baja falla solo en «Coverage summary». PENDIENTE tras mergear a develop: comprobar que el push genera los 4 builds (build-android/build-ios x dev/prod).
+
+## Tamaño
+12 tareas (más de las 10 deseadas). Propuesta de división en dos specs, si prefieres tareas más cortas por rama:
+- **001c — Datos de diseño y CI:** T1 a T4, T10, T11 y su verificación (QUER-27 y QUER-29).
+- **001f — Herramientas de dev:** T5 a T9 y su verificación (QUER-28 y el selector de idioma, QUER-25).
+Las tareas se mantienen tal cual en cualquiera de las dos opciones.

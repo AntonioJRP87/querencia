@@ -1,5 +1,5 @@
 # Spec 006 — Exportación de sprites
-Estado: aprobada
+Estado: implementada
 
 ## Contexto y objetivo
 Jira: historia QUER-32 («Automatizar exportación a hojas de sprites», épica QUER-2 «Pipeline de arte 3D a sprites») y sus subtareas QUER-147 (script de render por lotes), QUER-148 (empaquetado de atlas) y QUER-149 (convención de nombres documentada). Los tres criterios de aceptación de QUER-32 (8 direcciones × animaciones a 12 fps; atlas de 2048 × 2048 como máximo con su JSON; nombres de archivo con convención fija) están cubiertos por RF-1 a RF-32.

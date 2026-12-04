@@ -1,5 +1,5 @@
 # Spec 006b — Exportación de sprites: Blender, modelo de prueba y documentación
-Estado: aprobada
+Estado: implementada
 
 Parte de la spec 006 (dividida en 006a y 006b el 4 dic 2026). Los números de RF, HU y RNF son los de la spec maestra (specs/006-exportacion-sprites/spec.md), que sigue siendo la referencia y no se copia aquí para que no se desincronice.
 Jira: QUER-32, con QUER-147 (script de render por lotes) y QUER-149 (convención de nombres documentada).

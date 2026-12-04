@@ -21,7 +21,7 @@ Cada tarea: lo que se pueda probar con pytest va primero (en rojo), después el 
 - [x] **T16. Documentación del pipeline.** `LEEME.md`: convenciones del pipeline (nombres, direcciones, margen, pivote, formato del JSON, config y manifiesto), contrato del artista (origen en el centro de la base con tolerancia de 0,01 tiles y `"frente"` en el manifiesto, `−Y` por defecto, admite ±X/±Y), cómo se ejecuta la exportación en el CI y cómo descargar los artefactos, cómo lanzar los tests, y se actualizan las líneas que decían «Pendiente (no implementado)» (también en `querencia_render.py`). QUER-149, RF-1
   - Hecho cuando: el LEEME contiene todas esas secciones, sus cifras coinciden con `export_config.json` (comprobado leyendo) y los comandos del job están copiados tal cual.
 
-- [ ] **T17. Revisión de arte y cierre.** Arte revisa los PNG y el JSON del artefacto del job; la spec 006 y las sub-especs pasan a `Estado: implementada`; MEMORY.md actualizado. Jira: tras mergear la PR, QUER-32, 147, 148 y 149 a «Listo» con un comentario con el enlace. Criterios de finalización de la spec 006
+- [x] **T17. Revisión de arte y cierre.** Arte revisa los PNG y el JSON del artefacto del job; la spec 006 y las sub-especs pasan a `Estado: implementada`; MEMORY.md actualizado. Jira: tras mergear la PR, QUER-32, 147, 148 y 149 a «Listo» con un comentario con el enlace. Criterios de finalización de la spec 006
   - Hecho cuando: el usuario confirma por escrito la revisión de arte (o anota qué cambiar); el reviewer da VEREDICTO: APROBADO; el CI está en verde; y Jira está actualizado.
 
 ## Tiempos medidos (T12, runner ubuntu-latest, 4 dic 2026)

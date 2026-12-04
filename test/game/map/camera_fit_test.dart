@@ -94,4 +94,68 @@ void main() {
       expect(result.zoom, 1);
     });
   });
+
+  group('fitDrawing', () {
+    // The big map is drawn 6208 × 1184 px.
+    CameraFit drawing(double width, double height) => fitDrawing(
+      canvasWidth: width,
+      canvasHeight: height,
+      drawingWidth: 6208,
+      drawingHeight: 1184,
+    );
+
+    test('the centre is the middle of the drawing', () {
+      final result = drawing(800, 360);
+
+      expect(result.center.x, 3104);
+      expect(result.center.y, 592);
+    });
+
+    test(
+      'the zoom is the one of the tighter axis, with the share of margin',
+      () {
+        final result = drawing(800, 360);
+
+        // Wide: 800 / 6208 is smaller than 360 / 1184.
+        expect(result.zoom, closeTo(800 / 6208 * 0.95, 1e-12));
+      },
+    );
+
+    test(
+      'a very tall canvas is tight in the width and a wide one in the height',
+      () {
+        expect(drawing(400, 900).zoom, closeTo(400 / 6208 * 0.95, 1e-12));
+        expect(drawing(6400, 300).zoom, closeTo(300 / 1184 * 0.95, 1e-12));
+      },
+    );
+
+    test('shows the whole drawing, never deformed', () {
+      for (final (w, h) in const [
+        (800.0, 360.0),
+        (720.0, 360.0),
+        (840.0, 360.0),
+      ]) {
+        final result = drawing(w, h);
+
+        expect(6208 * result.zoom, lessThanOrEqualTo(w));
+        expect(1184 * result.zoom, lessThanOrEqualTo(h));
+      }
+    });
+
+    test('with no canvas the zoom is 1', () {
+      expect(drawing(0, 360).zoom, 1);
+      expect(drawing(800, 0).zoom, 1);
+    });
+
+    test('with an empty drawing the zoom is 1', () {
+      final result = fitDrawing(
+        canvasWidth: 800,
+        canvasHeight: 360,
+        drawingWidth: 0,
+        drawingHeight: 0,
+      );
+
+      expect(result.zoom, 1);
+    });
+  });
 }

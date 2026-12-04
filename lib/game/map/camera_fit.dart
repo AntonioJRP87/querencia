@@ -44,3 +44,30 @@ CameraFit fitMap({
       _fillShare;
   return CameraFit(zoom: zoom, center: center);
 }
+
+/// Zoom and centre so that a drawing of [drawingWidth] × [drawingHeight]
+/// logical pixels fits whole in a canvas of [canvasWidth] × [canvasHeight].
+///
+/// It is for a staggered map, which is a rectangle on the screen. As with
+/// [fitMap], one factor is used for both axes, and if the canvas or the drawing
+/// has no size the zoom is 1.
+CameraFit fitDrawing({
+  required double canvasWidth,
+  required double canvasHeight,
+  required double drawingWidth,
+  required double drawingHeight,
+}) {
+  final center = ScreenPoint(x: drawingWidth / 2, y: drawingHeight / 2);
+  if (canvasWidth <= 0 ||
+      canvasHeight <= 0 ||
+      drawingWidth <= 0 ||
+      drawingHeight <= 0) {
+    return CameraFit(zoom: 1, center: center);
+  }
+  final zoomForWidth = canvasWidth / drawingWidth;
+  final zoomForHeight = canvasHeight / drawingHeight;
+  final zoom =
+      (zoomForWidth < zoomForHeight ? zoomForWidth : zoomForHeight) *
+      _fillShare;
+  return CameraFit(zoom: zoom, center: center);
+}

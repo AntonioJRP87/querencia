@@ -74,4 +74,29 @@ void main() {
       expect(far, greaterThan(0));
     });
   });
+
+  group('the marker of a destination', () {
+    test('is in front of the ground and behind every object', () {
+      expect(markerPriority, greaterThan(groundPriority));
+
+      // The lowest an object can be is at the top corner of the map.
+      final lowest = depthPriority(base: MapPoint.zero, order: 0);
+      expect(markerPriority, lessThan(lowest));
+    });
+
+    test('is behind an object whatever its base, at the top or not', () {
+      for (final base in const [
+        MapPoint.zero,
+        MapPoint(x: 0.001, y: 0),
+        MapPoint(x: 5, y: -3),
+        MapPoint(x: 40, y: 30),
+      ]) {
+        expect(
+          markerPriority,
+          lessThan(depthPriority(base: base, order: 0)),
+          reason: '$base',
+        );
+      }
+    });
+  });
 }

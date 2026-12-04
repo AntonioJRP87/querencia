@@ -17,9 +17,12 @@ import 'package:querencia/game/map/components/map_object_component.dart';
 import 'package:querencia/game/map/components/test_object_component.dart';
 import 'package:querencia/game/map/depth_priority.dart';
 
-/// The game of the isometric map: the ground drawn from the file of Tiled and
-/// an image for every object of the map, seen by a camera that shows the whole
-/// map.
+/// The game of the map: the ground drawn from the file of Tiled and an image
+/// for every object of the map, seen by a camera that shows the whole map.
+///
+/// The map can be isometric (a rhombus on the screen) or staggered (a
+/// rectangle): the ground is drawn by the same component, and what changes is
+/// the projection and how the camera fits the drawing.
 ///
 /// It does not read data or the time: it receives a map that is already
 /// checked. `flame_tiled` draws the tile layers only, so the objects are
@@ -76,10 +79,12 @@ class MapGame extends FlameGame with DragCallbacks {
     );
     await world.add(ground);
 
-    final projection = _projection = IsometricProjection.forMap(
-      rules: rules,
-      heightInTiles: map.heightInTiles,
-    );
+    final projection = _projection = map.drawing != null
+        ? IsometricProjection.forStaggered(rules: rules)
+        : IsometricProjection.forMap(
+            rules: rules,
+            heightInTiles: map.heightInTiles,
+          );
     final tiledMap = ground.tileMap.map;
     for (final object in map.objects) {
       final source = tiledMap.tileByGid(object.graphicId ?? 0)?.image?.source;
@@ -190,14 +195,22 @@ class MapGame extends FlameGame with DragCallbacks {
 
   void _fitCamera(Vector2 canvas) {
     final rules = map.rules;
-    final fit = fitMap(
-      canvasWidth: canvas.x,
-      canvasHeight: canvas.y,
-      widthInTiles: map.widthInTiles,
-      heightInTiles: map.heightInTiles,
-      tileWidth: rules.tileWidth.toDouble(),
-      tileHeight: rules.tileHeight.toDouble(),
-    );
+    final drawing = map.drawing;
+    final fit = drawing != null
+        ? fitDrawing(
+            canvasWidth: canvas.x,
+            canvasHeight: canvas.y,
+            drawingWidth: drawing.width,
+            drawingHeight: drawing.height,
+          )
+        : fitMap(
+            canvasWidth: canvas.x,
+            canvasHeight: canvas.y,
+            widthInTiles: map.widthInTiles,
+            heightInTiles: map.heightInTiles,
+            tileWidth: rules.tileWidth.toDouble(),
+            tileHeight: rules.tileHeight.toDouble(),
+          );
     camera.viewfinder
       ..zoom = fit.zoom
       ..position = Vector2(fit.center.x, fit.center.y);

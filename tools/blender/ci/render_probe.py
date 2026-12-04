@@ -7,6 +7,7 @@ It renders the shadow of one frame of the test model several times with
 different Cycles settings and prints the time and the difference in alpha with
 the baseline (the settings of export_config.json).
 """
+import dataclasses
 import sys
 import tempfile
 import time
@@ -47,47 +48,27 @@ def main():
     renderer.model.apply_frame(animation, animation.start)
     folder = Path(tempfile.mkdtemp(prefix="querencia_probe_"))
 
-    render = renderer.scene.render
-
-    def shadow(label, settings):
-        """``settings`` maps ("cycles"|"render", name) to the value to use."""
-        targets = {"cycles": cycles, "render": render}
-        saved = {key: getattr(targets[key[0]], key[1]) for key in settings}
-        for (target, name), value in settings.items():
-            setattr(targets[target], name, value)
+    def shadow(label):
         path = folder / f"{label}.png"
         started = time.monotonic()
         renderer._render_shadow(path)
         seconds = time.monotonic() - started
-        for (target, name), value in saved.items():
-            setattr(targets[target], name, value)
         alpha = clean_shadow(read_png(path), config.shadow_alpha_floor)[..., 3].astype(float)
         return seconds, alpha
 
-    base_seconds, base = shadow("baseline", {})
-    print(f"PROBE baseline: {base_seconds:.2f} s, painted pixels {(base > 0).sum()}")
-    border = {
-        ("render", "use_border"): True,
-        ("render", "use_crop_to_border"): False,
-        ("render", "border_min_x"): 0.15,
-        ("render", "border_max_x"): 0.85,
-        ("render", "border_min_y"): 0.05,
-        ("render", "border_max_y"): 0.75,
-    }
-    variants = {
-        "samples-64": {("cycles", "samples"): 64},
-        "samples-32": {("cycles", "samples"): 32},
-        "border": border,
-        "border+samples-64": {**border, ("cycles", "samples"): 64},
-        "baseline-again": {},
-    }
-    for label, settings in variants.items():
-        seconds, alpha = shadow(label, settings)
-        diff = np.abs(alpha - base)
+    # Reference: the whole frame (no render border).
+    limit = renderer._limit_to_shadow_area
+    renderer._limit_to_shadow_area = lambda: None
+    full_seconds, full = shadow("full-frame")
+    renderer._limit_to_shadow_area = limit
+    print(f"PROBE full-frame: {full_seconds:.2f} s, painted pixels {(full > 0).sum()}")
+    for margin in (0, 16, 32, 64):
+        renderer.config = dataclasses.replace(config, shadow_margin_px=margin)
+        seconds, alpha = shadow(f"border-{margin}")
+        diff = np.abs(alpha - full)
         print(
-            f"PROBE {label}: {seconds:.2f} s, max alpha diff {diff.max():.0f}/255, "
-            f"mean {diff.mean():.4f}, painted pixels {(alpha > 0).sum()}"
+            f"PROBE border margin {margin} px: {seconds:.2f} s, max alpha diff {diff.max():.0f}/255, "
+            f"painted pixels {(alpha > 0).sum()} (full frame {(full > 0).sum()})"
         )
-    print("PROBE cpu count:", __import__("os").cpu_count())
 
 main()

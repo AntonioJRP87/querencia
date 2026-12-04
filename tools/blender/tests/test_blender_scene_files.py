@@ -99,3 +99,10 @@ def test_the_job_exports_the_test_model_and_uploads_the_result():
     assert "export_sprites.py" in text
     assert "--keep-raw" in text
     assert "sprites-export-output" in text
+
+
+def test_the_shadow_pass_renders_only_the_area_that_can_hold_the_shadow():
+    text = RENDER.read_text(encoding="utf-8")
+    assert "shadow_margin_px" in text
+    assert "use_border" in text and "use_crop_to_border" in text
+    assert "world_to_camera_view" in text

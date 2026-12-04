@@ -15,6 +15,8 @@ import time
 from pathlib import Path
 
 import bpy
+from bpy_extras.object_utils import world_to_camera_view
+from mathutils import Vector
 
 from .blender_scene import ModelScene
 from .config import Config
@@ -33,6 +35,7 @@ class BlenderRenderer:
         self.config = config
         self.model = ModelScene(config)
         self.scene = self.model.scene
+        self.camera = self.model.camera
         self._ground = None
         self._configure_render()
 
@@ -81,12 +84,44 @@ class BlenderRenderer:
         for obj in objects:
             obj.visible_camera = False  # it still casts the shadow
         self.scene.cycles.samples = self.config.render_samples_shadow
+        self._limit_to_shadow_area()
         try:
             self._write(path)
         finally:
+            self.scene.render.use_border = False
             for obj in objects:
                 obj.visible_camera = True
             self._ground.hide_render = True
+
+    def _limit_to_shadow_area(self) -> None:
+        """The shadow floor covers the whole frame, and shading it is almost all
+        of the time of a frame. Only the area around the model and its shadow
+        can be painted, so only that area is rendered (the canvas, the camera
+        and the pixels inside it are the same); the rest stays transparent.
+        The area is the model and the landing points of its bounding box along
+        the sun, widened by ``shadow_margin_px`` for the soft edge."""
+        sun = next((o for o in bpy.data.objects if o.type == "LIGHT" and o.data.type == "SUN"), None)
+        depsgraph = bpy.context.evaluated_depsgraph_get()
+        points = []
+        for obj in self.model.model_objects():
+            if obj.type == "MESH":
+                evaluated = obj.evaluated_get(depsgraph)
+                points.extend(evaluated.matrix_world @ Vector(corner) for corner in evaluated.bound_box)
+        if sun is None or not points:
+            return
+        direction = sun.matrix_world.to_quaternion() @ Vector((0.0, 0.0, -1.0))
+        if direction.z >= -1e-6:
+            return  # a sun at the horizon: the shadow has no bounds, render it all
+        landed = [point + direction * (-point.z / direction.z) for point in points]
+        seen = [world_to_camera_view(self.scene, self.camera, p) for p in points + landed]
+        margin = self.config.shadow_margin_px / self.model.canvas
+        render = self.scene.render
+        render.use_border = True
+        render.use_crop_to_border = False
+        render.border_min_x = max(0.0, min(p.x for p in seen) - margin)
+        render.border_max_x = min(1.0, max(p.x for p in seen) + margin)
+        render.border_min_y = max(0.0, min(p.y for p in seen) - margin)
+        render.border_max_y = min(1.0, max(p.y for p in seen) + margin)
 
     def _write(self, path: Path) -> None:
         self.scene.render.filepath = str(path)

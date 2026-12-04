@@ -33,6 +33,7 @@
     "samples_body": 48,
     "samples_shadow": 128,
     "seed": 0,
-    "shadow_alpha_floor": 0.03
+    "shadow_alpha_floor": 0.03,
+    "shadow_margin_px": 32
   }
 }

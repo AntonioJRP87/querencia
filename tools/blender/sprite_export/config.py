@@ -44,6 +44,7 @@ class Config:
     render_samples_shadow: int
     render_seed: int
     shadow_alpha_floor: float
+    shadow_margin_px: int
 
     def directions_for_type(self, model_type: str) -> tuple[str, ...]:
         """The directions the GDD assigns to a model type."""
@@ -137,6 +138,7 @@ def parse_config(data: Mapping[str, Any]) -> Config:
         ),
         render_seed=_integer(render, "render.seed", "seed", minimum=0),
         shadow_alpha_floor=_alpha_floor(render),
+        shadow_margin_px=_integer(render, "render.shadow_margin_px", "shadow_margin_px", minimum=0),
     )
 
 

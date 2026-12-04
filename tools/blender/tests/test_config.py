@@ -29,6 +29,7 @@ def test_loads_the_real_configuration(config_path):
     assert config.render_samples_shadow == 128
     assert config.render_seed == 0
     assert config.shadow_alpha_floor == 0.03
+    assert config.shadow_margin_px == 32
 
 
 def test_the_gdd_direction_counts_per_model_type(config_path):
@@ -122,6 +123,7 @@ REQUIRED_PATHS = [
     ("render", "samples_shadow"),
     ("render", "seed"),
     ("render", "shadow_alpha_floor"),
+    ("render", "shadow_margin_px"),
 ]
 
 
@@ -183,6 +185,8 @@ INVALID_VALUES = [
     (("render", "samples_shadow"), 0, "no samples for the shadow"),
     (("render", "seed"), -1, "negative seed"),
     (("render", "shadow_alpha_floor"), 1.0, "shadow floor of 1"),
+    (("render", "shadow_margin_px"), -1, "negative shadow margin"),
+    (("render", "shadow_margin_px"), 1.5, "fractional shadow margin"),
     (("render", "shadow_alpha_floor"), -0.1, "shadow floor negative"),
 ]
 

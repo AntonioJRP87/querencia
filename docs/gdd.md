@@ -452,6 +452,7 @@ El equipo de narrativa escribe diálogos y misiones concretas a partir de este e
 
 - **Movimiento:** joystick virtual flotante abajo a la izquierda, o tocar un punto del mapa para ir hasta allí.
 - **Acción contextual:** un botón grande abajo a la derecha que cambia según lo que hay delante (regar, recoger, hablar, acariciar, ordeñar). Evita tener muchos botones.
+- **Objetivo de la acción:** es lo que hay delante del jugador dentro de un alcance de 1,5 tiles (2 tiles para animales y perro) y de un cono de 90° en la dirección en la que mira, medido hasta el punto más cercano de lo que ocupa en el suelo. Si hay varios, gana el más cercano. Para evitar parpadeos, el objetivo actual se mantiene mientras siga a alcance, salvo que otro esté más cerca por más de 0,25 tiles, y nunca cambia más de una vez cada 150 ms. Al llegar con «tocar para ir» sobre un objeto, el jugador se gira hacia él. Todos los valores se ajustan en los datos de diseño.
 - **Herramienta activa:** barra rápida con 8 huecos, centrada abajo entre el joystick y el botón de acción. Los menús emergentes (como el del perro) nunca la tapan.
 - **HUD mínimo:** banda superior con hora, día, estación y clima, monedas y energía.
 - **Menús:** se abren como paneles laterales desde la derecha y ocupan como máximo la mitad de la pantalla, para que el mundo siga a la vista.

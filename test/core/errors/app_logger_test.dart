@@ -11,6 +11,7 @@ void main() {
       final logger = DeveloperLogger();
 
       expect(() => logger.info('hello'), returnsNormally);
+      expect(() => logger.debug('details'), returnsNormally);
       expect(() => logger.error('failed'), returnsNormally);
       expect(
         () => logger.error(

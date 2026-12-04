@@ -22,4 +22,11 @@ abstract final class AppColors {
 
   /// Dark brown used for text.
   static const Color ink = Color(0xFF3A2E22);
+
+  /// The gold of the contour of the target of the action (spec 005).
+  ///
+  /// The style guide (page 4, palette of the four seasons) has no colour
+  /// called gold: this is its wheat accent, `#D9B24A`, the only golden
+  /// accent of the palette (saturation 66 %, under the 77 % limit).
+  static const Color gold = Color(0xFFD9B24A);
 }

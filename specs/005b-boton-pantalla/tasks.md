@@ -3,7 +3,7 @@ Estado: aprobado (4 dic 2026). Spec: specs/005b-boton-pantalla/spec.md · Plan: 
 
 Cada tarea: tests primero (en rojo), después el código; `flutter test` en verde, `flutter analyze` sin avisos, `dart format`, un commit con Conventional Commits en inglés y parar. Las marcadas [DEV] necesitan un comando que ejecuta el desarrollador.
 
-- [ ] **T10. `core/`: `AppLogger.debug` y el dorado.** `debug(String)` en `AppLogger`, su implementación y `FakeAppLogger`; el dorado de la guía de estilo (se lee de docs/guia-estilo.pdf) en `AppColors`. RF-16, RF-18 (registro), RNF-4 (aprobado por el usuario el 4 dic 2026)
+- [x] **T10. `core/`: `AppLogger.debug` y el dorado.** `debug(String)` en `AppLogger`, su implementación y `FakeAppLogger`; el dorado de la guía de estilo (se lee de docs/guia-estilo.pdf) en `AppColors`. RF-16, RF-18 (registro), RNF-4 (aprobado por el usuario el 4 dic 2026)
   - Hecho cuando: un test del logger comprueba que `debug` escribe lo que recibe y el `FakeAppLogger` lo guarda; el color tiene un test o un comentario con la página de la guía de donde sale; `flutter analyze` sin avisos.
 
 - [ ] **T11. `ControlsSetup`, `LoadControlsSetup`, Bloc y DI.** `ControlsSetup.action`, `LoadControlsSetup` que carga las reglas de acción con las demás incidencias juntas, `ControlsTestBloc` que llama a `ValidateActionTexts` y falla con `ControlsTestFailed`, y el registro en `register_controls_test.dart`. RF-10, RF-30, RF-28 [DEV: `build_runner`]

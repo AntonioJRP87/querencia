@@ -261,6 +261,42 @@ void main() {
       expect(inTheBorder.length, greaterThanOrEqualTo(10));
     });
 
+    test('the house and the trees that block have the footprint of their '
+        'shape', () {
+      final withFootprint = document.objects.where((o) => o.footprint != null);
+
+      expect(withFootprint.where((o) => o.name == 'casa'), hasLength(1));
+      expect(
+        withFootprint.where((o) => o.name == 'arbol').length,
+        greaterThanOrEqualTo(7),
+      );
+      for (final object in withFootprint) {
+        expect(
+          document.collisions,
+          contains(object.footprint),
+          reason: '${object.name} ${object.id}',
+        );
+      }
+    });
+
+    test('a tree that is blocked by a barrier and not by its own shape has no '
+        'footprint', () {
+      final tree = document.objects.firstWhere((o) => o.id == 19);
+
+      expect(tree.name, 'arbol');
+      expect(tree.footprint, isNull);
+    });
+
+    test('the trees of the border have no footprint', () {
+      final zone = world.walkable!.screenRect;
+      final inTheBorder = document.objects.where(
+        (o) => o.name == 'arbol' && !zone.contains(projection.toScreen(o.base)),
+      );
+
+      expect(inTheBorder, isNotEmpty);
+      expect(inTheBorder.map((o) => o.footprint), everyElement(isNull));
+    });
+
     test('have blocked zones: the house, trees and two barriers', () {
       expect(document.collisions.length, greaterThanOrEqualTo(8));
       expect(document.collisions.every((c) => c.points.length >= 3), isTrue);

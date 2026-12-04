@@ -213,6 +213,146 @@ void main() {
     });
   });
 
+  group('the footprints of the objects', () {
+    // The house stands at (512, 640) and the tree at (1024, 384): (4, 5) and
+    // (8, 3) tiles. A shape of the collisions is the footprint of the object
+    // with its name that has its base at the same point.
+    String withShapes(String shapes) => tmx(
+      layers:
+          '${_ground()}\n$_objects\n'
+          ' <objectgroup id="3" name="colisiones">\n$shapes\n </objectgroup>',
+    );
+
+    const house =
+        '<object id="4" name="casa" x="512" y="640">\n'
+        '<polygon points="0,0 256,0 256,128 0,128"/></object>';
+    const tree =
+        '<object id="5" name="arbol" x="1024" y="384">\n'
+        '<polygon points="0,0 128,0 128,128"/></object>';
+
+    test('is the shape of the collisions with its name and its base', () {
+      final document = parse(withShapes('$house\n$tree'));
+
+      expect(
+        document.objects[0].footprint,
+        const CollisionShape(
+          points: [
+            MapPoint(x: 4, y: 5),
+            MapPoint(x: 6, y: 5),
+            MapPoint(x: 6, y: 6),
+            MapPoint(x: 4, y: 6),
+          ],
+        ),
+      );
+      expect(document.objects[1].footprint, document.collisions[1]);
+    });
+
+    test('is null for an object that has no shape (and for the start)', () {
+      final document = parse(withShapes(house));
+
+      expect(document.objects[0].footprint, isNotNull);
+      expect(document.objects[1].footprint, isNull);
+    });
+
+    test('is null when there are no collisions at all', () {
+      final document = parse(
+        tmx(layers: '${_ground()}\n$_objects'),
+      );
+
+      expect(document.objects.map((o) => o.footprint), everyElement(isNull));
+    });
+
+    test('is null if the shape has another name', () {
+      final document = parse(
+        withShapes(house.replaceFirst('name="casa"', 'name="arbol"')),
+      );
+
+      expect(document.objects[0].footprint, isNull);
+    });
+
+    test('is null if the shape has no name', () {
+      final document = parse(
+        withShapes(house.replaceFirst(' name="casa"', '')),
+      );
+
+      expect(document.objects[0].footprint, isNull);
+    });
+
+    test('is null if the shape has the name but is somewhere else', () {
+      final document = parse(
+        withShapes(house.replaceFirst('x="512"', 'x="640"')),
+      );
+
+      expect(document.objects[0].footprint, isNull);
+    });
+
+    test('goes to each object with the same name, by its own base', () {
+      const objects = '''
+ <objectgroup id="2" name="objetos">
+  <object id="1" name="arbol" gid="3" x="512" y="640" width="256" height="320"/>
+  <object id="2" name="arbol" gid="3" x="1024" y="384" width="256" height="320"/>
+ </objectgroup>''';
+      final document = parse(
+        tmx(
+          layers:
+              '${_ground()}\n$objects\n'
+              ' <objectgroup id="3" name="colisiones">\n'
+              '${tree.replaceFirst('id="5"', 'id="6"')}\n'
+              '<object id="7" name="arbol" x="512" y="640">\n'
+              '<polygon points="0,0 64,0 64,64"/></object>\n'
+              ' </objectgroup>',
+        ),
+      );
+
+      expect(document.objects[0].footprint, document.collisions[1]);
+      expect(document.objects[1].footprint, document.collisions[0]);
+    });
+
+    test('the zones that block are still all the shapes of the layer', () {
+      final document = parse(withShapes('$house\n$tree'));
+
+      expect(document.collisions, hasLength(2));
+    });
+
+    test('are matched in tiles on a staggered map', () {
+      final document = parse(
+        tmx(
+          orientation: 'staggered',
+          attributes: 'staggeraxis="y" staggerindex="odd"',
+          layers:
+              '${_ground()}\n$_objects\n'
+              ' <objectgroup id="3" name="colisiones">\n$house\n </objectgroup>',
+        ),
+      );
+
+      expect(document.objects[0].footprint, document.collisions[0]);
+      expect(document.objects[1].footprint, isNull);
+    });
+
+    test('are matched by the base that the alignment gives on a staggered '
+        'map', () {
+      // Aligned at the bottom left, the base is at the middle of the width:
+      // 512 + 256 / 2 = 640.
+      final document = parse(
+        tmx(
+          orientation: 'staggered',
+          attributes: 'staggeraxis="y" staggerindex="odd"',
+          tilesets: _tilesets.replaceFirst(
+            'name="objetos"',
+            'name="objetos" objectalignment="bottomleft"',
+          ),
+          layers:
+              '${_ground()}\n$_objects\n'
+              ' <objectgroup id="3" name="colisiones">\n'
+              '${house.replaceFirst('x="512"', 'x="640"')}\n'
+              ' </objectgroup>',
+        ),
+      );
+
+      expect(document.objects[0].footprint, document.collisions[0]);
+    });
+  });
+
   group('the start', () {
     test('is the point called inicio, in tiles, and is not an object', () {
       final document = parse(tmx());

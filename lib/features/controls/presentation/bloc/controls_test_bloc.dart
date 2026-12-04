@@ -1,8 +1,12 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:fpdart/fpdart.dart';
 import 'package:querencia/core/errors/app_logger.dart';
+import 'package:querencia/core/errors/failure.dart';
+import 'package:querencia/features/controls/domain/entities/controls_setup.dart';
 import 'package:querencia/features/controls/domain/entities/joystick_side.dart';
 import 'package:querencia/features/controls/domain/services/joystick_model.dart';
 import 'package:querencia/features/controls/domain/usecases/load_controls_setup.dart';
+import 'package:querencia/features/controls/domain/usecases/validate_action_texts.dart';
 import 'package:querencia/features/controls/presentation/bloc/controls_test_event.dart';
 import 'package:querencia/features/controls/presentation/bloc/controls_test_state.dart';
 import 'package:querencia/features/design_data/domain/entities/design_data_failure.dart';
@@ -21,6 +25,7 @@ class ControlsTestBloc extends Bloc<ControlsTestEvent, ControlsTestState> {
   /// Creates the bloc.
   ControlsTestBloc({
     required this._loadSetup,
+    required this._validateTexts,
     required this._logger,
   }) : super(const ControlsTestState.loading()) {
     on<ControlsTestOpened>(_onOpened);
@@ -28,6 +33,7 @@ class ControlsTestBloc extends Bloc<ControlsTestEvent, ControlsTestState> {
   }
 
   final LoadControlsSetup _loadSetup;
+  final ValidateActionTexts _validateTexts;
   final AppLogger _logger;
 
   JoystickSide _side = JoystickModel.defaultSide;
@@ -42,7 +48,13 @@ class ControlsTestBloc extends Bloc<ControlsTestEvent, ControlsTestState> {
     final result = await _loadSetup(
       LoadControlsSetupParams(fileName: event.fileName),
     );
-    result.match(
+    // The texts of the button are checked once the rules are known: a text
+    // that does not fit is a configuration error, like a bad rule.
+    final checked = await result.match<Future<Either<Failure, ControlsSetup>>>(
+      (failure) async => left(failure),
+      (setup) async => (await _validateTexts(setup.action)).map((_) => setup),
+    );
+    checked.match(
       (failure) {
         if (failure is DesignDataFailure) {
           for (final issue in failure.issues) {

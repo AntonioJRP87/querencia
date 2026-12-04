@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:querencia/core/errors/app_logger.dart';
 import 'package:querencia/features/camera/domain/entities/camera_rules.dart';
+import 'package:querencia/features/controls/domain/entities/action_rules.dart';
 import 'package:querencia/features/controls/domain/entities/controls_rules.dart';
 import 'package:querencia/features/controls/domain/entities/controls_setup.dart';
 import 'package:querencia/features/controls/domain/usecases/find_path.dart';
@@ -22,11 +23,16 @@ import 'map_world_fixture.dart';
 /// time go by in steps of the test's own, with the moves of the game finished
 /// before each next step.
 class ControlsGameHarness {
-  ControlsGameHarness._(this.fixture, this.controls, this.camera)
-    : setup = ControlsSetup(
+  ControlsGameHarness._(
+    this.fixture,
+    this.controls,
+    this.camera,
+    this.action,
+  ) : setup = ControlsSetup(
         map: fixture.world,
         controls: controls,
         camera: camera,
+        action: action,
       );
 
   /// Reads the big map, its images and the rules from the disk.
@@ -34,7 +40,11 @@ class ControlsGameHarness {
     await MapWorldFixture.load(fileName: bigMapFile),
     await readControlsRules(),
     await readCameraRules(),
+    await readActionRules(),
   );
+
+  /// The rules of the action button, from the disk.
+  final ActionRules action;
 
   /// The big map, with a bundle that serves its file and its images.
   final MapWorldFixture fixture;

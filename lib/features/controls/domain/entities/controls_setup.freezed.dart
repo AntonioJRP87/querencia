@@ -14,7 +14,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$ControlsSetup {
 
- WorldMap get map; ControlsRules get controls; CameraRules get camera;
+ WorldMap get map; ControlsRules get controls; CameraRules get camera; ActionRules get action;
 /// Create a copy of ControlsSetup
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -25,16 +25,16 @@ $ControlsSetupCopyWith<ControlsSetup> get copyWith => _$ControlsSetupCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ControlsSetup&&(identical(other.map, map) || other.map == map)&&(identical(other.controls, controls) || other.controls == controls)&&(identical(other.camera, camera) || other.camera == camera));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ControlsSetup&&(identical(other.map, map) || other.map == map)&&(identical(other.controls, controls) || other.controls == controls)&&(identical(other.camera, camera) || other.camera == camera)&&(identical(other.action, action) || other.action == action));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,map,controls,camera);
+int get hashCode => Object.hash(runtimeType,map,controls,camera,action);
 
 @override
 String toString() {
-  return 'ControlsSetup(map: $map, controls: $controls, camera: $camera)';
+  return 'ControlsSetup(map: $map, controls: $controls, camera: $camera, action: $action)';
 }
 
 
@@ -45,11 +45,11 @@ abstract mixin class $ControlsSetupCopyWith<$Res>  {
   factory $ControlsSetupCopyWith(ControlsSetup value, $Res Function(ControlsSetup) _then) = _$ControlsSetupCopyWithImpl;
 @useResult
 $Res call({
- WorldMap map, ControlsRules controls, CameraRules camera
+ WorldMap map, ControlsRules controls, CameraRules camera, ActionRules action
 });
 
 
-$WorldMapCopyWith<$Res> get map;$ControlsRulesCopyWith<$Res> get controls;$CameraRulesCopyWith<$Res> get camera;
+$WorldMapCopyWith<$Res> get map;$ControlsRulesCopyWith<$Res> get controls;$CameraRulesCopyWith<$Res> get camera;$ActionRulesCopyWith<$Res> get action;
 
 }
 /// @nodoc
@@ -62,12 +62,13 @@ class _$ControlsSetupCopyWithImpl<$Res>
 
 /// Create a copy of ControlsSetup
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? map = null,Object? controls = null,Object? camera = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? map = null,Object? controls = null,Object? camera = null,Object? action = null,}) {
   return _then(_self.copyWith(
 map: null == map ? _self.map : map // ignore: cast_nullable_to_non_nullable
 as WorldMap,controls: null == controls ? _self.controls : controls // ignore: cast_nullable_to_non_nullable
 as ControlsRules,camera: null == camera ? _self.camera : camera // ignore: cast_nullable_to_non_nullable
-as CameraRules,
+as CameraRules,action: null == action ? _self.action : action // ignore: cast_nullable_to_non_nullable
+as ActionRules,
   ));
 }
 /// Create a copy of ControlsSetup
@@ -96,6 +97,15 @@ $CameraRulesCopyWith<$Res> get camera {
   
   return $CameraRulesCopyWith<$Res>(_self.camera, (value) {
     return _then(_self.copyWith(camera: value));
+  });
+}/// Create a copy of ControlsSetup
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$ActionRulesCopyWith<$Res> get action {
+  
+  return $ActionRulesCopyWith<$Res>(_self.action, (value) {
+    return _then(_self.copyWith(action: value));
   });
 }
 }
@@ -179,10 +189,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( WorldMap map,  ControlsRules controls,  CameraRules camera)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( WorldMap map,  ControlsRules controls,  CameraRules camera,  ActionRules action)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ControlsSetup() when $default != null:
-return $default(_that.map,_that.controls,_that.camera);case _:
+return $default(_that.map,_that.controls,_that.camera,_that.action);case _:
   return orElse();
 
 }
@@ -200,10 +210,10 @@ return $default(_that.map,_that.controls,_that.camera);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( WorldMap map,  ControlsRules controls,  CameraRules camera)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( WorldMap map,  ControlsRules controls,  CameraRules camera,  ActionRules action)  $default,) {final _that = this;
 switch (_that) {
 case _ControlsSetup():
-return $default(_that.map,_that.controls,_that.camera);case _:
+return $default(_that.map,_that.controls,_that.camera,_that.action);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -220,10 +230,10 @@ return $default(_that.map,_that.controls,_that.camera);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( WorldMap map,  ControlsRules controls,  CameraRules camera)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( WorldMap map,  ControlsRules controls,  CameraRules camera,  ActionRules action)?  $default,) {final _that = this;
 switch (_that) {
 case _ControlsSetup() when $default != null:
-return $default(_that.map,_that.controls,_that.camera);case _:
+return $default(_that.map,_that.controls,_that.camera,_that.action);case _:
   return null;
 
 }
@@ -235,12 +245,13 @@ return $default(_that.map,_that.controls,_that.camera);case _:
 
 
 class _ControlsSetup implements ControlsSetup {
-  const _ControlsSetup({required this.map, required this.controls, required this.camera});
+  const _ControlsSetup({required this.map, required this.controls, required this.camera, required this.action});
   
 
 @override final  WorldMap map;
 @override final  ControlsRules controls;
 @override final  CameraRules camera;
+@override final  ActionRules action;
 
 /// Create a copy of ControlsSetup
 /// with the given fields replaced by the non-null parameter values.
@@ -252,16 +263,16 @@ _$ControlsSetupCopyWith<_ControlsSetup> get copyWith => __$ControlsSetupCopyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ControlsSetup&&(identical(other.map, map) || other.map == map)&&(identical(other.controls, controls) || other.controls == controls)&&(identical(other.camera, camera) || other.camera == camera));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ControlsSetup&&(identical(other.map, map) || other.map == map)&&(identical(other.controls, controls) || other.controls == controls)&&(identical(other.camera, camera) || other.camera == camera)&&(identical(other.action, action) || other.action == action));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,map,controls,camera);
+int get hashCode => Object.hash(runtimeType,map,controls,camera,action);
 
 @override
 String toString() {
-  return 'ControlsSetup(map: $map, controls: $controls, camera: $camera)';
+  return 'ControlsSetup(map: $map, controls: $controls, camera: $camera, action: $action)';
 }
 
 
@@ -272,11 +283,11 @@ abstract mixin class _$ControlsSetupCopyWith<$Res> implements $ControlsSetupCopy
   factory _$ControlsSetupCopyWith(_ControlsSetup value, $Res Function(_ControlsSetup) _then) = __$ControlsSetupCopyWithImpl;
 @override @useResult
 $Res call({
- WorldMap map, ControlsRules controls, CameraRules camera
+ WorldMap map, ControlsRules controls, CameraRules camera, ActionRules action
 });
 
 
-@override $WorldMapCopyWith<$Res> get map;@override $ControlsRulesCopyWith<$Res> get controls;@override $CameraRulesCopyWith<$Res> get camera;
+@override $WorldMapCopyWith<$Res> get map;@override $ControlsRulesCopyWith<$Res> get controls;@override $CameraRulesCopyWith<$Res> get camera;@override $ActionRulesCopyWith<$Res> get action;
 
 }
 /// @nodoc
@@ -289,12 +300,13 @@ class __$ControlsSetupCopyWithImpl<$Res>
 
 /// Create a copy of ControlsSetup
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? map = null,Object? controls = null,Object? camera = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? map = null,Object? controls = null,Object? camera = null,Object? action = null,}) {
   return _then(_ControlsSetup(
 map: null == map ? _self.map : map // ignore: cast_nullable_to_non_nullable
 as WorldMap,controls: null == controls ? _self.controls : controls // ignore: cast_nullable_to_non_nullable
 as ControlsRules,camera: null == camera ? _self.camera : camera // ignore: cast_nullable_to_non_nullable
-as CameraRules,
+as CameraRules,action: null == action ? _self.action : action // ignore: cast_nullable_to_non_nullable
+as ActionRules,
   ));
 }
 
@@ -324,6 +336,15 @@ $CameraRulesCopyWith<$Res> get camera {
   
   return $CameraRulesCopyWith<$Res>(_self.camera, (value) {
     return _then(_self.copyWith(camera: value));
+  });
+}/// Create a copy of ControlsSetup
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$ActionRulesCopyWith<$Res> get action {
+  
+  return $ActionRulesCopyWith<$Res>(_self.action, (value) {
+    return _then(_self.copyWith(action: value));
   });
 }
 }

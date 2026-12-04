@@ -43,6 +43,9 @@ void main() {
         'assets/data/camera_rules.json': File(
           'assets/data/camera_rules.json',
         ).readAsStringSync(),
+        'assets/data/action_rules.json': File(
+          'assets/data/action_rules.json',
+        ).readAsStringSync(),
         'assets/tiles/$bigMapFile': (changeMap ?? (s) => s)(map),
       },
       [
@@ -83,12 +86,13 @@ void main() {
   }
 
   group('the real files of the game', () {
-    test('give a setup: the big map and the two sets of rules', () async {
+    test('give a setup: the big map and the three sets of rules', () async {
       final result = await useCaseOn(bundleOf())(
         const LoadControlsSetupParams(fileName: bigMapFile),
       );
 
       final setup = result.getRight().toNullable()!;
+      expect(setup.action.useAction.id, 'use');
       expect(setup.map.fileName, bigMapFile);
       expect(setup.map.widthInTiles, 48);
       expect(setup.map.heightInTiles, 36);
@@ -165,6 +169,9 @@ void main() {
         ).readAsStringSync(),
         'assets/data/camera_rules.json': File(
           'assets/data/camera_rules.json',
+        ).readAsStringSync(),
+        'assets/data/action_rules.json': File(
+          'assets/data/action_rules.json',
         ).readAsStringSync(),
       }, const []);
 

@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:querencia/core/errors/failure.dart';
 import 'package:querencia/features/camera/domain/entities/camera_rules.dart';
+import 'package:querencia/features/controls/domain/entities/action_rules.dart';
 import 'package:querencia/features/controls/domain/entities/controls_rules.dart';
 import 'package:querencia/features/controls/domain/entities/controls_setup.dart';
 import 'package:querencia/features/controls/domain/entities/joystick_side.dart';
@@ -40,16 +41,19 @@ void main() {
   late MapWorldFixture fixture;
   late ControlsRules controls;
   late CameraRules camera;
+  late ActionRules action;
   late ControlsSetup setup;
 
   setUpAll(() async {
     fixture = await MapWorldFixture.load(fileName: bigMapFile);
     controls = await readControlsRules();
     camera = await readCameraRules();
+    action = await readActionRules();
     setup = ControlsSetup(
       map: fixture.world,
       controls: controls,
       camera: camera,
+      action: action,
     );
   });
 

@@ -21,7 +21,7 @@ Cada tarea: tests primero (en rojo), después el código; `flutter test` en verd
 - [x] **T6. Mirada y hueco.** `FacingModel` (inicial «abajo en la pantalla» desde la proyección, desplazamiento real, zona muerta del 10 % solo para la mirada, giro hacia un objeto al llegar) y `ActionZone` (hueco de 96 × 96 dp a cada lado, dentro de la zona segura, bordes incluidos). RF-6, RF-7, RF-8, RF-9, RF-11, RF-12, RF-22
   - Hecho cuando: los tests cubren mirada inicial, muro (sin avance), inclinación < 10 %, ruta cancelada y sin tramo, giro hacia la huella al llegar y distancia 0; y el hueco a izquierda y derecha, en el borde exacto, con otro tamaño de lienzo y dentro de la zona segura.
 
-- [ ] **T7. Modelo del botón.** `ActionButtonModel` (primer dedo manda, segundo ignorado, entrar deslizando no pulsa, salir descarta, mantenido = una acción al soltar, cancelar sin registro) y `ActionPressed`. RF-16, RF-17, RF-19, RF-20
+- [x] **T7. Modelo del botón.** `ActionButtonModel` (primer dedo manda, segundo ignorado, entrar deslizando no pulsa, salir descarta, mantenido = una acción al soltar, cancelar sin registro) y `ActionPressed`. RF-16, RF-17, RF-19, RF-20
   - Hecho cuando: los tests pasan los siete casos anteriores con `ActionZone` y comprueban que la acción se captura al apoyar y se emite al levantar dentro del hueco.
 
 - [ ] **T8. `TouchClassifier` y `TouchEvent` (cambio de la 004).** `down` recibe `inHole`; nuevos `interfaceDown`, `interfaceMoved` e `interfaceUp`; los dedos de interfaz no cuentan como el único dedo de suelo. RF-19, RF-20 y RF-5, RF-18, RF-40 de la 004 [DEV: `build_runner`]

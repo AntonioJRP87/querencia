@@ -47,35 +47,47 @@ def main():
     renderer.model.apply_frame(animation, animation.start)
     folder = Path(tempfile.mkdtemp(prefix="querencia_probe_"))
 
-    def shadow(label, **settings):
-        saved = {name: getattr(cycles, name) for name in settings}
-        for name, value in settings.items():
-            setattr(cycles, name, value)
+    render = renderer.scene.render
+
+    def shadow(label, settings):
+        """``settings`` maps ("cycles"|"render", name) to the value to use."""
+        targets = {"cycles": cycles, "render": render}
+        saved = {key: getattr(targets[key[0]], key[1]) for key in settings}
+        for (target, name), value in settings.items():
+            setattr(targets[target], name, value)
         path = folder / f"{label}.png"
         started = time.monotonic()
         renderer._render_shadow(path)
         seconds = time.monotonic() - started
-        for name, value in saved.items():
-            setattr(cycles, name, value)
+        for (target, name), value in saved.items():
+            setattr(targets[target], name, value)
         alpha = clean_shadow(read_png(path), config.shadow_alpha_floor)[..., 3].astype(float)
         return seconds, alpha
 
-    base_seconds, base = shadow("baseline")
+    base_seconds, base = shadow("baseline", {})
     print(f"PROBE baseline: {base_seconds:.2f} s, painted pixels {(base > 0).sum()}")
+    border = {
+        ("render", "use_border"): True,
+        ("render", "use_crop_to_border"): False,
+        ("render", "border_min_x"): 0.15,
+        ("render", "border_max_x"): 0.85,
+        ("render", "border_min_y"): 0.05,
+        ("render", "border_max_y"): 0.75,
+    }
     variants = {
-        "adaptive-on": {"use_adaptive_sampling": True},
-        "adaptive-off": {"use_adaptive_sampling": False},
-        "bounces-0": {"max_bounces": 0},
-        "bounces-2": {"max_bounces": 2},
-        "bounces-4": {"max_bounces": 4},
+        "samples-64": {("cycles", "samples"): 64},
+        "samples-32": {("cycles", "samples"): 32},
+        "border": border,
+        "border+samples-64": {**border, ("cycles", "samples"): 64},
+        "baseline-again": {},
     }
     for label, settings in variants.items():
-        seconds, alpha = shadow(label, **settings)
+        seconds, alpha = shadow(label, settings)
         diff = np.abs(alpha - base)
         print(
             f"PROBE {label}: {seconds:.2f} s, max alpha diff {diff.max():.0f}/255, "
             f"mean {diff.mean():.4f}, painted pixels {(alpha > 0).sum()}"
         )
-
+    print("PROBE cpu count:", __import__("os").cpu_count())
 
 main()

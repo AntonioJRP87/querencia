@@ -176,17 +176,30 @@ void main() {
       expect(share, greaterThanOrEqualTo(0.7));
     });
 
-    test('is inside what the camera can show', () {
+    test('keeps the camera on ground that is drawn whole', () {
       final area = document.walkableAreaFor(rules)!;
       final drawing = document.drawingFor(rules)!;
       final margin = rules.cameraMarginPx;
+      // The rows of a staggered map are shifted half a tile, so the edge of
+      // the drawing is a zigzag: only what is half a tile (wide) or half a
+      // row (high) inside it is ground in every place.
+      final inset = rules.tileWidth / 2;
 
-      expect(area.screenRect.left - margin, greaterThanOrEqualTo(drawing.left));
-      expect(area.screenRect.top - margin, greaterThanOrEqualTo(drawing.top));
-      expect(area.screenRect.right + margin, lessThanOrEqualTo(drawing.right));
+      expect(
+        area.screenRect.left - margin,
+        greaterThanOrEqualTo(drawing.left + inset),
+      );
+      expect(
+        area.screenRect.top - margin,
+        greaterThanOrEqualTo(drawing.top + inset),
+      );
+      expect(
+        area.screenRect.right + margin,
+        lessThanOrEqualTo(drawing.right - inset),
+      );
       expect(
         area.screenRect.bottom + margin,
-        lessThanOrEqualTo(drawing.bottom),
+        lessThanOrEqualTo(drawing.bottom - inset),
       );
     });
   });

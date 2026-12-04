@@ -211,7 +211,14 @@ class MapValidator {
     if (rect.width <= 0 || rect.height <= 0) return 'needs a size above 0';
 
     final drawing = _drawing(document, rules);
-    final margin = rules.cameraMarginTiles * rules.fileTileHeight;
+    // The camera can go the margin beyond the zone, and the rows of a
+    // staggered map are shifted half a tile, so the edge of the drawing is a
+    // zigzag: ground is there in every place only from half a tile inside it.
+    // The zone has to leave room for both, or the camera would show what is
+    // not drawn.
+    final margin =
+        rules.cameraMarginTiles * rules.fileTileHeight +
+        rules.fileTileWidth / 2;
     final close = <String>[
       for (final (side, distance) in [
         ('left', rect.left - drawing.left),

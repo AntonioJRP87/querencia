@@ -16,7 +16,7 @@ void main() {
     tileHeight: 64,
     renderScale: 2,
     testObjectBaseTiles: 0.5,
-    cameraMarginTiles: 2,
+    cameraMarginTiles: 1,
   );
 
   const house = MapObject(
@@ -642,6 +642,27 @@ void main() {
             requireWalkable: true,
           ),
           isEmpty,
+        );
+      });
+
+      test('the camera margin and the notches of the edge both count', () {
+        // A margin of 2 tiles is 256 px of the file; the edge of a staggered
+        // map has notches half a tile wide (128 px) that the camera must not
+        // show, so the zone has to be 384 px from every side.
+        expect(
+          check(
+            staggered,
+            mapRules: rules.copyWith(cameraMarginTiles: 2),
+            requireWalkable: true,
+          ),
+          [
+            issue(
+              'limites["transitable"]',
+              'must be at least 384 px from every side of the map, but is '
+                  '256 px from the left, 256 px from the top, 256 px from the '
+                  'right and 256 px from the bottom',
+            ),
+          ],
         );
       });
 

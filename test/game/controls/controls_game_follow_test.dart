@@ -341,11 +341,13 @@ void main() {
 
         final centre = h.cameraCentre(game);
         final half = h.cameraHalf(game, canvas);
-        // The drawing of the map is the limit of the camera: 6208 × 1184.
-        expect(centre.x - half.x, greaterThanOrEqualTo(-1e-6));
-        expect(centre.y - half.y, greaterThanOrEqualTo(-1e-6));
-        expect(centre.x + half.x, lessThanOrEqualTo(6208 + 1e-6));
-        expect(centre.y + half.y, lessThanOrEqualTo(1184 + 1e-6));
+        // The limit of the camera is the drawing of the map (6208 × 1184)
+        // without the half tile of its zigzag edge, which is not ground in
+        // every place.
+        expect(centre.x - half.x, greaterThanOrEqualTo(64 - 1e-6));
+        expect(centre.y - half.y, greaterThanOrEqualTo(64 - 1e-6));
+        expect(centre.x + half.x, lessThanOrEqualTo(6144 + 1e-6));
+        expect(centre.y + half.y, lessThanOrEqualTo(1120 + 1e-6));
 
         // And the player is whole in view, also at the limit.
         final player = h.playerOnScreen(game);
@@ -365,8 +367,8 @@ void main() {
 
       final centre = h.cameraCentre(game);
       final half = h.cameraHalf(game, canvas);
-      expect(centre.x + half.x, lessThanOrEqualTo(6208 + 1e-6));
-      expect(centre.x + half.x, closeTo(6208, 1e-3));
+      expect(centre.x + half.x, lessThanOrEqualTo(6144 + 1e-6));
+      expect(centre.x + half.x, closeTo(6144, 1e-3));
     });
 
     testWidgets('keeps the limits when the canvas changes', (tester) async {
@@ -380,7 +382,7 @@ void main() {
 
       final centre = h.cameraCentre(game);
       final half = h.cameraHalf(game, const Size(840, 360));
-      expect(centre.x + half.x, lessThanOrEqualTo(6208 + 1e-6));
+      expect(centre.x + half.x, lessThanOrEqualTo(6144 + 1e-6));
       expect(centre.x - half.x, greaterThanOrEqualTo(-1e-6));
     });
 

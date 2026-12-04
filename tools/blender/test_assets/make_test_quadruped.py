@@ -25,7 +25,7 @@ ARMATURE_NAME = "QuadrupedRig"
 OUTPUT_NAME = "test-quadruped.blend"
 SOURCE_FPS = 24
 # Short on purpose: every frame costs about 25 s of CI time (the shadow pass).
-ACTIONS = {"idle": (1, 2), "walk": (1, 8)}
+ACTIONS = {"idle": (1, 2), "walk": (1, 4)}
 
 HALF_LENGTH = 0.75  # the snout and the tail end at -Y and +Y of this size
 BODY_COLOR = (0.55, 0.38, 0.22)

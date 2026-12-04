@@ -10,6 +10,6 @@
   "shadow": true,
   "animations": [
     { "name": "idle", "action": "idle", "start": 1, "end": 2, "loop": true },
-    { "name": "walk", "action": "walk", "start": 1, "end": 8, "loop": true }
+    { "name": "walk", "action": "walk", "start": 1, "end": 4, "loop": true }
   ]
 }

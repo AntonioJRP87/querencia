@@ -129,6 +129,13 @@ jobs:
           echo "- Test model exported in $(( $(date +%s) - start )) s" >> "$GITHUB_STEP_SUMMARY"
           ls "$OUT_DIR" | head -30
 
+      - name: Export checks
+        timeout-minutes: 25
+        run: |
+          python ci/export_checks.py --blender "$BLENDER_DIR/blender" \
+            --out "$OUT_DIR" --raw "$RAW_DIR" 2>&1 | tee "$LOG_DIR/export_checks.log"
+          { echo '```'; grep "^CHECK " "$LOG_DIR/export_checks.log"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Upload the logs and the generated model
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

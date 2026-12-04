@@ -5,7 +5,8 @@
     "tileHeight",
     "renderScale",
     "testObjectBaseTiles",
-    "cameraMarginTiles"
+    "cameraMarginTiles",
+    "cameraMarginVerticalTiles"
   ],
   "additionalProperties": false,
   "properties": {
@@ -27,6 +28,11 @@
       "maximum": 2
     },
     "cameraMarginTiles": {
+      "type": "number",
+      "minimum": 0.5,
+      "maximum": 10
+    },
+    "cameraMarginVerticalTiles": {
       "type": "number",
       "minimum": 0.5,
       "maximum": 10

@@ -321,9 +321,12 @@ void main() {
         );
         expect(
           problems.single,
-          contains('must be at least 256 px from every side of the map'),
+          contains('is too close to the edge of the map'),
         );
-        expect(problems.single, contains('100 px from the left'));
+        expect(
+          problems.single,
+          contains('100 px from the left (at least 256)'),
+        );
       });
 
       test('without a start is reported', () async {

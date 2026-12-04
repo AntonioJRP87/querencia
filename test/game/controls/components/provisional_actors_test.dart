@@ -19,6 +19,7 @@ void main() {
     renderScale: 2,
     testObjectBaseTiles: 0.5,
     cameraMarginTiles: 2,
+    cameraMarginVerticalTiles: 2,
   );
   final projection = IsometricProjection.forStaggered(rules: rules);
 

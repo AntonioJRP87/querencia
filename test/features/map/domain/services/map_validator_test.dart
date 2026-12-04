@@ -17,6 +17,7 @@ void main() {
     renderScale: 2,
     testObjectBaseTiles: 0.5,
     cameraMarginTiles: 1,
+    cameraMarginVerticalTiles: 1.5,
   );
 
   const house = MapObject(
@@ -647,20 +648,24 @@ void main() {
 
       test('the camera margin and the notches of the edge both count', () {
         // A margin of 2 tiles is 256 px of the file; the edge of a staggered
-        // map has notches half a tile wide (128 px) that the camera must not
-        // show, so the zone has to be 384 px from every side.
+        // map has notches half a tile wide (128 px) and half a row high (64)
+        // that the camera must not show.
         expect(
           check(
             staggered,
-            mapRules: rules.copyWith(cameraMarginTiles: 2),
+            mapRules: rules.copyWith(
+              cameraMarginTiles: 2,
+              cameraMarginVerticalTiles: 2,
+            ),
             requireWalkable: true,
           ),
           [
             issue(
               'limites["transitable"]',
-              'must be at least 384 px from every side of the map, but is '
-                  '256 px from the left, 256 px from the top, 256 px from the '
-                  'right and 256 px from the bottom',
+              'is too close to the edge of the map: '
+                  '256 px from the left (at least 384), 256 px from the top '
+                  '(at least 320), 256 px from the right (at least 384) and '
+                  '256 px from the bottom (at least 320)',
             ),
           ],
         );
@@ -676,8 +681,8 @@ void main() {
           [
             issue(
               'limites["transitable"]',
-              'must be at least 256 px from every side of the map, but is '
-                  '100 px from the left',
+              'is too close to the edge of the map: '
+                  '100 px from the left (at least 256)',
             ),
           ],
         );
@@ -693,8 +698,9 @@ void main() {
           [
             issue(
               'limites["transitable"]',
-              'must be at least 256 px from every side of the map, but is '
-                  '50 px from the top and 16 px from the right',
+              'is too close to the edge of the map: '
+                  '50 px from the top (at least 256) and 16 px from the right '
+                  '(at least 256)',
             ),
           ],
         );

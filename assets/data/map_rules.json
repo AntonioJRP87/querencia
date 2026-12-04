@@ -3,5 +3,6 @@
   "tileHeight": 64,
   "renderScale": 2,
   "testObjectBaseTiles": 0.5,
-  "cameraMarginTiles": 1
+  "cameraMarginTiles": 1,
+  "cameraMarginVerticalTiles": 1.5
 }

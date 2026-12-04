@@ -342,12 +342,12 @@ void main() {
         final centre = h.cameraCentre(game);
         final half = h.cameraHalf(game, canvas);
         // The limit of the camera is the drawing of the map (6208 × 1184)
-        // without the half tile of its zigzag edge, which is not ground in
-        // every place.
+        // without its zigzag edge, which is not ground in every place: half
+        // a tile at the sides and half a row above and below.
         expect(centre.x - half.x, greaterThanOrEqualTo(64 - 1e-6));
-        expect(centre.y - half.y, greaterThanOrEqualTo(64 - 1e-6));
+        expect(centre.y - half.y, greaterThanOrEqualTo(32 - 1e-6));
         expect(centre.x + half.x, lessThanOrEqualTo(6144 + 1e-6));
-        expect(centre.y + half.y, lessThanOrEqualTo(1120 + 1e-6));
+        expect(centre.y + half.y, lessThanOrEqualTo(1152 + 1e-6));
 
         // And the player is whole in view, also at the limit.
         final player = h.playerOnScreen(game);

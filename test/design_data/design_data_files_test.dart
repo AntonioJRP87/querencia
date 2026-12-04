@@ -68,6 +68,7 @@ void main() {
       expect(json['renderScale'], 2);
       expect(json['testObjectBaseTiles'], 0.5);
       expect(json['cameraMarginTiles'], 1);
+      expect(json['cameraMarginVerticalTiles'], 1.5);
     });
 
     test(

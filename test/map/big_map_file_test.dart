@@ -179,27 +179,38 @@ void main() {
     test('keeps the camera on ground that is drawn whole', () {
       final area = document.walkableAreaFor(rules)!;
       final drawing = document.drawingFor(rules)!;
-      final margin = rules.cameraMarginPx;
       // The rows of a staggered map are shifted half a tile, so the edge of
       // the drawing is a zigzag: only what is half a tile (wide) or half a
       // row (high) inside it is ground in every place.
-      final inset = rules.tileWidth / 2;
+      final sideInset = rules.tileWidth / 2;
+      final heightInset = rules.tileHeight / 2;
+      final side = rules.cameraMarginPx;
+      final height = rules.cameraMarginVerticalPx;
 
       expect(
-        area.screenRect.left - margin,
-        greaterThanOrEqualTo(drawing.left + inset),
+        area.screenRect.left - side,
+        greaterThanOrEqualTo(drawing.left + sideInset),
       );
       expect(
-        area.screenRect.top - margin,
-        greaterThanOrEqualTo(drawing.top + inset),
+        area.screenRect.top - height,
+        greaterThanOrEqualTo(drawing.top + heightInset),
       );
       expect(
-        area.screenRect.right + margin,
-        lessThanOrEqualTo(drawing.right - inset),
+        area.screenRect.right + side,
+        lessThanOrEqualTo(drawing.right - sideInset),
       );
       expect(
-        area.screenRect.bottom + margin,
-        lessThanOrEqualTo(drawing.bottom - inset),
+        area.screenRect.bottom + height,
+        lessThanOrEqualTo(drawing.bottom - heightInset),
+      );
+    });
+
+    test('leaves room above for the whole height of the test player', () {
+      // The player is one and a half tiles high: at the top edge of the zone
+      // its head is still inside what the camera shows.
+      expect(
+        rules.cameraMarginVerticalPx,
+        greaterThanOrEqualTo(1.5 * rules.tileHeight),
       );
     });
   });

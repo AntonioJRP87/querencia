@@ -35,6 +35,7 @@ void main() {
     renderScale: 2,
     testObjectBaseTiles: 0.5,
     cameraMarginTiles: 2,
+    cameraMarginVerticalTiles: 2,
   );
   const mapper = MovementMapper(controls: controls, mapRules: mapRules);
   const model = JoystickModel(controls);

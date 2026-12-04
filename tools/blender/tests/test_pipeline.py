@@ -338,3 +338,55 @@ def test_when_every_shadow_is_empty_there_are_no_shadow_atlases(manifest_file, c
     document = json.loads((tmp_path / "out" / "test-quadruped.json").read_text())
     assert document["passes"]["shadow"] == {"atlases": []}
     assert not any("_shadow_" in name for name in snapshot(tmp_path / "out"))
+
+
+# ---- review fixes ------------------------------------------------------------------------------------
+
+
+def test_a_render_of_the_wrong_size_aborts_with_the_frame(manifest_file, config, tmp_path):
+    import numpy as np
+    from sprite_export.png_io import write_png
+
+    class Small(FakeRenderer):
+        def render(self, plan, manifest, raw_dir):
+            paths = super().render(plan, manifest, raw_dir)
+            write_png(paths.body, np.zeros((64, 64, 4), dtype=np.uint8))
+            return paths
+
+    with pytest.raises(ExportError) as raised:
+        export(manifest_file, config, tmp_path, Small())
+    assert raised.value.code == "render.wrong_size"
+    assert raised.value.context["frame"] == "test-quadruped_idle_s_000"
+    assert raised.value.exit_code == ExitCode.RENDER
+    assert not (tmp_path / "out").exists()
+
+
+def test_a_shadow_of_the_wrong_size_aborts(manifest_file, config, tmp_path):
+    import numpy as np
+    from sprite_export.png_io import write_png
+
+    class SmallShadow(FakeRenderer):
+        def render(self, plan, manifest, raw_dir):
+            paths = super().render(plan, manifest, raw_dir)
+            write_png(paths.shadow, np.zeros((64, 64, 4), dtype=np.uint8))
+            return paths
+
+    with pytest.raises(ExportError) as raised:
+        export(manifest_file, config, tmp_path, SmallShadow())
+    assert raised.value.code == "render.wrong_size"
+
+
+def test_the_raw_render_of_the_frame_that_fails_is_kept(manifest_file, config, tmp_path):
+    name = "test-quadruped_idle_s_001"
+    raw = tmp_path / "raw"
+    with pytest.raises(ExportError):
+        export(manifest_file, config, tmp_path, FakeRenderer(modes={name: "empty_body"}), keep_raw=raw)
+    assert (raw / f"{name}_body.png").is_file()
+    assert (raw / f"{name}_shadow.png").is_file()
+
+
+def test_a_failing_prepare_leaves_no_folder_behind(manifest_file, config, tmp_path):
+    renderer = FakeRenderer(errors=[ExportError("scene.origin", "El origen no está en la base.")])
+    with pytest.raises(ValidationFailed):
+        export(manifest_file, config, tmp_path, renderer)
+    assert not (tmp_path / "out").exists()

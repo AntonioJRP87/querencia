@@ -219,3 +219,27 @@ def test_a_valid_alternative_configuration_is_accepted(config_data):
     assert config.canvas_allowed == (512, 1024, 2048)
     assert config.canvas_default == 1024
     assert config.atlas_margin == 0
+
+
+def test_a_direction_name_must_be_lowercase(config_data):
+    config_data["directions"]["eight"][0] = "S"
+    with pytest.raises(ExportError) as raised:
+        parse_config(config_data)
+    assert "directions.eight" in raised.value.message
+
+
+@pytest.mark.parametrize("value", [float("nan"), float("inf")])
+def test_a_number_that_is_not_finite_is_refused(config_data, value):
+    config_data["render"]["shadow_alpha_floor"] = value
+    with pytest.raises(ExportError) as raised:
+        parse_config(config_data)
+    assert "render.shadow_alpha_floor" in raised.value.message
+
+
+def test_not_a_number_in_the_json_text_is_refused(tmp_path, config_data):
+    text = json.dumps(config_data).replace('"shadow_alpha_floor": 0.03', '"shadow_alpha_floor": NaN')
+    assert "NaN" in text
+    path = tmp_path / "config.json"
+    path.write_text(text)
+    with pytest.raises(ExportError):
+        load_config(path)

@@ -266,7 +266,15 @@ def _render_one(
     paths = renderer.render(plan, manifest, raw_dir)
     pieces: dict[str, tuple[tuple[int, int], tuple[int, int], Path] | None] = {}
 
-    body = trim_body(read_png(paths.body), plan.name)
+    # The untrimmed renders are kept first: the frame that fails is the one
+    # the artist wants to look at.
+    if keep is not None:
+        for pass_name, path in ((naming.BODY, paths.body), (naming.SHADOW, paths.shadow)):
+            if path is not None:
+                shutil.copyfile(path, keep / naming.raw_filename(plan.name, pass_name))
+
+    body_image = _check_size(read_png(paths.body), manifest.canvas, plan.name, naming.BODY)
+    body = trim_body(body_image, plan.name)
     pieces[naming.BODY] = _keep_trimmed(trim_dir, plan.name, naming.BODY, body)
     if manifest.shadow:
         if paths.shadow is None:
@@ -276,19 +284,33 @@ def _render_one(
                 exit_code=ExitCode.RENDER,
                 frame=plan.name,
             )
-        shadow, warning = trim_shadow(read_png(paths.shadow), plan.name, config.shadow_alpha_floor)
+        shadow_image = _check_size(read_png(paths.shadow), manifest.canvas, plan.name, naming.SHADOW)
+        shadow, warning = trim_shadow(shadow_image, plan.name, config.shadow_alpha_floor)
         if warning is not None:
             warnings.append(warning)
             progress.warning(warning)
-        pieces[naming.SHADOW] = None if shadow.empty else _keep_trimmed(trim_dir, plan.name, naming.SHADOW, shadow)
+        pieces[naming.SHADOW] = (
+            None if shadow.empty else _keep_trimmed(trim_dir, plan.name, naming.SHADOW, shadow)
+        )
 
-    for pass_name, path in ((naming.BODY, paths.body), (naming.SHADOW, paths.shadow)):
-        if path is None:
-            continue
-        if keep is not None:
-            shutil.copyfile(path, keep / naming.raw_filename(plan.name, pass_name))
-        path.unlink()
+    for path in (paths.body, paths.shadow):
+        if path is not None:
+            path.unlink()
     return _Frame(plan, pieces)
+
+
+def _check_size(image: np.ndarray, canvas: int, frame: str, pass_name: str) -> np.ndarray:
+    """The render must be exactly the canvas of the manifest."""
+    height, width = image.shape[:2]
+    if (width, height) != (canvas, canvas):
+        raise ExportError(
+            "render.wrong_size",
+            f"El render mide {width}x{height} px y el lienzo del manifiesto es {canvas}x{canvas}.",
+            exit_code=ExitCode.RENDER,
+            frame=frame,
+            **{"pass": pass_name},
+        )
+    return image
 
 
 def _keep_trimmed(trim_dir: Path, frame: str, pass_name: str, result) -> tuple[tuple[int, int], tuple[int, int], Path]:

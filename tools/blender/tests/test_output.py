@@ -353,3 +353,171 @@ def test_an_unreadable_lock_is_still_reported_as_locked(tmp_path):
         OutputSession(tmp_path).__enter__()
     assert raised.value.code == "output.locked"
     assert "desconocido" in raised.value.message
+
+
+# ---- review fixes: the commit point, syncing, leftovers --------------------------------------------
+
+
+@pytest.mark.parametrize("step", [1, 2])
+def test_a_crash_while_cleaning_up_after_the_commit_keeps_the_new_export(
+    tmp_path, monkeypatch, step
+):
+    from sprite_export import output as output_module
+
+    export(tmp_path, {"a.png": b"OLD", "old.png": b"O"})
+    real, calls = output_module.shutil.rmtree, {"n": 0}
+
+    def crashing(path, *args, **kwargs):
+        calls["n"] += 1
+        if calls["n"] == step:
+            raise Crash()
+        return real(path, *args, **kwargs)
+
+    with pytest.raises(Crash):
+        with OutputSession(tmp_path) as session:
+            session.write_bytes("a.png", b"NEW")
+            session.write_bytes("b.png", b"B")
+            calls["n"] = 0
+            monkeypatch.setattr(output_module.shutil, "rmtree", crashing)
+            session.commit()
+    monkeypatch.undo()
+    with OutputSession(tmp_path):
+        pass
+    assert (tmp_path / "a.png").read_bytes() == b"NEW"
+    assert (tmp_path / "b.png").read_bytes() == b"B"
+    assert not (tmp_path / "old.png").exists()
+    assert read_registry(tmp_path) == ["a.png", "b.png"]
+    assert listing(tmp_path) == [REGISTRY_NAME, "a.png", "b.png"]
+    assert not (tmp_path / ".querencia_backup").exists()
+
+
+def test_a_crash_removing_the_journal_is_undone_by_the_next_start(tmp_path, monkeypatch):
+    from sprite_export import output as output_module
+
+    export(tmp_path, {"a.png": b"OLD", "old.png": b"O"})
+    real = output_module.Path.unlink
+
+    def crashing(self, *args, **kwargs):
+        if self.name == COMMIT_JOURNAL:
+            raise Crash()
+        return real(self, *args, **kwargs)
+
+    with pytest.raises(Crash):
+        with OutputSession(tmp_path) as session:
+            session.write_bytes("a.png", b"NEW")
+            monkeypatch.setattr(output_module.Path, "unlink", crashing)
+            session.commit()
+    monkeypatch.undo()
+    with OutputSession(tmp_path):
+        pass
+    assert (tmp_path / "a.png").read_bytes() == b"OLD"
+    assert (tmp_path / "old.png").read_bytes() == b"O"
+
+
+def test_leftovers_of_a_finished_commit_are_cleaned_at_the_next_start(tmp_path):
+    export(tmp_path, {"a.png": b"A"})
+    (tmp_path / ".querencia_backup").mkdir()
+    (tmp_path / ".querencia_backup" / "x.png").write_bytes(b"x")
+    (tmp_path / (COMMIT_JOURNAL + ".tmp")).write_text("half")
+    with OutputSession(tmp_path):
+        pass
+    assert listing(tmp_path) == [REGISTRY_NAME, "a.png"]
+
+
+def test_data_is_synced_before_the_moves_and_folders_after(tmp_path, monkeypatch):
+    events = []
+    real_fsync = os.fsync
+
+    def spy(descriptor):
+        events.append("fsync")
+        real_fsync(descriptor)
+
+    def mover(source, target):
+        events.append("move")
+        os.replace(source, target)
+
+    monkeypatch.setattr(os, "fsync", spy)
+    export(tmp_path, {"a.png": b"A"}, mover=mover)
+    first = events.index("move")
+    last = len(events) - 1 - events[::-1].index("move")
+    assert events[:first].count("fsync") >= 3  # the file, the registry and the journal
+    assert "fsync" in events[last + 1 :]
+
+
+def test_a_folder_that_cannot_be_synced_does_not_stop_the_export(tmp_path, monkeypatch):
+    real_open = os.open
+
+    def refusing(path, flags, *args, **kwargs):
+        if flags == os.O_RDONLY:
+            raise PermissionError("no se puede abrir la carpeta")
+        return real_open(path, flags, *args, **kwargs)
+
+    monkeypatch.setattr(os, "open", refusing)
+    export(tmp_path, {"a.png": b"A"})
+    assert (tmp_path / "a.png").exists()
+
+
+def test_a_failure_writing_the_journal_leaves_nothing_behind(tmp_path, monkeypatch):
+    from sprite_export import output as output_module
+
+    export(tmp_path, {"a.png": b"OLD"})
+
+    def full_disk(source, target):
+        raise OSError("disco lleno")
+
+    with pytest.raises(ExportError) as raised:
+        with OutputSession(tmp_path) as session:
+            session.write_bytes("a.png", b"NEW")
+            monkeypatch.setattr(output_module.os, "replace", full_disk)
+            session.commit()
+    monkeypatch.undo()
+    assert raised.value.code == "output.commit_failed"
+    assert (tmp_path / "a.png").read_bytes() == b"OLD"
+    assert listing(tmp_path) == [REGISTRY_NAME, "a.png"]
+
+
+def test_folders_created_for_a_failed_export_are_removed(tmp_path):
+    out = tmp_path / "build" / "sprites" / "cow"
+    with pytest.raises(RuntimeError):
+        with OutputSession(out):
+            raise RuntimeError("boom")
+    assert not (tmp_path / "build").exists()
+
+
+def test_existing_folders_are_never_removed(tmp_path):
+    (tmp_path / "build").mkdir()
+    (tmp_path / "build" / "mine.txt").write_text("m")
+    with pytest.raises(RuntimeError):
+        with OutputSession(tmp_path / "build" / "sprites" / "cow"):
+            raise RuntimeError("boom")
+    assert (tmp_path / "build" / "mine.txt").exists()
+    assert not (tmp_path / "build" / "sprites").exists()
+
+
+def test_a_committed_export_keeps_its_folder(tmp_path):
+    export(tmp_path / "new" / "cow", {"a.png": b"A"})
+    assert (tmp_path / "new" / "cow" / "a.png").exists()
+
+
+def test_a_created_folder_that_is_no_longer_empty_is_left_alone(tmp_path):
+    out = tmp_path / "new" / "cow"
+    with pytest.raises(RuntimeError):
+        with OutputSession(out):
+            (out / "someone.txt").write_text("hi")
+            raise RuntimeError("boom")
+    assert (out / "someone.txt").exists()
+
+
+def test_a_folder_whose_sync_fails_does_not_stop_the_export(tmp_path, monkeypatch):
+    import stat
+
+    real_fsync = os.fsync
+
+    def picky(descriptor):
+        if stat.S_ISDIR(os.fstat(descriptor).st_mode):
+            raise OSError("no soportado")
+        real_fsync(descriptor)
+
+    monkeypatch.setattr(os, "fsync", picky)
+    export(tmp_path, {"a.png": b"A"})
+    assert (tmp_path / "a.png").exists()

@@ -6,11 +6,14 @@ Only when the export has finished does ``commit`` move it into place:
 1. a journal records the files that are going to be replaced and the new ones;
 2. the files of the previous export (listed in its registry) go to a backup;
 3. the new files are moved in, together with the new registry;
-4. the journal, the backup and the staging folder are deleted.
+4. the journal is deleted (the commit point), then the backup and the staging
+   folder.
 
-A crash between the journal and its deletion (a power cut in the few
-milliseconds the commit lasts) is repaired by ``recover`` at the next start,
-before anything else. Files that are not in the registry (the artist's own)
+The commit point is the deletion of the journal: a crash before it is undone
+by ``recover`` at the next start, before anything else; a crash after it only
+leaves a stale backup that the next start deletes. Data and folders are
+synced to disk before the moves and before the journal is deleted, so a power
+cut cannot leave moved files empty. Files that are not in the registry (the artist's own)
 are never moved, replaced or deleted. A lock file keeps two exports from
 writing to the same folder.
 """
@@ -82,6 +85,7 @@ class OutputSession:
         self._locked = False
         self._committed = False
         self._old_files: list[str] = []
+        self._created: list[Path] = []  # folders this session created, deepest first
 
     @property
     def staging(self) -> Path:
@@ -93,11 +97,11 @@ class OutputSession:
         self._acquire_lock()
         try:
             self._recover()
+            self._clean_leftovers()
             self._old_files = read_registry(self.out)
-            shutil.rmtree(self.staging, ignore_errors=True)
             self.staging.mkdir()
         except BaseException:
-            self._release_lock()
+            self.close()
             raise
         return self
 
@@ -106,12 +110,21 @@ class OutputSession:
 
     def close(self) -> None:
         """Discard the staging folder (unless a commit is waiting for its
-        recovery) and release the lock."""
+        recovery), release the lock and, if nothing was committed, remove the
+        folders this session had to create."""
+        pending = (self.out / COMMIT_JOURNAL).exists()
         try:
-            if not (self.out / COMMIT_JOURNAL).exists():
+            if not pending:
                 shutil.rmtree(self.staging, ignore_errors=True)
         finally:
             self._release_lock()
+        if not pending and not self._committed:
+            for folder in self._created:
+                try:
+                    folder.rmdir()
+                except OSError:
+                    break
+            self._created = []
 
     def _acquire_lock(self) -> None:
         if self.out.exists() and not self.out.is_dir():
@@ -120,7 +133,13 @@ class OutputSession:
                 f"La salida {self.out} existe y no es una carpeta.",
                 exit_code=ExitCode.RENDER,
             )
+        missing: list[Path] = []
+        folder = self.out
+        while not folder.exists():
+            missing.append(folder)
+            folder = folder.parent
         self.out.mkdir(parents=True, exist_ok=True)
+        self._created = missing
         lock = self.out / LOCK_NAME
         try:
             descriptor = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
@@ -162,7 +181,7 @@ class OutputSession:
             ) from error
         target = self.staging / name
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(data)
+        _write_synced(target, data)
         return target
 
     # ---- commit -------------------------------------------------------------------
@@ -186,8 +205,9 @@ class OutputSession:
                     exit_code=ExitCode.RENDER,
                     file=name,
                 )
-        (self.staging / REGISTRY_NAME).write_text(
-            json.dumps({"format": _FORMAT, "files": new_files}, indent=2) + "\n", encoding="utf-8"
+        _write_synced(
+            self.staging / REGISTRY_NAME,
+            (json.dumps({"format": _FORMAT, "files": new_files}, indent=2) + "\n").encode("utf-8"),
         )
         new_names = new_files + [REGISTRY_NAME]
         old_names = [n for n in self._old_files + [REGISTRY_NAME] if (self.out / n).is_file()]
@@ -198,6 +218,7 @@ class OutputSession:
                     self._relocate(self.out / name, self.out / BACKUP_NAME / name)
                 for name in new_names:
                     self._relocate(self.staging / name, self.out / name)
+                self._sync_folders(old_names + new_names)
             except Exception as error:
                 self._recover()
                 raise ExportError(
@@ -222,14 +243,42 @@ class OutputSession:
 
     def _write_journal(self, old: list[str], new: list[str]) -> None:
         temp = self.out / (COMMIT_JOURNAL + ".tmp")
-        temp.write_text(json.dumps({"old": old, "new": new}), encoding="utf-8")
-        os.replace(temp, self.out / COMMIT_JOURNAL)
+        try:
+            _write_synced(temp, json.dumps({"old": old, "new": new}).encode("utf-8"))
+            os.replace(temp, self.out / COMMIT_JOURNAL)
+            _sync_folder(self.out)
+        except OSError as error:
+            with contextlib.suppress(OSError):
+                temp.unlink()
+            raise ExportError(
+                "output.commit_failed",
+                f"No se pudo iniciar la confirmación de la exportación ({error}). "
+                "La salida anterior no se ha tocado.",
+                exit_code=ExitCode.RENDER,
+            ) from error
+
+    def _sync_folders(self, names: list[str]) -> None:
+        folders = {self.out}
+        for name in names:
+            folders.update(p for p in (self.out / name).parents if self.out in p.parents)
+        for folder in sorted(folders):
+            _sync_folder(folder)
 
     def _finish(self, old_names: list[str]) -> None:
+        # Deleting the journal is the commit point: from here the new export
+        # is the valid one and only leftovers remain.
+        (self.out / COMMIT_JOURNAL).unlink()
+        _sync_folder(self.out)
         shutil.rmtree(self.out / BACKUP_NAME, ignore_errors=True)
         shutil.rmtree(self.staging, ignore_errors=True)
-        (self.out / COMMIT_JOURNAL).unlink()
         self._prune_empty_parents(old_names)
+
+    def _clean_leftovers(self) -> None:
+        """Delete what a finished or abandoned export left in the folder."""
+        shutil.rmtree(self.out / BACKUP_NAME, ignore_errors=True)
+        shutil.rmtree(self.staging, ignore_errors=True)
+        with contextlib.suppress(FileNotFoundError):
+            (self.out / (COMMIT_JOURNAL + ".tmp")).unlink()
 
     # ---- recovery -------------------------------------------------------------------
 
@@ -268,6 +317,29 @@ class OutputSession:
                     parent.rmdir()
                 except OSError:
                     break
+
+
+def _write_synced(path: Path, data: bytes) -> None:
+    """Write a file and force its content to disk."""
+    with open(path, "wb") as handle:
+        handle.write(data)
+        handle.flush()
+        os.fsync(handle.fileno())
+
+
+def _sync_folder(folder: Path) -> None:
+    """Force the entries of a folder (renames, new files) to disk. Not every
+    system lets a folder be opened; there it is skipped."""
+    try:
+        descriptor = os.open(folder, os.O_RDONLY)
+    except OSError:
+        return
+    try:
+        os.fsync(descriptor)
+    except OSError:
+        pass
+    finally:
+        os.close(descriptor)
 
 
 @contextlib.contextmanager

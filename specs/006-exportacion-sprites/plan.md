@@ -107,8 +107,10 @@ commit():
     mover los ficheros listados en el registro anterior a out/.querencia_backup/
     mover los ficheros de staging a out/
     escribir el nuevo registro .querencia_export
-    borrar diario, backup y staging; restaurar señales
+    (fsync de los ficheros de staging, del diario y, tras los movimientos, de las carpetas)
+    borrar el diario (punto de confirmación), luego backup y staging; restaurar señales
 recover(): si hay diario, devolver los backup a su sitio y borrar lo nuevo; luego borrar diario
+al entrar (sin diario): borrar backup, staging y diario temporal que hubieran quedado
 ```
 Los archivos ajenos no se mueven nunca. Interrumpir durante el render, el recorte o el empaquetado (la inmensa mayoría del tiempo) deja la salida intacta. Un apagón durante el commit (milisegundos) deja un estado que el siguiente arranque repara solo (ver sección 7).
 

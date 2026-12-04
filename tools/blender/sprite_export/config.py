@@ -7,6 +7,7 @@ numpy 2.3.4 may be used elsewhere in the tool; this module needs none.
 from __future__ import annotations
 
 import json
+import math
 import re
 from dataclasses import dataclass
 from pathlib import Path
@@ -176,6 +177,8 @@ def _number(node: Mapping[str, Any], path: str, key: str) -> float:
     value = _require(node, key, path)
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise _invalid(path, "debe ser un número")
+    if not math.isfinite(value):
+        raise _invalid(path, "debe ser un número finito")
     if value < 0:
         raise _invalid(path, "no puede ser negativo")
     return value

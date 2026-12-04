@@ -76,9 +76,25 @@ def test_a_raw_render_of_another_size_is_reported(exported, config):
     assert "el render mide 64x64" in verify_export(out, raw, config)[0]
 
 
-def test_the_output_needs_exactly_one_json(exported, config):
+def test_a_foreign_json_in_the_folder_does_not_disturb_the_verification(exported, config):
     out, raw = exported
-    (out / "other.json").write_text("{}")
+    (out / "notes.json").write_text("{}")
+    assert verify_export(out, raw, config) == []
+
+
+def test_without_the_registry_the_model_json_cannot_be_found(exported, config):
+    out, raw = exported
+    (out / ".querencia_export").unlink()
+    with pytest.raises(ExportError) as raised:
+        verify_export(out, raw, config)
+    assert raised.value.code == "verify.no_json"
+
+
+def test_a_registry_with_two_model_jsons_is_refused(exported, config):
+    out, raw = exported
+    registry = json.loads((out / ".querencia_export").read_text())
+    registry["files"].append("second.json")
+    (out / ".querencia_export").write_text(json.dumps(registry))
     with pytest.raises(ExportError) as raised:
         verify_export(out, raw, config)
     assert raised.value.code == "verify.no_json"

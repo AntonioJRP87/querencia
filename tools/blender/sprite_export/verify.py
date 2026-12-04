@@ -19,6 +19,7 @@ import numpy as np
 from . import naming
 from .config import Config, load_config
 from .errors import ExitCode, ExportError
+from .output import read_registry
 from .png_io import read_png
 from .trim import clean_shadow
 
@@ -44,14 +45,18 @@ def verify_export(out_dir: Path | str, raw_dir: Path | str, config: Config) -> l
 
 
 def _read_document(out: Path) -> dict:
-    candidates = sorted(p for p in out.glob("*.json") if not p.name.startswith("."))
+    """The JSON of the model: the only .json the registry of the export lists
+    (the folder may hold the artist's own JSON files)."""
+    candidates = [
+        name for name in read_registry(out) if "/" not in name and name.endswith(".json")
+    ]
     if len(candidates) != 1:
         raise ExportError(
             "verify.no_json",
-            f"Se esperaba un único JSON de modelo en {out} y hay {len(candidates)}.",
+            f"Se esperaba un único JSON de modelo en el registro de {out} y hay {len(candidates)}.",
             exit_code=ExitCode.USAGE,
         )
-    return json.loads(candidates[0].read_text(encoding="utf-8"))
+    return json.loads((out / candidates[0]).read_text(encoding="utf-8"))
 
 
 def _check_pass(out, raw, frame, pass_name, entry, canvas, atlas_cache, config) -> list[str]:

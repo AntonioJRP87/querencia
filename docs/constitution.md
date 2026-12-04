@@ -8,3 +8,4 @@ Principios innegociables. Si un cambio choca con uno, Claude para y pregunta.
 4. **Tests obligatorios.** Cada caso de uso, repositorio y Bloc tiene tests de éxito, error y vacío. El tiempo siempre se inyecta (reloj falso en tests). Cobertura mínima: 80 % en domain y 60 % global. Nada se da por terminado con tests en rojo o avisos de very_good_analysis.
 5. **Datos del jugador.** Todo se guarda en el dispositivo. Ningún dato sale de él salvo la copia en Google Play Juegos o iCloud que el jugador activa. Sin analítica, anuncios ni servicios de terceros sin aprobación.
 6. **Idioma.** Código, nombres, comentarios y commits en inglés. Ningún texto visible escrito en el código: todo en ARB (app_es.arb y app_en.arb) con las mismas claves.
+7. **Herramientas.** Las herramientas de tools/ quedan fuera del stack de la app; tienen sus propios tests.

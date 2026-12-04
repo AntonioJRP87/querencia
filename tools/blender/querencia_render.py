@@ -2,7 +2,7 @@
 Requisitos: Python 3.13 y el paquete bpy 5.3 (pip install bpy).
 Uso:  python3 querencia_render.py setup   -> escena_plantilla.blend limpia (cámara, luz y suelo de sombra)
       python3 querencia_render.py test    -> pruebas de tile y objeto en ./out (no toca la plantilla)
-Pendiente (no implementado): render de modelos reales, 8 direcciones y atlas.
+Render de modelos reales, direcciones y atlas: ver export_sprites.py y LEEME.md.
 Convenciones: 1 unidad Blender = 1 tile lógico (arista 1 m). Z arriba. Sin giro de cámara.
 """
 import bpy, math, sys, os, bmesh

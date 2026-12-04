@@ -18,7 +18,7 @@ Cada tarea: tests primero (en rojo), después el código; `flutter test` en verd
 - [x] **T5. Caso de uso `FindActionTarget`.** Envuelve el buscador, recibe el tiempo del fotograma como parámetro y devuelve `Either<Failure, ActionTargetResult>`. RF-1, RF-3, RF-5 (resultado único para botón y contorno)
   - Hecho cuando: los tests comprueban el éxito, el vacío (sin candidatos → sin objetivo) y el error (punto con NaN o infinito → `InvalidPositionFailure`), y que el estado vuelve en el resultado.
 
-- [ ] **T6. Mirada y hueco.** `FacingModel` (inicial «abajo en la pantalla» desde la proyección, desplazamiento real, zona muerta del 10 % solo para la mirada, giro hacia un objeto al llegar) y `ActionZone` (hueco de 96 × 96 dp a cada lado, dentro de la zona segura, bordes incluidos). RF-6, RF-7, RF-8, RF-9, RF-11, RF-12, RF-22
+- [x] **T6. Mirada y hueco.** `FacingModel` (inicial «abajo en la pantalla» desde la proyección, desplazamiento real, zona muerta del 10 % solo para la mirada, giro hacia un objeto al llegar) y `ActionZone` (hueco de 96 × 96 dp a cada lado, dentro de la zona segura, bordes incluidos). RF-6, RF-7, RF-8, RF-9, RF-11, RF-12, RF-22
   - Hecho cuando: los tests cubren mirada inicial, muro (sin avance), inclinación < 10 %, ruta cancelada y sin tramo, giro hacia la huella al llegar y distancia 0; y el hueco a izquierda y derecha, en el borde exacto, con otro tamaño de lienzo y dentro de la zona segura.
 
 - [ ] **T7. Modelo del botón.** `ActionButtonModel` (primer dedo manda, segundo ignorado, entrar deslizando no pulsa, salir descarta, mantenido = una acción al soltar, cancelar sin registro) y `ActionPressed`. RF-16, RF-17, RF-19, RF-20

@@ -450,6 +450,66 @@ void main() {
     });
   });
 
+  group('the length of a step at any speed', () {
+    test('at the speed of the dog along an axis of the tile', () {
+      final tiles = mapper.stepDistance(
+        tilesPerSecond: 6,
+        from: MapPoint.zero,
+        towards: const MapPoint(x: 10, y: 0),
+        dt: const Duration(seconds: 1),
+      );
+
+      expect(tiles, closeTo(6, 1e-9));
+    });
+
+    test('is the one of walking when the speed is the one of walking', () {
+      const from = MapPoint(x: 1, y: 2);
+      const towards = MapPoint(x: 9, y: -4);
+      const dt = Duration(milliseconds: 300);
+
+      expect(
+        mapper.stepDistance(
+          tilesPerSecond: controls.walkTilesPerSecond,
+          from: from,
+          towards: towards,
+          dt: dt,
+        ),
+        mapper.walkDistance(from: from, towards: towards, dt: dt),
+      );
+    });
+
+    test('is proportional to the speed', () {
+      const towards = MapPoint(x: 4, y: 7);
+
+      final slow = mapper.stepDistance(
+        tilesPerSecond: 2,
+        from: MapPoint.zero,
+        towards: towards,
+        dt: const Duration(seconds: 1),
+      );
+      final fast = mapper.stepDistance(
+        tilesPerSecond: 6,
+        from: MapPoint.zero,
+        towards: towards,
+        dt: const Duration(seconds: 1),
+      );
+
+      expect(fast, closeTo(slow * 3, 1e-9));
+    });
+
+    test('is nothing with no speed', () {
+      expect(
+        mapper.stepDistance(
+          tilesPerSecond: 0,
+          from: MapPoint.zero,
+          towards: const MapPoint(x: 5, y: 0),
+          dt: const Duration(seconds: 1),
+        ),
+        0,
+      );
+    });
+  });
+
   group('JoystickReading and MoveCommand', () {
     test('compare by value', () {
       expect(reading(0.3), reading(0.3));

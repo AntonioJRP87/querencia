@@ -75,6 +75,20 @@ class MovementMapper {
     required MapPoint from,
     required MapPoint towards,
     required Duration dt,
+  }) => stepDistance(
+    tilesPerSecond: _controls.walkTilesPerSecond,
+    from: from,
+    towards: towards,
+    dt: dt,
+  );
+
+  /// The same as [walkDistance] at any speed, given in tiles per second along
+  /// an axis of the tile (the speed of the dog, for example).
+  double stepDistance({
+    required double tilesPerSecond,
+    required MapPoint from,
+    required MapPoint towards,
+    required Duration dt,
   }) {
     if (dt <= Duration.zero) return 0;
     final dx = towards.x - from.x;
@@ -91,6 +105,6 @@ class MovementMapper {
     final screenX = (dx - dy) * width / 2;
     final screenY = (dx + dy) * height / 2;
     final perTile = math.sqrt(screenX * screenX + screenY * screenY) / tiles;
-    return _controls.walkTilesPerSecond * axis * seconds / perTile;
+    return tilesPerSecond * axis * seconds / perTile;
   }
 }

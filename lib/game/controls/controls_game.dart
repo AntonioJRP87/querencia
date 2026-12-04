@@ -5,15 +5,21 @@ import 'package:flame/components.dart';
 import 'package:flutter/widgets.dart';
 import 'package:querencia/core/errors/app_logger.dart';
 import 'package:querencia/core/ui/app_spacing.dart';
+import 'package:querencia/features/camera/domain/entities/camera_view.dart';
+import 'package:querencia/features/camera/domain/services/camera_bounds.dart';
+import 'package:querencia/features/camera/domain/services/camera_follow.dart';
 import 'package:querencia/features/controls/domain/entities/controls_setup.dart';
+import 'package:querencia/features/controls/domain/entities/follower_plan.dart';
 import 'package:querencia/features/controls/domain/entities/joystick_side.dart';
 import 'package:querencia/features/controls/domain/entities/map_path.dart';
 import 'package:querencia/features/controls/domain/entities/movement_state.dart';
 import 'package:querencia/features/controls/domain/entities/path_failures.dart';
 import 'package:querencia/features/controls/domain/entities/route_step.dart';
 import 'package:querencia/features/controls/domain/entities/touch_event.dart';
+import 'package:querencia/features/controls/domain/services/follower_planner.dart';
 import 'package:querencia/features/controls/domain/services/joystick_model.dart';
 import 'package:querencia/features/controls/domain/services/movement_mapper.dart';
+import 'package:querencia/features/controls/domain/services/navigation_grid.dart';
 import 'package:querencia/features/controls/domain/services/route_follower.dart';
 import 'package:querencia/features/controls/domain/services/touch_classifier.dart';
 import 'package:querencia/features/controls/domain/usecases/find_path.dart';
@@ -22,12 +28,14 @@ import 'package:querencia/features/map/domain/entities/screen_point.dart';
 import 'package:querencia/features/map/domain/entities/screen_rect.dart';
 import 'package:querencia/features/map/domain/usecases/move_on_map.dart';
 import 'package:querencia/game/controls/components/destination_marker.dart';
+import 'package:querencia/game/controls/components/dog_test_component.dart';
 import 'package:querencia/game/controls/components/floating_joystick_component.dart';
 import 'package:querencia/game/controls/components/player_test_component.dart';
 import 'package:querencia/game/map/map_scene_game.dart';
 
 /// The game of the controls: the big test map, with a test player that the
-/// finger moves in two ways.
+/// finger moves in two ways, a test dog that follows it and a camera that
+/// follows the two.
 ///
 /// - **The floating joystick.** A finger that holds or is dragged in the lower
 ///   half of the side of the joystick makes it appear where it went down, and
@@ -35,6 +43,11 @@ import 'package:querencia/game/map/map_scene_game.dart';
 /// - **Tap to go.** A short tap anywhere on the ground makes the player walk
 ///   there by the shortest way, round the blocked zones, with a mark on the
 ///   destination until it arrives.
+///
+/// The dog stays between 2 and 3 tiles of the player and has no behaviour of
+/// its own. The camera goes after a point between the player and the dog, with
+/// a delay, keeps both in the central zone of the screen and does not show
+/// beyond the map.
 ///
 /// The last gesture wins: the joystick cancels a route and a new tap replaces
 /// it. Only one finger is followed at a time, and when the app goes to the
@@ -87,12 +100,33 @@ class ControlsGame extends MapSceneGame {
   final JoystickModel _model;
   final MovementMapper _mapper;
   final RouteFollower _follower = const RouteFollower();
+  late final CameraFollow _cameraFollow = CameraFollow(setup.camera);
+  late final FollowerPlanner _planner = FollowerPlanner(setup.controls);
+  late final NavigationGrid _grid = NavigationGrid.forMap(
+    setup.map,
+    setup.controls,
+  );
+
+  // What the camera shows, and the limit that it cannot go beyond.
+  CameraBounds? _cameraBounds;
+  CameraView? _view;
+
+  // The way that the dog follows, the time since it was worked out, and what
+  // is going on with its moves (as for the player, one at a time).
+  List<MapPoint>? _dogRoute;
+  Duration _dogSincePath = Duration.zero;
+  Duration _dogCarry = Duration.zero;
+  bool _dogBusy = false;
+  int _dogGeneration = 0;
 
   JoystickSide _joystickSide;
   bool _ready = false;
 
   /// The test player.
   late final PlayerTestComponent player;
+
+  /// The test dog, which follows the player.
+  late final DogTestComponent dog;
 
   /// The mark of the destination of a route.
   late final DestinationMarker marker;
@@ -144,7 +178,20 @@ class ControlsGame extends MapSceneGame {
       order: map.objects.length,
     );
     marker = DestinationMarker(rules: map.rules, projection: projection);
-    await world.addAll([player, marker]);
+    // It starts in the middle of the band where it stays, near the player.
+    final rest = (setup.controls.dogMinTiles + setup.controls.dogMaxTiles) / 2;
+    dog = DogTestComponent(
+      base:
+          _grid.nearestFreePoint(MapPoint(x: start.x + rest, y: start.y)) ??
+          start,
+      rules: map.rules,
+      projection: projection,
+      order: map.objects.length + 1,
+    );
+    await world.addAll([player, dog, marker]);
+
+    final zone = map.walkable;
+    _cameraBounds = zone == null ? null : CameraBounds.forZone(zone, map.rules);
 
     joystick = FloatingJoystickComponent(
       model: _model,
@@ -164,16 +211,38 @@ class ControlsGame extends MapSceneGame {
 
   @override
   void placeCamera(Vector2 canvas) {
-    camera.viewfinder.zoom = setup.camera.zoom;
+    final zoom = setup.camera.zoom;
+    camera.viewfinder.zoom = zoom;
     if (!_ready) return;
     joystick.layout(_safeArea(canvas));
-    _snapCamera();
+
+    final width = canvas.x / zoom;
+    final height = canvas.y / zoom;
+    final view = _view;
+    _view = view == null
+        // When it opens the camera is already on its point.
+        ? _cameraFollow.start(
+            width: width,
+            height: height,
+            player: projection.toScreen(player.base),
+            dog: projection.toScreen(dog.base),
+            bounds: _cameraBounds,
+          )
+        // When the canvas changes it shows more or less of the map, and the
+        // limits are applied again at once.
+        : _cameraFollow.step(
+            view: view.copyWith(width: width, height: height),
+            player: projection.toScreen(player.base),
+            dog: projection.toScreen(dog.base),
+            bounds: _cameraBounds,
+            dt: 0,
+          );
+    _putCamera();
   }
 
-  // For now the camera is on the player at all times; the follow with delay
-  // is the next piece.
-  void _snapCamera() {
-    camera.viewfinder.position = Vector2(player.position.x, player.position.y);
+  void _putCamera() {
+    final centre = _view!.center;
+    camera.viewfinder.position = Vector2(centre.x, centre.y);
   }
 
   /// Waits until every move and every path that is being worked out has ended.
@@ -235,6 +304,11 @@ class ControlsGame extends MapSceneGame {
     if (_ready) {
       joystick.release();
       _cancelRoute();
+      // The dog goes on from where it is when the app comes back.
+      _dogGeneration++;
+      _dogRoute = null;
+      _dogCarry = Duration.zero;
+      _planner.reset();
     }
   }
 
@@ -351,7 +425,8 @@ class ControlsGame extends MapSceneGame {
       );
       _handle(_classifier.tick(time));
       _advancePlayer(time);
-      _snapCamera();
+      _advanceDog(time);
+      _followWithCamera(dt);
     }
     super.update(dt);
   }
@@ -464,6 +539,118 @@ class ControlsGame extends MapSceneGame {
         _finishRoute();
       }
     }
+  }
+
+  // -------------------------------------------------------------------- dog
+
+  /// The dog stays while it is between 2 and 3 tiles of the player. When it is
+  /// out of that band it asks for the path to where it should be, no more than
+  /// once for every `dogRepathSeconds`, and walks it at its own speed.
+  void _advanceDog(Duration time) {
+    if (time <= Duration.zero) return;
+    _dogSincePath += time;
+    if (_dogBusy) {
+      _dogCarry += time;
+      return;
+    }
+    final spent = time + _dogCarry;
+    _dogCarry = Duration.zero;
+
+    final plan = _planner.plan(
+      dog: dog.base,
+      player: player.base,
+      grid: _grid,
+    );
+    switch (plan) {
+      case FollowerStay():
+        _dogGeneration++;
+        _dogRoute = null;
+        // The next time it has to go, it asks at once.
+        _dogSincePath = _repathEvery;
+      case FollowerGoTo(:final goal):
+        if (_dogRoute == null || _dogSincePath >= _repathEvery) {
+          _askDogPath(goal);
+        }
+        final route = _dogRoute;
+        if (route == null || route.isEmpty) return;
+        final step = _follower.advance(
+          position: dog.base,
+          waypoints: route,
+          distance: _mapper.stepDistance(
+            tilesPerSecond: setup.controls.dogTilesPerSecond,
+            from: dog.base,
+            towards: route.first,
+            dt: spent,
+          ),
+        );
+        _moveDog(step);
+    }
+  }
+
+  Duration get _repathEvery => Duration(
+    microseconds:
+        (setup.controls.dogRepathSeconds * Duration.microsecondsPerSecond)
+            .round(),
+  );
+
+  void _askDogPath(MapPoint goal) {
+    _dogSincePath = Duration.zero;
+    final generation = _dogGeneration;
+    _working++;
+    unawaited(() async {
+      try {
+        final result = await _findPath(
+          FindPathParams(map: map, from: dog.base, tapped: goal),
+        );
+        // The dog is where it should be now, or the app stopped meanwhile.
+        if (generation != _dogGeneration) return;
+        _dogRoute = result.match(
+          (_) => null,
+          (path) => List.of(path.waypoints),
+        );
+      } finally {
+        _working--;
+      }
+    }());
+  }
+
+  void _moveDog(RouteStep step) {
+    _dogBusy = true;
+    _working++;
+    final routeAtStart = _dogRoute;
+    unawaited(() async {
+      try {
+        final result = await _moveOnMap(
+          MoveParams(map: map, from: dog.base, to: step.target),
+        );
+        result.match((failure) => _dogRoute = null, (end) {
+          dog.base = end;
+          // A new path came in meanwhile, which has its own steps.
+          if (!identical(_dogRoute, routeAtStart)) return;
+          if (_distance(end, step.target) < 1e-6) {
+            _dogRoute = step.arrived ? null : step.remaining;
+          }
+        });
+      } finally {
+        _dogBusy = false;
+        _working--;
+      }
+    }());
+  }
+
+  // ------------------------------------------------------------------ camera
+
+  void _followWithCamera(double dt) {
+    final view = _view;
+    if (view == null) return;
+    _view = _cameraFollow.step(
+      view: view,
+      player: projection.toScreen(player.base),
+      dog: projection.toScreen(dog.base),
+      bounds: _cameraBounds,
+      dt: dt,
+    );
+    _putCamera();
   }
 
   double _distance(MapPoint a, MapPoint b) {

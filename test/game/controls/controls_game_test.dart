@@ -193,19 +193,21 @@ void main() {
       expect(game.player.parent, isNotNull);
     });
 
-    testWidgets('keeps the camera on the player, with the zoom of the rules', (
+    testWidgets('has the camera near the player, with the zoom of the rules', (
       tester,
     ) async {
       final game = await pumpGame(tester);
 
+      // The camera is on a point between the player and the dog, three
+      // quarters of the way to the player; the dog is 2.5 tiles away.
       expect(game.camera.viewfinder.zoom, closeTo(camera.zoom, 1e-6));
       expect(
-        game.camera.viewfinder.position.x,
-        closeTo(game.player.position.x, 1e-3),
+        (game.camera.viewfinder.position.x - game.player.position.x).abs(),
+        lessThan(80),
       );
       expect(
-        game.camera.viewfinder.position.y,
-        closeTo(game.player.position.y, 1e-3),
+        (game.camera.viewfinder.position.y - game.player.position.y).abs(),
+        lessThan(40),
       );
     });
 

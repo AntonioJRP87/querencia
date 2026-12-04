@@ -15,7 +15,7 @@ Cada tarea: tests primero (en rojo), después el código; `pytest` en verde (des
 - [x] **T4. PNG, recorte y sombra.** `sprite_export/png_io.py` (lector y escritor RGBA de 8 bits con `zlib`, `struct` y `numpy`) y `trim.py` (caja con alfa > 0, recorte, vacío, contacto con el borde, limpieza de la sombra con el umbral de la config). RF-13, RF-14, RF-15, RF-16, RF-24, RF-25
   - Hecho cuando: los tests cubren la ida y vuelta de un PNG con alfa 0, 255 y parcial, la lectura de los cinco filtros PNG, el error con un PNG que no es RGBA de 8 bits, la caja de recorte, cuerpo vacío (error), cuerpo y sombra tocando el borde (error y aviso), sombra vacía marcada y la limpieza de la sombra (RGB 0 y alfa bajo el umbral a 0).
 
-- [ ] **T5. Empaquetado MaxRects.** `sprite_export/packer.py` (plan §3.4: varias heurísticas y órdenes, elección del mejor, desempates estables, solo tamaños). RF-17 (la parte de tamaño), RF-27, RF-28
+- [x] **T5. Empaquetado MaxRects.** `sprite_export/packer.py` (plan §3.4: varias heurísticas y órdenes, elección del mejor, desempates estables, solo tamaños). RF-17 (la parte de tamaño), RF-27, RF-28
   - Hecho cuando: los tests comprueban sin solapes y dentro de 2048, varios atlas cuando no caben, un fotograma de 2044 que cabe y uno de 2045 que no (error con el nombre), determinismo (misma entrada, mismo resultado), que el resultado nunca usa más atlas que el orden simple y que el tamaño del atlas es el ocupado redondeado a múltiplo de 4.
 
 - [ ] **T6. Atlas y JSON.** `sprite_export/atlas.py` (compone un atlas con margen extruido de 2 px) y `atlas_json.py` (JSON del modelo según plan §5, pivote recortado, serialización ordenada). RF-22, RF-23, RF-26, RF-28, RNF-1

@@ -504,8 +504,10 @@ void main() {
 
   group('a staggered map', () {
     // 48 columns by 36 rows with the tile of the file at 256 × 128: it is
-    // drawn 12416 × 2368 px (48 × 256 + 128 wide, 37 × 64 high). The margin
-    // of the camera is 2 tiles of height, 256 px of the file.
+    // drawn 12416 × 2368 px (48 × 256 + 128 wide, 37 × 64 high). The zone has
+    // to be 256 px of the file from every side: the margin of the camera
+    // (1 tile of height at the sides, 1.5 above and below) plus the notches
+    // of the edge (half a tile wide, half a row high).
     const zone = ScreenRect(left: 256, top: 256, right: 12160, bottom: 2112);
 
     final staggered = valid.copyWith(

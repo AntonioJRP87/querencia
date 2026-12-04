@@ -23,6 +23,28 @@ _DIRECTION_NAME = re.compile(r"^[a-z]+$")
 
 
 @dataclass(frozen=True)
+class QualityConfig:
+    """Thresholds of the image checks of the vertical slice (spec 007).
+
+    Several are starting values to be tuned with the first real render.
+    """
+
+    edge_margin_px: int
+    pure_pixel_alpha_min: int
+    flat_block_px: int
+    flat_block_alpha_min: int
+    flat_block_std_min: float
+    flat_blocks_max_fraction: float
+    outline_alpha_min: int
+    outline_alpha_max: int
+    outline_interior_alpha_min: int
+    outline_luminance_ratio: float
+    outline_max_fraction: float
+    loop_jump_ratio: float
+    loop_jump_floor: float
+
+
+@dataclass(frozen=True)
 class Config:
     """Validated, immutable export configuration."""
 
@@ -44,6 +66,7 @@ class Config:
     render_samples_shadow: int
     render_seed: int
     shadow_alpha_floor: float
+    quality: QualityConfig
 
     def directions_for_type(self, model_type: str) -> tuple[str, ...]:
         """The directions the GDD assigns to a model type."""
@@ -137,6 +160,7 @@ def parse_config(data: Mapping[str, Any]) -> Config:
         ),
         render_seed=_integer(render, "render.seed", "seed", minimum=0),
         shadow_alpha_floor=_alpha_floor(render),
+        quality=_quality(_section(data, "quality")),
     )
 
 
@@ -190,6 +214,45 @@ def _alpha_floor(render: Mapping[str, Any]) -> float:
     if value >= 1:
         raise _invalid(path, "debe ser menor que 1")
     return value
+
+
+def _quality(node: Mapping[str, Any]) -> QualityConfig:
+    def whole(key: str, *, minimum: int = 0, maximum: int | None = None) -> int:
+        path = f"quality.{key}"
+        value = _integer(node, path, key, minimum=minimum)
+        if maximum is not None and value > maximum:
+            raise _invalid(path, f"debe ser como máximo {maximum}")
+        return value
+
+    def fraction(key: str, *, minimum: float = 0.0, exclusive_min: bool = False) -> float:
+        path = f"quality.{key}"
+        value = _number(node, path, key)
+        if value > 1 or value < minimum or (exclusive_min and value == minimum):
+            raise _invalid(path, "debe estar entre 0 y 1")
+        return value
+
+    alpha_min = whole("outline_alpha_min", maximum=255)
+    alpha_max = whole("outline_alpha_max", maximum=255)
+    if alpha_min > alpha_max:
+        raise _invalid("quality.outline_alpha_min", "no puede superar outline_alpha_max")
+    loop_ratio = _number(node, "quality.loop_jump_ratio", "loop_jump_ratio")
+    if loop_ratio < 1:
+        raise _invalid("quality.loop_jump_ratio", "debe ser como mínimo 1")
+    return QualityConfig(
+        edge_margin_px=whole("edge_margin_px"),
+        pure_pixel_alpha_min=whole("pure_pixel_alpha_min", maximum=255),
+        flat_block_px=whole("flat_block_px", minimum=1),
+        flat_block_alpha_min=whole("flat_block_alpha_min", maximum=255),
+        flat_block_std_min=_number(node, "quality.flat_block_std_min", "flat_block_std_min"),
+        flat_blocks_max_fraction=fraction("flat_blocks_max_fraction"),
+        outline_alpha_min=alpha_min,
+        outline_alpha_max=alpha_max,
+        outline_interior_alpha_min=whole("outline_interior_alpha_min", maximum=255),
+        outline_luminance_ratio=fraction("outline_luminance_ratio", exclusive_min=True),
+        outline_max_fraction=fraction("outline_max_fraction"),
+        loop_jump_ratio=loop_ratio,
+        loop_jump_floor=_number(node, "quality.loop_jump_floor", "loop_jump_floor"),
+    )
 
 
 def _canvas_allowed(canvas: Mapping[str, Any], atlas_max_size: int) -> tuple[int, ...]:

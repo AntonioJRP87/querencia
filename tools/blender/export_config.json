@@ -34,5 +34,20 @@
     "samples_shadow": 128,
     "seed": 0,
     "shadow_alpha_floor": 0.03
+  },
+  "quality": {
+    "edge_margin_px": 4,
+    "pure_pixel_alpha_min": 128,
+    "flat_block_px": 16,
+    "flat_block_alpha_min": 250,
+    "flat_block_std_min": 2.0,
+    "flat_blocks_max_fraction": 0.15,
+    "outline_alpha_min": 40,
+    "outline_alpha_max": 215,
+    "outline_interior_alpha_min": 250,
+    "outline_luminance_ratio": 0.7,
+    "outline_max_fraction": 0.1,
+    "loop_jump_ratio": 1.5,
+    "loop_jump_floor": 0.5
   }
 }

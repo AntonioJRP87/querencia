@@ -8,6 +8,7 @@ import 'package:querencia/features/camera/domain/entities/camera_rules.dart';
 import 'package:querencia/features/controls/domain/entities/action_rules.dart';
 import 'package:querencia/features/controls/domain/entities/controls_rules.dart';
 import 'package:querencia/features/controls/domain/entities/controls_setup.dart';
+import 'package:querencia/features/controls/domain/entities/joystick_side.dart';
 import 'package:querencia/features/controls/domain/usecases/find_path.dart';
 import 'package:querencia/features/map/domain/entities/map_point.dart';
 import 'package:querencia/features/map/domain/entities/screen_point.dart';
@@ -66,6 +67,8 @@ class ControlsGameHarness {
     FindPath? findPath,
     AppLogger? logger,
     Size size = const Size(800, 360),
+    JoystickSide side = JoystickSide.left,
+    Map<String, String> actionTexts = const {},
   }) async {
     tester.view
       ..physicalSize = size
@@ -78,6 +81,8 @@ class ControlsGameHarness {
       moveOnMap: moveOnMap,
       findPath: findPath,
       logger: logger,
+      joystickSide: side,
+      actionTexts: actionTexts,
     );
     await tester.runAsync(() async {
       await tester.pumpWidget(GameWidget(game: game));

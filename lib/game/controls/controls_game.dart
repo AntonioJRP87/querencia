@@ -10,12 +10,14 @@ import 'package:querencia/features/camera/domain/services/camera_bounds.dart';
 import 'package:querencia/features/camera/domain/services/camera_follow.dart';
 import 'package:querencia/features/controls/domain/entities/controls_setup.dart';
 import 'package:querencia/features/controls/domain/entities/follower_plan.dart';
+import 'package:querencia/features/controls/domain/entities/footprint.dart';
 import 'package:querencia/features/controls/domain/entities/joystick_side.dart';
 import 'package:querencia/features/controls/domain/entities/map_path.dart';
 import 'package:querencia/features/controls/domain/entities/movement_state.dart';
 import 'package:querencia/features/controls/domain/entities/path_failures.dart';
 import 'package:querencia/features/controls/domain/entities/route_step.dart';
 import 'package:querencia/features/controls/domain/entities/touch_event.dart';
+import 'package:querencia/features/controls/domain/services/facing_model.dart';
 import 'package:querencia/features/controls/domain/services/follower_planner.dart';
 import 'package:querencia/features/controls/domain/services/joystick_model.dart';
 import 'package:querencia/features/controls/domain/services/movement_mapper.dart';
@@ -23,10 +25,12 @@ import 'package:querencia/features/controls/domain/services/navigation_grid.dart
 import 'package:querencia/features/controls/domain/services/route_follower.dart';
 import 'package:querencia/features/controls/domain/services/touch_classifier.dart';
 import 'package:querencia/features/controls/domain/usecases/find_path.dart';
+import 'package:querencia/features/map/domain/entities/map_object.dart';
 import 'package:querencia/features/map/domain/entities/map_point.dart';
 import 'package:querencia/features/map/domain/entities/screen_point.dart';
 import 'package:querencia/features/map/domain/entities/screen_rect.dart';
 import 'package:querencia/features/map/domain/usecases/move_on_map.dart';
+import 'package:querencia/game/controls/action_controller.dart';
 import 'package:querencia/game/controls/components/destination_marker.dart';
 import 'package:querencia/game/controls/components/dog_test_component.dart';
 import 'package:querencia/game/controls/components/floating_joystick_component.dart';
@@ -74,6 +78,7 @@ class ControlsGame extends MapSceneGame {
     FindPath? findPath,
     this._logger,
     this._joystickSide = JoystickSide.left,
+    this._actionTexts = const {},
     this.safeInsets = const EdgeInsets.symmetric(
       horizontal: AppSpacing.safeHorizontal,
       vertical: AppSpacing.safeVertical,
@@ -99,6 +104,7 @@ class ControlsGame extends MapSceneGame {
   final TouchClassifier _classifier;
   final JoystickModel _model;
   final MovementMapper _mapper;
+  Map<String, String> _actionTexts;
   final RouteFollower _follower = const RouteFollower();
   late final CameraFollow _cameraFollow = CameraFollow(setup.camera);
   late final FollowerPlanner _planner = FollowerPlanner(setup.controls);
@@ -134,6 +140,16 @@ class ControlsGame extends MapSceneGame {
   /// The floating joystick, over the world.
   late final FloatingJoystickComponent joystick;
 
+  /// The action button and its contour (see [ActionController]).
+  late final ActionController action;
+
+  /// The direction that the player faces.
+  late final FacingModel facing;
+
+  // The object of the map that the route being walked goes to, if the player
+  // tapped one: when the route ends there, the player turns towards it.
+  MapObject? _routeObject;
+
   // The points of the route that are still to be walked, or null.
   List<MapPoint>? _route;
   MovementState _state = MovementState.idle;
@@ -154,7 +170,18 @@ class ControlsGame extends MapSceneGame {
 
   set joystickSide(JoystickSide value) {
     _joystickSide = value;
-    if (_ready) joystick.side = value;
+    if (!_ready) return;
+    joystick.side = value;
+    // The button goes to the other corner; a press in progress is dropped.
+    action.layout(value, _safeArea(size));
+  }
+
+  /// The translated texts of the actions, by key. A new language gives new
+  /// ones and the button shows them at once.
+  // ignore: avoid_setters_without_getters
+  set actionTexts(Map<String, String> value) {
+    _actionTexts = value;
+    if (_ready) action.setTexts(value);
   }
 
   /// How the player is moving: idle, walking or running. It is a piece of data
@@ -199,6 +226,18 @@ class ControlsGame extends MapSceneGame {
       safeArea: _safeArea(size),
     );
     await camera.viewport.add(joystick);
+
+    facing = FacingModel.facingDown(
+      projection: projection,
+      minTilt: setup.action.facingMinTilt,
+    );
+    action = ActionController(
+      rules: setup.action,
+      texts: _actionTexts,
+      logger: _logger,
+    )..layout(_joystickSide, _safeArea(size));
+    await camera.viewport.add(action.button);
+    await world.add(action.contour);
     _ready = true;
   }
 
@@ -215,6 +254,9 @@ class ControlsGame extends MapSceneGame {
     camera.viewfinder.zoom = zoom;
     if (!_ready) return;
     joystick.layout(_safeArea(canvas));
+    // A new size or orientation: the button is laid out again and a press in
+    // progress is cancelled, with nothing in the log.
+    action.layout(_joystickSide, _safeArea(canvas));
 
     final width = canvas.x / zoom;
     final height = canvas.y / zoom;
@@ -267,6 +309,7 @@ class ControlsGame extends MapSceneGame {
       _classifier.down(
         id: id,
         position: position,
+        inHole: action.contains(position, _joystickSide, _safeArea(size)),
         inZone: _model.isInZone(
           position,
           _joystickSide,
@@ -310,6 +353,7 @@ class ControlsGame extends MapSceneGame {
     _gesture++;
     _classifier.cancel();
     _carry = Duration.zero;
+    if (_ready) action.cancel();
     _state = MovementState.idle;
     if (_ready) {
       joystick.release();
@@ -339,8 +383,12 @@ class ControlsGame extends MapSceneGame {
         _state = MovementState.idle;
       case ShortTap(:final position):
         _tapOnCanvas(position);
-      case InterfaceDown() || InterfaceMoved() || InterfaceUp():
-      // The action button takes these in the next step of its spec.
+      case InterfaceDown(:final id):
+        action.down(id);
+      case InterfaceMoved(:final id, :final position):
+        action.moved(id, position);
+      case InterfaceUp(:final id, :final position):
+        action.up(id, position);
       case TouchIgnored():
         break;
     }
@@ -351,15 +399,29 @@ class ControlsGame extends MapSceneGame {
   void _tapOnCanvas(ScreenPoint canvas) {
     final world = camera.globalToLocal(Vector2(canvas.x, canvas.y));
     final tapped = projection.toMap(ScreenPoint(x: world.x, y: world.y));
-    unawaited(tapToGo(tapped, objectBase: _objectBaseAt(world)));
+    final object = _objectAt(world);
+    unawaited(tapToGo(tapped, objectBase: object?.base, object: object));
   }
 
-  /// The base of the object of the map whose image is at [world], the one that
-  /// is nearest to the camera if there are several; null if none is there.
-  MapPoint? _objectBaseAt(Vector2 world) {
+  /// The object of the map whose image is at [world], the one that is nearest
+  /// to the camera if there are several; null if none is there.
+  MapObject? _objectAt(Vector2 world) {
     final hits = objectComponents.where((c) => c.containsPoint(world)).toList()
       ..sort((a, b) => b.priority.compareTo(a.priority));
-    return hits.isEmpty ? null : hits.first.object.base;
+    return hits.isEmpty ? null : hits.first.object;
+  }
+
+  /// The ground that [object] takes, for the player to turn towards it: the
+  /// polygon of its collision, or a circle round its base.
+  Footprint _footprintOf(MapObject object) {
+    final shape = object.footprint;
+    if (shape != null && shape.points.isNotEmpty) {
+      return Footprint.polygon(points: shape.points);
+    }
+    return Footprint.circle(
+      centre: object.base,
+      radius: setup.action.footprintRadiusTiles,
+    );
   }
 
   /// Takes the player to [tapped], in tiles, by the shortest way.
@@ -367,8 +429,14 @@ class ControlsGame extends MapSceneGame {
   /// If [objectBase] is given, an object of the map was touched and the player
   /// goes beside it. A place outside the map is ignored (the route that was
   /// being walked goes on); one with no way is recorded and nothing changes.
-  /// A new route replaces the one that was being walked.
-  Future<void> tapToGo(MapPoint tapped, {MapPoint? objectBase}) async {
+  /// A new route replaces the one that was being walked. When the route ends
+  /// on the object, the player turns towards it ([object] is looked for by
+  /// [objectBase] if it is not given).
+  Future<void> tapToGo(
+    MapPoint tapped, {
+    MapPoint? objectBase,
+    MapObject? object,
+  }) async {
     _working++;
     try {
       final generation = _gesture;
@@ -382,6 +450,11 @@ class ControlsGame extends MapSceneGame {
       );
       // A gesture that came after has decided already.
       if (generation != _gesture) return;
+      final target =
+          object ??
+          (objectBase == null
+              ? null
+              : map.objects.where((o) => o.base == objectBase).firstOrNull);
       result.match(
         (failure) {
           switch (failure) {
@@ -398,26 +471,32 @@ class ControlsGame extends MapSceneGame {
               );
           }
         },
-        _startRoute,
+        (path) => _startRoute(path, target),
       );
     } finally {
       _working--;
     }
   }
 
-  void _startRoute(MapPath path) {
+  void _startRoute(MapPath path, MapObject? object) {
     _stuck = Duration.zero;
     if (path.waypoints.isEmpty) {
-      // The player is already there.
+      // The player is already there: it turns towards the object, if any.
       _cancelRoute();
+      if (object != null) _turnTowards(object);
       return;
     }
     _route = List.of(path.waypoints);
+    _routeObject = object;
     marker.placeAt(path.destination);
   }
 
+  void _turnTowards(MapObject object) =>
+      facing.arrivedAt(base: player.base, footprint: _footprintOf(object));
+
   void _cancelRoute() {
     _route = null;
+    _routeObject = null;
     _stuck = Duration.zero;
     marker.clear();
   }
@@ -462,6 +541,7 @@ class ControlsGame extends MapSceneGame {
       _move(
         target: MapPoint(x: base.x + step.x, y: base.y + step.y),
         spent: spent,
+        joystickTilt: joystick.reading.tilt,
       );
     } else if (route != null && route.isNotEmpty) {
       _state = MovementState.walking;
@@ -486,6 +566,7 @@ class ControlsGame extends MapSceneGame {
     required MapPoint target,
     required Duration spent,
     RouteStep? along,
+    double? joystickTilt,
   }) {
     _busy = true;
     _working++;
@@ -504,6 +585,13 @@ class ControlsGame extends MapSceneGame {
           },
           (end) {
             final moved = _distance(end, player.base);
+            // The direction that the player faces is the one of what it
+            // really moved, not of what was asked.
+            facing.moved(
+              from: player.base,
+              to: end,
+              joystickTilt: joystickTilt,
+            );
             player.base = end;
             // The joystick or another route took over while it was moving.
             if (along == null || !identical(_route, routeAtStart)) return;
@@ -530,7 +618,9 @@ class ControlsGame extends MapSceneGame {
     if (_distance(end, target) < 1e-6) {
       _stuck = Duration.zero;
       if (step.arrived) {
+        final object = _routeObject;
         _finishRoute();
+        if (object != null) _turnTowards(object);
       } else {
         _route = step.remaining;
       }

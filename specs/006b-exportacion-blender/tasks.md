@@ -6,7 +6,7 @@ Cada tarea: lo que se pueda probar con pytest va primero (en rojo), después el 
 - [x] **T11. Modelo de prueba y manifiesto.** `test_assets/make_test_quadruped.py` (script de Blender que genera un cuadrúpedo simple con origen en el centro de la base, frente a −Y, cabeza reconocible y las acciones `idle` y `walk`, ambas en bucle y en el sitio) y `models/test-quadruped.json` (tipo animal de granja, 8 direcciones, lienzo 512, con sombra). El `.blend` generado no se versiona. RF-1, RF-3
   - Hecho cuando: un test de pytest valida `models/test-quadruped.json` con la validación pura de 006a sin errores; el script se comprueba en T12 (el job lo ejecuta y el `.blend` generado existe).
 
-- [ ] **T12. Job `sprites-export` con Blender.** Job nuevo en `.github/workflows/ci.yml` (plan, sección «Job»): descarga de `blender-5.3.0-linux-x64.tar.xz` con SHA-256 fijado, caché verificada, extracción, `blender --version`, versión de Python y de numpy de Blender, generación del modelo de prueba y subida del log; `timeout-minutes: 30`; solo con cambios en `tools/blender/**` y `workflow_dispatch`. RNF-4
+- [x] **T12. Job `sprites-export` con Blender.** Job nuevo en `.github/workflows/ci.yml` (plan, sección «Job»): descarga de `blender-5.3.0-linux-x64.tar.xz` con SHA-256 fijado, caché verificada, extracción, `blender --version`, versión de Python y de numpy de Blender, generación del modelo de prueba y subida del log; `timeout-minutes: 30`; solo con cambios en `tools/blender/**` y `workflow_dispatch`. RNF-4
   - Hecho cuando, en una ejecución manual del job: imprime Blender 5.3.0, Python 3.13 y numpy 2.3.4; el modelo de prueba se genera (T11); una segunda ejecución usa la caché (el log lo muestra) y una huella equivocada hace fallar el job (comprobado con un valor erróneo en una ejecución de prueba); los tiempos reales de descarga y de ejecución quedan anotados al pie de este archivo.
 
 - [ ] **T13. Comprobaciones y colocación en la escena.** `sprite_export/blender_scene.py` (importar el modelo por copia, ignorar cámaras y luces del modelo con aviso, comprobar el origen con la caja envolvente y 0,01 tiles, comprobar que cada animación se mantiene en el sitio —origen y huesos raíz—, asignar la acción, girar un vacío padre según la dirección y el frente, y calcular el pivote proyectando el origen) y `ci/scene_checks.py` (script de Blender con las comprobaciones de escena del plan), enganchado como paso del job. RF-3 (escena), RF-5, RF-8, RF-10
@@ -23,3 +23,12 @@ Cada tarea: lo que se pueda probar con pytest va primero (en rojo), después el 
 
 - [ ] **T17. Revisión de arte y cierre.** Arte revisa los PNG y el JSON del artefacto del job; la spec 006 y las sub-especs pasan a `Estado: implementada`; MEMORY.md actualizado. Jira: tras mergear la PR, QUER-32, 147, 148 y 149 a «Listo» con un comentario con el enlace. Criterios de finalización de la spec 006
   - Hecho cuando: el usuario confirma por escrito la revisión de arte (o anota qué cambiar); el reviewer da VEREDICTO: APROBADO; el CI está en verde; y Jira está actualizado.
+
+## Tiempos medidos (T12, runner ubuntu-latest, 4 dic 2026)
+- Workflow aparte `.github/workflows/sprites-export.yml` (no dentro de ci.yml: así los filtros `paths` y `workflow_dispatch` son nativos y no tocan el check de Flutter; aprobado por el usuario). Acción nueva aprobada: actions/cache v6.1.0 fijada por SHA 55cc8345.
+- Sin caché: descarga de Blender 2 s (388 MiB), verificación SHA-256 y extracción 10 s, guardado de la caché 4 s, librerías del sistema 12 s. Job completo: unos 45 s hasta generar el modelo.
+- Con caché: restauración 5 s; el paso de descarga se omite. Job completo: unos 20 s hasta generar el modelo.
+- Versiones en el log: Blender 5.3.0, Python 3.13.13, numpy 2.3.4. El modelo de prueba se genera en menos de 1 s y el artefacto `sprites-export-logs` lleva los logs y el `.blend`.
+- Con una huella equivocada el job falla en «Download and verify Blender» (`sha256sum: FAILED`); comprobado con un commit temporal ya revertido.
+- Aviso de Blender: `Material.use_nodes` quedará obsoleto en Blender 6.0 (solo un aviso hoy).
+- La estimación del plan (10 a 20 min sin caché, 20 a 60 s la restauración) era muy pesimista: la descarga en el runner es muy rápida.

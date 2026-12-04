@@ -11,7 +11,8 @@ import 'package:querencia/features/map/domain/entities/map_rules.dart';
 ///
 /// Whatever is wrong with the file comes back as issues of that file, all of
 /// them together: a file that is missing or is not JSON, one that is not an
-/// object, and every value that is missing or is not a positive number.
+/// object, every value that is missing or is not a positive number, and a
+/// margin of the camera that is narrower than half a tile.
 class MapRulesSource {
   /// Creates a source that reads from [bundle], or from the app bundle.
   MapRulesSource({AssetBundle? bundle}) : _bundle = bundle ?? rootBundle;
@@ -72,6 +73,24 @@ class MapRulesSource {
     final tileHeight = positiveInt('tileHeight');
     final renderScale = positiveInt('renderScale');
     final base = positiveNumber('testObjectBaseTiles');
+    final margin = positiveNumber('cameraMarginTiles');
+
+    // The camera must not reach the notches that the edges of a staggered map
+    // have, which are half a tile wide. Only values that are right on their
+    // own are compared.
+    if (tileWidth != null && tileHeight != null && margin != null) {
+      final marginPx = margin * tileHeight;
+      if (marginPx < tileWidth / 2) {
+        issues.add(
+          _issue(
+            'cameraMarginTiles',
+            'must be at least half the width of the tile '
+                '(tileWidth / 2 = ${_pixels(tileWidth / 2)} px, '
+                'and it is ${_pixels(marginPx)} px)',
+          ),
+        );
+      }
+    }
     if (issues.isNotEmpty) return left(_failure(issues));
 
     return right(
@@ -80,9 +99,13 @@ class MapRulesSource {
         tileHeight: tileHeight!,
         renderScale: renderScale!,
         testObjectBaseTiles: base!,
+        cameraMarginTiles: margin!,
       ),
     );
   }
+
+  String _pixels(num value) =>
+      value == value.roundToDouble() ? '${value.toInt()}' : '$value';
 
   DesignDataIssue _issue(String path, String reason) =>
       DesignDataIssue(file: _file, path: path, reason: reason);

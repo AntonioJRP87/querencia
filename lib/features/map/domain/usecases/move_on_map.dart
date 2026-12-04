@@ -23,7 +23,8 @@ abstract class MoveParams with _$MoveParams {
 
 /// Moves an object with a round base over a map: it stops at the blocked
 /// zones, slides along them, never goes through one, however far or fast it
-/// is asked to go, and stays inside the map.
+/// is asked to go, and stays inside the map, or inside its walkable zone if
+/// it has one.
 ///
 /// It returns where the object ends. The size of its base is the one of the
 /// rules of the map.
@@ -47,9 +48,8 @@ class MoveOnMap implements UseCase<MapPoint, MoveParams> {
         from: params.from,
         to: params.to,
         radius: map.rules.testObjectRadius,
-        shapes: map.collisions,
-        width: map.widthInTiles.toDouble(),
-        height: map.heightInTiles.toDouble(),
+        shapes: map.blockedZones,
+        bounds: map.bounds,
       ),
     );
   }

@@ -1,7 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:querencia/features/map/domain/entities/collision_shape.dart';
+import 'package:querencia/features/map/domain/entities/map_bounds.dart';
 import 'package:querencia/features/map/domain/entities/map_point.dart';
+import 'package:querencia/features/map/domain/entities/map_rules.dart';
+import 'package:querencia/features/map/domain/entities/screen_rect.dart';
+import 'package:querencia/features/map/domain/entities/walkable_area.dart';
 import 'package:querencia/features/map/domain/services/collision_resolver.dart';
+import 'package:querencia/features/map/domain/services/isometric_projection.dart';
 import 'package:querencia/features/map/domain/services/polygon_geometry.dart';
 
 void main() {
@@ -375,8 +380,7 @@ void main() {
       to: to,
       radius: r,
       shapes: shapes,
-      width: width,
-      height: height,
+      bounds: const MapBounds(x0: 0, y0: 0, x1: width, y1: height),
     );
 
     test('with nothing in the way it arrives', () {
@@ -526,8 +530,7 @@ void main() {
       to: to,
       radius: radius,
       shapes: shapes,
-      width: 12,
-      height: 8,
+      bounds: const MapBounds(x0: 0, y0: 0, x1: 12, y1: 8),
     );
 
     test('a target beyond the right side ends at the edge', () {
@@ -564,8 +567,7 @@ void main() {
         to: const MapPoint(x: 0.2, y: 5),
         radius: radius,
         shapes: const [],
-        width: 0.4,
-        height: 8,
+        bounds: const MapBounds(x0: 0, y0: 0, x1: 0.4, y1: 8),
       );
 
       expect(result, at(0.2, 5));
@@ -600,8 +602,7 @@ void main() {
               to: to,
               radius: radius,
               shapes: shapes,
-              width: 12,
-              height: 12,
+              bounds: const MapBounds(x0: 0, y0: 0, x1: 12, y1: 12),
             );
 
             expect(
@@ -617,6 +618,145 @@ void main() {
       }
 
       expect(moved, greaterThan(100));
+    });
+  });
+
+  group('move with limits that do not start at 0', () {
+    const bounds = MapBounds(x0: -5, y0: -3, x1: 5, y1: 3);
+
+    MapPoint move(MapPoint from, MapPoint to) => resolver.move(
+      from: from,
+      to: to,
+      radius: radius,
+      shapes: const [],
+      bounds: bounds,
+    );
+
+    test('stops one radius before the far sides', () {
+      final result = move(MapPoint.zero, const MapPoint(x: 20, y: 20));
+
+      expect(result.x, closeTo(5 - radius, 1e-9));
+      expect(result.y, closeTo(3 - radius, 1e-9));
+    });
+
+    test('stops one radius after the near sides, with negative values', () {
+      final result = move(MapPoint.zero, const MapPoint(x: -20, y: -20));
+
+      expect(result.x, closeTo(-5 + radius, 1e-9));
+      expect(result.y, closeTo(-3 + radius, 1e-9));
+    });
+
+    test('moves inside them without any change', () {
+      final result = move(
+        const MapPoint(x: -2, y: -1),
+        const MapPoint(x: 3, y: 2),
+      );
+
+      expect(result, const MapPoint(x: 3, y: 2));
+    });
+
+    test('a box narrower than the circle keeps it in the middle', () {
+      final result = resolver.move(
+        from: MapPoint.zero,
+        to: const MapPoint(x: 9, y: 0),
+        radius: radius,
+        shapes: const [],
+        bounds: const MapBounds(x0: 2, y0: -3, x1: 2.4, y1: 3),
+      );
+
+      expect(result.x, closeTo(2.2, 1e-9));
+    });
+  });
+
+  group('move inside a walkable zone that is turned', () {
+    // A rectangle of 1280 × 640 px on the screen: on the map it is a square
+    // turned 45 degrees with its corners at (0, 0), (10, -10), (20, 0) and
+    // (10, 10), whose box goes from 0 to 20 in x and from -10 to 10 in y.
+    const rules = MapRules(
+      tileWidth: 128,
+      tileHeight: 64,
+      renderScale: 2,
+      testObjectBaseTiles: 0.5,
+      cameraMarginTiles: 2,
+    );
+    final area = WalkableArea.fromScreenRect(
+      const ScreenRect(left: 0, top: 0, right: 1280, bottom: 640),
+      IsometricProjection.forStaggered(rules: rules),
+    );
+    final shapes = area.blockedTriangles;
+
+    MapPoint move(MapPoint from, MapPoint to) => resolver.move(
+      from: from,
+      to: to,
+      radius: radius,
+      shapes: shapes,
+      bounds: area.bounds,
+    );
+
+    test('the zone itself is free and its box is not', () {
+      expect(
+        resolver.overlaps(const MapPoint(x: 10, y: 0), radius, shapes),
+        isFalse,
+      );
+      expect(
+        resolver.overlaps(const MapPoint(x: 1, y: -9), radius, shapes),
+        isTrue,
+      );
+    });
+
+    test('stops at the slanting edge that faces it, not at the box', () {
+      final result = move(
+        const MapPoint(x: 10, y: 0),
+        const MapPoint(x: 30, y: 0),
+      );
+
+      // The corner (20, 0) is too narrow for the circle: it stops where the
+      // two edges are 2 radii apart, a radius times the root of 2 before it.
+      expect(result.y, closeTo(0, 1e-6));
+      expect(result.x, inInclusiveRange(20 - radius * 1.4143, 19.6465));
+    });
+
+    test('slides along the slanting edge towards the target', () {
+      final result = move(
+        const MapPoint(x: 15, y: -2),
+        const MapPoint(x: 19, y: -6),
+      );
+
+      // The edge from (10, -10) to (20, 0) is the line y = x - 20. The foot of
+      // the target on it is (16.5, -3.5); the circle stays a radius inside.
+      final distanceToEdge = (result.y - result.x + 20) / 1.4142135623730951;
+      expect(distanceToEdge, closeTo(radius, 1e-3));
+      expect(result.x, closeTo(16.5 - radius / 1.4142135623730951, 0.1));
+    });
+
+    test('never ends in a triangle, however it is asked to go', () {
+      for (var i = 0; i < 12; i++) {
+        for (var j = 0; j < 12; j++) {
+          final to = MapPoint(x: -2 + i * 2.5, y: -12 + j * 2.1);
+          final result = move(const MapPoint(x: 10, y: 0), to);
+
+          expect(
+            resolver.overlaps(result, radius, shapes),
+            isFalse,
+            reason: '$to = $result',
+          );
+          expect(area.bounds.contains(result), isTrue, reason: '$to');
+        }
+      }
+    });
+
+    test('goes towards a corner of the box and stops at the edge', () {
+      final result = move(
+        const MapPoint(x: 10, y: 0),
+        const MapPoint(x: 0.5, y: -9.5),
+      );
+
+      // The edge from (0, 0) to (10, -10) is the line y = -x, and the zone is
+      // where x + y is above 0.
+      final distanceToEdge = (result.y + result.x).abs() / 1.4142135623730951;
+      expect(distanceToEdge, closeTo(radius, 1e-3));
+      // And on the side of the zone, not of the triangle.
+      expect(result.x + result.y, greaterThan(0));
     });
   });
 

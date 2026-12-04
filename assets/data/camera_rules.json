@@ -1,0 +1,7 @@
+{
+  "zoom": 1,
+  "settleSeconds": 0.3,
+  "centralZoneFraction": 0.5,
+  "snapDp": 0.5,
+  "followerWeight": 0.25
+}

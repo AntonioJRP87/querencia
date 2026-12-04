@@ -26,7 +26,7 @@ void main() {
 
   const valid =
       '{"tileWidth": 128, "tileHeight": 64, "renderScale": 2, '
-      '"testObjectBaseTiles": 0.5}';
+      '"testObjectBaseTiles": 0.5, "cameraMarginTiles": 2}';
 
   group('reads the rules', () {
     test('of the file of the game', () async {
@@ -41,6 +41,7 @@ void main() {
           tileHeight: 64,
           renderScale: 2,
           testObjectBaseTiles: 0.5,
+          cameraMarginTiles: 2,
         ),
       );
     });
@@ -56,7 +57,7 @@ void main() {
     test('a base given as a whole number is a base like any other', () async {
       final result = await sourceOf(
         '{"tileWidth": 128, "tileHeight": 64, "renderScale": 2, '
-        '"testObjectBaseTiles": 1}',
+        '"testObjectBaseTiles": 1, "cameraMarginTiles": 2}',
       ).load();
 
       expect(result.getRight().toNullable()!.testObjectBaseTiles, 1.0);
@@ -65,7 +66,7 @@ void main() {
     test('a field that it does not know is not a problem here', () async {
       final result = await sourceOf(
         '{"tileWidth": 128, "tileHeight": 64, "renderScale": 2, '
-        '"testObjectBaseTiles": 0.5, "extra": true}',
+        '"testObjectBaseTiles": 0.5, "cameraMarginTiles": 2, "extra": true}',
       ).load();
 
       expect(result.isRight(), isTrue);
@@ -103,7 +104,7 @@ void main() {
   });
 
   group('values that are missing or wrong', () {
-    test('an empty object lacks the four of them', () async {
+    test('an empty object lacks the five of them', () async {
       final failure = await failureOf('{}');
 
       expect(pathsOf(failure), [
@@ -111,12 +112,14 @@ void main() {
         'tileHeight: is required',
         'renderScale: is required',
         'testObjectBaseTiles: is required',
+        'cameraMarginTiles: is required',
       ]);
     });
 
     test('one that is missing', () async {
       final failure = await failureOf(
-        '{"tileWidth": 128, "renderScale": 2, "testObjectBaseTiles": 0.5}',
+        '{"tileWidth": 128, "renderScale": 2, "testObjectBaseTiles": 0.5, '
+        '"cameraMarginTiles": 2}',
       );
 
       expect(pathsOf(failure), ['tileHeight: is required']);
@@ -125,7 +128,7 @@ void main() {
     test('a size that is not a whole number', () async {
       final failure = await failureOf(
         '{"tileWidth": "wide", "tileHeight": 64.5, "renderScale": 2, '
-        '"testObjectBaseTiles": 0.5}',
+        '"testObjectBaseTiles": 0.5, "cameraMarginTiles": 2}',
       );
 
       expect(pathsOf(failure), [
@@ -137,7 +140,7 @@ void main() {
     test('a size that is zero or negative', () async {
       final failure = await failureOf(
         '{"tileWidth": 0, "tileHeight": -64, "renderScale": 0, '
-        '"testObjectBaseTiles": 0.5}',
+        '"testObjectBaseTiles": 0.5, "cameraMarginTiles": 2}',
       );
 
       expect(pathsOf(failure), [
@@ -151,7 +154,7 @@ void main() {
       for (final value in ['0', '-0.5', '"half"', 'null']) {
         final failure = await failureOf(
           '{"tileWidth": 128, "tileHeight": 64, "renderScale": 2, '
-          '"testObjectBaseTiles": $value}',
+          '"testObjectBaseTiles": $value, "cameraMarginTiles": 2}',
         );
 
         expect(
@@ -165,11 +168,62 @@ void main() {
     test('every wrong value is reported, with the name of the file', () async {
       final failure = await failureOf(
         '{"tileWidth": 0, "tileHeight": 0, "renderScale": 0, '
-        '"testObjectBaseTiles": 0}',
+        '"testObjectBaseTiles": 0, "cameraMarginTiles": 2}',
       );
 
       expect(failure.issues, hasLength(4));
       expect(failure.issues.map((i) => i.file).toSet(), {'map_rules.json'});
     });
+
+    test('a margin of the camera that is not a positive number', () async {
+      for (final value in ['0', '-1', '"wide"', 'null']) {
+        final failure = await failureOf(
+          '{"tileWidth": 128, "tileHeight": 64, "renderScale": 2, '
+          '"testObjectBaseTiles": 0.5, "cameraMarginTiles": $value}',
+        );
+
+        expect(
+          pathsOf(failure),
+          ['cameraMarginTiles: must be a positive number'],
+          reason: value,
+        );
+      }
+    });
+
+    test('a margin of the camera narrower than half a tile', () async {
+      // 0.5 tiles of 64 px is 32 px, and half the width of the tile is 64.
+      final failure = await failureOf(
+        '{"tileWidth": 128, "tileHeight": 64, "renderScale": 2, '
+        '"testObjectBaseTiles": 0.5, "cameraMarginTiles": 0.5}',
+      );
+
+      expect(
+        pathsOf(failure),
+        [
+          'cameraMarginTiles: must be at least half the width of the tile (tileWidth / 2 = 64 px, and it is 32 px)',
+        ],
+      );
+    });
+
+    test('a margin of exactly half a tile is enough', () async {
+      final result = await sourceOf(
+        '{"tileWidth": 128, "tileHeight": 64, "renderScale": 2, '
+        '"testObjectBaseTiles": 0.5, "cameraMarginTiles": 1}',
+      ).load();
+
+      expect(result.getRight().toNullable()!.cameraMarginTiles, 1.0);
+    });
+
+    test(
+      'the margin is not compared when the sizes are already wrong',
+      () async {
+        final failure = await failureOf(
+          '{"tileWidth": 0, "tileHeight": 64, "renderScale": 2, '
+          '"testObjectBaseTiles": 0.5, "cameraMarginTiles": 0.1}',
+        );
+
+        expect(pathsOf(failure), ['tileWidth: must be a positive integer']);
+      },
+    );
   });
 }

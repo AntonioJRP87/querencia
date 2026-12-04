@@ -14,7 +14,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$MapRules {
 
- int get tileWidth; int get tileHeight; int get renderScale; double get testObjectBaseTiles;
+ int get tileWidth; int get tileHeight; int get renderScale; double get testObjectBaseTiles; double get cameraMarginTiles;
 /// Create a copy of MapRules
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -25,16 +25,16 @@ $MapRulesCopyWith<MapRules> get copyWith => _$MapRulesCopyWithImpl<MapRules>(thi
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is MapRules&&(identical(other.tileWidth, tileWidth) || other.tileWidth == tileWidth)&&(identical(other.tileHeight, tileHeight) || other.tileHeight == tileHeight)&&(identical(other.renderScale, renderScale) || other.renderScale == renderScale)&&(identical(other.testObjectBaseTiles, testObjectBaseTiles) || other.testObjectBaseTiles == testObjectBaseTiles));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is MapRules&&(identical(other.tileWidth, tileWidth) || other.tileWidth == tileWidth)&&(identical(other.tileHeight, tileHeight) || other.tileHeight == tileHeight)&&(identical(other.renderScale, renderScale) || other.renderScale == renderScale)&&(identical(other.testObjectBaseTiles, testObjectBaseTiles) || other.testObjectBaseTiles == testObjectBaseTiles)&&(identical(other.cameraMarginTiles, cameraMarginTiles) || other.cameraMarginTiles == cameraMarginTiles));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,tileWidth,tileHeight,renderScale,testObjectBaseTiles);
+int get hashCode => Object.hash(runtimeType,tileWidth,tileHeight,renderScale,testObjectBaseTiles,cameraMarginTiles);
 
 @override
 String toString() {
-  return 'MapRules(tileWidth: $tileWidth, tileHeight: $tileHeight, renderScale: $renderScale, testObjectBaseTiles: $testObjectBaseTiles)';
+  return 'MapRules(tileWidth: $tileWidth, tileHeight: $tileHeight, renderScale: $renderScale, testObjectBaseTiles: $testObjectBaseTiles, cameraMarginTiles: $cameraMarginTiles)';
 }
 
 
@@ -45,7 +45,7 @@ abstract mixin class $MapRulesCopyWith<$Res>  {
   factory $MapRulesCopyWith(MapRules value, $Res Function(MapRules) _then) = _$MapRulesCopyWithImpl;
 @useResult
 $Res call({
- int tileWidth, int tileHeight, int renderScale, double testObjectBaseTiles
+ int tileWidth, int tileHeight, int renderScale, double testObjectBaseTiles, double cameraMarginTiles
 });
 
 
@@ -62,12 +62,13 @@ class _$MapRulesCopyWithImpl<$Res>
 
 /// Create a copy of MapRules
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? tileWidth = null,Object? tileHeight = null,Object? renderScale = null,Object? testObjectBaseTiles = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? tileWidth = null,Object? tileHeight = null,Object? renderScale = null,Object? testObjectBaseTiles = null,Object? cameraMarginTiles = null,}) {
   return _then(_self.copyWith(
 tileWidth: null == tileWidth ? _self.tileWidth : tileWidth // ignore: cast_nullable_to_non_nullable
 as int,tileHeight: null == tileHeight ? _self.tileHeight : tileHeight // ignore: cast_nullable_to_non_nullable
 as int,renderScale: null == renderScale ? _self.renderScale : renderScale // ignore: cast_nullable_to_non_nullable
 as int,testObjectBaseTiles: null == testObjectBaseTiles ? _self.testObjectBaseTiles : testObjectBaseTiles // ignore: cast_nullable_to_non_nullable
+as double,cameraMarginTiles: null == cameraMarginTiles ? _self.cameraMarginTiles : cameraMarginTiles // ignore: cast_nullable_to_non_nullable
 as double,
   ));
 }
@@ -153,10 +154,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int tileWidth,  int tileHeight,  int renderScale,  double testObjectBaseTiles)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int tileWidth,  int tileHeight,  int renderScale,  double testObjectBaseTiles,  double cameraMarginTiles)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _MapRules() when $default != null:
-return $default(_that.tileWidth,_that.tileHeight,_that.renderScale,_that.testObjectBaseTiles);case _:
+return $default(_that.tileWidth,_that.tileHeight,_that.renderScale,_that.testObjectBaseTiles,_that.cameraMarginTiles);case _:
   return orElse();
 
 }
@@ -174,10 +175,10 @@ return $default(_that.tileWidth,_that.tileHeight,_that.renderScale,_that.testObj
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int tileWidth,  int tileHeight,  int renderScale,  double testObjectBaseTiles)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int tileWidth,  int tileHeight,  int renderScale,  double testObjectBaseTiles,  double cameraMarginTiles)  $default,) {final _that = this;
 switch (_that) {
 case _MapRules():
-return $default(_that.tileWidth,_that.tileHeight,_that.renderScale,_that.testObjectBaseTiles);case _:
+return $default(_that.tileWidth,_that.tileHeight,_that.renderScale,_that.testObjectBaseTiles,_that.cameraMarginTiles);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -194,10 +195,10 @@ return $default(_that.tileWidth,_that.tileHeight,_that.renderScale,_that.testObj
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int tileWidth,  int tileHeight,  int renderScale,  double testObjectBaseTiles)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int tileWidth,  int tileHeight,  int renderScale,  double testObjectBaseTiles,  double cameraMarginTiles)?  $default,) {final _that = this;
 switch (_that) {
 case _MapRules() when $default != null:
-return $default(_that.tileWidth,_that.tileHeight,_that.renderScale,_that.testObjectBaseTiles);case _:
+return $default(_that.tileWidth,_that.tileHeight,_that.renderScale,_that.testObjectBaseTiles,_that.cameraMarginTiles);case _:
   return null;
 
 }
@@ -209,13 +210,14 @@ return $default(_that.tileWidth,_that.tileHeight,_that.renderScale,_that.testObj
 
 
 class _MapRules extends MapRules {
-  const _MapRules({required this.tileWidth, required this.tileHeight, required this.renderScale, required this.testObjectBaseTiles}): super._();
+  const _MapRules({required this.tileWidth, required this.tileHeight, required this.renderScale, required this.testObjectBaseTiles, required this.cameraMarginTiles}): super._();
   
 
 @override final  int tileWidth;
 @override final  int tileHeight;
 @override final  int renderScale;
 @override final  double testObjectBaseTiles;
+@override final  double cameraMarginTiles;
 
 /// Create a copy of MapRules
 /// with the given fields replaced by the non-null parameter values.
@@ -227,16 +229,16 @@ _$MapRulesCopyWith<_MapRules> get copyWith => __$MapRulesCopyWithImpl<_MapRules>
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _MapRules&&(identical(other.tileWidth, tileWidth) || other.tileWidth == tileWidth)&&(identical(other.tileHeight, tileHeight) || other.tileHeight == tileHeight)&&(identical(other.renderScale, renderScale) || other.renderScale == renderScale)&&(identical(other.testObjectBaseTiles, testObjectBaseTiles) || other.testObjectBaseTiles == testObjectBaseTiles));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _MapRules&&(identical(other.tileWidth, tileWidth) || other.tileWidth == tileWidth)&&(identical(other.tileHeight, tileHeight) || other.tileHeight == tileHeight)&&(identical(other.renderScale, renderScale) || other.renderScale == renderScale)&&(identical(other.testObjectBaseTiles, testObjectBaseTiles) || other.testObjectBaseTiles == testObjectBaseTiles)&&(identical(other.cameraMarginTiles, cameraMarginTiles) || other.cameraMarginTiles == cameraMarginTiles));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,tileWidth,tileHeight,renderScale,testObjectBaseTiles);
+int get hashCode => Object.hash(runtimeType,tileWidth,tileHeight,renderScale,testObjectBaseTiles,cameraMarginTiles);
 
 @override
 String toString() {
-  return 'MapRules(tileWidth: $tileWidth, tileHeight: $tileHeight, renderScale: $renderScale, testObjectBaseTiles: $testObjectBaseTiles)';
+  return 'MapRules(tileWidth: $tileWidth, tileHeight: $tileHeight, renderScale: $renderScale, testObjectBaseTiles: $testObjectBaseTiles, cameraMarginTiles: $cameraMarginTiles)';
 }
 
 
@@ -247,7 +249,7 @@ abstract mixin class _$MapRulesCopyWith<$Res> implements $MapRulesCopyWith<$Res>
   factory _$MapRulesCopyWith(_MapRules value, $Res Function(_MapRules) _then) = __$MapRulesCopyWithImpl;
 @override @useResult
 $Res call({
- int tileWidth, int tileHeight, int renderScale, double testObjectBaseTiles
+ int tileWidth, int tileHeight, int renderScale, double testObjectBaseTiles, double cameraMarginTiles
 });
 
 
@@ -264,12 +266,13 @@ class __$MapRulesCopyWithImpl<$Res>
 
 /// Create a copy of MapRules
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? tileWidth = null,Object? tileHeight = null,Object? renderScale = null,Object? testObjectBaseTiles = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? tileWidth = null,Object? tileHeight = null,Object? renderScale = null,Object? testObjectBaseTiles = null,Object? cameraMarginTiles = null,}) {
   return _then(_MapRules(
 tileWidth: null == tileWidth ? _self.tileWidth : tileWidth // ignore: cast_nullable_to_non_nullable
 as int,tileHeight: null == tileHeight ? _self.tileHeight : tileHeight // ignore: cast_nullable_to_non_nullable
 as int,renderScale: null == renderScale ? _self.renderScale : renderScale // ignore: cast_nullable_to_non_nullable
 as int,testObjectBaseTiles: null == testObjectBaseTiles ? _self.testObjectBaseTiles : testObjectBaseTiles // ignore: cast_nullable_to_non_nullable
+as double,cameraMarginTiles: null == cameraMarginTiles ? _self.cameraMarginTiles : cameraMarginTiles // ignore: cast_nullable_to_non_nullable
 as double,
   ));
 }

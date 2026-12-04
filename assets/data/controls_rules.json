@@ -1,0 +1,17 @@
+{
+  "joystickBaseDp": 112,
+  "joystickThumbDp": 48,
+  "joystickRestOpacity": 0.4,
+  "restZoneDp": 128,
+  "holdMilliseconds": 200,
+  "tapSlopDp": 8,
+  "runTiltThreshold": 0.5,
+  "walkTilesPerSecond": 3,
+  "runTilesPerSecond": 5,
+  "pathCellTiles": 0.5,
+  "stuckSeconds": 0.5,
+  "dogMinTiles": 2,
+  "dogMaxTiles": 3,
+  "dogTilesPerSecond": 6,
+  "dogRepathSeconds": 0.5
+}

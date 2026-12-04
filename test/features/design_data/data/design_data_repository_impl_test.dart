@@ -25,7 +25,7 @@ void main() {
       );
 
   group('the collections', () {
-    test('are the seven collections, the time rules and the map rules', () {
+    test('are the seven collections and the four rules files', () {
       expect(
         DesignCollection.values.map((c) => c.fileName),
         [
@@ -38,6 +38,8 @@ void main() {
           'quests.json',
           'time_rules.json',
           'map_rules.json',
+          'controls_rules.json',
+          'camera_rules.json',
         ],
       );
     });

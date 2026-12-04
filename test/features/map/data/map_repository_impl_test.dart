@@ -15,7 +15,7 @@ void main() {
 
   const rulesText =
       '{"tileWidth": 128, "tileHeight": 64, "renderScale": 2, '
-      '"testObjectBaseTiles": 0.5}';
+      '"testObjectBaseTiles": 0.5, "cameraMarginTiles": 2}';
 
   const mapText =
       '<?xml version="1.0"?>\n'
@@ -65,6 +65,7 @@ void main() {
           tileHeight: 64,
           renderScale: 2,
           testObjectBaseTiles: 0.5,
+          cameraMarginTiles: 2,
         ),
       );
     });
@@ -78,7 +79,7 @@ void main() {
           (await repositoryOn(wrong).loadRules()).getLeft().toNullable()!
               as DesignDataFailure;
 
-      expect(failure.issues, hasLength(4));
+      expect(failure.issues, hasLength(5));
       expect(failure.issues.first.file, 'map_rules.json');
     });
   });

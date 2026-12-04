@@ -5,7 +5,10 @@ import 'package:querencia/features/map/domain/entities/collision_shape.dart';
 import 'package:querencia/features/map/domain/entities/invalid_position_failure.dart';
 import 'package:querencia/features/map/domain/entities/map_point.dart';
 import 'package:querencia/features/map/domain/entities/map_rules.dart';
+import 'package:querencia/features/map/domain/entities/screen_rect.dart';
+import 'package:querencia/features/map/domain/entities/walkable_area.dart';
 import 'package:querencia/features/map/domain/entities/world_map.dart';
+import 'package:querencia/features/map/domain/services/isometric_projection.dart';
 import 'package:querencia/features/map/domain/usecases/move_on_map.dart';
 
 void main() {
@@ -14,6 +17,7 @@ void main() {
     tileHeight: 64,
     renderScale: 2,
     testObjectBaseTiles: 0.5,
+    cameraMarginTiles: 2,
   );
 
   const wall = CollisionShape(
@@ -129,6 +133,68 @@ void main() {
       );
 
       expect(point(result), isNull);
+    });
+  });
+
+  group('on a map with a walkable zone', () {
+    final area = WalkableArea.fromScreenRect(
+      const ScreenRect(left: 0, top: 0, right: 1280, bottom: 640),
+      IsometricProjection.forStaggered(rules: rules),
+    );
+    final zoned = map.copyWith(walkable: area, collisions: []);
+
+    test('stays inside the zone: stops at its slanting edge', () async {
+      final result = await run(
+        const MapPoint(x: 10, y: 0),
+        const MapPoint(x: 30, y: 0),
+        world: zoned,
+      );
+
+      final end = point(result)!;
+      expect(end.x, inInclusiveRange(19.6, 19.6465));
+      expect(end.y, closeTo(0, 1e-6));
+    });
+
+    test('also stops at the collisions of the file', () async {
+      final withWall = zoned.copyWith(
+        collisions: const [
+          CollisionShape(
+            points: [
+              MapPoint(x: 12, y: -1),
+              MapPoint(x: 13, y: -1),
+              MapPoint(x: 13, y: 1),
+              MapPoint(x: 12, y: 1),
+            ],
+          ),
+        ],
+      );
+
+      final result = await run(
+        const MapPoint(x: 10, y: 0),
+        const MapPoint(x: 18, y: 0),
+        world: withWall,
+      );
+
+      expect(point(result), at(11.75, 0));
+    });
+
+    test('moves freely inside it', () async {
+      final result = await run(
+        const MapPoint(x: 10, y: 0),
+        const MapPoint(x: 12, y: 3),
+        world: zoned,
+      );
+
+      expect(point(result), at(12, 3));
+    });
+
+    test('a map without a zone is limited by its size, as before', () async {
+      final result = await run(
+        const MapPoint(x: 10, y: 10),
+        const MapPoint(x: 30, y: 10),
+      );
+
+      expect(point(result), at(11.75, 10));
     });
   });
 }

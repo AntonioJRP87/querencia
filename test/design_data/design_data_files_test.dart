@@ -26,8 +26,14 @@ void main() {
       expect(checkDesignDataFolder(data), isEmpty);
     });
 
-    test('the seven collections, the time rules and the map rules exist', () {
-      for (final name in [...collections, 'time_rules', 'map_rules']) {
+    test('the seven collections and the four rules files exist', () {
+      for (final name in [
+        ...collections,
+        'time_rules',
+        'map_rules',
+        'controls_rules',
+        'camera_rules',
+      ]) {
         expect(
           File('assets/data/$name.json').existsSync(),
           isTrue,
@@ -61,6 +67,41 @@ void main() {
       expect(json['tileHeight'], 64);
       expect(json['renderScale'], 2);
       expect(json['testObjectBaseTiles'], 0.5);
+      expect(json['cameraMarginTiles'], 2);
+    });
+
+    test(
+      'the controls rules have the values of the GDD (sections 12, 19.5)',
+      () {
+        final json =
+            jsonDecode(
+                  File('assets/data/controls_rules.json').readAsStringSync(),
+                )
+                as Map<String, Object?>;
+
+        expect(json['joystickBaseDp'], 112);
+        expect(json['joystickThumbDp'], 48);
+        expect(json['joystickRestOpacity'], 0.4);
+        expect(json['restZoneDp'], 128);
+        expect(json['holdMilliseconds'], 200);
+        expect(json['tapSlopDp'], 8);
+        expect(json['runTiltThreshold'], 0.5);
+        expect(json['walkTilesPerSecond'], 3);
+        expect(json['runTilesPerSecond'], 5);
+        expect(json['dogMinTiles'], 2);
+        expect(json['dogMaxTiles'], 3);
+      },
+    );
+
+    test('the camera rules have the accepted starting values', () {
+      final json =
+          jsonDecode(File('assets/data/camera_rules.json').readAsStringSync())
+              as Map<String, Object?>;
+
+      expect(json['zoom'], 1);
+      expect(json['settleSeconds'], 0.3);
+      expect(json['centralZoneFraction'], 0.5);
+      expect(json['followerWeight'], 0.25);
     });
 
     test('pubspec declares both folders as assets', () {
@@ -172,6 +213,18 @@ void main() {
       );
     });
 
+    test('a margin of the camera that is not positive fails', () {
+      final file = File('${copy.path}/map_rules.json');
+      final json = jsonDecode(file.readAsStringSync()) as Map<String, Object?>;
+      json['cameraMarginTiles'] = 0;
+      file.writeAsStringSync(jsonEncode(json));
+
+      expect(
+        checkDesignDataFolder(copy).single,
+        contains('cameraMarginTiles'),
+      );
+    });
+
     test('a map rule that is missing fails', () {
       final file = File('${copy.path}/map_rules.json');
       final json = jsonDecode(file.readAsStringSync()) as Map<String, Object?>
@@ -186,6 +239,60 @@ void main() {
 
     test('a map rule that the schema does not know fails', () {
       final file = File('${copy.path}/map_rules.json');
+      final json = jsonDecode(file.readAsStringSync()) as Map<String, Object?>;
+      json['surprise'] = 1;
+      file.writeAsStringSync(jsonEncode(json));
+
+      expect(checkDesignDataFolder(copy).single, contains('is not allowed'));
+    });
+
+    test('a controls rule that is not positive fails', () {
+      final file = File('${copy.path}/controls_rules.json');
+      final json = jsonDecode(file.readAsStringSync()) as Map<String, Object?>;
+      json['holdMilliseconds'] = 0;
+      file.writeAsStringSync(jsonEncode(json));
+
+      final problems = checkDesignDataFolder(copy);
+
+      expect(problems.single, contains('controls_rules.json'));
+      expect(problems.single, contains('holdMilliseconds'));
+    });
+
+    test('a controls rule that the schema does not know fails', () {
+      final file = File('${copy.path}/controls_rules.json');
+      final json = jsonDecode(file.readAsStringSync()) as Map<String, Object?>;
+      json['surprise'] = 1;
+      file.writeAsStringSync(jsonEncode(json));
+
+      expect(checkDesignDataFolder(copy).single, contains('is not allowed'));
+    });
+
+    test('a controls rule that is missing fails', () {
+      final file = File('${copy.path}/controls_rules.json');
+      final json = jsonDecode(file.readAsStringSync()) as Map<String, Object?>
+        ..remove('dogMaxTiles');
+      file.writeAsStringSync(jsonEncode(json));
+
+      final problems = checkDesignDataFolder(copy);
+
+      expect(problems.single, contains('dogMaxTiles'));
+      expect(problems.single, contains('is required'));
+    });
+
+    test('a camera weight outside 0 to 1 fails', () {
+      final file = File('${copy.path}/camera_rules.json');
+      final json = jsonDecode(file.readAsStringSync()) as Map<String, Object?>;
+      json['followerWeight'] = 1.5;
+      file.writeAsStringSync(jsonEncode(json));
+
+      final problems = checkDesignDataFolder(copy);
+
+      expect(problems.single, contains('camera_rules.json'));
+      expect(problems.single, contains('followerWeight'));
+    });
+
+    test('a camera rule that the schema does not know fails', () {
+      final file = File('${copy.path}/camera_rules.json');
       final json = jsonDecode(file.readAsStringSync()) as Map<String, Object?>;
       json['surprise'] = 1;
       file.writeAsStringSync(jsonEncode(json));

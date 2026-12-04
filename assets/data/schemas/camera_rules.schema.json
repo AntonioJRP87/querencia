@@ -1,0 +1,36 @@
+{
+  "type": "object",
+  "required": [
+    "zoom",
+    "settleSeconds",
+    "centralZoneFraction",
+    "snapDp",
+    "followerWeight"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "zoom": {
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 4
+    },
+    "settleSeconds": {
+      "type": "number",
+      "minimum": 0.05
+    },
+    "centralZoneFraction": {
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 1
+    },
+    "snapDp": {
+      "type": "number",
+      "minimum": 0.01
+    },
+    "followerWeight": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    }
+  }
+}

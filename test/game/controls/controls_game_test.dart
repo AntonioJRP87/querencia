@@ -611,11 +611,24 @@ void main() {
       expect(distance(game.player.base, target), lessThan(1e-6));
     });
 
+    test('fingers that come before the game is loaded are ignored', () {
+      final game = ControlsGame(setup: setup, bundle: fixture.bundle);
+
+      // Nothing is ready yet (no player, no joystick, no size): a finger on
+      // the loading screen must not fail.
+      expect(() {
+        game
+          ..pointerDown(1, Vector2(600, 90))
+          ..pointerMove(1, Vector2(700, 200))
+          ..pointerUp(1)
+          ..pointerCancel();
+      }, returnsNormally);
+      expect(game.hasRoute, isFalse);
+    });
+
     testWidgets('a touch outside the map is ignored', (tester) async {
-      final game = await pumpGame(tester);
       final logger = FakeAppLogger();
       final withLog = await pumpGame(tester, logger: logger);
-      expect(game, isNotNull);
 
       await withLog.tapToGo(tile(withLog, -200, 600));
 

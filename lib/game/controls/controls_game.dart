@@ -257,7 +257,11 @@ class ControlsGame extends MapSceneGame {
 
   /// The finger [id] went down at [canvasPosition], in logical pixels of the
   /// canvas.
+  ///
+  /// Fingers that come before the game is loaded (there is nothing to move
+  /// yet) are ignored.
   void pointerDown(int id, Vector2 canvasPosition) {
+    if (!_ready) return;
     final position = ScreenPoint(x: canvasPosition.x, y: canvasPosition.y);
     _handle(
       _classifier.down(
@@ -274,15 +278,21 @@ class ControlsGame extends MapSceneGame {
   }
 
   /// The finger [id] moved to [canvasPosition].
-  void pointerMove(int id, Vector2 canvasPosition) => _handle(
-    _classifier.move(
-      id: id,
-      position: ScreenPoint(x: canvasPosition.x, y: canvasPosition.y),
-    ),
-  );
+  void pointerMove(int id, Vector2 canvasPosition) {
+    if (!_ready) return;
+    _handle(
+      _classifier.move(
+        id: id,
+        position: ScreenPoint(x: canvasPosition.x, y: canvasPosition.y),
+      ),
+    );
+  }
 
   /// The finger [id] was lifted.
-  void pointerUp(int id) => _handle(_classifier.up(id));
+  void pointerUp(int id) {
+    if (!_ready) return;
+    _handle(_classifier.up(id));
+  }
 
   /// The system took the touch: the player stops and everything about the
   /// fingers is forgotten.

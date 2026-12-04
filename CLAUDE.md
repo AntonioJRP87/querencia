@@ -3,15 +3,17 @@
 Simulador de vida rural 2D (aspecto 3D, isométrico) para móvil: granja, huerto, animales con ciclo de vida completo y un perro compañero, en tiempo real. Un jugador, sin conexión, solo en horizontal. Diseño completo en docs/gdd.md.
 
 ## Stack y estructura
-- Flutter + Flame (flame_tiled, flame_audio) · Android e iOS · sabores dev y prod.
+- Flutter + Flame (flame_tiled; flame_audio aún no está en pubspec: añadirlo con el primer sonido, previa aprobación) · Android e iOS · sabores dev y prod.
 - Estado: flutter_bloc (solo Bloc; tests con bloc_test y mocktail) · DI: get_it · Rutas: go_router · Datos: Drift · Errores: fpdart.
-- lib/core/{di,router,l10n,errors,time,ui} · lib/features/<feature>/{domain,data,presentation} · lib/game/ (Flame) · assets/data/*.json (datos de diseño).
+- lib/core/{app,config,database,di,errors,l10n,router,time,ui} · lib/features/<feature>/{domain,data,presentation} · lib/game/ (Flame: map/ base de los mapas, controls/ y components/) · assets/data/*.json (datos de diseño; ver docs/design-data.md) · specs/ (SDD) · tool/coverage_summary.sh (mínimos de cobertura, lo usa el CI).
+- DI: un lib/core/di/register_<feature>.dart por feature; lo solo-dev se registra desde register_debug_tools.
+- Skills de .claude/skills: sdd, feature-flame y tests-flame (código de lib/game y su dominio); feature-flutter y tests-flutter se crearán con la primera feature de pantallas con datos (el huerto).
 - Las pantallas de referencia están en docs/pantallas/ (45 PNG de 2400 × 1080: las 21 pantallas de la sección 19 del GDD, con sus estados; nombre NN-pantalla[-estado].png, con NN = número de pantalla del GDD, p. ej. 05-hud.png).
 - Guía de estilo: docs/guia-estilo.pdf · Tono y personajes: docs/tono-y-personajes.pdf · Escena de Blender (plantilla de render isométrico): tools/blender/escena_plantilla.blend, con querencia_render.py y LEEME.md.
 
 ## Comandos
 - Instalar: `flutter pub get`
-- Código generado (Drift): `dart run build_runner build --delete-conflicting-outputs`
+- Código generado (Drift y freezed): `dart run build_runner build --delete-conflicting-outputs`
 - Análisis: `flutter analyze` · Formato: `dart format .`
 - Tests: `flutter test` · Cobertura: `flutter test --coverage` (genera coverage/lcov.info; mínimo 80 % en domain y 60 % global)
 - Ejecutar: `flutter run --flavor dev -t lib/main_dev.dart` (o `--flavor prod -t lib/main_prod.dart`) · Traducciones: `flutter gen-l10n`
@@ -22,10 +24,10 @@ Simulador de vida rural 2D (aspecto 3D, isométrico) para móvil: granja, huerto
 - Reglas de juego (tiempos, precios, edades) en assets/data/*.json, nunca fijas en el código.
 - Los textos de interfaz siguen docs/tono-y-personajes.pdf: botones de 14 caracteres como máximo, avisos de 28 y diálogos de 120.
 - Mapas: todos los de zona se hacen en Tiled con orientación escalonada (staggered, eje y): son un rectángulo en pantalla, así la cámara y la zona transitable se ajustan sin perder superficie (un rombo isométrico obligaría a una zona transitable del 16 %). Tile de archivo 256 × 128 = 128 × 64 lógicos × 2; objetos y colisiones en la capa `objetos`/`colisiones`; la lógica va en el espacio isométrico en tiles. `mapa_prueba.tmx` (12 × 12) es isométrico y solo de prueba. flame_tiled no dibuja capas de objetos (son componentes propios); no se soportan tilesets externos (.tsx).
-- Dependencias fijadas: drift y drift_dev 2.34.0 exactos (flutter_test 3.44.4 limita analyzer < 13), freezed 3.2.5 + freezed_annotation ^3.1.0 (los .freezed.dart se versionan como los .g.dart), flame_tiled 3.1.2, tiled ^0.11.1, Flutter 3.44.4 en ci.yml. Sin sqlite3_flutter_libs (sqlite3 3.x ya empaqueta SQLite).
+- Dependencias fijadas: drift y drift_dev 2.34.0 exactos (flutter_test 3.44.4 limita analyzer < 13), freezed 3.2.5 + freezed_annotation ^3.1.0 (los .freezed.dart se versionan como los .g.dart), flame_tiled ^3.1.2 (pubspec.lock en 3.1.2), tiled ^0.11.1, Flutter 3.44.4 en ci.yml (FLUTTER_VERSION). Sin sqlite3_flutter_libs (sqlite3 3.x ya empaqueta SQLite).
 
 ## Trampas conocidas
-- docs/constitution.md (local): principios innegociables; si un cambio choca con uno, para y pregunta.
+- docs/constitution.md: principios innegociables; si un cambio choca con uno, para y pregunta.
 - Tests: los que arrancan la app (bootstrap/main_*) llaman a `mockPlatformChannel(tester)` (test/support) y van en `tester.runAsync` si usan assets o I/O; con la pantalla de carga usar `pump`, no `pumpAndSettle` (go_router redirige de forma asíncrona: un `pumpAndSettle` tras `pumpWidget`). Los Bloc de un testWidgets se crean DENTRO del test; un Bloc emite siempre el primer estado. Una prueba en rojo debe fallar por UNA causa. Para simular un fallo de base de datos, `drop table`.
 - Drift/SQLite: SQLite ignora el DEFAULT de una INTEGER PRIMARY KEY omitida: quien escriba en session_state, app_preferences o dev_time_state pone `id = 1`.
 - gen-l10n: ordena los parámetros por nombre (no por aparición): comprobar la firma generada; exige `flutter: generate: true`; los ARB son solo clave-valor, sin @metadatos.
@@ -34,7 +36,7 @@ Simulador de vida rural 2D (aspecto 3D, isométrico) para móvil: granja, huerto
 - Mapas escalonados: su borde es un zigzag de medio tile (en las filas pares y las impares); la cámara solo puede llegar a medio ancho/fila de tile del borde del dibujo o enseña el fondo. El validador exige la zona a `cameraMargin*Tiles` + medio ancho/fila de tile del borde; el margen vertical (1,5 tiles) es la altura del jugador de prueba.
 - Flame: `DragUpdateEvent.canvasEndPosition` va un paso por delante del dedo (acumular `canvasDelta`); FlameGame ya tiene `world`, por eso el parámetro del mapa se llama `map`; los objetos de prueba y el arte provisional se generan con scripts no versionados (PNG con alfa 0-255, no 0-1).
 - CI y ramas: main y develop protegidas (solo PR, también admin); el check `check` del CI es obligatorio y su paso de cobertura bloquea (domain < 80 % o global < 60 %); acciones por SHA; en CI GITHUB_STEP_SUMMARY ya existe; build-ios prod puede esperar ~10 min en la cola del runner macOS. Verifica el nombre de una acción o paquete con `gh api` antes de pedir aprobación.
-- docs/pantallas.pdf pesa 153 MB y la herramienta Read no lo lee: usar los PNG de docs/pantallas/. Para volver a convertirlo no hay pdftoppm: script Swift con PDFKit (CGContext.drawPDFPage a 4×).
+- docs/pantallas.pdf pesa 153 MB, no se versiona (.gitignore; GitHub rechaza > 100 MB) y la herramienta Read no lo lee: usar los PNG de docs/pantallas/. Para volver a convertirlo no hay pdftoppm: script Swift con PDFKit (CGContext.drawPDFPage a 4×).
 - Herramientas dev: probarlas a velocidad alta (un bug de ausencia simulada a ×1440 solo lo vio el reviewer).
 
 ## Forma de trabajar

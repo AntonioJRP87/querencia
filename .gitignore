@@ -43,3 +43,9 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Claude Code local settings
+.claude/settings.local.json
+
+# Too big for GitHub (146 MB); the PNGs in docs/pantallas/ replace it
+docs/pantallas.pdf

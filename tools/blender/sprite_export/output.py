@@ -358,4 +358,6 @@ def _signals_ignored() -> Iterator[None]:
         yield
     finally:
         for number, handler in previous.items():
-            signal.signal(number, handler)
+            # A handler installed outside Python (as Blender does) shows up as
+            # None and cannot be set back: use the default one.
+            signal.signal(number, signal.SIG_DFL if handler is None else handler)

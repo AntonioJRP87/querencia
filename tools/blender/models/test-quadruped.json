@@ -1,0 +1,15 @@
+{
+  "model": "test-quadruped",
+  "type": "farm_animal",
+  "blend": "../test_assets/test-quadruped.blend",
+  "source": { "collection": "Quadruped" },
+  "armature": "QuadrupedRig",
+  "front": "-Y",
+  "directions": 8,
+  "canvas": 512,
+  "shadow": true,
+  "animations": [
+    { "name": "idle", "action": "idle", "start": 1, "end": 2, "loop": true },
+    { "name": "walk", "action": "walk", "start": 1, "end": 4, "loop": true }
+  ]
+}

@@ -19,12 +19,14 @@ class L10nActionTextCatalog implements ActionTextCatalog {
     );
     if (!supported) return null;
     final l10n = await AppLocalizations.delegate.load(Locale(languageCode));
-    return switch (key) {
-      'actionEnter' => l10n.actionEnter,
-      'actionPickUp' => l10n.actionPickUp,
-      'actionPet' => l10n.actionPet,
-      'actionUse' => l10n.actionUse,
-      _ => null,
-    };
+    return textsOf(l10n)[key];
   }
+
+  /// Every text of the action button, by its key, in the language of [l10n].
+  static Map<String, String> textsOf(AppLocalizations l10n) => {
+    'actionEnter': l10n.actionEnter,
+    'actionPickUp': l10n.actionPickUp,
+    'actionPet': l10n.actionPet,
+    'actionUse': l10n.actionUse,
+  };
 }

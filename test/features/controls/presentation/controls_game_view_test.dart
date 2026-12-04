@@ -1,6 +1,7 @@
 import 'package:flame/game.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:querencia/core/l10n/generated/app_localizations.dart';
 import 'package:querencia/features/controls/domain/entities/joystick_side.dart';
 import 'package:querencia/features/controls/domain/entities/movement_state.dart';
 import 'package:querencia/features/controls/presentation/widgets/controls_game_view.dart';
@@ -33,6 +34,8 @@ void main() {
     late ControlsGame game;
     var created = 0;
     Widget view(JoystickSide current) => MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       home: ControlsGameView(
         setup: h.setup,
         side: current,
@@ -167,6 +170,8 @@ void main() {
       await tester.runAsync(() async {
         await tester.pumpWidget(
           MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
             home: Padding(
               padding: const EdgeInsets.only(left: 100),
               child: ControlsGameView(
@@ -212,6 +217,8 @@ void main() {
         ..devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       Widget view(JoystickSide side) => MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: ControlsGameView(
           setup: h.setup,
           side: side,
@@ -238,6 +245,41 @@ void main() {
       expect(created, 1);
       expect(game.joystickSide, JoystickSide.right);
       expect(game.joystick.position.x, 704);
+    });
+
+    testWidgets('gives the button its texts in the language, and changes them '
+        'when the language changes', (tester) async {
+      late ControlsGame game;
+      tester.view
+        ..physicalSize = const Size(800, 360)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      Widget view(Locale locale) => MaterialApp(
+        locale: locale,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: ControlsGameView(
+          setup: h.setup,
+          side: JoystickSide.left,
+          createGame: (setup, side) => game = ControlsGame(
+            setup: setup,
+            bundle: h.fixture.bundle,
+            joystickSide: side,
+          ),
+        ),
+      );
+      await tester.runAsync(() async {
+        await tester.pumpWidget(view(const Locale('es')));
+        await game.toBeLoaded();
+      });
+      await tester.pump();
+      expect(game.action.button.text, 'Usar');
+
+      await tester.pumpWidget(view(const Locale('en')));
+      await tester.pump();
+
+      expect(game.action.button.text, 'Use');
+      expect(game.action.button.actionId, 'use');
     });
   });
 }

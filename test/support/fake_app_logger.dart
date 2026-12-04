@@ -5,7 +5,7 @@ class LoggedCall {
   /// Creates a record of a logger call.
   const LoggedCall(this.level, this.message, {this.error, this.stackTrace});
 
-  /// `info` or `error`.
+  /// `info`, `debug` or `error`.
   final String level;
 
   /// Message passed to the logger.
@@ -26,6 +26,13 @@ class FakeAppLogger implements AppLogger {
   /// Calls received at the `error` level.
   List<LoggedCall> get errors =>
       calls.where((c) => c.level == 'error').toList();
+
+  /// Calls received at the `debug` level.
+  List<LoggedCall> get debugs =>
+      calls.where((c) => c.level == 'debug').toList();
+
+  @override
+  void debug(String message) => calls.add(LoggedCall('debug', message));
 
   @override
   void info(String message) => calls.add(LoggedCall('info', message));

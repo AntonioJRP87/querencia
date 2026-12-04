@@ -5,8 +5,11 @@ import 'package:querencia/features/controls/data/datasources/action_rules_source
 import 'package:querencia/features/controls/data/datasources/controls_rules_source.dart';
 import 'package:querencia/features/controls/data/repositories/controls_repository_impl.dart';
 import 'package:querencia/features/controls/domain/repositories/controls_repository.dart';
+import 'package:querencia/features/controls/domain/services/action_text_catalog.dart';
 import 'package:querencia/features/controls/domain/usecases/load_controls_setup.dart';
+import 'package:querencia/features/controls/domain/usecases/validate_action_texts.dart';
 import 'package:querencia/features/controls/presentation/bloc/controls_test_bloc.dart';
+import 'package:querencia/features/controls/presentation/l10n_action_text_catalog.dart';
 import 'package:querencia/features/map/domain/usecases/load_map.dart';
 
 /// Registers the big map with the controls: the sources, the repository and
@@ -36,9 +39,14 @@ void registerControlsTest(GetIt container) {
         repository: container<ControlsRepository>(),
       ),
     )
+    ..registerLazySingleton<ActionTextCatalog>(L10nActionTextCatalog.new)
+    ..registerLazySingleton<ValidateActionTexts>(
+      () => ValidateActionTexts(container<ActionTextCatalog>()),
+    )
     ..registerFactory<ControlsTestBloc>(
       () => ControlsTestBloc(
         loadSetup: container<LoadControlsSetup>(),
+        validateTexts: container<ValidateActionTexts>(),
         logger: container<AppLogger>(),
       ),
     );

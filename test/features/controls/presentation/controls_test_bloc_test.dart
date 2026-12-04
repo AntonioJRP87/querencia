@@ -8,6 +8,7 @@ import 'package:querencia/features/controls/domain/entities/controls_rules.dart'
 import 'package:querencia/features/controls/domain/entities/controls_setup.dart';
 import 'package:querencia/features/controls/domain/entities/joystick_side.dart';
 import 'package:querencia/features/controls/domain/usecases/load_controls_setup.dart';
+import 'package:querencia/features/controls/domain/usecases/validate_action_texts.dart';
 import 'package:querencia/features/controls/presentation/bloc/controls_test_bloc.dart';
 import 'package:querencia/features/design_data/domain/entities/design_data_failure.dart';
 import 'package:querencia/features/design_data/domain/entities/design_data_issue.dart';
@@ -15,11 +16,15 @@ import 'package:querencia/features/map/domain/entities/map_rules.dart';
 import 'package:querencia/features/map/domain/entities/world_map.dart';
 
 import '../../../support/fake_app_logger.dart';
+import '../../../support/test_action_rules.dart';
 
 class _MockLoadControlsSetup extends Mock implements LoadControlsSetup {}
 
+class _MockValidateActionTexts extends Mock implements ValidateActionTexts {}
+
 void main() {
   late _MockLoadControlsSetup loadSetup;
+  late _MockValidateActionTexts validateTexts;
   late FakeAppLogger logger;
 
   const setup = ControlsSetup(
@@ -62,6 +67,7 @@ void main() {
       snapDp: 0.5,
       followerWeight: 0.25,
     ),
+    action: testActionRules,
   );
   const issues = [
     DesignDataIssue(
@@ -76,19 +82,36 @@ void main() {
     ),
   ];
 
-  setUpAll(
-    () => registerFallbackValue(
-      const LoadControlsSetupParams(fileName: 'x'),
+  const textIssues = [
+    DesignDataIssue(
+      file: 'action_rules.json',
+      path: 'useAction.textKey',
+      reason: 'text "actionUse" is missing in "es"',
     ),
-  );
+    DesignDataIssue(
+      file: 'action_rules.json',
+      path: 'actions[0].textKey',
+      reason: 'text "actionEnter" has 20 characters (at most 14)',
+    ),
+  ];
+
+  setUpAll(() {
+    registerFallbackValue(const LoadControlsSetupParams(fileName: 'x'));
+    registerFallbackValue(testActionRules);
+  });
 
   setUp(() {
     loadSetup = _MockLoadControlsSetup();
+    validateTexts = _MockValidateActionTexts();
+    when(() => validateTexts(any())).thenAnswer((_) async => right(unit));
     logger = FakeAppLogger();
   });
 
-  ControlsTestBloc build() =>
-      ControlsTestBloc(loadSetup: loadSetup, logger: logger);
+  ControlsTestBloc build() => ControlsTestBloc(
+    loadSetup: loadSetup,
+    validateTexts: validateTexts,
+    logger: logger,
+  );
 
   void loads(Either<Failure, ControlsSetup> result) =>
       when(() => loadSetup(any())).thenAnswer((_) async => result);
@@ -113,6 +136,41 @@ void main() {
           const LoadControlsSetupParams(fileName: 'mapa_grande.tmx'),
         ),
       ).called(1),
+    );
+
+    blocTest<ControlsTestBloc, ControlsTestState>(
+      'checks the texts of the action rules of the setup',
+      setUp: () => loads(right(setup)),
+      build: build,
+      act: (bloc) => bloc.add(const ControlsTestOpened('mapa_grande.tmx')),
+      verify: (_) => verify(() => validateTexts(testActionRules)).called(1),
+    );
+
+    blocTest<ControlsTestBloc, ControlsTestState>(
+      'fails with the issues of the texts, and logs each one',
+      setUp: () {
+        loads(right(setup));
+        when(() => validateTexts(any())).thenAnswer(
+          (_) async => left(const DesignDataFailure(textIssues)),
+        );
+      },
+      build: build,
+      act: (bloc) => bloc.add(const ControlsTestOpened('mapa_grande.tmx')),
+      expect: () => [
+        const ControlsTestState.failed(DesignDataFailure(textIssues)),
+      ],
+      verify: (_) {
+        expect(logger.errors, hasLength(2));
+        expect(logger.errors.first.message, contains('actionUse'));
+      },
+    );
+
+    blocTest<ControlsTestBloc, ControlsTestState>(
+      'does not check the texts when the setup failed',
+      setUp: () => loads(left(const DesignDataFailure(issues))),
+      build: build,
+      act: (bloc) => bloc.add(const ControlsTestOpened('mapa_grande.tmx')),
+      verify: (_) => verifyNever(() => validateTexts(any())),
     );
 
     blocTest<ControlsTestBloc, ControlsTestState>(

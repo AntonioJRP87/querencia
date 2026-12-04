@@ -13,6 +13,7 @@ import 'package:querencia/features/map/domain/entities/world_map.dart';
 import 'package:querencia/features/map/domain/usecases/load_map.dart';
 
 import '../../../support/mock_controls_repository.dart';
+import '../../../support/test_action_rules.dart';
 
 class MockLoadMap extends Mock implements LoadMap {}
 
@@ -77,6 +78,9 @@ void main() {
     when(
       () => repository.loadCameraRules(),
     ).thenAnswer((_) async => right(camera));
+    when(
+      () => repository.loadActionRules(),
+    ).thenAnswer((_) async => right(testActionRules));
   });
 
   DesignDataFailure failureOf(String file, String path, String reason) =>
@@ -101,6 +105,7 @@ void main() {
       expect(setup.map, map);
       expect(setup.controls, controls);
       expect(setup.camera, camera);
+      expect(setup.action, testActionRules);
     });
 
     test(
@@ -177,6 +182,47 @@ void main() {
         'controls_rules.json · holdMilliseconds · must be a positive integer',
       ]);
     });
+
+    test('in the rules of the action, says it', () async {
+      when(() => repository.loadActionRules()).thenAnswer(
+        (_) async => left(
+          failureOf('action_rules.json', 'reachTiles', 'must be positive'),
+        ),
+      );
+
+      final result = await run();
+
+      expect(issuesOf(result), [
+        'action_rules.json · reachTiles · must be positive',
+      ]);
+    });
+
+    test('in the rules of the action and the camera, says both', () async {
+      when(() => repository.loadCameraRules()).thenAnswer(
+        (_) async =>
+            left(failureOf('camera_rules.json', 'zoom', 'is required')),
+      );
+      when(() => repository.loadActionRules()).thenAnswer(
+        (_) async => left(failureOf('action_rules.json', 'holdDp', 'bad')),
+      );
+
+      expect(issuesOf(await run()), [
+        'camera_rules.json · zoom · is required',
+        'action_rules.json · holdDp · bad',
+      ]);
+    });
+
+    test(
+      'in the action rules, with a failure that is not about data',
+      () async {
+        const failure = StorageFailure('the disk');
+        when(
+          () => repository.loadActionRules(),
+        ).thenAnswer((_) async => left(failure));
+
+        expect((await run()).getLeft().toNullable(), failure);
+      },
+    );
 
     test('in the rules of the camera, says it', () async {
       when(() => repository.loadCameraRules()).thenAnswer(

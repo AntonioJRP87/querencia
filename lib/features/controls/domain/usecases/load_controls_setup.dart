@@ -44,6 +44,7 @@ class LoadControlsSetup
   ) async {
     final controls = await _repository.loadControlsRules();
     final camera = await _repository.loadCameraRules();
+    final action = await _repository.loadActionRules();
     final map = await _loadMap(
       LoadMapParams(
         fileName: params.fileName,
@@ -56,6 +57,7 @@ class LoadControlsSetup
     for (final failure in [
       controls.getLeft().toNullable(),
       camera.getLeft().toNullable(),
+      action.getLeft().toNullable(),
       map.getLeft().toNullable(),
     ]) {
       if (failure == null) continue;
@@ -69,6 +71,7 @@ class LoadControlsSetup
         map: map.getRight().toNullable()!,
         controls: controls.getRight().toNullable()!,
         camera: camera.getRight().toNullable()!,
+        action: action.getRight().toNullable()!,
       ),
     );
   }

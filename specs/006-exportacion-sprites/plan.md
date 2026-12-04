@@ -60,7 +60,7 @@ for i in 0..n-1:
     f = start + half_up(i * source_fps / 12)
     f = min(f, end)                                  # repite si source_fps < 12
 ```
-Con bucle, el último fotograma no repite el primero (`start + dur` no se incluye). Sin bucle, el último fotograma llega a `end`.
+Con bucle, el último fotograma no repite el primero (`start + dur` no se incluye). Sin bucle y con más de un fotograma, los instantes se reparten de `start` a `end` (`f = start + half_up(i * (end - start) / (n - 1))`), de modo que el último fotograma es siempre `end`; con un salto exacto de la acción da lo mismo que la fórmula anterior.
 
 **3.2 Giro por dirección (RF-8, RF-3)**
 La cámara de la plantilla (giro 45°, elevación 30°) mira hacia −X, +Y, así que «hacia la cámara» (`s`) es la dirección de mundo (+1, −1). Ángulo de mundo de cada dirección: `s` −45°, `sw` −90°, `w` −135°, `nw` 180°, `n` 135°, `ne` 90°, `e` 45°, `se` 0°. Las 4 diagonales caen sobre los ejes del mapa (−Y, −X, +Y, +X).
@@ -171,7 +171,7 @@ Sin Flutter, mocktail ni bloc_test (no hay Dart). pytest, con `numpy` y sin Blen
 | Módulo | Pruebas | RF |
 | --- | --- | --- |
 | naming | Identificadores válidos e inválidos (mayúsculas, guion bajo, longitud 48 y 49, vacío); nombres de fotograma y atlas; límites 999/99 | RF-19 a RF-21 |
-| directions | Orden de 8 y de 4; tabla por tipo; error si no coincide o el tipo es desconocido; yaw por frente (6 valores, tabla de 8 direcciones) | RF-2, RF-3, RF-8 |
+| directions | Orden de 8 y de 4; tabla por tipo; error si no coincide o el tipo es desconocido; yaw por frente (los 4 frentes ±X, ±Y; tabla de 8 direcciones) | RF-2, RF-3, RF-8 |
 | timing | 1 s a 24 fps → 12 fotogramas; 25 fotogramas a 24 fps (sin bucle) → 13 y último = `end`; bucle sin repetir el primero; 6 fps repite; un fotograma → 1; empate .5 al alza | RF-6, RF-7 |
 | png_io | Ida y vuelta, alfa 0 y 255 y parciales, filtros PNG de lectura, error con PNG no RGBA de 8 bits | RF-25 |
 | trim | Caja con alfa > 0, vacío, contacto con el borde, limpieza de sombra bajo el umbral, sombra vacía permitida | RF-13 a RF-16, RF-24 |

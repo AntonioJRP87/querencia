@@ -105,3 +105,14 @@ def model_json_filename(model: str) -> str:
 
 def _is_int(value: object) -> bool:
     return isinstance(value, int) and not isinstance(value, bool)
+
+
+def raw_filename(frame: str, pass_name: str) -> str:
+    """Name of the untrimmed render of one pass of a frame (RF-33)."""
+    if pass_name not in PASSES:
+        raise ExportError(
+            "naming.unknown_pass",
+            "La pasada debe ser «body» o «shadow».",
+            **{"pass": pass_name},
+        )
+    return f"{frame}_{pass_name}.png"

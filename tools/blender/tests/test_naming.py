@@ -122,3 +122,11 @@ def test_the_passes_are_body_and_shadow():
     assert naming.BODY == "body"
     assert naming.SHADOW == "shadow"
     assert naming.PASSES == ("body", "shadow")
+
+
+def test_raw_render_names_and_unknown_pass():
+    assert naming.raw_filename("cow_idle_s_000", "body") == "cow_idle_s_000_body.png"
+    assert naming.raw_filename("cow_idle_s_000", "shadow") == "cow_idle_s_000_shadow.png"
+    with pytest.raises(ExportError) as raised:
+        naming.raw_filename("cow_idle_s_000", "light")
+    assert raised.value.code == "naming.unknown_pass"

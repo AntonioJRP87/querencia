@@ -15,7 +15,7 @@ Cada tarea: tests primero (en rojo), después el código; `flutter test` en verd
 - [x] **T4. Objetivo: huella y buscador.** `Footprint` (polígono y círculo con su punto más cercano), `ActionCandidate`, `TargetState`, `ActionTarget` y `ActionTargetFinder` según §7.4 del plan. RF-1, RF-2, RF-3, RF-4 [DEV: `build_runner`]
   - Hecho cuando: los tests del dominio cubren alcance 1,5 y 2 exactos y justo fuera, ángulo de 45° exacto y de 45,1°, distancia 0 con la mirada contraria, árbol sin acción, empate de 0,05 (gana el más bajo en pantalla) y de 0,06, margen de 0,25 exacto y mayor, cambio hacia y desde «ninguno», intervalo de 149 y 150 ms y candidatos vacíos.
 
-- [ ] **T5. Caso de uso `FindActionTarget`.** Envuelve el buscador, recibe el tiempo del fotograma como parámetro y devuelve `Either<Failure, ActionTargetResult>`. RF-1, RF-3, RF-5 (resultado único para botón y contorno)
+- [x] **T5. Caso de uso `FindActionTarget`.** Envuelve el buscador, recibe el tiempo del fotograma como parámetro y devuelve `Either<Failure, ActionTargetResult>`. RF-1, RF-3, RF-5 (resultado único para botón y contorno)
   - Hecho cuando: los tests comprueban el éxito, el vacío (sin candidatos → sin objetivo) y el error (punto con NaN o infinito → `InvalidPositionFailure`), y que el estado vuelve en el resultado.
 
 - [ ] **T6. Mirada y hueco.** `FacingModel` (inicial «abajo en la pantalla» desde la proyección, desplazamiento real, zona muerta del 10 % solo para la mirada, giro hacia un objeto al llegar) y `ActionZone` (hueco de 96 × 96 dp a cada lado, dentro de la zona segura, bordes incluidos). RF-6, RF-7, RF-8, RF-9, RF-11, RF-12, RF-22

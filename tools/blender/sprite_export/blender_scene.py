@@ -59,8 +59,7 @@ class ModelScene:
             source_fps = self._read_source_fps(manifest)
         except ExportError as error:
             return SceneInfo(float(self.config.fps), self.projected_pivot(), (error,), ())
-        self._load(manifest, errors, warnings)
-        if not errors:
+        if self._load(manifest, errors, warnings):  # every problem is reported, not just the first
             self._check_origin(manifest, errors)
             self._check_in_place(manifest, source_fps, errors)
         return SceneInfo(source_fps, self.projected_pivot(), tuple(errors), tuple(warnings))
@@ -137,7 +136,8 @@ class ModelScene:
         bpy.data.orphans_purge(do_local_ids=True, do_linked_ids=True, do_recursive=True)
         return float(fps)
 
-    def _load(self, manifest: Manifest, errors: list[ExportError], warnings: list[str]) -> None:
+    def _load(self, manifest: Manifest, errors: list[ExportError], warnings: list[str]) -> bool:
+        """Append the model; False when its source is not in the file."""
         wanted_actions = list(dict.fromkeys(a.action for a in manifest.animations))
         with bpy.data.libraries.load(str(manifest.blend), link=False) as (source, target):
             if manifest.source_kind == "collection":
@@ -163,7 +163,7 @@ class ModelScene:
                     field="source",
                 )
             )
-            return
+            return False
         for name in missing:
             for animation in manifest.animations:
                 if animation.action == name:
@@ -183,6 +183,7 @@ class ModelScene:
         self._add_yaw_parent(objects)
         animated = self._find_animated(manifest, objects, errors)
         self._animated_name = animated.name if animated is not None else None
+        return True
 
     def _link_model(self, manifest: Manifest, target) -> list:
         if manifest.source_kind == "collection":

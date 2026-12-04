@@ -186,6 +186,8 @@ def _scene_report(manifest: Manifest, scene: SceneInfo, config: Config) -> Valid
     report = ValidationReport()
     for error in scene.errors:
         report.add_error(error)
+    for warning in scene.warnings:
+        report.add_warning(warning)
     if not scene.errors:
         report.merge(check_frame_counts(manifest, scene.source_fps, config))
     return report

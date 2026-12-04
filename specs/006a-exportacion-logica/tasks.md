@@ -18,7 +18,7 @@ Cada tarea: tests primero (en rojo), después el código; `pytest` en verde (des
 - [x] **T5. Empaquetado MaxRects.** `sprite_export/packer.py` (plan §3.4: varias heurísticas y órdenes, elección del mejor, desempates estables, solo tamaños). RF-17 (la parte de tamaño), RF-27, RF-28
   - Hecho cuando: los tests comprueban sin solapes y dentro de 2048, varios atlas cuando no caben, un fotograma de 2044 que cabe y uno de 2045 que no (error con el nombre), determinismo (misma entrada, mismo resultado), que el resultado nunca usa más atlas que el orden simple y que el tamaño del atlas es el ocupado redondeado a múltiplo de 4.
 
-- [ ] **T6. Atlas y JSON.** `sprite_export/atlas.py` (compone un atlas con margen extruido de 2 px) y `atlas_json.py` (JSON del modelo según plan §5, pivote recortado, serialización ordenada). RF-22, RF-23, RF-26, RF-28, RNF-1
+- [x] **T6. Atlas y JSON.** `sprite_export/atlas.py` (compone un atlas con margen extruido de 2 px) y `atlas_json.py` (JSON del modelo según plan §5, pivote recortado, serialización ordenada). RF-22, RF-23, RF-26, RF-28, RNF-1
   - Hecho cuando: los tests comprueban el margen extruido, el tamaño ≤ 2048, que recolocar cada fotograma con su desplazamiento reproduce el original, todos los campos de RF-22, el orden fijo (animación, dirección, índice), la sombra vacía marcada, `shadow: false` sin sombra y dos construcciones idénticas con salida idéntica byte a byte.
 
 - [ ] **T7. Manifiesto y validación.** `sprite_export/manifest.py` (objetos inmutables, claves desconocidas rechazadas, rutas relativas al manifiesto, `frente`, `tipo`, `armazón`, `lienzo`, `sombra`) y `validation.py` (plan §1; acumula todos los errores). RF-1, RF-3, RF-4, RF-19

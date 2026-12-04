@@ -31,5 +31,9 @@
   "mapTestOpen": "Abrir mapa",
   "mapTestLoading": "Cargando el mapa…",
   "errorMapTitle": "El mapa no es válido",
-  "errorMapBody": "Estos archivos del mapa tienen errores. Corrígelos y vuelve a abrir el mapa."
+  "errorMapBody": "Estos archivos del mapa tienen errores. Corrígelos y vuelve a abrir el mapa.",
+  "bigMapOpen": "Mapa grande",
+  "joystickSideLabel": "Lado del joystick",
+  "joystickSideLeft": "Izquierda",
+  "joystickSideRight": "Derecha"
 }

@@ -148,4 +148,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errorMapBody =>
       'These map files have errors. Fix them and open the map again.';
+
+  @override
+  String get bigMapOpen => 'Big map';
+
+  @override
+  String get joystickSideLabel => 'Joystick side';
+
+  @override
+  String get joystickSideLeft => 'Left';
+
+  @override
+  String get joystickSideRight => 'Right';
 }

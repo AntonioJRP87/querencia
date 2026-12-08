@@ -97,6 +97,7 @@ Las cifras del pipeline están en `export_config.json`, no en el código:
 | Lienzos permitidos | 512 (por defecto) y 1024 |
 | Tolerancia del origen y de «en el sitio» | 0,01 tiles |
 | Muestras de Cycles | 48 (cuerpo), 128 (sombra); semilla 0 |
+| Ruido del render | Eliminación de ruido con OpenImageDenoise activada; límite de 10 a los fireflies (muestras indirectas muy brillantes; 0 = sin límite) |
 | Umbral de ruido de la sombra | alfa menor de 0,03 pasa a 0 |
 
 Direcciones por tipo de modelo:

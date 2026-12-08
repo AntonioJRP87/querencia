@@ -107,7 +107,14 @@ class BlenderRenderer:
         self.scene.cycles.device = "CPU"
         self.scene.cycles.seed = self.config.render_seed
         self.scene.cycles.use_animated_seed = False
-        self.scene.cycles.use_denoising = False
+        # Hair and feathers leave noise in the alpha and fireflies in the colour:
+        # OpenImageDenoise cleans the colour and the clamp limits the strongest
+        # indirect samples (0 leaves them unlimited). The noise of the alpha is
+        # not denoised by Cycles; the samples of the pass keep it down.
+        self.scene.cycles.use_denoising = self.config.render_denoise
+        if self.config.render_denoise:
+            self.scene.cycles.denoiser = "OPENIMAGEDENOISE"
+        self.scene.cycles.sample_clamp_indirect = self.config.render_sample_clamp
         # Keep the scene data between renders: most of the time of a frame is
         # building the scene again, and every frame of an export is the same scene.
         render.use_persistent_data = True

@@ -70,6 +70,8 @@ class Config:
     render_samples_shadow: int
     render_seed: int
     shadow_alpha_floor: float
+    render_denoise: bool
+    render_sample_clamp: float
     quality: QualityConfig
 
     def directions_for_type(self, model_type: str) -> tuple[str, ...]:
@@ -164,6 +166,8 @@ def parse_config(data: Mapping[str, Any]) -> Config:
         ),
         render_seed=_integer(render, "render.seed", "seed", minimum=0),
         shadow_alpha_floor=_alpha_floor(render),
+        render_denoise=_boolean(render, "render.denoise", "denoise"),
+        render_sample_clamp=_number(render, "render.sample_clamp", "sample_clamp"),
         quality=_quality(_section(data, "quality")),
     )
 
@@ -198,6 +202,13 @@ def _integer(node: Mapping[str, Any], path: str, key: str, *, minimum: int) -> i
         raise _invalid(path, "debe ser un número entero")
     if value < minimum:
         raise _invalid(path, f"debe ser como mínimo {minimum}")
+    return value
+
+
+def _boolean(node: Mapping[str, Any], path: str, key: str) -> bool:
+    value = _require(node, key, path)
+    if not isinstance(value, bool):
+        raise _invalid(path, "debe ser true o false")
     return value
 
 

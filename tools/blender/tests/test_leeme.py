@@ -114,3 +114,9 @@ def test_the_artifacts_of_the_job_are_named():
 def test_the_blender_version_and_checksum_match_the_job():
     assert "Blender 5.3.0" in LEEME
     assert "dacb8264197a3f7fda6001285a5a506fc97ee943881261c2c3bd63c882f22e05" in WORKFLOW
+
+
+def test_the_noise_settings_are_documented_with_their_figures():
+    assert "OpenImageDenoise" in LEEME
+    assert "fireflies" in LEEME
+    assert "límite de 10" in LEEME

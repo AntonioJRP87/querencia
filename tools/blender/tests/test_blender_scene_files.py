@@ -81,8 +81,16 @@ def test_the_renderer_implements_the_renderer_interface():
 
 def test_the_renderer_takes_its_fixed_figures_from_the_configuration():
     text = RENDER.read_text(encoding="utf-8")
-    for field in ("render_samples_body", "render_samples_shadow", "render_seed"):
+    for field in (
+        "render_samples_body",
+        "render_samples_shadow",
+        "render_seed",
+        "render_denoise",
+        "render_sample_clamp",
+    ):
         assert field in text
+    assert "OPENIMAGEDENOISE" in text
+    assert "sample_clamp_indirect" in text
     assert "visible_camera" in text and "hide_render" in text
 
 
@@ -99,3 +107,8 @@ def test_the_job_exports_the_test_model_and_uploads_the_result():
     assert "export_sprites.py" in text
     assert "--keep-raw" in text
     assert "sprites-export-output" in text
+
+
+def test_the_denoiser_is_not_hardcoded_off():
+    text = RENDER.read_text(encoding="utf-8")
+    assert "use_denoising = False" not in text

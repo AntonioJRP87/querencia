@@ -120,6 +120,7 @@ jobs:
         timeout-minutes: 25
         env:
           PYTHONUNBUFFERED: '1'
+          QUERENCIA_RENDER_TIMING: '1'
         run: |
           start=$(date +%s)
           mkdir -p "$OUT_DIR" "$RAW_DIR"

@@ -69,6 +69,7 @@ def rebuilt_hash(build_script):
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     collection = module.build_model(bpy.context.scene)
+    bpy.context.view_layer.update()  # a new object has no world matrix until then
     return model_measure.geometry_hash(world_points(list(collection.all_objects)))
 
 

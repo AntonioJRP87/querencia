@@ -116,5 +116,12 @@ def test_a_failed_quality_check_fails_the_job():
 
 def test_the_generic_workflow_ignores_the_folders_of_the_new_models():
     content = text()
-    for path in ("border_collie", "border-collie.json", "hen/", "hen.json"):
-        assert content.count(f"'!tools/blender/models/{path}") + content.count(f"'!tools/blender/models/{path.rstrip('/')}/**") >= 2, path
+    blocks = [
+        content.split("  pull_request:")[1].split("  push:")[0],
+        content.split("  push:")[1].split("  workflow_dispatch:")[0],
+    ]
+    for trigger, block in zip(("pull_request", "push"), blocks):
+        for path in (
+            "border_collie/**", "border-collie.json", "hen/**", "hen.json",
+        ):
+            assert f"'!tools/blender/models/{path}'" in block, (trigger, path)

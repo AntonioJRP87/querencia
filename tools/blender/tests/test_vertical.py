@@ -60,7 +60,8 @@ def test_a_good_export_passes_every_check(good, config):
     results = vertical.check_export(ExportedModel(out), config, vertical.expectations(manifest_path, config, 24.0))
     by_name = results_by_name(results)
     assert set(by_name) == {
-        "frames_expected", "edge_margin", "pure_pixels", "flat_blocks", "dark_outline", "loop_jump",
+        "frames_expected", "edge_margin", "pure_pixels", "flat_blocks", "dark_outline", "pivot_center",
+        "loop_jump",
     }
     assert all(r.ok for r in results), [r.details for r in results if not r.ok]
 
@@ -75,14 +76,46 @@ def test_a_border_touching_body_fails_the_margin(tmp_path, config):
     assert "critter_" in results["edge_margin"].details[0]
 
 
-def test_a_flat_body_fails_flat_blocks_and_outline(tmp_path, config):
-    from fake_renderer import FakeRenderer
+def failing(results):
+    return {r.name for r in results if not r.ok}
 
-    manifest_path, out = export(tmp_path, config, FakeRenderer())
+
+def check(tmp_path, config, renderer, **kwargs):
+    manifest_path, out = export(tmp_path, config, renderer, **kwargs)
+    return vertical.check_export(
+        ExportedModel(out), config, vertical.expectations(manifest_path, config, 24.0)
+    )
+
+
+def test_a_flat_body_fails_only_flat_blocks(tmp_path, config):
+    assert failing(check(tmp_path, config, PaintedRenderer(flat=True))) == {"flat_blocks"}
+
+
+def test_a_dark_outline_fails_only_the_outline(tmp_path, config):
+    assert failing(check(tmp_path, config, PaintedRenderer(outline=20))) == {"dark_outline"}
+
+
+def test_a_body_too_small_for_blocks_fails_without_stopping(tmp_path, config):
+    results = check(tmp_path, config, PaintedRenderer(size=(14, 14)))
+    by_name = results_by_name(results)
+    assert not by_name["flat_blocks"].ok
+    assert "loop_jump" in by_name
+
+
+def test_flat_blocks_and_outline_are_measured_on_the_first_frame_only(tmp_path, config):
+    results = check(tmp_path, config, PaintedRenderer(flat_after_first=True))
+    assert failing(results) == set()
+
+
+def test_a_displaced_pivot_fails(good, config):
+    manifest_path, out = good
+    document = json.loads((out / "critter.json").read_text())
+    document["animations"][0]["directions"]["sw"][0]["body"]["pivot_canvas"] = {"x": 200, "y": 256}
+    (out / "critter.json").write_text(json.dumps(document))
     results = results_by_name(
         vertical.check_export(ExportedModel(out), config, vertical.expectations(manifest_path, config, 24.0))
     )
-    assert not results["flat_blocks"].ok
+    assert failing(results.values()) == {"pivot_center"}
 
 
 def test_a_jerky_loop_fails(tmp_path, config):
@@ -118,7 +151,6 @@ def test_a_pure_black_pixel_fails(tmp_path, config):
     manifest_path, out = export(tmp_path, config, PaintedRenderer())
     atlas = out / "critter_body_00.png"
     image = read_png(atlas)
-    image[image[..., 3] == 255][:0]
     ys, xs = np.nonzero(image[..., 3] == 255)
     image[ys[0], xs[0], :3] = 0
     write_png(atlas, image)

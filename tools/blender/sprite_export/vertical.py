@@ -9,6 +9,7 @@ from typing import Mapping, Sequence
 
 from . import naming, timing
 from .config import Config
+from .errors import ExportError
 from .exported import ExportedModel
 from .quality import (
     CheckResult,
@@ -20,7 +21,9 @@ from .quality import (
 )
 from .validation import load_and_validate
 
-_PER_FRAME = (edge_margin, pure_pixels, flat_blocks, dark_outline)
+_PER_FRAME = (edge_margin, pure_pixels)
+_FIRST_FRAME = (flat_blocks, dark_outline)  # plan 007, section 1: first frame of each animation
+_PIVOT_TOLERANCE = 0.01
 _LOWER_IS_WORSE = {"edge_margin"}
 _MIB = 1024 * 1024
 
@@ -73,15 +76,37 @@ def check_export(model: ExportedModel, config: Config, expected: Expectations) -
                 image = model.frame(animation, direction, index)
                 frames.append(image)
                 label = naming.frame_name(model.name, animation, direction, index)
-                for check in _PER_FRAME:
-                    result = check(image, config.quality)
+                for check in _PER_FRAME + (_FIRST_FRAME if index == 0 else ()):
+                    result = _measure(check, image, config)
                     per_check.setdefault(result.name, []).append((label, result))
+                per_check.setdefault("pivot_center", []).append(
+                    (label, _pivot_center(model, animation, direction, index))
+                )
             if expected.loops.get(animation, False) and frames:
                 jumps.append((f"{animation}/{direction}", loop_check(frames, config.quality)))
-    for name in ("edge_margin", "pure_pixels", "flat_blocks", "dark_outline"):
+    for name in ("edge_margin", "pure_pixels", "flat_blocks", "dark_outline", "pivot_center"):
         results.append(_worst(name, per_check.get(name, [])))
     results.append(_worst("loop_jump", jumps))
     return results
+
+
+def _measure(check, image, config) -> CheckResult:
+    """A check; a frame too small to measure is a failure, not a crash, so the
+    other results and the review files are still produced."""
+    try:
+        return check(image, config.quality)
+    except ExportError as error:
+        return CheckResult(check.__name__, False, 0, 0, (str(error),))
+
+
+def _pivot_center(model: ExportedModel, animation: str, direction: str, index: int) -> CheckResult:
+    """The pivot is the centre of the canvas (RF-19)."""
+    height, width = model.canvas
+    x, y = model.pivot(animation, direction, index)
+    distance = max(abs(x - width / 2), abs(y - height / 2))
+    ok = distance <= _PIVOT_TOLERANCE
+    details = () if ok else (f"El pivote está a {distance:.3g} px del centro del lienzo.",)
+    return CheckResult("pivot_center", ok, distance, _PIVOT_TOLERANCE, details)
 
 
 def _worst(name: str, found: Sequence[tuple[str, CheckResult]]) -> CheckResult:

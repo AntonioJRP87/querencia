@@ -58,3 +58,63 @@ def test_the_versions_of_blender_python_and_numpy_are_checked():
     content = text()
     for expected in ("Blender 5.3.0", "Python 3.13", "numpy 2.3.4"):
         assert expected in content
+
+
+# ---- reusable workflow of the vertical slice models (spec 007a, T9) ----------------------
+
+MODEL_WORKFLOW = REPO / ".github" / "workflows" / "sprites-export-model.yml"
+
+
+def model_text():
+    return MODEL_WORKFLOW.read_text(encoding="utf-8")
+
+
+def test_the_model_workflow_is_reusable_with_a_model_and_a_timeout():
+    content = model_text()
+    assert "workflow_call:" in content
+    assert re.search(r"model:\s*\n(\s+.*\n)*?\s+type:\s*string", content)
+    assert re.search(r"timeout:\s*\n(\s+.*\n)*?\s+type:\s*number", content)
+    assert "timeout-minutes: ${{ inputs.timeout }}" in content
+
+
+def test_the_model_workflow_pins_every_action_by_commit_and_adds_none():
+    references = re.findall(r"uses:\s*(\S+)", model_text())
+    assert references
+    for reference in references:
+        assert re.fullmatch(r"[\w./-]+@[0-9a-f]{40}", reference), reference
+    known = {r.split("@")[0] for r in re.findall(r"uses:\s*(\S+)", text())}
+    assert {r.split("@")[0] for r in references} <= known
+
+
+def test_the_model_workflow_has_read_only_permissions_and_the_same_blender():
+    content = model_text()
+    assert re.search(r"permissions:\s*\n\s+contents:\s*read", content)
+    assert BLENDER_SHA256 in content
+    assert "sha256sum -c" in content
+    assert "--python-exit-code 1" in content
+
+
+def test_the_model_workflow_runs_every_stage_in_order():
+    content = model_text()
+    order = ["build.py", "model_checks.py", "export_sprites.py", "--keep-raw", "vertical_checks.py"]
+    positions = [content.index(name) for name in order]
+    assert positions == sorted(positions)
+
+
+def test_every_upload_of_the_model_workflow_runs_even_after_a_failure():
+    steps = [s for s in model_text().split("\n      - ") if "upload-artifact" in s]
+    assert len(steps) == 4
+    for step in steps:
+        assert "if: always()" in step, step.splitlines()[0]
+
+
+def test_a_failed_quality_check_fails_the_job():
+    content = model_text()
+    assert "exit \"$status\"" in content
+    assert "status=${PIPESTATUS" not in content
+
+
+def test_the_generic_workflow_ignores_the_folders_of_the_new_models():
+    content = text()
+    for path in ("border_collie", "border-collie.json", "hen/", "hen.json"):
+        assert content.count(f"'!tools/blender/models/{path}") + content.count(f"'!tools/blender/models/{path.rstrip('/')}/**") >= 2, path

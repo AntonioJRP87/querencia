@@ -9,11 +9,19 @@ on:
     branches: [develop, main]
     paths:
       - 'tools/blender/**'
+      - '!tools/blender/models/border_collie/**'
+      - '!tools/blender/models/border-collie.json'
+      - '!tools/blender/models/hen/**'
+      - '!tools/blender/models/hen.json'
       - '.github/workflows/sprites-export.yml'
   push:
     branches: [develop, main]
     paths:
       - 'tools/blender/**'
+      - '!tools/blender/models/border_collie/**'
+      - '!tools/blender/models/border-collie.json'
+      - '!tools/blender/models/hen/**'
+      - '!tools/blender/models/hen.json'
       - '.github/workflows/sprites-export.yml'
   workflow_dispatch:
 

@@ -1,0 +1,168 @@
+"""Reading an export back from its JSON and atlases (used by the review sheets
+and the CI checks of the vertical slice)."""
+import json
+
+import numpy as np
+import pytest
+
+from fake_renderer import FakeRenderer
+from sprite_export.errors import ExportError
+from sprite_export.exported import ExportedModel
+from sprite_export.pipeline import run
+from sprite_export.png_io import read_png
+from sprite_export.progress import Progress
+
+
+def make_export(tmp_path, config, manifest_data, *, shadow=True, model="critter"):
+    (tmp_path / "model.blend").write_bytes(b"b")
+    manifest_data.update(
+        {
+            "model": model,
+            "type": "wildlife",
+            "directions": 4,
+            "blend": "model.blend",
+            "shadow": shadow,
+            "animations": [
+                {"name": "idle", "action": "idle", "start": 1, "end": 12, "loop": True},
+                {"name": "walk", "action": "walk", "start": 1, "end": 6, "loop": True},
+            ],
+        }
+    )
+    path = tmp_path / "m.json"
+    path.write_text(json.dumps(manifest_data))
+    out, raw = tmp_path / "out", tmp_path / "raw"
+    run(path, config, FakeRenderer(), out, progress=Progress(lambda s: None), keep_raw=raw)
+    return out, raw
+
+
+@pytest.fixture(scope="module")
+def export_dir(tmp_path_factory):
+    from conftest import CONFIG_PATH
+    from sprite_export.config import load_config
+
+    config = load_config(CONFIG_PATH)
+    base = {
+        "model": "critter",
+        "type": "wildlife",
+        "blend": "model.blend",
+        "source": {"collection": "C"},
+        "directions": 4,
+        "animations": [],
+    }
+    return make_export(tmp_path_factory.mktemp("exp"), config, base)
+
+
+def test_the_model_describes_itself(export_dir):
+    out, _ = export_dir
+    model = ExportedModel(out)
+    assert model.name == "critter"
+    assert model.canvas == (512, 512)
+    assert model.directions == ("sw", "nw", "ne", "se")
+    assert model.animations == ("idle", "walk")
+    assert model.frame_count("idle") == 6  # 12 source frames at 24 fps = 0.5 s
+    assert model.frame_count("walk") == 3
+
+
+def test_a_frame_is_rebuilt_in_its_canvas_position(export_dir):
+    out, raw = export_dir
+    model = ExportedModel(out)
+    frame = model.frame("idle", "sw", 0)
+    assert frame.shape == (512, 512, 4)
+    original = read_png(raw / "critter_idle_sw_000_body.png")
+    painted = original[..., 3] > 0
+    assert np.array_equal(frame[..., 3], original[..., 3])
+    assert np.array_equal(frame[painted], original[painted])
+
+
+def test_the_shadow_pass_is_available_when_it_was_exported(export_dir):
+    out, _ = export_dir
+    model = ExportedModel(out)
+    assert model.has_shadow
+    shadow = model.frame("idle", "sw", 0, "shadow")
+    assert shadow.shape == (512, 512, 4)
+    assert (shadow[..., 3] > 0).any()
+
+
+def test_pivot_and_trimmed_width_come_from_the_json(export_dir):
+    out, _ = export_dir
+    model = ExportedModel(out)
+    pivot = model.pivot("idle", "sw", 0)
+    assert pivot == (256.0, 256.0)
+    assert model.body_width("idle", "sw", 0) > 0
+
+
+def test_an_export_without_shadow_has_no_shadow_pass(tmp_path, config, manifest_data):
+    out, _ = make_export(tmp_path, config, manifest_data, shadow=False)
+    model = ExportedModel(out)
+    assert not model.has_shadow
+    with pytest.raises(ExportError) as raised:
+        model.frame("idle", "sw", 0, "shadow")
+    assert raised.value.code == "exported.no_shadow"
+
+
+@pytest.mark.parametrize(
+    "animation,direction,index",
+    [("run", "sw", 0), ("idle", "s", 0), ("idle", "sw", 99), ("idle", "sw", -1)],
+)
+def test_an_unknown_frame_is_an_error(export_dir, animation, direction, index):
+    out, _ = export_dir
+    with pytest.raises(ExportError) as raised:
+        ExportedModel(out).frame(animation, direction, index)
+    assert raised.value.code == "exported.missing_frame"
+
+
+def test_a_folder_without_an_export_is_an_error(tmp_path):
+    with pytest.raises(ExportError) as raised:
+        ExportedModel(tmp_path)
+    assert raised.value.code in ("output.no_registry", "exported.no_json")
+
+
+def test_a_missing_atlas_is_an_error(tmp_path, config, manifest_data):
+    out, _ = make_export(tmp_path, config, manifest_data)
+    next(out.glob("*_body_00.png")).unlink()
+    with pytest.raises(ExportError) as raised:
+        ExportedModel(out).frame("idle", "sw", 0)
+    assert raised.value.code == "exported.missing_atlas"
+
+
+def test_a_json_without_the_expected_keys_is_an_error(tmp_path, config, manifest_data):
+    out, _ = make_export(tmp_path, config, manifest_data)
+    json_path = out / "critter.json"
+    data = json.loads(json_path.read_text())
+    del data["animations"]
+    json_path.write_text(json.dumps(data))
+    with pytest.raises(ExportError) as raised:
+        ExportedModel(out)
+    assert raised.value.code == "exported.invalid_json"
+
+
+def test_atlases_are_read_once(export_dir, monkeypatch):
+    out, _ = export_dir
+    model = ExportedModel(out)
+    reads = []
+    from sprite_export import exported
+
+    real = exported.read_png
+    monkeypatch.setattr(exported, "read_png", lambda p: reads.append(p) or real(p))
+    model.frame("idle", "sw", 0)
+    model.frame("idle", "sw", 1)
+    assert len(reads) == 1
+
+
+def test_a_json_that_is_not_json_is_an_error(tmp_path, config, manifest_data):
+    out, _ = make_export(tmp_path, config, manifest_data)
+    (out / "critter.json").write_text("{ nope", encoding="utf-8")
+    with pytest.raises(ExportError) as raised:
+        ExportedModel(out)
+    assert raised.value.code == "exported.invalid_json"
+
+
+def test_an_empty_shadow_is_an_empty_frame(tmp_path, config, manifest_data):
+    out, _ = make_export(tmp_path, config, manifest_data)
+    json_path = out / "critter.json"
+    data = json.loads(json_path.read_text())
+    data["animations"][0]["directions"]["sw"][0]["shadow"] = {"empty": True}
+    json_path.write_text(json.dumps(data))
+    frame = ExportedModel(out).frame("idle", "sw", 0, "shadow")
+    assert frame.shape == (512, 512, 4)
+    assert not frame.any()

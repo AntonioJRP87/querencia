@@ -8,7 +8,9 @@ the ``quality`` section of export_config.json.
 """
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
+from typing import Sequence
 
 import numpy as np
 
@@ -158,6 +160,78 @@ def dark_outline(image: np.ndarray, thresholds: QualityConfig) -> CheckResult:
             f"{thresholds.outline_luminance_ratio:.0%} de su entorno ({value:.0%}; el máximo es {limit:.0%}).",
         )
     return CheckResult("dark_outline", ok, value, limit, details)
+
+
+def frame_jump(first: np.ndarray, second: np.ndarray) -> float:
+    """Jump between two frames of one animation: the mean absolute RGB
+    difference, weighted by alpha.
+
+    Each pixel weighs the larger of its two alphas (0 to 1), so pixels that are
+    transparent in both frames do not dilute the result, and a pixel that
+    appears or disappears counts in full. Zero when both frames are empty.
+    """
+    require_rgba(first)
+    require_rgba(second)
+    if first.shape != second.shape:
+        raise ExportError(
+            "quality.shape_mismatch",
+            f"Los dos fotogramas deben medir lo mismo y miden {first.shape[1]} × {first.shape[0]} "
+            f"y {second.shape[1]} × {second.shape[0]}.",
+            exit_code=ExitCode.RENDER,
+        )
+    weight = np.maximum(first[:, :, 3], second[:, :, 3]).astype(np.float64) / 255.0
+    total = weight.sum()
+    if total == 0:
+        return 0.0
+    difference = np.abs(first[:, :, :3].astype(np.float64) - second[:, :, :3]).mean(axis=2)
+    return float((weight * difference).sum() / total)
+
+
+def loop_check(frames: Sequence[np.ndarray], thresholds: QualityConfig) -> CheckResult:
+    """The jump from the last frame back to the first is no bigger than
+    ``loop_jump_ratio`` times the largest jump between consecutive frames
+    (with ``loop_jump_floor`` as the smallest reference, so a nearly still rest
+    does not fail on render noise).
+
+    The value is the closing jump and the limit the allowed one. A single frame
+    is a still loop and always passes.
+    """
+    if len(frames) == 0:
+        raise ExportError(
+            "quality.no_frames",
+            "Una animación en bucle necesita al menos un fotograma.",
+            exit_code=ExitCode.RENDER,
+        )
+    consecutive = [frame_jump(a, b) for a, b in zip(frames, frames[1:])]
+    reference = max(max(consecutive, default=0.0), thresholds.loop_jump_floor)
+    limit = thresholds.loop_jump_ratio * reference
+    closing = frame_jump(frames[-1], frames[0]) if len(frames) > 1 else 0.0
+    ok = closing <= limit
+    details = (
+        ()
+        if ok
+        else (
+            f"El salto del último fotograma al primero es {closing:.2f} y el máximo permitido "
+            f"es {limit:.2f} ({thresholds.loop_jump_ratio} veces el mayor salto entre consecutivos).",
+        )
+    )
+    return CheckResult("loop_jump", ok, closing, limit, details)
+
+
+def ratio_in_range(name: str, value: float, bounds: tuple[float, float]) -> CheckResult:
+    """A measurement (a height in tiles or a proportion) lies within its
+    inclusive range. The limit reported is the bound that is violated, or the
+    upper bound when the value passes."""
+    low, high = bounds
+    finite = math.isfinite(value)
+    ok = finite and low <= value <= high
+    limit = low if finite and value < low else high
+    details = (
+        ()
+        if ok
+        else (f"{name} vale {value:.4g} y debe estar entre {low:.4g} y {high:.4g}.",)
+    )
+    return CheckResult(name, ok, value, limit, details)
 
 
 # ---- helpers ------------------------------------------------------------

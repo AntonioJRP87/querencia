@@ -336,3 +336,194 @@ def test_the_new_checks_refuse_images_that_are_not_rgba(config, function):
     with pytest.raises(ExportError) as raised:
         function(np.zeros((8, 8), dtype=np.uint8), config.quality)
     assert raised.value.code == "image.invalid"
+
+
+# ---- frame jump ---------------------------------------------------------
+
+
+def solid(value, alpha=255, size=8):
+    image = np.zeros((size, size, 4), dtype=np.uint8)
+    image[:, :, :3] = value
+    image[:, :, 3] = alpha
+    return image
+
+
+def test_the_jump_between_equal_frames_is_zero():
+    assert quality.frame_jump(solid(100), solid(100)) == 0.0
+
+
+def test_the_jump_is_the_mean_absolute_rgb_difference():
+    assert quality.frame_jump(solid(100), solid(110)) == pytest.approx(10.0)
+
+
+def test_the_jump_averages_the_channels():
+    a = solid(100)
+    b = solid(100)
+    b[:, :, 0] = 130  # only red changes: (30 + 0 + 0) / 3
+    assert quality.frame_jump(a, b) == pytest.approx(10.0)
+
+
+def test_pixels_transparent_in_both_frames_do_not_count():
+    a = solid(100)
+    b = solid(110)
+    a[:4] = 0
+    b[:4] = 0
+    assert quality.frame_jump(a, b) == pytest.approx(10.0)
+
+
+def test_the_jump_is_weighted_by_the_larger_alpha():
+    a = solid(100, alpha=255)
+    b = solid(100, alpha=255)
+    a[:4, :, :3] = 100
+    b[:4, :, :3] = 120  # half the pixels change by 20
+    b[4:, :, 3] = 0
+    a[4:, :, 3] = 0  # the other half is transparent in both
+    assert quality.frame_jump(a, b) == pytest.approx(20.0)
+
+
+def test_a_pixel_that_appears_counts_with_its_alpha():
+    a = blank(4, 1)
+    b = blank(4, 1)
+    b[0, 0] = (90, 90, 90, 255)
+    assert quality.frame_jump(a, b) == pytest.approx(90.0)
+
+
+def test_two_empty_frames_have_no_jump():
+    assert quality.frame_jump(blank(), blank()) == 0.0
+
+
+def test_frames_of_different_sizes_are_an_error():
+    with pytest.raises(ExportError) as raised:
+        quality.frame_jump(solid(1, size=8), solid(1, size=9))
+    assert raised.value.code == "quality.shape_mismatch"
+
+
+# ---- loop check ---------------------------------------------------------
+
+
+def ramp(values):
+    return [solid(v) for v in values]
+
+
+def test_a_smooth_loop_passes(config):
+    # 100, 104, 108, 104: the closing jump (104 -> 100) is 4, like the others
+    result = quality.loop_check(ramp([100, 104, 108, 104]), config.quality)
+    assert result.name == "loop_jump"
+    assert result.ok
+    assert result.value == pytest.approx(4.0)
+    assert result.limit == pytest.approx(6.0)  # 1.5 x the largest consecutive jump
+    assert not result.details
+
+
+def test_a_loop_with_a_jerk_fails(config):
+    result = quality.loop_check(ramp([100, 104, 108, 112]), config.quality)
+    assert not result.ok
+    assert result.value == pytest.approx(12.0)
+    assert result.limit == pytest.approx(6.0)
+    assert result.details
+
+
+def test_the_closing_jump_may_reach_the_limit_exactly(config):
+    result = quality.loop_check(ramp([100, 104, 108, 100 + 6]), config.quality)
+    # consecutive jumps 4, 4, 2; closing 6 = 1.5 x 4
+    assert result.value == pytest.approx(6.0)
+    assert result.ok
+
+
+def test_a_nearly_static_rest_passes_thanks_to_the_floor(config):
+    # each frame changes one more pixel: consecutive jumps of 1/64 and a closing
+    # jump of 3/64, over 1.5 x 1/64 but far under 1.5 x the floor of 0.5
+    frames = [solid(100) for _ in range(4)]
+    for index in range(1, 4):
+        for pixel in range(index):
+            frames[index][0, pixel, :3] = 101
+    result = quality.loop_check(frames, config.quality)
+    assert result.value == pytest.approx(3 / 64)
+    assert result.limit == pytest.approx(0.75)
+    assert result.ok
+
+
+def test_the_floor_has_a_limit_too(config):
+    # steps of 0.5 each (half the pixels change by 1): the closing jump of 1.5
+    # is over 1.5 x the floor of 0.5, so a slow drift is not accepted
+    frames = [solid(100) for _ in range(4)]
+    frames[1][:4, :, :3] = 101
+    frames[2][:, :, :3] = 101
+    frames[3][:, :, :3] = 101
+    frames[3][:4, :, :3] = 102
+    result = quality.loop_check(frames, config.quality)
+    assert result.value == pytest.approx(1.5)
+    assert result.limit == pytest.approx(0.75)
+    assert not result.ok
+
+
+def test_two_frames_have_a_defined_result(config):
+    result = quality.loop_check(ramp([100, 110]), config.quality)
+    assert result.ok  # the closing jump equals the only consecutive jump
+    assert result.value == pytest.approx(10.0)
+    assert result.limit == pytest.approx(15.0)
+
+
+def test_one_frame_is_a_static_loop(config):
+    result = quality.loop_check(ramp([100]), config.quality)
+    assert result.ok
+    assert result.value == 0.0
+    assert result.limit == pytest.approx(0.75)
+
+
+def test_no_frames_is_an_error(config):
+    with pytest.raises(ExportError) as raised:
+        quality.loop_check([], config.quality)
+    assert raised.value.code == "quality.no_frames"
+
+
+def test_the_ratio_and_the_floor_come_from_the_configuration(config):
+    q = dataclasses.replace(config.quality, loop_jump_ratio=3.0, loop_jump_floor=2.0)
+    result = quality.loop_check(ramp([100, 104, 108, 112]), q)  # closing 12, limit 3 x 4
+    assert result.ok
+    assert result.limit == pytest.approx(12.0)
+    q = dataclasses.replace(q, loop_jump_floor=10.0)
+    assert quality.loop_check(ramp([100, 100, 100, 100]), q).limit == pytest.approx(30.0)
+
+
+# ---- ratio in range -----------------------------------------------------
+
+
+def test_a_value_inside_the_range_passes():
+    result = quality.ratio_in_range("dog_height", 0.6, (0.5, 0.7))
+    assert result.name == "dog_height"
+    assert result.ok
+    assert result.value == 0.6
+    assert not result.details
+
+
+def test_the_bounds_are_included():
+    assert quality.ratio_in_range("x", 0.5, (0.5, 0.7)).ok
+    assert quality.ratio_in_range("x", 0.7, (0.5, 0.7)).ok
+
+
+def test_a_value_under_the_range_fails_with_the_low_bound():
+    result = quality.ratio_in_range("dog_height", 0.45, (0.5, 0.7))
+    assert not result.ok
+    assert result.limit == 0.5
+    assert "0.45" in result.details[0]
+
+
+def test_a_value_over_the_range_fails_with_the_high_bound():
+    result = quality.ratio_in_range("dog_height", 0.8, (0.5, 0.7))
+    assert not result.ok
+    assert result.limit == 0.7
+
+
+@pytest.mark.parametrize("value", [float("nan"), float("inf")])
+def test_a_value_that_is_not_finite_fails(value):
+    assert not quality.ratio_in_range("x", value, (0.5, 0.7)).ok
+
+
+def test_the_model_ranges_are_read_from_the_configuration(config):
+    q = config.quality
+    assert quality.ratio_in_range("dog_height", 0.6, q.dog_height_tiles).ok
+    assert quality.ratio_in_range("hen_height", 0.5, q.hen_height_tiles).ok
+    assert quality.ratio_in_range("dog_head_ratio", 0.35, q.dog_head_ratio).ok
+    assert quality.ratio_in_range("dog_leg_ratio", 0.55, q.dog_leg_ratio).ok
+    assert not quality.ratio_in_range("dog_head_ratio", 0.25, q.dog_head_ratio).ok

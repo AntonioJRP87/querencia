@@ -132,3 +132,54 @@ def test_alternative_thresholds_are_accepted(config_data):
     config = parse_config(config_data)
     assert config.quality.edge_margin_px == 0
     assert config.quality.flat_blocks_max_fraction == 1
+
+
+# ---- ranges of the model measurements (spec 007, RF-8, RF-9) -------------
+
+RANGES = [
+    ("dog_height_tiles", (0.5, 0.7)),
+    ("hen_height_tiles", (0.4, 0.6)),
+    ("dog_head_ratio", (0.30, 0.40)),
+    ("dog_leg_ratio", (0.50, 0.60)),
+]
+
+
+@pytest.mark.parametrize("key,expected", RANGES, ids=[k for k, _ in RANGES])
+def test_the_real_file_has_the_agreed_ranges(config, key, expected):
+    assert getattr(config.quality, key) == expected
+
+
+@pytest.mark.parametrize("key,_", RANGES, ids=[k for k, _ in RANGES])
+def test_every_range_is_required(config_data, key, _):
+    del config_data["quality"][key]
+    with pytest.raises(ExportError) as raised:
+        parse_config(config_data)
+    assert f"quality.{key}" in raised.value.message
+
+
+BAD_RANGES = [
+    ([0.7, 0.5], "range inverted"),
+    ([0.5], "one bound only"),
+    ([0.5, 0.6, 0.7], "three bounds"),
+    ("0.5-0.7", "range as text"),
+    ([-0.1, 0.7], "negative bound"),
+    ([0.5, "0.7"], "bound as text"),
+    ([0.5, True], "bound is a boolean"),
+    ([0.5, float("inf")], "bound not finite"),
+]
+
+
+@pytest.mark.parametrize(
+    "value", [v for v, _ in BAD_RANGES], ids=[reason for _, reason in BAD_RANGES]
+)
+def test_invalid_ranges_are_rejected(config_data, value):
+    config_data["quality"]["dog_height_tiles"] = value
+    with pytest.raises(ExportError) as raised:
+        parse_config(config_data)
+    assert raised.value.code == "config.invalid"
+    assert "quality.dog_height_tiles" in raised.value.message
+
+
+def test_a_range_with_equal_bounds_is_accepted(config_data):
+    config_data["quality"]["dog_head_ratio"] = [0.35, 0.35]
+    assert parse_config(config_data).quality.dog_head_ratio == (0.35, 0.35)

@@ -42,6 +42,10 @@ class QualityConfig:
     outline_max_fraction: float
     loop_jump_ratio: float
     loop_jump_floor: float
+    dog_height_tiles: tuple[float, float]
+    hen_height_tiles: tuple[float, float]
+    dog_head_ratio: tuple[float, float]
+    dog_leg_ratio: tuple[float, float]
 
 
 @dataclass(frozen=True)
@@ -252,7 +256,22 @@ def _quality(node: Mapping[str, Any]) -> QualityConfig:
         outline_max_fraction=fraction("outline_max_fraction"),
         loop_jump_ratio=loop_ratio,
         loop_jump_floor=_number(node, "quality.loop_jump_floor", "loop_jump_floor"),
+        dog_height_tiles=_range(node, "dog_height_tiles"),
+        hen_height_tiles=_range(node, "hen_height_tiles"),
+        dog_head_ratio=_range(node, "dog_head_ratio"),
+        dog_leg_ratio=_range(node, "dog_leg_ratio"),
     )
+
+
+def _range(node: Mapping[str, Any], key: str) -> tuple[float, float]:
+    path = f"quality.{key}"
+    value = _require(node, key, path)
+    if not isinstance(value, list) or len(value) != 2:
+        raise _invalid(path, "debe ser una lista [mínimo, máximo]")
+    low, high = (_number({"v": bound}, path, "v") for bound in value)
+    if low > high:
+        raise _invalid(path, "el mínimo no puede superar el máximo")
+    return (low, high)
 
 
 def _canvas_allowed(canvas: Mapping[str, Any], atlas_max_size: int) -> tuple[int, ...]:

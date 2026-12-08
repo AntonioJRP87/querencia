@@ -1,0 +1,46 @@
+name: Sprites export - border collie
+
+# Generates, checks and exports the border collie (spec 007) with the reusable
+# workflow. It only runs for what the dog depends on, and by hand. It is not a
+# requirement of the protected branches. The timeout is provisional until the
+# first complete render is measured (007b T13).
+on:
+  pull_request:
+    branches: [develop, main]
+    paths:
+      - 'tools/blender/models/border_collie/**'
+      - 'tools/blender/models/border-collie.json'
+      - 'tools/blender/models/common/**'
+      - 'tools/blender/sprite_export/**'
+      - 'tools/blender/export_config.json'
+      - 'tools/blender/export_sprites.py'
+      - 'tools/blender/ci/**'
+      - '.github/workflows/sprites-export-border-collie.yml'
+      - '.github/workflows/sprites-export-model.yml'
+  push:
+    branches: [develop, main]
+    paths:
+      - 'tools/blender/models/border_collie/**'
+      - 'tools/blender/models/border-collie.json'
+      - 'tools/blender/models/common/**'
+      - 'tools/blender/sprite_export/**'
+      - 'tools/blender/export_config.json'
+      - 'tools/blender/export_sprites.py'
+      - 'tools/blender/ci/**'
+      - '.github/workflows/sprites-export-border-collie.yml'
+      - '.github/workflows/sprites-export-model.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: sprites-export-border-collie-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  border-collie:
+    uses: ./.github/workflows/sprites-export-model.yml
+    with:
+      model: border-collie
+      timeout: 30

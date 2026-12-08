@@ -216,6 +216,25 @@ def test_a_bad_body_aborts_with_the_frame_name(manifest_file, config, tmp_path, 
     assert_untouched(tmp_path, before)
 
 
+def test_faint_alpha_noise_in_the_body_is_cleaned_before_trimming(manifest_file, config, tmp_path):
+    name = "test-quadruped_walk_nw_003"
+    summary = export(manifest_file, config, tmp_path, FakeRenderer(modes={name: "noisy_body"}))
+    assert summary is not None  # the noise reaches the border but the export goes on
+
+
+def test_the_noise_aborts_the_export_when_the_floor_is_zero(manifest_file, config_data, tmp_path):
+    from sprite_export.config import parse_config
+
+    config_data["render"]["body_alpha_floor"] = 0
+    name = "test-quadruped_walk_nw_003"
+    with pytest.raises(ExportError) as raised:
+        export(
+            manifest_file, parse_config(config_data), tmp_path,
+            FakeRenderer(modes={name: "noisy_body"}),
+        )
+    assert raised.value.code == "trim.body_touches_border"
+
+
 def test_a_frame_that_does_not_fit_an_atlas_aborts(manifest_file, config_data, tmp_path):
     config = small_config(config_data, 512)
     name = "test-quadruped_idle_e_002"

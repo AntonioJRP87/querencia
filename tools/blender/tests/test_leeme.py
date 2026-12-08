@@ -120,3 +120,8 @@ def test_the_noise_settings_are_documented_with_their_figures():
     assert "OpenImageDenoise" in LEEME
     assert "fireflies" in LEEME
     assert "límite de 10" in LEEME
+
+
+def test_the_body_alpha_floor_is_documented():
+    assert "0,05" in LEEME
+    assert "alfa del cuerpo" in LEEME

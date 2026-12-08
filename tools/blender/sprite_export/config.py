@@ -70,6 +70,7 @@ class Config:
     render_samples_shadow: int
     render_seed: int
     shadow_alpha_floor: float
+    body_alpha_floor: float
     render_denoise: bool
     render_sample_clamp: float
     quality: QualityConfig
@@ -165,7 +166,8 @@ def parse_config(data: Mapping[str, Any]) -> Config:
             render, "render.samples_shadow", "samples_shadow", minimum=1
         ),
         render_seed=_integer(render, "render.seed", "seed", minimum=0),
-        shadow_alpha_floor=_alpha_floor(render),
+        shadow_alpha_floor=_alpha_floor(render, "shadow_alpha_floor"),
+        body_alpha_floor=_alpha_floor(render, "body_alpha_floor"),
         render_denoise=_boolean(render, "render.denoise", "denoise"),
         render_sample_clamp=_number(render, "render.sample_clamp", "sample_clamp"),
         quality=_quality(_section(data, "quality")),
@@ -223,9 +225,9 @@ def _number(node: Mapping[str, Any], path: str, key: str) -> float:
     return value
 
 
-def _alpha_floor(render: Mapping[str, Any]) -> float:
-    path = "render.shadow_alpha_floor"
-    value = _number(render, path, "shadow_alpha_floor")
+def _alpha_floor(render: Mapping[str, Any], key: str) -> float:
+    path = f"render.{key}"
+    value = _number(render, path, key)
     if value >= 1:
         raise _invalid(path, "debe ser menor que 1")
     return value

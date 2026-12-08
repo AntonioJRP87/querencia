@@ -134,3 +134,19 @@ def test_a_model_without_shadow_is_verified_on_the_body_only(tmp_path, config, m
     run(path, config, FakeRenderer(), tmp_path / "out", progress=Progress(lambda s: None),
         keep_raw=tmp_path / "raw")
     assert verify_export(tmp_path / "out", tmp_path / "raw", config) == []
+
+
+def test_a_noisy_body_verifies_against_the_cleaned_render(tmp_path, config, manifest_data):
+    (tmp_path / "model.blend").write_bytes(b"b")
+    manifest_data["type"] = "wildlife"
+    manifest_data["directions"] = 4
+    manifest_data["blend"] = "model.blend"
+    manifest_data["animations"] = [{"name": "idle", "action": "idle", "start": 1, "end": 12}]
+    path = tmp_path / "m.json"
+    path.write_text(json.dumps(manifest_data))
+    name = "test-quadruped_idle_sw_000"
+    run(path, config, FakeRenderer(modes={name: "noisy_body"}), tmp_path / "out",
+        progress=Progress(lambda s: None), keep_raw=tmp_path / "raw")
+    raw = read_png(tmp_path / "raw" / f"{name}_body.png")
+    assert (raw[..., 3][(raw[..., 3] > 0) & (raw[..., 3] < 13)]).size > 0  # the raw has noise
+    assert verify_export(tmp_path / "out", tmp_path / "raw", config) == []

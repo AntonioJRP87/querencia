@@ -99,6 +99,7 @@ Las cifras del pipeline están en `export_config.json`, no en el código:
 | Muestras de Cycles | 48 (cuerpo), 128 (sombra); semilla 0 |
 | Ruido del render | Eliminación de ruido con OpenImageDenoise activada; límite de 10 a los fireflies (muestras indirectas muy brillantes; 0 = sin límite) |
 | Umbral de ruido de la sombra | alfa menor de 0,03 pasa a 0 |
+| Umbral de ruido del cuerpo | alfa menor de 0,05 pasa a 0 |
 
 Direcciones por tipo de modelo:
 
@@ -148,6 +149,7 @@ La duración de una animación es `(end − start + 1) / fps del archivo del art
 ## Recorte, margen y atlas
 
 - Cada pasada se recorta al rectángulo con alfa > 0 y se guarda su desplazamiento (cuerpo y sombra por separado).
+- El alfa del cuerpo sale sin ruido: el alfa menor de 0,05 (el filtro de ruido del render deja alfa de 1 a 12 repartido por el lienzo) pasa a 0 antes de recortar; el color del resto no se toca.
 - La sombra sale limpia: RGB negro y solo alfa; el alfa menor de 0,03 es ruido y pasa a 0.
 - Empaquetado MaxRects sin rotar, con varias estrategias; se elige la que da menos atlas y, a igual número, menor área. Cada atlas mide lo justo, redondeado a múltiplo de 4 y de 2048 × 2048 px como máximo.
 - Cada fotograma lleva un margen de 2 px alrededor, hecho repitiendo sus píxeles de borde, para que el filtrado bilineal no mezcle fotogramas vecinos.

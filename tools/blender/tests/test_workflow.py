@@ -102,7 +102,7 @@ def test_the_model_workflow_runs_every_stage_in_order():
 
 
 def test_every_upload_of_the_model_workflow_runs_even_after_a_failure():
-    steps = [s for s in model_text().split("\n      - ") if "upload-artifact" in s]
+    steps = [s for s in model_text().split("\n      - ") if "uses: actions/upload-artifact" in s]
     assert len(steps) == 4
     for step in steps:
         assert "if: always()" in step, step.splitlines()[0]

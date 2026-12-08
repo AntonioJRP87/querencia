@@ -76,3 +76,35 @@ def test_the_workflow_runs_the_build_and_the_checks_before_exporting():
 def test_the_scripts_never_save_over_the_artists_files():
     for path in (ANATOMY, MARKERS, CHECKS):
         assert "save_as_mainfile" not in path.read_text(encoding="utf-8")
+
+
+RIG = MODELS / "border_collie" / "rig.py"
+ANIMATIONS = MODELS / "border_collie" / "animations.py"
+
+
+def test_the_rig_and_animation_scripts_expose_their_entry_points():
+    assert {"make_armature", "skin_parts", "attach_markers"} <= functions(RIG)
+    assert {"build_actions"} <= functions(ANIMATIONS)
+    assert constants(RIG)["RIG_NAME"] == "BorderCollieRig"
+
+
+def test_the_rig_name_matches_the_manifest_and_the_actions_match_the_animations():
+    import json
+
+    manifest = json.loads((MODELS / "border-collie.json").read_text())
+    assert constants(RIG)["RIG_NAME"] == manifest["armature"]
+    text = ANIMATIONS.read_text(encoding="utf-8")
+    for animation in manifest["animations"]:
+        assert f'"{animation["action"]}"' in text
+
+
+def test_the_animations_use_the_pure_gait_and_never_key_the_root():
+    text = ANIMATIONS.read_text(encoding="utf-8")
+    assert "gait.pose" in text and "gait.leg_targets" in text
+    assert '"root"' not in text  # the root bone never moves: the dog stays in place
+
+
+def test_the_checker_measures_duration_loop_and_stride():
+    text = CHECKS.read_text(encoding="utf-8")
+    for name in ("duration_check", "loop_closed_check", "stance_speed", "stride_check", "controls_rules"):
+        assert name in text

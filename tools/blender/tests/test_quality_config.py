@@ -23,7 +23,9 @@ QUALITY_VALUES = [
     ("outline_max_fraction", 0.10),
     ("loop_jump_ratio", 1.5),
     ("loop_jump_floor", 0.5),
-    ("origin_tolerance_tiles", 0.01),
+    ("stance_height_tiles", 0.02),
+    ("stride_speed_tolerance", 0.1),
+    ("duration_tolerance_frames", 1),
 ]
 
 
@@ -82,7 +84,9 @@ INVALID = [
     ("loop_jump_ratio", 0.9, "loop ratio below one"),
     ("loop_jump_floor", -0.5, "negative floor"),
     ("loop_jump_floor", True, "floor is a boolean"),
-    ("origin_tolerance_tiles", -0.01, "negative origin tolerance"),
+    ("stance_height_tiles", -0.01, "negative stance height"),
+    ("stride_speed_tolerance", 1.5, "stride tolerance above one"),
+    ("duration_tolerance_frames", -1, "negative duration tolerance"),
 ]
 
 

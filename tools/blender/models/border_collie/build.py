@@ -15,10 +15,13 @@ import sys
 import bpy
 
 MODELS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-if MODELS not in sys.path:
-    sys.path.insert(0, MODELS)
+TOOL = os.path.dirname(MODELS)
+RULES = os.path.join(os.path.dirname(os.path.dirname(TOOL)), "assets", "data", "controls_rules.json")
+for folder in (MODELS, TOOL):  # the model scripts and the pure modules of the export tool
+    if folder not in sys.path:
+        sys.path.insert(0, folder)
 
-from border_collie import anatomy, layout  # noqa: E402
+from border_collie import anatomy, animations, layout, rig  # noqa: E402
 from common import markers  # noqa: E402
 
 COLLECTION_NAME = "BorderCollie"
@@ -32,8 +35,14 @@ def build_model(scene):
     scene.frame_start, scene.frame_end = 1, 48
     collection = bpy.data.collections.new(COLLECTION_NAME)
     scene.collection.children.link(collection)
-    anatomy.build_parts(collection, layout.PARTS)
-    markers.make_markers(collection, layout.MARKERS)
+    parts = anatomy.build_parts(collection, layout.PARTS)
+    points = markers.make_markers(collection, layout.MARKERS)
+    armature = rig.make_armature(collection, layout.BONES)
+    rig.skin_parts(armature, parts, layout.BONES)
+    rig.attach_markers(armature, points, layout.MARKER_BONES, layout.MARKERS)
+    animations.build_actions(armature, RULES)
+    scene.frame_set(1)  # the idle at its first frame is the rest pose
+    bpy.context.view_layer.update()
     return collection
 
 

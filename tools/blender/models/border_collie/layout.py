@@ -85,3 +85,75 @@ PARTS = [
     Part(p.name, p.kind, _moved(p.center, _SHIFT), p.size, p.color) for p in _RAW_PARTS
 ]
 MARKERS = {name: _moved(point, _SHIFT) for name, point in _RAW_MARKERS.items()}
+
+
+# ---- animation data ---------------------------------------------------------------------
+
+# Source ranges (24 fps) and the nominal duration of each animation in seconds.
+ANIMATION_FRAMES = {"idle": (1, 48), "walk": (1, 19), "run": (1, 16)}
+DURATION_SECONDS = {"idle": 2.0, "walk": 0.8, "run": 0.67}
+
+
+# ---- skeleton -----------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class BoneSpec:
+    """A bone of the armature: where it starts and ends (armature space), its
+    parent and the parts of the mesh that follow it."""
+
+    name: str
+    head: tuple[float, float, float]
+    tail: tuple[float, float, float]
+    parent: str | None
+    parts: tuple[str, ...]
+
+
+def _bones() -> list[BoneSpec]:
+    part = {p.name: p for p in PARTS}
+    torso, tail, neck = part["Torso"], part["Tail"], part["Neck"]
+    nose = MARKERS["Nose"]
+    bones = [
+        BoneSpec("root", (0.0, 0.0, 0.0), (0.0, 0.0, 0.1), None, ()),
+        BoneSpec(
+            "body",
+            (0.0, torso.center[1] - 0.2, torso.center[2]),
+            (0.0, torso.center[1] + 0.2, torso.center[2]),
+            "root",
+            ("Torso",),
+        ),
+        BoneSpec(
+            "head",
+            (0.0, neck.center[1], neck.center[2]),
+            nose,
+            "body",
+            ("Neck", "Skull", "Muzzle", "NoseTip", "EarL", "EarR"),
+        ),
+        BoneSpec(
+            "tail",
+            (0.0, tail.center[1] - tail.size[1], tail.center[2]),
+            (0.0, tail.center[1] + tail.size[1], tail.center[2]),
+            "body",
+            ("Tail",),
+        ),
+    ]
+    for bone, name in (("leg_fl", "LegFL"), ("leg_fr", "LegFR"), ("leg_bl", "LegBL"), ("leg_br", "LegBR")):
+        leg = part[name]
+        x, y, z = leg.center
+        bones.append(
+            BoneSpec(bone, (x, y, z + leg.size[2]), (x, y, z - leg.size[2]), "root", (name,))
+        )
+    return bones
+
+
+BONES = _bones()
+
+# The bone each measuring point follows (the elbow is the one of the right foreleg).
+MARKER_BONES = {
+    "Withers": "body",
+    "Chest": "body",
+    "Rump": "body",
+    "Nape": "head",
+    "Nose": "head",
+    "Elbow": "leg_fr",
+}

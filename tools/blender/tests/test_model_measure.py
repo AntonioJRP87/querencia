@@ -77,7 +77,7 @@ def test_each_measure_fails_on_its_own(config, measures, offset, failing):
 def test_the_origin_tolerance_comes_from_the_configuration(config_data):
     from sprite_export.config import parse_config
 
-    config_data["quality"]["origin_tolerance_tiles"] = 0.05
+    config_data["tolerances"]["origin_tiles"] = 0.05
     config = parse_config(config_data)
     measures = {"height": 0.6, "head_ratio": 0.35, "leg_ratio": 0.55}
     assert all(r.ok for r in mm.dog_checks(measures, 0.04, config))
@@ -94,3 +94,66 @@ def test_a_geometry_hash_ignores_noise_below_a_micro_tile_and_sees_real_changes(
     assert mm.geometry_hash({"A": [(0, 0, 0)], "B": [(1, 1, 1)]}) == mm.geometry_hash(
         {"B": [(1, 1, 1)], "A": [(0, 0, 0)]}
     )
+
+
+# ---- animation checks (T12; RF-12, RF-13, RF-15) -----------------------------------------
+
+
+def line(speed, start=0.0, end=1.0, step=0.01, height=0.0):
+    """A foot that moves at ``speed`` along Y between two times, on the ground."""
+    samples, t = [], start
+    while t <= end + 1e-9:
+        samples.append((t, speed * (t - start), height))
+        t += step
+    return samples
+
+
+def test_the_stance_speed_is_the_travel_over_the_time_on_the_ground():
+    swing = [(0.0, 0.0, 0.1), (0.1, 0.0, 0.1)]
+    stance = [(0.2 + 0.1 * i, 0.3 * i, 0.0) for i in range(5)]
+    tail = [(0.7, 1.2, 0.1), (0.8, 1.2, 0.1)]
+    assert mm.stance_speed(swing + stance + tail, ground=0.02) == pytest.approx(3.0)
+
+
+def test_the_stance_speed_takes_the_first_run_that_does_not_touch_the_ends():
+    edge = [(0.0, 0.0, 0.0), (0.1, 0.5, 0.0), (0.2, 1.0, 0.1)]
+    inner = [(0.3, 1.0, 0.0), (0.4, 1.2, 0.0), (0.5, 1.4, 0.0), (0.6, 1.4, 0.1), (0.7, 1.4, 0.1)]
+    assert mm.stance_speed(edge + inner, ground=0.02) == pytest.approx(2.0)
+
+
+def test_a_foot_slightly_above_the_ground_still_counts_as_planted():
+    samples = [(0.0, 0.0, 0.1)] + [(0.1 * i, 0.2 * i, 0.019) for i in range(1, 4)] + [(0.4, 0.6, 0.1)]
+    assert mm.stance_speed(samples, ground=0.02) == pytest.approx(2.0)
+
+
+def test_without_a_complete_stance_there_is_no_speed():
+    with pytest.raises(ValueError, match="apoyo"):
+        mm.stance_speed(line(1.0, height=0.5), ground=0.02)
+    with pytest.raises(ValueError, match="apoyo"):
+        mm.stance_speed(line(1.0), ground=0.02)  # always planted: touches both ends
+
+
+def test_a_stride_check_passes_inside_the_tolerance_and_names_the_worst_leg():
+    ok = mm.stride_check("walk", {"leg_fl": 2.8, "leg_fr": 3.2}, target=3.0, tolerance=0.1)
+    assert ok.ok and ok.name == "walk_stride"
+    bad = mm.stride_check("walk", {"leg_fl": 3.0, "leg_fr": 3.5}, target=3.0, tolerance=0.1)
+    assert not bad.ok and bad.value == 3.5 and bad.limit == pytest.approx(3.3)
+    assert "leg_fr" in bad.details[0]
+    slow = mm.stride_check("run", {"leg_fl": 4.0}, target=5.0, tolerance=0.1)
+    assert not slow.ok and slow.limit == pytest.approx(4.5)
+
+
+def test_a_duration_must_be_within_the_frames_of_tolerance(config):
+    assert mm.duration_check("walk", frames=19, seconds=0.8, fps=24, tolerance=1).ok
+    assert mm.duration_check("walk", frames=20, seconds=0.8, fps=24, tolerance=1).ok
+    bad = mm.duration_check("walk", frames=21, seconds=0.8, fps=24, tolerance=1)
+    assert not bad.ok and bad.name == "walk_duration" and "21" in bad.details[0]
+
+
+def test_a_loop_is_closed_when_the_last_pose_equals_the_first():
+    first = [(0.0, 0.0, 0.0), (0.1, 0.2, 0.3)]
+    assert mm.loop_closed_check("idle", first, [(0.0, 0.0, 0.0), (0.1, 0.2, 0.305)], 0.01).ok
+    bad = mm.loop_closed_check("idle", first, [(0.0, 0.0, 0.0), (0.1, 0.2, 0.4)], 0.01)
+    assert not bad.ok and bad.name == "idle_loop_closed" and bad.value == pytest.approx(0.1)
+    with pytest.raises(ValueError, match="puntos"):
+        mm.loop_closed_check("idle", first, first[:1], 0.01)

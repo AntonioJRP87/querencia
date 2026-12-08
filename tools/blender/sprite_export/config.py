@@ -42,7 +42,9 @@ class QualityConfig:
     outline_max_fraction: float
     loop_jump_ratio: float
     loop_jump_floor: float
-    origin_tolerance_tiles: float
+    stance_height_tiles: float
+    stride_speed_tolerance: float
+    duration_tolerance_frames: float
     dog_height_tiles: tuple[float, float]
     hen_height_tiles: tuple[float, float]
     dog_head_ratio: tuple[float, float]
@@ -270,8 +272,10 @@ def _quality(node: Mapping[str, Any]) -> QualityConfig:
         outline_max_fraction=fraction("outline_max_fraction"),
         loop_jump_ratio=loop_ratio,
         loop_jump_floor=_number(node, "quality.loop_jump_floor", "loop_jump_floor"),
-        origin_tolerance_tiles=_number(
-            node, "quality.origin_tolerance_tiles", "origin_tolerance_tiles"
+        stance_height_tiles=_number(node, "quality.stance_height_tiles", "stance_height_tiles"),
+        stride_speed_tolerance=fraction("stride_speed_tolerance"),
+        duration_tolerance_frames=_number(
+            node, "quality.duration_tolerance_frames", "duration_tolerance_frames"
         ),
         dog_height_tiles=_range(node, "dog_height_tiles"),
         hen_height_tiles=_range(node, "hen_height_tiles"),

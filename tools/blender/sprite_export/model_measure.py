@@ -43,7 +43,7 @@ def origin_offset(low: Point, high: Point) -> float:
 def dog_checks(measures: Mapping[str, float], offset: float, config: Config) -> list[CheckResult]:
     """The checks of the dog against the ranges of the configuration."""
     quality = config.quality
-    tolerance = quality.origin_tolerance_tiles
+    tolerance = config.origin_tolerance_tiles
     return [
         ratio_in_range("dog_height", measures["height"], quality.dog_height_tiles),
         ratio_in_range("dog_head_ratio", measures["head_ratio"], quality.dog_head_ratio),
@@ -72,3 +72,79 @@ def geometry_hash(objects: Mapping[str, Sequence[Point]]) -> str:
                 + b";"
             )
     return digest.hexdigest()
+
+
+# ---- animation measurements (spec 007b, T12; RF-12, RF-13, RF-15) ----------------
+
+
+def stance_speed(samples: Sequence[tuple[float, float, float]], ground: float) -> float:
+    """The speed of a planted foot in the space of the body.
+
+    ``samples`` are (time in seconds, position along the body, height above the
+    floor) in time order. The foot is planted while its height is at most
+    ``ground``. The speed is the travel of the first planted run that does not
+    touch either end of the samples (so it is complete) over its duration: the
+    speed at which the body must move for the foot not to slide.
+    """
+    count = len(samples)
+    index = 0
+    while index < count:
+        if samples[index][2] > ground:
+            index += 1
+            continue
+        end = index
+        while end + 1 < count and samples[end + 1][2] <= ground:
+            end += 1
+        if index > 0 and end < count - 1 and end > index:
+            seconds = samples[end][0] - samples[index][0]
+            return abs(samples[end][1] - samples[index][1]) / seconds
+        index = end + 1
+    raise ValueError("No hay ningún apoyo completo del pie: el pie no llega a posarse en el suelo.")
+
+
+def stride_check(
+    animation: str, leg_speeds: Mapping[str, float], target: float, tolerance: float
+) -> CheckResult:
+    """Every leg moves at the speed of the game, within ``tolerance`` (a
+    fraction), so that the feet do not slide."""
+    low, high = target * (1 - tolerance), target * (1 + tolerance)
+    worst = max(leg_speeds, key=lambda leg: abs(leg_speeds[leg] - target))
+    value = leg_speeds[worst]
+    bad = sorted(leg for leg, speed in leg_speeds.items() if not low <= speed <= high)
+    details = tuple(
+        f"{leg} avanza a {leg_speeds[leg]:.3g} tiles/s y se esperan entre {low:.3g} y {high:.3g}."
+        for leg in bad
+    )
+    return CheckResult(f"{animation}_stride", not bad, value, low if value < target else high, details)
+
+
+def duration_check(
+    animation: str, frames: int, seconds: float, fps: int, tolerance: float
+) -> CheckResult:
+    """The animation lasts ``seconds`` within ``tolerance`` source frames."""
+    nominal = seconds * fps
+    ok = abs(frames - nominal) <= tolerance + 1e-9
+    details = (
+        ()
+        if ok
+        else (f"Tiene {frames} fotogramas de origen y se esperan {nominal:.3g} ± {tolerance:g}.",)
+    )
+    return CheckResult(f"{animation}_duration", ok, frames, nominal, details)
+
+
+def loop_closed_check(
+    animation: str,
+    first: Sequence[Point],
+    last: Sequence[Point],
+    tolerance: float,
+) -> CheckResult:
+    """The pose after the last frame equals the first one: no point of the
+    skeleton differs by more than ``tolerance`` tiles."""
+    if len(first) != len(last):
+        raise ValueError("Las dos poses deben tener los mismos puntos.")
+    worst = max(
+        (abs(a - b) for p, q in zip(first, last) for a, b in zip(p, q)), default=0.0
+    )
+    ok = worst <= tolerance
+    details = () if ok else (f"El bucle no cierra: un punto difiere {worst:.3g} tiles (máximo {tolerance:g}).",)
+    return CheckResult(f"{animation}_loop_closed", ok, worst, tolerance, details)

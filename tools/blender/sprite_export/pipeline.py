@@ -274,7 +274,7 @@ def _render_one(
                 shutil.copyfile(path, keep / naming.raw_filename(plan.name, pass_name))
 
     body_image = _check_size(read_png(paths.body), manifest.canvas, plan.name, naming.BODY)
-    body = trim_body(body_image, plan.name)
+    body = trim_body(body_image, plan.name, config.body_alpha_floor)
     pieces[naming.BODY] = _keep_trimmed(trim_dir, plan.name, naming.BODY, body)
     if manifest.shadow:
         if paths.shadow is None:

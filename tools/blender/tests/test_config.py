@@ -28,6 +28,9 @@ def test_loads_the_real_configuration(config_path):
     assert config.render_samples_body == 48
     assert config.render_samples_shadow == 128
     assert config.render_seed == 0
+    assert config.body_alpha_floor == 0.05
+    assert config.render_denoise is True
+    assert config.render_sample_clamp == 10
     assert config.shadow_alpha_floor == 0.03
 
 
@@ -122,6 +125,9 @@ REQUIRED_PATHS = [
     ("render", "samples_shadow"),
     ("render", "seed"),
     ("render", "shadow_alpha_floor"),
+    ("render", "body_alpha_floor"),
+    ("render", "denoise"),
+    ("render", "sample_clamp"),
 ]
 
 
@@ -184,6 +190,14 @@ INVALID_VALUES = [
     (("render", "seed"), -1, "negative seed"),
     (("render", "shadow_alpha_floor"), 1.0, "shadow floor of 1"),
     (("render", "shadow_alpha_floor"), -0.1, "shadow floor negative"),
+    (("render", "body_alpha_floor"), 1.0, "body floor of 1"),
+    (("render", "body_alpha_floor"), -0.1, "body floor negative"),
+    (("render", "body_alpha_floor"), "0.05", "body floor as text"),
+    (("render", "denoise"), "yes", "denoise as text"),
+    (("render", "denoise"), 1, "denoise as a number"),
+    (("render", "sample_clamp"), -1, "negative clamp"),
+    (("render", "sample_clamp"), "10", "clamp as text"),
+    (("render", "sample_clamp"), True, "clamp is a boolean"),
 ]
 
 
@@ -243,3 +257,19 @@ def test_not_a_number_in_the_json_text_is_refused(tmp_path, config_data):
     path.write_text(text)
     with pytest.raises(ExportError):
         load_config(path)
+
+
+@pytest.mark.parametrize("value", [float("nan"), float("inf")])
+def test_a_clamp_that_is_not_finite_is_refused(config_data, value):
+    config_data["render"]["sample_clamp"] = value
+    with pytest.raises(ExportError) as raised:
+        parse_config(config_data)
+    assert "render.sample_clamp" in raised.value.message
+
+
+def test_denoise_can_be_switched_off_and_the_clamp_disabled(config_data):
+    config_data["render"]["denoise"] = False
+    config_data["render"]["sample_clamp"] = 0
+    config = parse_config(config_data)
+    assert config.render_denoise is False
+    assert config.render_sample_clamp == 0

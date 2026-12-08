@@ -9,7 +9,7 @@ from sprite_export.png_io import write_png
 
 class FakeRenderer:
     """Draws a different rectangle per frame. ``modes`` maps a frame name to a
-    problem: "empty_body", "border_body", "wide_body", "empty_shadow",
+    problem: "empty_body", "border_body", "wide_body", "noisy_body", "empty_shadow",
     "border_shadow". ``interrupt_at`` raises KeyboardInterrupt on that render
     number (1-based)."""
 
@@ -48,6 +48,10 @@ class FakeRenderer:
             body[y0 : y0 + height, x0 : x0 + width] = (seed, 200 - seed % 100, 90, 255)
             body[y0, x0] = (10, 20, 30, 128)  # semi-transparent corner
         body[3, 3] = (9, 9, 9, 0)  # colour under alpha 0 is not preserved
+        if mode == "noisy_body":  # faint alpha noise all over the canvas, borders included
+            noise = np.arange(canvas * canvas).reshape(canvas, canvas) % 13  # 0 to 12
+            empty = body[..., 3] == 0
+            body[..., 3] = np.where(empty, noise, body[..., 3]).astype(np.uint8)
         body_path = raw_dir / f"{plan.name}_body.png"
         write_png(body_path, body)
 

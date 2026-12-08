@@ -500,7 +500,7 @@ Modelos 3D de estilo semirrealista pintado que se renderizan fuera del juego a s
 | --- | --- |
 | Cámara | Isométrica (vista en diagonal) con elevación de 30° y giro de 45°, ortográfica, fija y sin giro. Escena plantilla en Blender (QUER-31). Todo el mundo (casas, huerto, animales) se ve desde el mismo ángulo |
 | Tile lógico | Rombo isométrico de 128 × 64 px. Los sprites se renderizan al doble (256 × 128 px por tile) |
-| Tamaño del jugador | Aproximadamente 1 tile de ancho y 2 de alto. Adulto de 7 cabezas y cabeza del perro de ¼ de su cuerpo (propuestas de la guía de estilo, pendientes de validar con dirección). Encuadre en horizontal 16:9 con unos 12 × 12 tiles visibles |
+| Tamaño del jugador | Aproximadamente 1 tile de ancho y 2 de alto. Adulto de 7 cabezas y cabeza del perro de 0,35 ± 0,05 de la longitud del tronco (el adulto de 7 cabezas es una propuesta de la guía de estilo, pendiente de validar con dirección). Escala de los animales respecto al jugador: perro, altura a la cruz ≈ 30 %; gallina de pie, cresta incluida, ≈ 25 % (tolerancia ± 5 puntos). Encuadre en horizontal 16:9 con unos 12 × 12 tiles visibles |
 | Direcciones | 8 para jugador, perro, animales de granja y vecinos. 4 para la fauna |
 | Velocidad de animación | 12 fotogramas por segundo |
 | Iluminación | Los sprites se renderizan con luz neutra. El color de la hora del día y de la estación se aplica en el juego como capa |

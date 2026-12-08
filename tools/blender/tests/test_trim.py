@@ -157,6 +157,57 @@ def test_the_body_keeps_its_colours_untouched():
     assert tuple(result.pixels[0, 0]) == (12, 34, 56, 200)
 
 
+# ---- body alpha noise (spec 007, T7) ------------------------------------------
+
+
+def test_clean_body_drops_the_alpha_under_the_floor_and_keeps_the_rest():
+    image = paint(canvas(), 4, 3, 9, 8, rgba=(12, 34, 56, 200))
+    image[0, 0] = (0, 0, 0, 12)  # 12 / 255 = 0.047, noise under 0.05
+    image[0, 1] = (9, 9, 9, 13)  # 13 / 255 = 0.051, kept
+    cleaned = trim.clean_body(image, 0.05)
+    assert tuple(cleaned[0, 0]) == (0, 0, 0, 0)
+    assert tuple(cleaned[0, 1]) == (9, 9, 9, 13)
+    assert tuple(cleaned[5, 5]) == (12, 34, 56, 200)
+
+
+def test_clean_body_does_not_change_its_input():
+    image = canvas()
+    image[2, 2] = (5, 5, 5, 4)
+    trim.clean_body(image, 0.05)
+    assert image[2, 2, 3] == 4
+
+
+def test_a_floor_of_zero_keeps_everything():
+    image = canvas()
+    image[2, 2] = (5, 5, 5, 1)
+    assert trim.clean_body(image, 0.0)[2, 2, 3] == 1
+
+
+def test_noise_on_the_border_is_not_a_body_cut_by_the_canvas():
+    image = paint(canvas(), 4, 3, 9, 8)
+    image[0, 5] = (0, 0, 0, 3)
+    image[11, 15] = (0, 0, 0, 12)
+    result = trim.trim_body(image, "dog_idle_s_000", 0.05)
+    assert result.size == (5, 5)
+    assert result.offset == (4, 3)
+
+
+def test_without_a_floor_the_same_noise_cuts_the_body():
+    image = paint(canvas(), 4, 3, 9, 8)
+    image[0, 5] = (0, 0, 0, 3)
+    with pytest.raises(ExportError) as raised:
+        trim.trim_body(image, "dog_idle_s_000")
+    assert raised.value.code == "trim.body_touches_border"
+
+
+def test_a_body_that_is_only_noise_is_empty():
+    image = canvas()
+    image[5, 5] = (0, 0, 0, 10)
+    with pytest.raises(ExportError) as raised:
+        trim.trim_body(image, "dog_idle_s_000", 0.05)
+    assert raised.value.code == "trim.empty_body"
+
+
 # ---- shadow (RF-15, RF-16, RF-24) ---------------------------------------------
 
 

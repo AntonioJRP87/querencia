@@ -82,10 +82,22 @@ def untrim(result: TrimResult) -> np.ndarray:
     return canvas
 
 
-def trim_body(image: np.ndarray, frame: str) -> TrimResult:
-    """Trim the body pass of a frame; an empty body or one cut by the canvas
-    border is an error (RF-13, RF-14)."""
-    result = trim_image(image)
+def clean_body(image: np.ndarray, alpha_floor: float) -> np.ndarray:
+    """A body pass without alpha noise: alpha below ``alpha_floor`` (0 to 1) is
+    render noise (the denoiser leaves faint alpha all over the canvas) and
+    becomes fully transparent. The colour of the other pixels is untouched.
+    Returns a new array."""
+    require_rgba(image)
+    noise = image[..., 3].astype(np.float64) / 255.0 < alpha_floor
+    cleaned = image.copy()
+    cleaned[noise] = 0
+    return cleaned
+
+
+def trim_body(image: np.ndarray, frame: str, alpha_floor: float = 0.0) -> TrimResult:
+    """Clean and trim the body pass of a frame; an empty body or one cut by the
+    canvas border is an error (RF-13, RF-14)."""
+    result = trim_image(clean_body(image, alpha_floor))
     if result.empty:
         raise ExportError(
             "trim.empty_body",

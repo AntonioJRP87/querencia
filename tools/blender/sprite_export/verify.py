@@ -21,7 +21,7 @@ from .config import Config, load_config
 from .errors import ExitCode, ExportError
 from .output import read_registry
 from .png_io import read_png
-from .trim import clean_shadow
+from .trim import clean_body, clean_shadow
 
 
 def verify_export(out_dir: Path | str, raw_dir: Path | str, config: Config) -> list[str]:
@@ -66,7 +66,10 @@ def _check_pass(out, raw, frame, pass_name, entry, canvas, atlas_cache, config) 
     original = read_png(raw_path)
     if original.shape[:2] != canvas:
         return [f"{frame} ({pass_name}): el render mide {original.shape[1]}x{original.shape[0]}, el lienzo es {canvas[1]}x{canvas[0]}"]
-    expected = clean_shadow(original, config.shadow_alpha_floor) if pass_name == naming.SHADOW else original
+    if pass_name == naming.SHADOW:
+        expected = clean_shadow(original, config.shadow_alpha_floor)
+    else:
+        expected = clean_body(original, config.body_alpha_floor)
 
     rebuilt = np.zeros((canvas[0], canvas[1], 4), dtype=np.uint8)
     if not entry.get("empty", False):

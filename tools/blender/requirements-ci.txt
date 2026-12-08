@@ -6,3 +6,7 @@
 numpy==2.3.4
 pytest==9.2.0
 pytest-cov==7.1.0
+# pillow writes the review GIFs of the vertical slice models (spec 007, T6). Approved
+# by the user on 5 Dec 2026, only for the sheets and GIFs of the CI: the export
+# in Blender's Python installs nothing. Verified on PyPI (cp313 manylinux x86_64 wheel).
+pillow==13.0.0

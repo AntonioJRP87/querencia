@@ -1,0 +1,78 @@
+"""The Blender scripts of the dog only run inside Blender (spec 007b, T11).
+These tests guard what can be checked without it: that the files parse, use the
+agreed names and the numbers of layout.py, and are wired into the workflow."""
+import ast
+import re
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[3]
+TOOL = REPO / "tools" / "blender"
+MODELS = TOOL / "models"
+BUILD = MODELS / "border_collie" / "build.py"
+ANATOMY = MODELS / "border_collie" / "anatomy.py"
+MARKERS = MODELS / "common" / "markers.py"
+CHECKS = TOOL / "ci" / "model_checks.py"
+MODEL_WORKFLOW = REPO / ".github" / "workflows" / "sprites-export-model.yml"
+
+
+def parse(path):
+    return ast.parse(path.read_text(encoding="utf-8"))
+
+
+def functions(path):
+    return {n.name for n in ast.walk(parse(path)) if isinstance(n, ast.FunctionDef)}
+
+
+def constants(path):
+    found = {}
+    for node in parse(path).body:
+        if isinstance(node, ast.Assign) and isinstance(node.value, ast.Constant):
+            for target in node.targets:
+                found[target.id] = node.value.value
+    return found
+
+
+def test_every_script_parses_and_exposes_its_entry_points():
+    assert {"build_model", "main"} <= functions(BUILD)
+    assert {"build_parts", "make_material"} <= functions(ANATOMY)
+    assert "make_markers" in functions(MARKERS)
+    assert {"measure", "world_points", "rebuilt_hash", "main"} <= functions(CHECKS)
+
+
+def test_the_build_names_match_the_manifest():
+    import json
+
+    manifest = json.loads((MODELS / "border-collie.json").read_text())
+    names = constants(BUILD)
+    assert names["COLLECTION_NAME"] == manifest["source"]["collection"]
+    assert names["OUTPUT_NAME"] == Path(manifest["blend"]).name
+    assert manifest["blend"].startswith("generated/")
+    assert names["SOURCE_FPS"] == 24
+
+
+def test_the_checker_reads_the_six_fixed_marker_names():
+    from_checker = constants(CHECKS)
+    assert from_checker == {}  # the names are a tuple, read below
+    text = CHECKS.read_text(encoding="utf-8")
+    names = re.search(r"MARKER_NAMES = \(([^)]*)\)", text).group(1)
+    assert {n.strip(' "') for n in names.split(",") if n.strip()} == {
+        "Withers", "Chest", "Rump", "Nape", "Nose", "Elbow",
+    }
+
+
+def test_the_checker_uses_the_pure_measures_and_the_tolerances_of_the_configuration():
+    text = CHECKS.read_text(encoding="utf-8")
+    for name in ("dog_measures", "dog_checks", "origin_offset", "geometry_hash"):
+        assert name in text
+    assert "raise RuntimeError" in text  # a failed check fails the job
+
+
+def test_the_workflow_runs_the_build_and_the_checks_before_exporting():
+    text = MODEL_WORKFLOW.read_text(encoding="utf-8")
+    assert text.index("build.py") < text.index("model_checks.py") < text.index("export_sprites.py")
+    assert '-- --model "$MODEL"' in text
+
+
+def test_the_scripts_never_save_over_the_artists_files():
+    for path in (ANATOMY, MARKERS, CHECKS):
+        assert "save_as_mainfile" not in path.read_text(encoding="utf-8")

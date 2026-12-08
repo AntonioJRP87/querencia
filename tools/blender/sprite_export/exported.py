@@ -50,8 +50,30 @@ class ExportedModel:
     def has_shadow(self) -> bool:
         return naming.SHADOW in self._document["passes"]
 
-    def frame_count(self, animation: str) -> int:
-        return len(self._entries(animation, self.directions[0]))
+    @property
+    def atlases(self) -> list[dict]:
+        """The atlases of every pass: ``pass``, ``name``, ``file``, ``width``,
+        ``height`` and ``bytes`` (the size of the PNG on disk)."""
+        found = []
+        for pass_name, content in self._document["passes"].items():
+            for atlas in content["atlases"]:
+                path = self.out / atlas["file"]
+                size = path.stat().st_size if path.is_file() else 0
+                found.append({"pass": pass_name, **atlas, "bytes": size})
+        return found
+
+    def frame_names(self) -> list[str]:
+        """The name of every frame of the model."""
+        return [
+            frame["name"]
+            for animation in self._animations.values()
+            for frames in animation["directions"].values()
+            for frame in frames
+        ]
+
+    def frame_count(self, animation: str, direction: str | None = None) -> int:
+        """The frames of an animation in a direction (the first by default)."""
+        return len(self._entries(animation, direction or self.directions[0]))
 
     def pivot(self, animation: str, direction: str, index: int) -> tuple[float, float]:
         """Where the origin of the model falls in the canvas (edge coordinates)."""

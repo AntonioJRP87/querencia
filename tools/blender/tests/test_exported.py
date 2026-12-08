@@ -166,3 +166,23 @@ def test_an_empty_shadow_is_an_empty_frame(tmp_path, config, manifest_data):
     frame = ExportedModel(out).frame("idle", "sw", 0, "shadow")
     assert frame.shape == (512, 512, 4)
     assert not frame.any()
+
+
+def test_the_atlases_are_listed_with_their_pass_and_size(export_dir):
+    out, _ = export_dir
+    model = ExportedModel(out)
+    atlases = model.atlases
+    assert {a["pass"] for a in atlases} == {"body", "shadow"}
+    body = next(a for a in atlases if a["pass"] == "body")
+    assert body["name"] == "critter_body_00"
+    assert body["file"] == "critter_body_00.png"
+    assert body["width"] > 0 and body["height"] > 0
+    assert (out / body["file"]).stat().st_size == body["bytes"]
+
+
+def test_the_names_of_all_the_frames_are_listed(export_dir):
+    out, _ = export_dir
+    names = ExportedModel(out).frame_names()
+    assert "critter_idle_sw_000" in names
+    assert "critter_walk_se_002" in names
+    assert len(names) == 4 * (6 + 3)

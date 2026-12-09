@@ -158,6 +158,7 @@ El mundo sigue en tiempo real aunque el jugador no entre. Para no castigar, esta
 - **Personalización inicial** por capas: 2 siluetas, 6 tonos de piel, 8 peinados con 6 colores y 12 prendas de ropa. Se puede cambiar de ropa cuando se quiera.
 - **Acciones básicas:** mover, hablar, recoger, cavar, sembrar, regar, cosechar, alimentar, ordeñar, esquilar, cepillar, acariciar, cocinar, comprar, vender, montar y dar regalos.
 - **8 herramientas:** azadón, regadera, pala, hoz, cubo, cepillo, tijeras de esquilar y cesta de recolección. Cada una tiene 3 niveles (básico, reforzado y maestro) que reducen el gasto de energía y amplían el área de efecto.
+- **Velocidad:** el jugador camina a 1,6 tiles/s y corre a 3,5 tiles/s (con el jugador de 2 tiles, unos 1,4 m/s y 3 m/s). El perro, cuando se ha quedado a más de 3 tiles, vuelve junto al jugador a 4 tiles/s, algo más rápido que el jugador corriendo. Con la energía agotada el jugador camina más despacio (ver Energía).
 - **Energía:** barra de 100 puntos. Cavar, regar y las tareas físicas gastan energía. Se recupera sola a 1 punto cada 2 minutos, comiendo (cada receta da un valor) y durmiendo en la cama (restaura el 50 % al instante, una vez cada 8 horas). Quedarse sin energía no es un castigo: el jugador camina más despacio hasta descansar.
 - **Hambre del jugador:** no existe. Solo la energía, para no sobrecargar la simulación.
 - **Inventario:** 24 huecos iniciales, ampliables hasta 48 con mochilas que se compran en el pueblo. El almacén de la granja tiene 200 huecos.

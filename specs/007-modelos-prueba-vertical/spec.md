@@ -102,6 +102,6 @@ Por qué estos dos: el perro es el personaje más importante después del jugado
 - El reviewer da VEREDICTO: APROBADO y el CI está en verde.
 
 ## Dudas abiertas
-- Resuelta (5 dic): el «caminar» del perro es un trote (2,4 tiles por ciclo a 3 tiles/s en 0,8 s; 3,3 tiles a 5 tiles/s en 0,67 s), natural junto a una persona. La spec de integración debe revisar las velocidades del jugador: 3 tiles/s son unos 2,5 m/s si el jugador mide 2 tiles (≈ 1,70 m).
+- Resuelta (5 dic): el «caminar» del perro es un trote (2,4 tiles por ciclo a 3 tiles/s en 0,8 s; 3,3 tiles a 5 tiles/s en 0,67 s), natural junto a una persona. Decisión del 8 dic: 2 ciclos por clip y patas que además de girar desde la cadera se deslizan, y la velocidad es el recorrido del pie apoyado entre la duración del apoyo (no entre el ciclo entero); el recorrido sale de unos 0,62 tiles al caminar y 0,68 al correr. La spec de integración debe revisar las velocidades del jugador: 3 tiles/s son unos 2,5 m/s si el jugador mide 2 tiles (≈ 1,70 m).
 - La gallina no tiene velocidad definida en `controls_rules`: su comprobación de zancada queda sin cifra hasta que exista.
 - Los umbrales numéricos de RF-19 y RF-20 están en el plan y el dueño del producto los revisa antes de aprobarlo.

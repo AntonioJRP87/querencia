@@ -40,4 +40,4 @@ Cada tarea: lo que se pueda probar con pytest va primero (en rojo); los scripts 
 - `vertical_checks` con pelo: margen de borde 106 px (mínimo 4), píxeles puros 0, contorno oscuro 1,8 % (máximo 10 %), pivote 0, salto de bucle 41,7 (límite 64,5); bloques lisos 15,4 % frente al máximo del 15 %: falla por 0,4 puntos (umbral «(cal.)» de T14).
 - Errores hallados y arreglados: «hair_length» de Blender es 4 × el factor normal (con la velocidad de alineación a la vez salían hebras de más de 1 tile); `child_nbr` no existe en Blender 5.3.
 - A revisar en T14 (láminas): en caminar y correr las patas se ven separadas del cuerpo (recorrido del pie ≈ 0,73 tiles, casi todo el tronco); el pelaje se ve oscuro y las patas, grises lisos.
-
+- Variación entre ejecutores (9 dic 2026): con el mismo código de pelo el render fue de 2,12 s de media en un ejecutor y de 4,5 s en otro (232 renders en 17,5 min; el job se canceló por el timeout de 20 min). El tiempo del job del perro puede llegar a 336 × 4,5 s = 25 min + 2 min de preparación: timeout fijado en 45 min (1,5 × 27 min, el peor caso visto).

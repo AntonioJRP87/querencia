@@ -12,7 +12,7 @@ from sprite_export.validation import load_and_validate
 TOOL = Path(__file__).resolve().parents[1]
 REPO = TOOL.parents[1]
 MANIFEST = TOOL / "models" / "hen.json"
-CALLER = REPO / ".github" / "workflows" / "sprites-export-hen.yml"
+CALLER = REPO / ".github" / "workflows" / "sprites-export-vertical.yml"
 
 
 @pytest.fixture(scope="module")
@@ -69,7 +69,7 @@ def test_the_caller_runs_only_for_what_the_hen_depends_on(trigger):
         "tools/blender/export_config.json",
         "tools/blender/export_sprites.py",
         "tools/blender/ci/**",
-        ".github/workflows/sprites-export-hen.yml",
+        ".github/workflows/sprites-export-vertical.yml",
         ".github/workflows/sprites-export-model.yml",
     ):
         assert f"'{path}'" in block, (trigger, path)

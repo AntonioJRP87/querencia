@@ -12,7 +12,7 @@ from sprite_export.validation import load_and_validate
 TOOL = Path(__file__).resolve().parents[1]
 REPO = TOOL.parents[1]
 MANIFEST = TOOL / "models" / "border-collie.json"
-CALLER = REPO / ".github" / "workflows" / "sprites-export-border-collie.yml"
+CALLER = REPO / ".github" / "workflows" / "sprites-export-vertical.yml"
 GITIGNORE = (REPO / ".gitignore").read_text(encoding="utf-8")
 
 
@@ -83,7 +83,7 @@ def test_the_caller_runs_only_for_what_the_dog_depends_on(trigger):
         "tools/blender/export_config.json",
         "tools/blender/export_sprites.py",
         "tools/blender/ci/**",
-        ".github/workflows/sprites-export-border-collie.yml",
+        ".github/workflows/sprites-export-vertical.yml",
         ".github/workflows/sprites-export-model.yml",
     ):
         assert f"'{path}'" in block, (trigger, path)

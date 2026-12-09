@@ -2,7 +2,7 @@
 Hija de specs/008-integracion-prueba-vertical (spec y plan aprobados 9 dic 2026). Plan: secciones A, B y C. Rama: feat/008a-integracion-datos-dominio.
 Jira: QUER-152 (En curso al empezar). Sin tocar lib/game.
 
-- [ ] **T1. Velocidades nuevas en los datos y los tests.** RF-13
+- [x] **T1. Velocidades nuevas en los datos y los tests.** RF-13
   - Hecho cuando: `controls_rules.json` da 1,6 / 3,5 / 4; `design-data.md` y las líneas del plan 004 lo dicen; los tests de controles que fijaban 3/5/6 pasan con los valores nuevos (o leen el JSON); `flutter test` y `flutter analyze` limpios.
 - [ ] **T2. CI: filtro de rutas y comprobación de prod.** RF-13, RF-21
   - Hecho cuando: `sprites-export-vertical.yml` se dispara con cambios en `controls_rules.json` (test del trigger); el job de compilación de prod falla si el paquete contiene `assets/sprites/` (probado en la PR). Toca `ci.yml`: avisar antes.

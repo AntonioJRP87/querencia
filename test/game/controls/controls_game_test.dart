@@ -160,8 +160,8 @@ void main() {
     return touched;
   }
 
-  const walkPixelsPerSecond = 214.65; // 3 axes of a tile of 71.55 px.
-  const runPixelsPerSecond = 357.75;
+  const walkPixelsPerSecond = 114.48; // 1.6 axes of a tile of 71.55 px.
+  const runPixelsPerSecond = 250.425; // 3.5 axes of a tile of 71.55 px.
 
   group('the game', () {
     testWidgets('starts with the player at the start of the map', (

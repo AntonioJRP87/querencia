@@ -88,8 +88,9 @@ void main() {
         expect(json['holdMilliseconds'], 200);
         expect(json['tapSlopDp'], 8);
         expect(json['runTiltThreshold'], 0.5);
-        expect(json['walkTilesPerSecond'], 3);
-        expect(json['runTilesPerSecond'], 5);
+        expect(json['walkTilesPerSecond'], 1.6);
+        expect(json['runTilesPerSecond'], 3.5);
+        expect(json['dogTilesPerSecond'], 4);
         expect(json['dogMinTiles'], 2);
         expect(json['dogMaxTiles'], 3);
       },

@@ -40,6 +40,20 @@ class BoneSpec:
     parts: tuple[str, ...]
 
 
+@dataclass(frozen=True)
+class FurSpec:
+    """Hair strands grown on a part: parents, children per parent, length in
+    tiles, the direction the coat lies (object axes; + Y is towards the tail)
+    and the fixed seed of the particle system."""
+
+    part: str
+    count: int
+    children: int
+    length: float
+    align: tuple[float, float, float]
+    seed: int
+
+
 def ellipsoid(name, center, semi, color):
     return Part(name, "ellipsoid", center, semi, color)
 

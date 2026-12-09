@@ -7,7 +7,7 @@ Run it with Blender (the CI job does):
 It writes ``models/generated/hen.blend``; that file is generated and never
 committed. The model follows the contract of the artists (LEEME.md): 1 unit =
 1 tile, the origin is the centre of the base on the floor and the hen looks at
--Y. Its plumage comes in T17.
+-Y. Its plumage (feathers) is added after the skeleton, so that it follows the mesh.
 """
 import os
 import sys
@@ -21,7 +21,7 @@ for folder in (MODELS, TOOL):  # the model scripts and the pure modules of the e
         sys.path.insert(0, folder)
 
 from common import markers  # noqa: E402
-from hen import anatomy, animations, layout, rig  # noqa: E402
+from hen import anatomy, animations, feathers, layout, rig  # noqa: E402
 
 OUTPUT_NAME = "hen.blend"
 SOURCE_FPS = 24
@@ -37,6 +37,7 @@ def build_model(scene):
     points = markers.make_markers(collection, layout.MARKERS)
     armature = rig.make_armature(collection, layout.BONES)
     rig.skin_parts(armature, parts, layout.BONES)
+    feathers.add_feathers(parts, layout.FUR)  # after the armature modifier
     rig.attach_markers(armature, points, layout.MARKER_BONES, layout.MARKERS)
     animations.build_actions(armature)
     scene.frame_set(1)  # the idle at its first frame is the rest pose

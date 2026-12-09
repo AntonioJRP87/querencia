@@ -157,6 +157,26 @@ def fur_seeds_check(objects, layout):
     return model_measure.CheckResult("fur_seeds", not bad, len(bad), 0, details)
 
 
+def plumage_check(layout, config):
+    """The hue of every material of the plumage (both tones of the coat mix) is
+    within the tolerance of the base hue (RF-7). Only for a model that defines
+    the colour of its plumage."""
+    base = getattr(layout, "PLUMAGE", None)
+    if base is None:
+        return None
+    colors = []
+    for part in layout.PARTS:
+        if part.color != base:
+            continue
+        material = bpy.data.materials.get(part.name + "_mat")
+        assert material is not None, f"Falta el material de {part.name}."
+        mixes = [n for n in material.node_tree.nodes if n.bl_idname == "ShaderNodeMix" and n.blend_type == "MIX"]
+        assert mixes, f"El material de {part.name} no mezcla dos tonos."
+        for index in (6, 7):  # the colour sockets of a Mix node
+            colors.append(tuple(mixes[0].inputs[index].default_value)[:3])
+    return model_measure.plumage_hue_check(colors, base, config)
+
+
 def rebuilt_signatures(build_script):
     """The fingerprints (geometry, hair, materials) of a fresh generation."""
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -220,6 +240,8 @@ def main():
 
     results = model_measure.shape_checks(manifest.model_type, markers, low, high, config)
     results.append(fur_seeds_check(objects, layout))
+    if (hue := plumage_check(layout, config)) is not None:
+        results.append(hue)
     if rig is None:
         print("CHECK rig: SKIP el modelo aún no tiene armazón")
     else:

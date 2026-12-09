@@ -105,12 +105,13 @@ def test_the_checker_measures_duration_loop_and_stride():
         assert name in text
 
 
-FUR = MODELS / "border_collie" / "fur.py"
+FUR = MODELS / "common" / "fur.py"
 MATERIALS = MODELS / "common" / "materials.py"
 
 
 def test_the_fur_and_material_scripts_expose_their_entry_points():
-    assert "add_fur" in functions(FUR)
+    assert "add_hair" in functions(FUR)
+    assert "add_fur" in functions(MODELS / "border_collie" / "fur.py")
     assert "make_fur_material" in functions(MATERIALS)
 
 
@@ -191,3 +192,16 @@ def test_the_hen_build_adds_the_skeleton_and_the_actions_and_the_checker_records
     for name in ("make_armature", "skin_parts", "attach_markers", "build_actions"):
         assert name in text
     assert "implied_walk_speed" in CHECKS.read_text(encoding="utf-8")
+
+
+def test_the_hen_feathers_share_the_hair_of_the_dog_and_are_added_after_the_skin():
+    feathers = (HEN / "feathers.py").read_text(encoding="utf-8")
+    assert "add_feathers" in functions(HEN / "feathers.py") and "shared.add_hair" in feathers
+    assert "add_hair" in functions(MODELS / "common" / "fur.py")
+    build = (HEN / "build.py").read_text(encoding="utf-8")
+    assert build.index("skin_parts") < build.index("add_feathers")
+
+
+def test_the_checker_checks_the_hue_of_the_plumage():
+    text = CHECKS.read_text(encoding="utf-8")
+    assert "plumage_check" in text and "plumage_hue_check" in text

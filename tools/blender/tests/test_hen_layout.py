@@ -80,3 +80,44 @@ def test_the_manifest_names_the_collection_and_the_rig_of_the_build():
     manifest = json.loads((TOOL_DIR / "models" / "hen.json").read_text())
     assert manifest["source"]["collection"] == layout.COLLECTION_NAME
     assert manifest["armature"] == layout.RIG_NAME
+
+
+# ---- plumage and feathers (spec 007b, T17; RF-3, RF-5, RF-7) ----------------------------
+
+
+def test_every_colour_of_the_plumage_is_within_the_hue_tolerance_of_the_base(config):
+    colours = [part.color for part in layout.PARTS if part.color == layout.PLUMAGE]
+    colours += [layout.COAT_ALT[layout.PLUMAGE]]
+    assert colours and mm.plumage_hue_check(colours, layout.PLUMAGE, config).ok
+
+
+def test_the_crest_the_beak_and_the_legs_keep_their_own_colours():
+    own = {part.name: part.color for part in layout.PARTS if part.color != layout.PLUMAGE}
+    assert {"Crest", "Wattle", "Beak", "LegL", "LegR"} <= set(own)
+    assert own["Crest"] == layout.RED and own["Beak"] == layout.BEAK and own["LegL"] == layout.LEG
+
+
+def test_no_colour_of_the_hen_is_a_pure_black_or_white():
+    for colour in [part.color for part in layout.PARTS] + list(layout.COAT_ALT.values()):
+        assert all(0.01 < c < 0.99 for c in colour)
+
+
+def test_the_feathers_have_fixed_distinct_seeds_on_parts_that_exist_and_overlap():
+    parts = {part.name for part in layout.PARTS}
+    assert layout.FUR and {spec.part for spec in layout.FUR} <= parts
+    seeds = [spec.seed for spec in layout.FUR]
+    assert len(set(seeds)) == len(seeds)
+    assert len({spec.part for spec in layout.FUR}) == len(layout.FUR)
+    assert not ({spec.part for spec in layout.FUR} & {"Crest", "Beak", "Wattle", "LegL", "LegR"})
+
+
+def test_the_feathers_lie_towards_the_tail_and_are_short_next_to_the_hen():
+    for spec in layout.FUR:
+        assert 0.02 <= spec.length <= 0.10
+        assert spec.align[1] > 0  # + Y is towards the tail
+        assert spec.count > 0 and spec.children >= 0
+
+
+def test_the_feather_count_keeps_the_render_cost_below_the_dog():
+    strands = sum(spec.count * (1 + spec.children) for spec in layout.FUR)
+    assert 3000 <= strands <= 12000

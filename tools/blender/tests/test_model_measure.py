@@ -200,3 +200,44 @@ def test_the_shape_checks_follow_the_type_of_the_model(config):
     assert names == {"hen_height", "origin_offset"}
     with pytest.raises(ValueError, match="tipo"):
         mm.shape_checks("bird", {}, (0, 0, 0), (1, 1, 1), config)
+
+
+# ---- hue of the plumage (spec 007b, T17; RF-7) -------------------------------------------
+
+
+def test_the_hue_of_a_colour_is_in_degrees():
+    assert mm.hue_degrees((1.0, 0.0, 0.0)) == pytest.approx(0.0)
+    assert mm.hue_degrees((0.0, 1.0, 0.0)) == pytest.approx(120.0)
+    assert mm.hue_degrees((0.0, 0.0, 1.0)) == pytest.approx(240.0)
+    assert mm.hue_degrees((0.28, 0.10, 0.04)) == pytest.approx(15.0)
+
+
+def test_a_grey_has_no_hue_and_is_refused():
+    with pytest.raises(ValueError, match="gris"):
+        mm.hue_degrees((0.3, 0.3, 0.3))
+
+
+def test_the_hue_distance_goes_around_the_circle():
+    assert mm.hue_distance(359.0, 1.0) == pytest.approx(2.0)
+    assert mm.hue_distance(10.0, 20.0) == pytest.approx(10.0)
+
+
+def test_the_plumage_hue_check_passes_inside_the_tolerance(config):
+    base = (0.28, 0.10, 0.04)
+    result = mm.plumage_hue_check([base, (0.20, 0.07, 0.03)], base, config)
+    assert result.ok and result.name == "plumage_hue"
+    assert result.limit == config.quality.plumage_hue_degrees
+    assert result.value < 1.0
+
+
+def test_the_plumage_hue_check_fails_with_the_worst_colour(config):
+    base = (0.28, 0.10, 0.04)
+    result = mm.plumage_hue_check([base, (0.25, 0.20, 0.04)], base, config)
+    assert not result.ok
+    assert result.value == pytest.approx(mm.hue_distance(15.0, mm.hue_degrees((0.25, 0.20, 0.04))))
+    assert result.details
+
+
+def test_the_plumage_hue_check_needs_colours(config):
+    with pytest.raises(ValueError, match="colores"):
+        mm.plumage_hue_check([], (0.28, 0.10, 0.04), config)

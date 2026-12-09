@@ -45,6 +45,7 @@ class QualityConfig:
     stance_height_tiles: float
     stride_speed_tolerance: float
     duration_tolerance_frames: float
+    plumage_hue_degrees: float
     dog_height_tiles: tuple[float, float]
     hen_height_tiles: tuple[float, float]
     dog_head_ratio: tuple[float, float]
@@ -258,6 +259,9 @@ def _quality(node: Mapping[str, Any]) -> QualityConfig:
     loop_ratio = _number(node, "quality.loop_jump_ratio", "loop_jump_ratio")
     if loop_ratio < 1:
         raise _invalid("quality.loop_jump_ratio", "debe ser como mínimo 1")
+    hue_tolerance = _number(node, "quality.plumage_hue_degrees", "plumage_hue_degrees")
+    if hue_tolerance > 180:
+        raise _invalid("quality.plumage_hue_degrees", "no puede superar 180 grados")
     return QualityConfig(
         edge_margin_px=whole("edge_margin_px"),
         pure_pixel_alpha_min=whole("pure_pixel_alpha_min", maximum=255),
@@ -277,6 +281,7 @@ def _quality(node: Mapping[str, Any]) -> QualityConfig:
         duration_tolerance_frames=_number(
             node, "quality.duration_tolerance_frames", "duration_tolerance_frames"
         ),
+        plumage_hue_degrees=hue_tolerance,
         dog_height_tiles=_range(node, "dog_height_tiles"),
         hen_height_tiles=_range(node, "hen_height_tiles"),
         dog_head_ratio=_range(node, "dog_head_ratio"),

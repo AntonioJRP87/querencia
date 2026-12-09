@@ -6,7 +6,7 @@ The hen looks at -Y. The origin is the centre of its base, on the floor. Standin
 with the crest, it is 0.5 tiles high (25 % of the player). The crest is the
 highest point of the model.
 """
-from common.parts import BoneSpec, centre, cylinder, ellipsoid
+from common.parts import BoneSpec, FurSpec, centre, cylinder, ellipsoid
 
 COLLECTION_NAME = "Hen"
 RIG_NAME = "HenRig"
@@ -100,3 +100,17 @@ def _bones() -> list[BoneSpec]:
 BONES = _bones()
 
 MARKER_BONES = {"Crest": "head", "Beak": "head"}
+
+
+# ---- plumage (T17) ------------------------------------------------------------------------
+
+# Feathers: parents, children per parent, length in tiles, the direction they lie
+# (+ Y is towards the tail) and the fixed seed. The crest, beak, wattle and legs have none.
+FUR = [
+    FurSpec("Body", 1100, 2, 0.055, (0.0, 0.8, -0.2), 1201),
+    FurSpec("Neck", 250, 2, 0.040, (0.0, 0.3, -0.7), 1202),
+    FurSpec("Head", 120, 1, 0.020, (0.0, 0.8, 0.0), 1203),
+    FurSpec("WingL", 300, 2, 0.050, (0.0, 0.9, -0.1), 1204),
+    FurSpec("WingR", 300, 2, 0.050, (0.0, 0.9, -0.1), 1205),
+    FurSpec("Tail", 300, 2, 0.090, (0.0, 0.7, -0.5), 1206),
+]

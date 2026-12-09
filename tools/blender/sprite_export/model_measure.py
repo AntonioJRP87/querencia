@@ -80,6 +80,42 @@ def hen_checks(measures: Mapping[str, float], offset: float, config: Config) -> 
     ]
 
 
+def hue_degrees(color: Sequence[float]) -> float:
+    """The hue of an RGB colour in degrees (0 to 360). A grey has none."""
+    r, g, b = color
+    high, low = max(color), min(color)
+    if high - low < 1e-9:
+        raise ValueError("Un gris no tiene tono.")
+    if high == r:
+        hue = ((g - b) / (high - low)) % 6
+    elif high == g:
+        hue = (b - r) / (high - low) + 2
+    else:
+        hue = (r - g) / (high - low) + 4
+    return hue * 60.0
+
+
+def hue_distance(a: float, b: float) -> float:
+    """The distance between two hues, going round the circle."""
+    gap = abs(a - b) % 360.0
+    return min(gap, 360.0 - gap)
+
+
+def plumage_hue_check(
+    colors: Sequence[Sequence[float]], base: Sequence[float], config: Config
+) -> CheckResult:
+    """Every colour of the plumage keeps the hue of ``base`` within the
+    tolerance (RF-7: one natural colour, only the brightness changes). The
+    value is the largest distance found."""
+    if not colors:
+        raise ValueError("No hay colores del plumaje que comprobar.")
+    base_hue = hue_degrees(base)
+    worst = max(hue_distance(base_hue, hue_degrees(color)) for color in colors)
+    limit = config.quality.plumage_hue_degrees
+    details = () if worst <= limit else (f"Un color del plumaje se aparta {worst:.1f}° del tono base.",)
+    return CheckResult("plumage_hue", worst <= limit, worst, limit, details)
+
+
 def shape_checks(
     model_type: str, markers: Mapping[str, Point], low: Point, high: Point, config: Config
 ) -> list[CheckResult]:

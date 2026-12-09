@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from common.parts import BoneSpec, Part, centre, cylinder, ellipsoid  # noqa: F401
+from common.parts import BoneSpec, FurSpec, Part, centre, cylinder, ellipsoid  # noqa: F401
 
 # Natural coat colours (linear values of the material, neutral light): the base
 # of each tone and the lighter or darker tone it is mixed with. Never pure black
@@ -115,20 +115,6 @@ MARKER_BONES = {
 
 
 # ---- fur ----------------------------------------------------------------------------------
-
-
-@dataclass(frozen=True)
-class FurSpec:
-    """Hair strands grown on a part: parents, children per parent, length in
-    tiles, the direction the coat lies (object axes; + Y is towards the tail)
-    and the fixed seed of the particle system."""
-
-    part: str
-    count: int
-    children: int
-    length: float
-    align: tuple[float, float, float]
-    seed: int
 
 
 FUR = [

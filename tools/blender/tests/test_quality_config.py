@@ -26,6 +26,7 @@ QUALITY_VALUES = [
     ("stance_height_tiles", 0.02),
     ("stride_speed_tolerance", 0.1),
     ("duration_tolerance_frames", 1),
+    ("plumage_hue_degrees", 8),
 ]
 
 
@@ -87,6 +88,8 @@ INVALID = [
     ("stance_height_tiles", -0.01, "negative stance height"),
     ("stride_speed_tolerance", 1.5, "stride tolerance above one"),
     ("duration_tolerance_frames", -1, "negative duration tolerance"),
+    ("plumage_hue_degrees", -1, "negative hue tolerance"),
+    ("plumage_hue_degrees", 200, "hue tolerance above half a turn"),
 ]
 
 

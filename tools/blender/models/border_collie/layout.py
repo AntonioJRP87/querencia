@@ -11,9 +11,12 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-# Provisional flat colours (the fur and its materials come in T13).
-BLACK = (0.07, 0.07, 0.08)
-WHITE = (0.85, 0.84, 0.80)
+# Natural coat colours (linear values of the material, neutral light): the base
+# of each tone and the lighter or darker tone it is mixed with. Never pure black
+# or white: the CI rejects a body pixel that is (0, 0, 0) or (255, 255, 255).
+BLACK = (0.045, 0.043, 0.047)
+WHITE = (0.50, 0.49, 0.46)
+COAT_ALT = {BLACK: (0.10, 0.085, 0.08), WHITE: (0.34, 0.31, 0.27)}
 
 
 @dataclass(frozen=True)
@@ -157,3 +160,34 @@ MARKER_BONES = {
     "Nose": "head",
     "Elbow": "leg_fr",
 }
+
+
+# ---- fur ----------------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class FurSpec:
+    """Hair strands grown on a part: parents, children per parent, length in
+    tiles, the direction the coat lies (object axes; + Y is towards the tail)
+    and the fixed seed of the particle system."""
+
+    part: str
+    count: int
+    children: int
+    length: float
+    align: tuple[float, float, float]
+    seed: int
+
+
+FUR = [
+    FurSpec("Torso", 1800, 3, 0.050, (0.0, 0.5, 0.0), 1101),
+    FurSpec("Neck", 400, 3, 0.035, (0.0, 0.4, 0.0), 1102),
+    FurSpec("Skull", 300, 2, 0.025, (0.0, 0.2, 0.0), 1103),
+    FurSpec("EarL", 80, 2, 0.020, (0.0, 0.3, 0.0), 1104),
+    FurSpec("EarR", 80, 2, 0.020, (0.0, 0.3, 0.0), 1105),
+    FurSpec("LegFL", 350, 2, 0.030, (0.0, 0.0, -0.4), 1106),
+    FurSpec("LegFR", 350, 2, 0.030, (0.0, 0.0, -0.4), 1107),
+    FurSpec("LegBL", 350, 2, 0.030, (0.0, 0.0, -0.4), 1108),
+    FurSpec("LegBR", 350, 2, 0.030, (0.0, 0.0, -0.4), 1109),
+    FurSpec("Tail", 300, 3, 0.060, (0.0, 0.6, 0.0), 1110),
+]

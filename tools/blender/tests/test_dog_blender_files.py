@@ -36,7 +36,7 @@ def test_every_script_parses_and_exposes_its_entry_points():
     assert {"build_model", "main"} <= functions(BUILD)
     assert {"build_parts", "make_material"} <= functions(ANATOMY)
     assert "make_markers" in functions(MARKERS)
-    assert {"measure", "world_points", "rebuilt_hash", "main"} <= functions(CHECKS)
+    assert {"measure", "world_points", "rebuilt_signatures", "main"} <= functions(CHECKS)
 
 
 def test_the_build_names_match_the_manifest():
@@ -107,4 +107,32 @@ def test_the_animations_use_the_pure_gait_and_never_key_the_root():
 def test_the_checker_measures_duration_loop_and_stride():
     text = CHECKS.read_text(encoding="utf-8")
     for name in ("duration_check", "loop_closed_check", "stance_speed", "stride_check", "controls_rules"):
+        assert name in text
+
+
+FUR = MODELS / "border_collie" / "fur.py"
+MATERIALS = MODELS / "common" / "materials.py"
+
+
+def test_the_fur_and_material_scripts_expose_their_entry_points():
+    assert "add_fur" in functions(FUR)
+    assert "make_fur_material" in functions(MATERIALS)
+
+
+def test_the_fur_uses_the_fixed_seed_of_the_layout_and_the_build_adds_it_after_the_skin():
+    text = FUR.read_text(encoding="utf-8")
+    assert ".seed = spec.seed" in text and 'type = "HAIR"' in text
+    build = BUILD.read_text(encoding="utf-8")
+    assert build.index("skin_parts") < build.index("add_fur")  # the armature modifier goes first
+
+
+def test_the_material_mixes_two_tones_and_multiplies_a_fractal_noise_at_35_percent():
+    text = MATERIALS.read_text(encoding="utf-8")
+    assert "ShaderNodeTexNoise" in text and "MULTIPLY" in text and "0.35" in text
+    assert "ShaderNodeHairInfo" in text  # the tips of the hair are lighter than its roots
+
+
+def test_the_checker_checks_seeds_and_the_sameness_of_materials():
+    text = CHECKS.read_text(encoding="utf-8")
+    for name in ("fur_seeds", "same_materials", "same_fur", "signature_hash"):
         assert name in text

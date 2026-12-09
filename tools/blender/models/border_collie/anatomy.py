@@ -1,24 +1,15 @@
 """The mesh of the border collie (spec 007b, T11): body, head, ears, legs and
-tail as plain solids with provisional flat colours. The numbers are in
+tail as solids with a procedural coat material (materials.py). The numbers are in
 layout.py. Run inside Blender."""
 import bmesh
 import bpy
 
+from border_collie import layout
+from common import materials
+
 SPHERE_SEGMENTS = 16  # multiples of 4 keep the extremes exactly on the axes
 SPHERE_RINGS = 8
 CYLINDER_SEGMENTS = 12
-
-
-def make_material(name, color):
-    material = bpy.data.materials.new(name)
-    material.use_nodes = True
-    nodes = material.node_tree.nodes
-    shader = next((n for n in nodes if n.type == "BSDF_PRINCIPLED"), None)
-    if shader is None:
-        shader = nodes.new("ShaderNodeBsdfPrincipled")
-    shader.inputs["Base Color"].default_value = (*color, 1.0)
-    material.diffuse_color = (*color, 1.0)
-    return material
 
 
 def _solid(part):
@@ -51,7 +42,9 @@ def build_parts(collection, parts):
     objects = []
     for part in parts:
         mesh = _solid(part)
-        mesh.materials.append(make_material(part.name + "_mat", part.color))
+        mesh.materials.append(
+            materials.make_fur_material(part.name + "_mat", part.color, layout.COAT_ALT[part.color])
+        )
         obj = bpy.data.objects.new(part.name, mesh)
         collection.objects.link(obj)
         objects.append(obj)

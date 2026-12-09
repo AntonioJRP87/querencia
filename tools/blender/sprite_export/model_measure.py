@@ -4,6 +4,7 @@ ci/model_checks.py only collects the points."""
 from __future__ import annotations
 
 import hashlib
+import json
 import math
 from typing import Mapping, Sequence
 
@@ -148,3 +149,19 @@ def loop_closed_check(
     ok = worst <= tolerance
     details = () if ok else (f"El bucle no cierra: un punto difiere {worst:.3g} tiles (máximo {tolerance:g}).",)
     return CheckResult(f"{animation}_loop_closed", ok, worst, tolerance, details)
+
+
+def signature_hash(items: Mapping[str, object]) -> str:
+    """A fingerprint of any nested data (materials, fur settings): names and
+    numbers, with the numbers rounded to a micro-unit."""
+
+    def clean(value):
+        if isinstance(value, float):
+            return round(value, _HASH_DIGITS) + 0.0
+        if isinstance(value, (list, tuple)):
+            return [clean(v) for v in value]
+        if isinstance(value, dict):
+            return {str(k): clean(v) for k, v in value.items()}
+        return value
+
+    return hashlib.sha256(json.dumps(clean(dict(items)), sort_keys=True).encode()).hexdigest()

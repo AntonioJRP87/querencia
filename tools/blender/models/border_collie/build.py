@@ -21,7 +21,7 @@ for folder in (MODELS, TOOL):  # the model scripts and the pure modules of the e
     if folder not in sys.path:
         sys.path.insert(0, folder)
 
-from border_collie import anatomy, animations, layout, rig  # noqa: E402
+from border_collie import anatomy, animations, fur, layout, rig  # noqa: E402
 from common import markers  # noqa: E402
 
 COLLECTION_NAME = "BorderCollie"
@@ -39,6 +39,7 @@ def build_model(scene):
     points = markers.make_markers(collection, layout.MARKERS)
     armature = rig.make_armature(collection, layout.BONES)
     rig.skin_parts(armature, parts, layout.BONES)
+    fur.add_fur(parts, layout.FUR)  # after the armature modifier
     rig.attach_markers(armature, points, layout.MARKER_BONES, layout.MARKERS)
     animations.build_actions(armature, RULES)
     scene.frame_set(1)  # the idle at its first frame is the rest pose

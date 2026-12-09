@@ -127,15 +127,52 @@ def stride_result(spec, quality, rig, target):
     return model_measure.stride_check(spec.name, speeds, target, quality.stride_speed_tolerance)
 
 
-def rebuilt_hash(build_script):
-    """The geometry hash of a fresh generation of the model."""
+def fur_signature(objects):
+    """The hair of every part: seed, strands, children and length."""
+    found = {}
+    for obj in objects:
+        for system in getattr(obj, "particle_systems", []):
+            settings = system.settings
+            found[obj.name] = [
+                system.seed, settings.count, settings.rendered_child_count, settings.hair_length,
+                *settings.object_align_factor,
+            ]
+    return found
+
+
+def materials_signature():
+    """Every material as plain data (nodes, values and links)."""
+    from common import materials
+
+    return {m.name: materials.signature(m) for m in bpy.data.materials if m.node_tree}
+
+
+def fur_seeds_check(objects, layout):
+    """Every part of layout.FUR has its hair, with the fixed seed and count."""
+    found = fur_signature(objects)
+    bad = []
+    for spec in layout.FUR:
+        row = found.get(spec.part)
+        if row is None or row[0] != spec.seed or row[1] != spec.count:
+            bad.append(spec.part)
+    details = (f"Pelo sin la semilla o el número fijados: {', '.join(bad)}.",) if bad else ()
+    return model_measure.CheckResult("fur_seeds", not bad, len(bad), 0, details)
+
+
+def rebuilt_signatures(build_script):
+    """The fingerprints (geometry, hair, materials) of a fresh generation."""
     bpy.ops.wm.read_factory_settings(use_empty=True)
     spec = importlib.util.spec_from_file_location("model_build", build_script)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     collection = module.build_model(bpy.context.scene)
     bpy.context.view_layer.update()  # a new object has no world matrix until then
-    return model_measure.geometry_hash(world_points(list(collection.all_objects)))
+    objects = list(collection.all_objects)
+    return (
+        model_measure.geometry_hash(world_points(objects)),
+        model_measure.signature_hash(fur_signature(objects)),
+        model_measure.signature_hash(materials_signature()),
+    )
 
 
 def main():
@@ -153,7 +190,11 @@ def main():
     bpy.context.view_layer.update()
     objects = collection_objects(manifest.source_name)
     points, low, high, markers = measure(objects)
-    stored_hash = model_measure.geometry_hash(points)
+    stored = (
+        model_measure.geometry_hash(points),
+        model_measure.signature_hash(fur_signature(objects)),
+        model_measure.signature_hash(materials_signature()),
+    )
 
     results = model_measure.dog_checks(
         model_measure.dog_measures(markers, low[2]), model_measure.origin_offset(low, high), config
@@ -161,6 +202,7 @@ def main():
     from border_collie import gait, layout
 
     rules = TOOL.parents[1] / "assets" / "data" / "controls_rules.json"
+    results.append(fur_seeds_check(objects, layout))
     results += animation_checks(manifest, config, rig, gait.controls_speeds(rules), layout)
     failures = []
     for r in results:
@@ -171,10 +213,11 @@ def main():
             failures.append(r.name)
 
     build_script = TOOL / "models" / args.model.replace("-", "_") / "build.py"
-    same = rebuilt_hash(build_script) == stored_hash
-    print(f"CHECK same_geometry: {'OK' if same else 'FAIL'} two generations")
-    if not same:
-        failures.append("same_geometry")
+    again = rebuilt_signatures(build_script)
+    for name, before, after in zip(("same_geometry", "same_fur", "same_materials"), stored, again):
+        print(f"CHECK {name}: {'OK' if before == after else 'FAIL'} two generations")
+        if before != after:
+            failures.append(name)
     if failures:
         raise RuntimeError(f"{len(failures)} comprobaciones del modelo fallidas: {', '.join(failures)}")
     print("CHECK all: OK")

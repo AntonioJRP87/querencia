@@ -157,3 +157,17 @@ def test_a_loop_is_closed_when_the_last_pose_equals_the_first():
     assert not bad.ok and bad.name == "idle_loop_closed" and bad.value == pytest.approx(0.1)
     with pytest.raises(ValueError, match="puntos"):
         mm.loop_closed_check("idle", first, first[:1], 0.01)
+
+
+# ---- signatures of materials and fur (T13; RF-3) -------------------------------------------
+
+
+def test_a_signature_is_stable_and_sees_any_change_in_a_value_or_a_name():
+    base = {"Torso_mat": [["noise", 28.0, 7], ["bsdf", 0.8]], "Neck_mat": [["bsdf", 0.5]]}
+    same = {"Neck_mat": [["bsdf", 0.5]], "Torso_mat": [["noise", 28.0 + 1e-9, 7], ["bsdf", 0.8]]}
+    changed = {"Torso_mat": [["noise", 30.0, 7], ["bsdf", 0.8]], "Neck_mat": [["bsdf", 0.5]]}
+    renamed = {"Torso_mat2": base["Torso_mat"], "Neck_mat": base["Neck_mat"]}
+    assert mm.signature_hash(base) == mm.signature_hash(same)
+    assert mm.signature_hash(base) != mm.signature_hash(changed)
+    assert mm.signature_hash(base) != mm.signature_hash(renamed)
+    assert mm.signature_hash({}) == mm.signature_hash({})

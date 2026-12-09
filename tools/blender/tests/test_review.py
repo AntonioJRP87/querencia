@@ -40,14 +40,15 @@ def model(tmp_path, config):
     return ExportedModel(tmp_path / "out")
 
 
-def test_the_silhouette_height_is_the_rows_with_something_drawn(model):
-    frame = model.frame("idle", "s", 0)
-    rows = np.flatnonzero(frame[:, :, 3].max(axis=1) > 0)
-    assert review.silhouette_height_px(model, "idle", "s") == rows[-1] - rows[0] + 1
+def test_the_silhouette_height_is_from_the_ground_to_the_highest_pixel_drawn(model):
+    frame = model.frame("idle", "w", 0)
+    top = np.flatnonzero(frame[:, :, 3].max(axis=1) > 0)[0]
+    ground = int(round(model.pivot("idle", "w", 0)[1]))
+    assert review.silhouette_height_px(model, "idle", "w") == ground - top
 
 
 def test_the_notice_gives_the_share_of_the_player_and_whether_it_is_inside_the_range(model):
-    height = review.silhouette_height_px(model, "idle", "s")
+    height = review.silhouette_height_px(model, "idle", "w")
     share = height / sheet.PLAYER_HEIGHT_PX
     inside = review.height_notice(model, share, 0.05)
     assert inside.ok and inside.share == pytest.approx(share)
@@ -95,6 +96,11 @@ def test_the_summary_works_without_jobs_or_a_link(model):
     assert model.name in text
 
 
+def test_a_job_that_is_still_running_is_not_listed():
+    running = {"jobs": [{"name": "joint", "startedAt": "2026-12-09T09:10:00Z", "completedAt": "0001-01-01T00:00:00Z"}]}
+    assert review.job_durations(running) == []
+
+
 def test_the_duration_is_written_in_minutes_and_seconds():
     assert review.duration_text(564) == "9 min 24 s"
     assert review.duration_text(59) == "59 s"
@@ -104,4 +110,4 @@ def test_the_duration_is_written_in_minutes_and_seconds():
 def test_an_empty_first_frame_is_refused(model, monkeypatch):
     monkeypatch.setattr(model, "frame", lambda *args, **kwargs: np.zeros((8, 8, 4), dtype=np.uint8))
     with pytest.raises(ValueError, match="vacío"):
-        review.silhouette_height_px(model, "idle", "s")
+        review.silhouette_height_px(model, "idle", "w")

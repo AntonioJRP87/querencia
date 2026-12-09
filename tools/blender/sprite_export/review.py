@@ -15,6 +15,7 @@ from .sheet import PLAYER_HEIGHT_PX
 
 _MIB = 1024 * 1024
 SOUTH = "s"  # the direction in which the face of the animal is seen
+PROFILE = "w"  # a pure side view: no depth of the body adds to the height
 
 
 @dataclass(frozen=True)
@@ -38,26 +39,27 @@ class HeightNotice:
     def text(self) -> str:
         verdict = "dentro del margen" if self.ok else "FUERA del margen"
         return (
-            f"{self.model}: {self.height_px} px de {self.player_px} px del jugador = "
+            f"{self.model}: el punto más alto de perfil está a {self.height_px} px del suelo, de "
+            f"{self.player_px} px del jugador = "
             f"{self.share * 100:.0f} % (esperado {self.expected * 100:.0f} ± {self.tolerance * 100:.0f} %), "
             f"{verdict}."
         )
 
 
 def silhouette_height_px(model: ExportedModel, animation: str, direction: str) -> int:
-    """The rows between the highest and the lowest pixel drawn in the first
-    frame of ``animation`` in ``direction``."""
+    """The pixels from the ground (the pivot) to the highest pixel drawn in the
+    first frame of ``animation`` in ``direction``."""
     if direction not in model.directions:
         raise ValueError(f"El modelo {model.name} no tiene la dirección {direction!r}.")
     rows = np.flatnonzero(model.frame(animation, direction, 0)[:, :, 3].max(axis=1) > 0)
     if rows.size == 0:
         raise ValueError(f"El primer fotograma de {animation} ({direction}) está vacío.")
-    return int(rows[-1] - rows[0] + 1)
+    return max(0, int(round(model.pivot(animation, direction, 0)[1])) - int(rows[0]))
 
 
 def height_notice(model: ExportedModel, expected: float, tolerance: float) -> HeightNotice:
-    """The notice for the first animation of the model, seen from the south."""
-    height = silhouette_height_px(model, model.animations[0], SOUTH)
+    """The notice for the first animation of the model, seen from the side."""
+    height = silhouette_height_px(model, model.animations[0], PROFILE)
     return HeightNotice(model.name, height, PLAYER_HEIGHT_PX, expected, tolerance)
 
 
@@ -75,7 +77,8 @@ def job_durations(document: Mapping) -> list[tuple[str, int]]:
             continue
         start = datetime.fromisoformat(job["startedAt"].replace("Z", "+00:00"))
         end = datetime.fromisoformat(job["completedAt"].replace("Z", "+00:00"))
-        found.append((job["name"], int((end - start).total_seconds())))
+        if end > start:  # a job still running reports year 1 as its end
+            found.append((job["name"], int((end - start).total_seconds())))
     return sorted(found)
 
 
@@ -103,7 +106,13 @@ def summary(
     if files:
         lines += ["### Láminas y GIF de la lámina conjunta", ""] + [f"- {name}" for name in sorted(files)] + [""]
     if notices:
-        lines += ["### Tamaño frente al jugador (aviso)", ""] + [f"- {n.text()}" for n in notices] + [""]
+        lines += ["### Tamaño frente al jugador (aviso)", ""] + [f"- {n.text()}" for n in notices]
+        lines += [
+            "",
+            "La altura que fija la spec del perro es a la cruz (0,6 tiles = 30 %), no el punto más alto: "
+            "la cabeza y las orejas la superan. La de la gallina incluye la cresta (0,5 tiles = 25 %).",
+            "",
+        ]
     lines += ["### Atlas", "", "| Modelo | Atlas | Pasada | Tamaño | Peso |", "|---|---|---|---|---|"]
     for model in models:
         total = 0

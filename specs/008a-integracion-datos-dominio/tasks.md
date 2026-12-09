@@ -10,7 +10,7 @@ Jira: QUER-152 (En curso al empezar). Sin tocar lib/game.
   - Hecho cuando: `animal_art.json`, `world_scenes.json` y sus esquemas existen y pasan `design_data_files_test`; las entidades `AnimalRules`, `HenWanderRules`, `AnimalArt` (con velocidades nominales) y `AnimalFacing` tienen tests de lectura y de valores erróneos.
 - [x] **T4. `DirectionSelector`.** RF-4
   - Hecho cuando: tests de los 8 sectores de 45°, histéresis de 10°, parado conserva la última dirección y giro de 180°.
-- [ ] **T5. `AnimationSelector` y `FrameClock`.** RF-5, 6, 10, 11
+- [x] **T5. `AnimationSelector` y `FrameClock`.** RF-5, 6, 10, 11
   - Hecho cuando: tests de umbral 0,1 tiles/s, punto medio caminar/correr, gallina sin correr, velocidad de reproducción acotada a 0,8-1,2, 12 fps en bucle y pausa sin avance.
 - [ ] **T6. `HenBrain`.** RF-18, 19, 6
   - Hecho cuando: tests con `Random` fijo de reposo 2-6 s, paseo ≤ 3 tiles a punto libre visible en línea recta, comer 1-3 s, probabilidades 50/30/20, ≤ 1 recálculo cada 2 s, sin solape y reinicio de temporizadores.

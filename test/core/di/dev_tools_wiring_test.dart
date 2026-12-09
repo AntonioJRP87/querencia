@@ -42,6 +42,8 @@ import 'package:querencia/features/session/domain/usecases/save_last_played.dart
 import 'package:querencia/features/session/domain/usecases/simulate_absence.dart';
 import 'package:querencia/features/session/presentation/bloc/autosave_bloc.dart';
 import 'package:querencia/features/settings/presentation/bloc/locale_bloc.dart';
+import 'package:querencia/features/world_scene/domain/repositories/world_scene_repository.dart';
+import 'package:querencia/features/world_scene/domain/usecases/load_world_scene.dart';
 
 class _MockStartupBloc extends MockBloc<StartupEvent, StartupState>
     implements StartupBloc {}
@@ -245,6 +247,27 @@ void main() {
 
       expect(getIt.isRegistered<LoadAnimalArt>(), isFalse);
       expect(getIt.isRegistered<AnimalArtRepository>(), isFalse);
+    });
+
+    test(
+      'has no scenes with hens: the prod app does not contain them',
+      () async {
+        await configure(dev: false);
+
+        expect(getIt.isRegistered<LoadWorldScene>(), isFalse);
+        expect(getIt.isRegistered<WorldSceneRepository>(), isFalse);
+      },
+    );
+
+    test('the scenes are registered: repository and use case are lazy '
+        'singletons', () async {
+      await configure(dev: true);
+
+      expect(
+        getIt<WorldSceneRepository>(),
+        same(getIt<WorldSceneRepository>()),
+      );
+      expect(getIt<LoadWorldScene>(), same(getIt<LoadWorldScene>()));
     });
 
     test('the art of the animals is registered: repository and use case are '

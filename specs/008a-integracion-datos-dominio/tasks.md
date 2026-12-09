@@ -18,7 +18,7 @@ Jira: QUER-152 (En curso al empezar). Sin tocar lib/game.
   - Hecho cuando: tests de aparición determinista en celdas libres (0-29, sin sitio suficiente = las que caben y aviso) y del orden de profundidad con desempate por x y luego id.
 - [x] **T8. Carga del arte: fuente, repositorio y `LoadAnimalArt`.** RF-3, 20, 22
   - Hecho cuando: tests con `FakeAssetBundle` y mocktail para JSON bueno, ausente, formato distinto de «1», falta de atlas y modelo no declarado (el error lleva el nombre del modelo); registro en `register_animal_art.dart`.
-- [ ] **T9. `LoadWorldScene` y registro DI.** RF-17, 19
+- [x] **T9. `LoadWorldScene` y registro DI.** RF-17, 19
   - Hecho cuando: caso de uso con tests de datos válidos y erróneos (error de configuración, no pantalla en blanco); `register_world_scene.dart` y los registros del arte en `get_it` con test.
 - [ ] **T10. Arte versionado: script de sincronización y comprobación de zancada.** RF-1, 12, 15, 21
   - Hecho cuando: `tools/sync_sprites.sh` baja los artefactos de la última ejecución verde, copia a `assets/sprites/<modelo>/` y escribe `PROVENANCE.md`; `assets/sprites/` solo en el sabor dev del pubspec; el arte actual de perro y gallina está commiteado; un test lee los JSON reales y comprueba la zancada ±10 %.

@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from common.parts import Part, centre, cylinder, ellipsoid  # noqa: F401
+from common.parts import BoneSpec, Part, centre, cylinder, ellipsoid  # noqa: F401
 
 # Natural coat colours (linear values of the material, neutral light): the base
 # of each tone and the lighter or darker tone it is mixed with. Never pure black
@@ -62,18 +62,6 @@ DURATION_SECONDS = {"idle": 2.0, "walk": 0.8, "run": 0.67}
 
 
 # ---- skeleton -----------------------------------------------------------------------------
-
-
-@dataclass(frozen=True)
-class BoneSpec:
-    """A bone of the armature: where it starts and ends (armature space), its
-    parent and the parts of the mesh that follow it."""
-
-    name: str
-    head: tuple[float, float, float]
-    tail: tuple[float, float, float]
-    parent: str | None
-    parts: tuple[str, ...]
 
 
 def _bones() -> list[BoneSpec]:

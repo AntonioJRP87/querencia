@@ -184,6 +184,17 @@ def load_profile(model):
     return layout, gait
 
 
+def implied_speed_line(model):
+    """For a model without a speed in the rules (the hen) its walk implies one:
+    it is recorded, never checked (spec 007b, T16)."""
+    try:
+        motion = importlib.import_module(f"{model.replace('-', '_')}.motion")
+    except ModuleNotFoundError:
+        return None
+    speed = getattr(motion, "implied_walk_speed", None)
+    return None if speed is None else f"INFO walk_implied_speed: {speed:.4g} tiles/s (sin comprobar)"
+
+
 def main():
     args = arguments()
     config = load_config(TOOL / "export_config.json")
@@ -215,6 +226,8 @@ def main():
         rules = TOOL.parents[1] / "assets" / "data" / "controls_rules.json"
         speeds = gait.controls_speeds(rules) if gait is not None else {}
         results += animation_checks(manifest, config, rig, speeds, layout)
+        if gait is None and (line := implied_speed_line(args.model)):
+            print(line)
     failures = []
     for r in results:
         print(f"CHECK {r.name}: {'OK' if r.ok else 'FAIL'} {r.value:.4g} / {r.limit:.4g}")

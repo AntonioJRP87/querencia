@@ -156,3 +156,38 @@ def test_the_hen_build_matches_its_manifest():
 def test_the_checker_skips_the_skeleton_checks_only_when_the_model_has_no_rig_yet():
     text = CHECKS.read_text(encoding="utf-8")
     assert "CHECK rig: SKIP" in text and "shape_checks" in text
+
+
+COMMON = MODELS / "common"
+
+
+def test_the_hen_rig_and_animation_scripts_expose_their_entry_points():
+    assert {"make_armature", "skin_parts", "attach_markers"} <= functions(HEN / "rig.py")
+    assert {"build_actions"} <= functions(HEN / "animations.py")
+    assert {"make_armature", "skin_parts", "attach_markers"} <= functions(COMMON / "rig.py")
+    assert {"leg_pose", "key", "assign_action"} <= functions(COMMON / "posing.py")
+    for path in (HEN / "rig.py", MODELS / "border_collie" / "rig.py"):
+        assert "shared.make_armature" in path.read_text(encoding="utf-8")
+
+
+def test_the_hen_rig_name_and_actions_match_the_manifest():
+    import json
+
+    manifest = json.loads((MODELS / "hen.json").read_text())
+    assert constants(HEN / "rig.py")["RIG_NAME"] == manifest["armature"]
+    text = (HEN / "animations.py").read_text(encoding="utf-8")
+    for animation in manifest["animations"]:
+        assert f'"{animation["action"]}"' in text
+
+
+def test_the_hen_animations_use_the_pure_motion_and_never_key_the_root():
+    text = (HEN / "animations.py").read_text(encoding="utf-8")
+    assert "motion.pose" in text and "motion.leg_targets" in text
+    assert '"root"' not in text
+
+
+def test_the_hen_build_adds_the_skeleton_and_the_actions_and_the_checker_records_the_implied_speed():
+    text = (HEN / "build.py").read_text(encoding="utf-8")
+    for name in ("make_armature", "skin_parts", "attach_markers", "build_actions"):
+        assert name in text
+    assert "implied_walk_speed" in CHECKS.read_text(encoding="utf-8")

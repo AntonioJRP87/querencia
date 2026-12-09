@@ -6,7 +6,7 @@ The hen looks at -Y. The origin is the centre of its base, on the floor. Standin
 with the crest, it is 0.5 tiles high (25 % of the player). The crest is the
 highest point of the model.
 """
-from common.parts import centre, cylinder, ellipsoid
+from common.parts import BoneSpec, centre, cylinder, ellipsoid
 
 COLLECTION_NAME = "Hen"
 RIG_NAME = "HenRig"
@@ -45,3 +45,58 @@ _RAW_MARKERS = {
 }
 
 PARTS, MARKERS = centre(_RAW_PARTS, _RAW_MARKERS)
+
+
+# ---- skeleton and animations (T16) --------------------------------------------------------
+
+ANIMATION_FRAMES = {"idle": (1, 48), "walk": (1, 19), "eat": (1, 24)}
+DURATION_SECONDS = {"idle": 2.0, "walk": 0.8, "eat": 1.0}
+
+
+def _bones() -> list[BoneSpec]:
+    """Body, head and tail bones point to +Y (the hen looks at -Y), so that a
+    positive turn about X is a nose-down pitch. The body turns about its
+    centre; the head about the base of the neck."""
+    part = {p.name: p for p in PARTS}
+    body, neck, tail = part["Body"], part["Neck"], part["Tail"]
+    pivot = (0.0, neck.center[1] + 0.02, neck.center[2] - neck.size[2] * 0.6)
+    bones = [
+        BoneSpec("root", (0.0, 0.0, 0.0), (0.0, 0.0, 0.1), None, ()),
+        BoneSpec(
+            "body",
+            body.center,
+            (0.0, body.center[1] + 0.15, body.center[2]),
+            "root",
+            ("Body",),
+        ),
+        BoneSpec(
+            "head",
+            pivot,
+            (0.0, pivot[1] + 0.08, pivot[2]),
+            "body",
+            ("Neck", "Head", "Crest", "Beak", "Wattle"),
+        ),
+        BoneSpec(
+            "tail",
+            (0.0, tail.center[1] - tail.size[1], tail.center[2] - tail.size[2] * 0.6),
+            (0.0, tail.center[1] + tail.size[1], tail.center[2] - tail.size[2] * 0.6),
+            "body",
+            ("Tail",),
+        ),
+    ]
+    for bone, name in (("wing_l", "WingL"), ("wing_r", "WingR")):
+        wing = part[name]
+        x, y, z = wing.center
+        bones.append(
+            BoneSpec(bone, (x, y - wing.size[1], z), (x, y + wing.size[1], z), "body", (name,))
+        )
+    for bone, name in (("leg_l", "LegL"), ("leg_r", "LegR")):
+        leg = part[name]
+        x, y, z = leg.center
+        bones.append(BoneSpec(bone, (x, y, z + leg.size[2]), (x, y, z - leg.size[2]), "root", (name,)))
+    return bones
+
+
+BONES = _bones()
+
+MARKER_BONES = {"Crest": "head", "Beak": "head"}

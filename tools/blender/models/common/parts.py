@@ -28,6 +28,18 @@ class Part:
         return tuple(c + s for c, s in zip(self.center, self.size))
 
 
+@dataclass(frozen=True)
+class BoneSpec:
+    """A bone of the armature: where it starts and ends (armature space), its
+    parent and the parts of the mesh that follow it."""
+
+    name: str
+    head: tuple[float, float, float]
+    tail: tuple[float, float, float]
+    parent: str | None
+    parts: tuple[str, ...]
+
+
 def ellipsoid(name, center, semi, color):
     return Part(name, "ellipsoid", center, semi, color)
 

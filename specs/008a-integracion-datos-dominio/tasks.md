@@ -8,7 +8,7 @@ Jira: QUER-152 (En curso al empezar). Sin tocar lib/game.
   - Hecho cuando: `sprites-export-vertical.yml` se dispara con cambios en `controls_rules.json` (test del trigger); el job de compilación de prod falla si el paquete contiene `assets/sprites/` (probado en la PR). Toca `ci.yml`: avisar antes.
 - [x] **T3. Datos de diseño del arte y de la escena.** RF-5, 7, 9, 10, 11, 12, 18, 19
   - Hecho cuando: `animal_art.json`, `world_scenes.json` y sus esquemas existen y pasan `design_data_files_test`; las entidades `AnimalRules`, `HenWanderRules`, `AnimalArt` (con velocidades nominales) y `AnimalFacing` tienen tests de lectura y de valores erróneos.
-- [ ] **T4. `DirectionSelector`.** RF-4
+- [x] **T4. `DirectionSelector`.** RF-4
   - Hecho cuando: tests de los 8 sectores de 45°, histéresis de 10°, parado conserva la última dirección y giro de 180°.
 - [ ] **T5. `AnimationSelector` y `FrameClock`.** RF-5, 6, 10, 11
   - Hecho cuando: tests de umbral 0,1 tiles/s, punto medio caminar/correr, gallina sin correr, velocidad de reproducción acotada a 0,8-1,2, 12 fps en bucle y pausa sin avance.

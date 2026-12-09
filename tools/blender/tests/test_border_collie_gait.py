@@ -18,11 +18,25 @@ RULES = TOOL_DIR.parents[1] / "assets" / "data" / "controls_rules.json"
 
 
 def test_the_speeds_come_from_the_rules_of_the_game():
+    # The dog walks like the player and runs at the speed it goes back to the
+    # player at (spec 008, RF-14): not at the running speed of the player.
     rules = json.loads(RULES.read_text())
     assert gait.controls_speeds(RULES) == {
         "walk": rules["walkTilesPerSecond"],
-        "run": rules["runTilesPerSecond"],
+        "run": rules["dogTilesPerSecond"],
     }
+
+
+def test_the_speeds_of_the_game_are_the_ones_of_spec_008():
+    assert gait.controls_speeds(RULES) == {"walk": 1.6, "run": 4}
+
+
+def test_the_run_does_not_follow_the_running_speed_of_the_player(tmp_path):
+    rules = tmp_path / "controls_rules.json"
+    rules.write_text(json.dumps({
+        "walkTilesPerSecond": 1.6, "runTilesPerSecond": 3.5, "dogTilesPerSecond": 4,
+    }))
+    assert gait.controls_speeds(rules)["run"] == 4
 
 
 def test_a_planted_foot_goes_backwards_and_a_swinging_foot_goes_forward_lifted():
@@ -50,7 +64,7 @@ def test_diagonal_legs_move_together():
 
 @pytest.mark.parametrize("name,frames", [("walk", 19), ("run", 16)])
 def test_the_solved_travel_gives_the_speed_of_the_game(config, name, frames):
-    speed = json.loads(RULES.read_text())[{"walk": "walkTilesPerSecond", "run": "runTilesPerSecond"}[name]]
+    speed = json.loads(RULES.read_text())[{"walk": "walkTilesPerSecond", "run": "dogTilesPerSecond"}[name]]
     g = gait.build_gaits(RULES, {"walk": 19, "run": 16})[name]
     cycle = frames / 24 / g.cycles
     for leg, offset in gait.LEG_PHASE.items():

@@ -3,7 +3,15 @@ parts of layout.FUR, with a fixed seed so that two generations give the same
 strands. The strands lie towards the tail (the coat of a dog) and are short:
 they give the silhouette the edge of the hair itself instead of a black line.
 Run inside Blender."""
+import math
+
 import bpy
+
+# A strand is as long as four times its starting speed (Blender's "hair length"
+# is only the normal factor times four), so the speeds are the lengths over 4.
+LENGTH_PER_SPEED = 4.0
+NORMAL_SHARE = 0.4  # of the length the strand goes out of the surface...
+LIE_SHARE = 0.6  # ...and the rest it lies along the coat
 
 
 def _set(settings, name, value):
@@ -28,15 +36,15 @@ def add_fur(objects, specs):
         system.settings = settings
         settings.type = "HAIR"
         settings.count = spec.count
-        settings.hair_length = spec.length
+        size = math.sqrt(sum(c * c for c in spec.align))
+        lie = tuple(c / size * LIE_SHARE * spec.length / LENGTH_PER_SPEED for c in spec.align)
         _set(settings, "emit_from", "FACE")
         _set(settings, "distribution", "RAND")
-        _set(settings, "normal_factor", 0.25)
-        _set(settings, "object_align_factor", spec.align)
-        _set(settings, "factor_random", 0.02)
+        _set(settings, "normal_factor", NORMAL_SHARE * spec.length / LENGTH_PER_SPEED)
+        _set(settings, "object_align_factor", lie)
+        _set(settings, "factor_random", 0.2 * spec.length / LENGTH_PER_SPEED)
         _set(settings, "child_type", "INTERPOLATED")
         _set(settings, "rendered_child_count", spec.children)
-        _set(settings, "child_nbr", min(spec.children, 2))
         _set(settings, "child_radius", 0.05)
         _set(settings, "clump_factor", 0.25)
         _set(settings, "roughness_1", 0.04)

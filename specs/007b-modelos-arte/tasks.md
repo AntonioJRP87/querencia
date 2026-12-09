@@ -41,3 +41,10 @@ Cada tarea: lo que se pueda probar con pytest va primero (en rojo); los scripts 
 - Errores hallados y arreglados: «hair_length» de Blender es 4 × el factor normal (con la velocidad de alineación a la vez salían hebras de más de 1 tile); `child_nbr` no existe en Blender 5.3.
 - A revisar en T14 (láminas): en caminar y correr las patas se ven separadas del cuerpo (recorrido del pie ≈ 0,73 tiles, casi todo el tronco); el pelaje se ve oscuro y las patas, grises lisos.
 - Variación entre ejecutores (9 dic 2026): con el mismo código de pelo el render fue de 2,12 s de media en un ejecutor y de 4,5 s en otro (232 renders en 17,5 min; el job se canceló por el timeout de 20 min). El tiempo del job del perro puede llegar a 336 × 4,5 s = 25 min + 2 min de preparación: timeout fijado en 45 min (1,5 × 27 min, el peor caso visto).
+
+## Calibración (T14, ronda 1 de retoque, 9 dic 2026, ejecución 48257226629 de la PR #31)
+- Retoque aplicado: patas que arrancan dentro del tronco (cilindros hasta z 0,50 y 0,52) y giran desde la cadera (el ángulo sale de asin(avance / largo de la pata)); apoyo de 0,45 al caminar y 0,35 al correr (recorrido del pie 0,62 y 0,68 tiles); pelaje más claro (blanco 0,80, negro 0,07 con tono alternativo 0,17). Zancada medida: caminar 2,909 y correr 4,799 tiles/s.
+- `vertical_checks` en verde con los umbrales de partida: margen de borde 106 px (mínimo 4), píxeles puros 0, bloques lisos 6,25 % (máximo 15 %), contorno oscuro 2,32 % (máximo 10 %), pivote 0, salto de bucle 47,7 (límite 76,5).
+- Propuesta: no cambiar ninguno de los tres umbrales «(cal.)»: pasan con un margen de más del doble. Pendiente de la aprobación del usuario.
+- Tiempos de esta ejecución: render medio 3,28 s (336 renders, 1101 s), job 20 min; atlas 3 de cuerpo, 7,42 MB.
+

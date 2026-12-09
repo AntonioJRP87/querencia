@@ -1,5 +1,5 @@
 # Spec 007a — Modelos de la prueba vertical: comprobaciones, láminas y CI
-Estado: aprobada
+Estado: implementada (9 dic 2026; revisión de arte aprobada por el usuario el 9 dic 2026)
 
 Parte de la spec 007 (dividida en 007a y 007b el 5 dic 2026). Los números de RF, HU y RNF son los de la spec maestra (specs/007-modelos-prueba-vertical/spec.md), que sigue siendo la referencia y no se copia aquí para que no se desincronice.
 Jira: QUER-33 (historia; no se cierra aquí). Dependencias: 006 integrada en develop.

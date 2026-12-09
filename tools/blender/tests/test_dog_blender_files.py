@@ -154,9 +154,10 @@ def test_the_hen_build_matches_its_manifest():
     assert manifest["blend"].startswith("generated/")
 
 
-def test_the_checker_skips_the_skeleton_checks_only_when_the_model_has_no_rig_yet():
+def test_the_checker_skips_the_skeleton_checks_only_when_the_manifest_declares_no_armature():
     text = CHECKS.read_text(encoding="utf-8")
     assert "CHECK rig: SKIP" in text and "shape_checks" in text
+    assert "Falta el armazón" in text  # a declared armature that is missing is a failure
 
 
 COMMON = MODELS / "common"

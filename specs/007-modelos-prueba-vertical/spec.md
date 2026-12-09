@@ -1,5 +1,5 @@
 # Spec 007 — Modelos de la prueba vertical: perro border collie y gallina
-Estado: aprobada (5 dic 2026; cambios del usuario del mismo día incorporados: duraciones, proporciones, cabeza 0,35 ± 0,05, respuestas a la clarificación)
+Estado: implementada (9 dic 2026; revisión de arte aprobada por el usuario el 9 dic 2026)
 Jira: QUER-33 (historia; subtareas QUER-150 perro y QUER-151 gallina; QUER-152 queda para la spec de integración) · Épica QUER-2 · Carpeta fijada por el usuario: specs/007-modelos-prueba-vertical.
 
 ## Contexto y objetivo

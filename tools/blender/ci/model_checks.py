@@ -222,7 +222,7 @@ def main():
     assert manifest is not None, "; ".join(e.message for e in report.errors)
     layout, gait = load_profile(args.model)
     bpy.ops.wm.open_mainfile(filepath=str(manifest.blend))
-    # A model without a skeleton yet (the hen of T15) is measured as it is.
+    # A manifest without an armature is measured as it is; one that names it needs it.
     rig = bpy.data.objects.get(manifest.armature) if manifest.armature else None
     if rig is not None:
         idle = bpy.data.actions.get("idle")
@@ -242,8 +242,12 @@ def main():
     results.append(fur_seeds_check(objects, layout))
     if (hue := plumage_check(layout, config)) is not None:
         results.append(hue)
-    if rig is None:
-        print("CHECK rig: SKIP el modelo aún no tiene armazón")
+    if rig is None and manifest.armature:
+        results.append(
+            model_measure.CheckResult("rig", False, 0, 1, (f"Falta el armazón {manifest.armature} en el .blend.",))
+        )
+    elif rig is None:
+        print("CHECK rig: SKIP el manifiesto no declara armazón")
     else:
         rules = TOOL.parents[1] / "assets" / "data" / "controls_rules.json"
         speeds = gait.controls_speeds(rules) if gait is not None else {}

@@ -65,7 +65,7 @@ def test_the_joint_package_is_uploaded_even_after_a_failure():
 def test_it_runs_only_for_what_the_models_depend_on_and_by_hand():
     for trigger in ("pull_request", "push"):
         block = TEXT.split(f"  {trigger}:")[1].split("\n  push:")[0].split("\n  workflow_dispatch:")[0]
-        for path in ("models/border_collie/**", "models/hen/**", "models/common/**", "ci/**", "sprite_export/**"):
+        for path in ("models/border_collie/**", "models/hen/**", "models/common/**", "ci/**", "sprite_export/**", "escena_plantilla.blend", "requirements-ci.txt"):
             assert f"'tools/blender/{path}'" in block, (trigger, path)
     assert "workflow_dispatch:" in TEXT
 

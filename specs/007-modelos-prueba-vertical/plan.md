@@ -94,3 +94,5 @@ No hay Bloc ni pantallas, ni textos de la app, ni cambios de Drift ni de assets/
 
 ## 9. Orden previsto (para las tareas)
 1. Umbrales y utilidades puras (`quality.py`, configuración). 2. Láminas y GIF. 3. Cambio de render para el ruido (D-5). 4. Modelo del perro y medición de tiempo. 5. Animaciones del perro y comprobaciones de Blender. 6. Workflows. 7. Gallina. 8. Revisión de arte y cierre. (El plan tendrá más de 10 tareas: se dividirá en 007a lógica y CI y 007b modelos, como la 006.)
+
+Nota de cierre (9 dic 2026): los dos llamadores por modelo se sustituyeron por un solo workflow (`sprites-export-vertical.yml`) porque la lámina conjunta necesita los dos modelos en la misma ejecución; por eso RF-17 se cumple por conjunto (un cambio en un modelo renderiza los dos, en paralelo) y no por modelo.

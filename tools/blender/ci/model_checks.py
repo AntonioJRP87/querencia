@@ -191,8 +191,8 @@ def implied_speed_line(model):
         motion = importlib.import_module(f"{model.replace('-', '_')}.motion")
     except ModuleNotFoundError:
         return None
-    speed = getattr(motion, "implied_walk_speed", None)
-    return None if speed is None else f"INFO walk_implied_speed: {speed:.4g} tiles/s (sin comprobar)"
+    implied = getattr(motion, "implied_walk_speed", None)
+    return None if implied is None else f"INFO walk_implied_speed: {implied():.4g} tiles/s (sin comprobar)"
 
 
 def main():

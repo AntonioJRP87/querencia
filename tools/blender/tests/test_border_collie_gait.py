@@ -48,8 +48,9 @@ def test_diagonal_legs_move_together():
     assert gait.LEG_PHASE["leg_fr"] == gait.LEG_PHASE["leg_bl"] == 0.5
 
 
-@pytest.mark.parametrize("name,frames,speed", [("walk", 19, 3.0), ("run", 16, 5.0)])
-def test_the_solved_travel_gives_the_speed_of_the_game(config, name, frames, speed):
+@pytest.mark.parametrize("name,frames", [("walk", 19), ("run", 16)])
+def test_the_solved_travel_gives_the_speed_of_the_game(config, name, frames):
+    speed = json.loads(RULES.read_text())[{"walk": "walkTilesPerSecond", "run": "runTilesPerSecond"}[name]]
     g = gait.build_gaits(RULES, {"walk": 19, "run": 16})[name]
     cycle = frames / 24 / g.cycles
     for leg, offset in gait.LEG_PHASE.items():

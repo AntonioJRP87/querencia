@@ -113,6 +113,19 @@ jobs:
       - name: Build the Android app (${{ matrix.flavor }})
         run: flutter build apk --flavor ${{ matrix.flavor }} -t lib/main_${{ matrix.flavor }}.dart
 
+      # The art of the vertical slice (spec 008) is only for the dev flavor.
+      - name: Check that the prod app has no test art
+        if: matrix.flavor == 'prod'
+        run: |
+          apk=$(ls build/app/outputs/flutter-apk/*prod*.apk | head -n 1)
+          files=$(unzip -Z1 "$apk")
+          # The design data must be there, or an empty list would pass by mistake.
+          echo "$files" | grep -q 'flutter_assets/assets/data/' || { echo "::error::no design data in $apk"; exit 1; }
+          if echo "$files" | grep -q 'flutter_assets/assets/sprites/'; then
+            echo "::error::the prod app carries the test art (assets/sprites)"
+            exit 1
+          fi
+
   build-ios:
     if: github.event_name == 'push'
     needs: check

@@ -16,7 +16,7 @@ Jira: QUER-152 (En curso al empezar). Sin tocar lib/game.
   - Hecho cuando: tests con `Random` fijo de reposo 2-6 s, paseo ≤ 3 tiles a punto libre visible en línea recta, comer 1-3 s, probabilidades 50/30/20, ≤ 1 recálculo cada 2 s, sin solape y reinicio de temporizadores.
 - [x] **T7. `ScenePlacement` y `AnimalDepth`.** RF-8, 17, 19
   - Hecho cuando: tests de aparición determinista en celdas libres (0-29, sin sitio suficiente = las que caben y aviso) y del orden de profundidad con desempate por x y luego id.
-- [ ] **T8. Carga del arte: fuente, repositorio y `LoadAnimalArt`.** RF-3, 20, 22
+- [x] **T8. Carga del arte: fuente, repositorio y `LoadAnimalArt`.** RF-3, 20, 22
   - Hecho cuando: tests con `FakeAssetBundle` y mocktail para JSON bueno, ausente, formato distinto de «1», falta de atlas y modelo no declarado (el error lleva el nombre del modelo); registro en `register_animal_art.dart`.
 - [ ] **T9. `LoadWorldScene` y registro DI.** RF-17, 19
   - Hecho cuando: caso de uso con tests de datos válidos y erróneos (error de configuración, no pantalla en blanco); `register_world_scene.dart` y los registros del arte en `get_it` con test.

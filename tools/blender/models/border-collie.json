@@ -1,0 +1,16 @@
+{
+  "model": "border-collie",
+  "type": "dog",
+  "blend": "generated/border-collie.blend",
+  "source": { "collection": "BorderCollie" },
+  "armature": "BorderCollieRig",
+  "front": "-Y",
+  "directions": 8,
+  "canvas": 512,
+  "shadow": false,
+  "animations": [
+    { "name": "idle", "action": "idle", "start": 1, "end": 48, "loop": true },
+    { "name": "walk", "action": "walk", "start": 1, "end": 19, "loop": true },
+    { "name": "run", "action": "run", "start": 1, "end": 16, "loop": true }
+  ]
+}

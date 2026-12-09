@@ -1,0 +1,236 @@
+"""Measurements of a generated model from the points the Blender script reads
+(spec 007b, T11; RF-1, RF-3, RF-8, RF-9). Pure arithmetic: the script in
+ci/model_checks.py only collects the points."""
+from __future__ import annotations
+
+import hashlib
+import json
+import math
+from typing import Mapping, Sequence
+
+from .config import Config
+from .quality import CheckResult, ratio_in_range
+
+Point = tuple[float, float, float]
+_HASH_DIGITS = 6  # a micro-tile: below it Blender and the platform may differ
+
+
+def dog_measures(points: Mapping[str, Point], floor_z: float) -> dict[str, float]:
+    """Height at the withers, head over trunk and elbow over withers height.
+
+    ``points`` has ``withers``, ``chest``, ``rump``, ``nape``, ``nose`` and
+    ``elbow``. The trunk is the distance from the chest to the rump and the
+    head the one from the nape to the nose, both in three dimensions.
+    """
+    height = points["withers"][2] - floor_z
+    if height <= 0:
+        raise ValueError("La altura a la cruz debe ser positiva.")
+    trunk = math.dist(points["chest"], points["rump"])
+    if trunk <= 0:
+        raise ValueError("El tronco debe tener longitud (pecho y grupa coinciden).")
+    return {
+        "height": height,
+        "head_ratio": math.dist(points["nape"], points["nose"]) / trunk,
+        "leg_ratio": (points["elbow"][2] - floor_z) / height,
+    }
+
+
+def origin_offset(low: Point, high: Point) -> float:
+    """How far the origin is from the centre of the base on the floor: the
+    worst of the centre of the bounding box in X and Y and its lowest Z."""
+    return max(abs(low[0] + high[0]) / 2, abs(low[1] + high[1]) / 2, abs(low[2]))
+
+
+def _origin_check(offset: float, config: Config) -> CheckResult:
+    tolerance = config.origin_tolerance_tiles
+    ok = offset <= tolerance
+    details = (
+        ()
+        if ok
+        else (f"El origen está a {offset:.3g} tiles del centro de la base; el máximo es {tolerance}.",)
+    )
+    return CheckResult("origin_offset", ok, offset, tolerance, details)
+
+
+def dog_checks(measures: Mapping[str, float], offset: float, config: Config) -> list[CheckResult]:
+    """The checks of the dog against the ranges of the configuration."""
+    quality = config.quality
+    return [
+        ratio_in_range("dog_height", measures["height"], quality.dog_height_tiles),
+        ratio_in_range("dog_head_ratio", measures["head_ratio"], quality.dog_head_ratio),
+        ratio_in_range("dog_leg_ratio", measures["leg_ratio"], quality.dog_leg_ratio),
+        _origin_check(offset, config),
+    ]
+
+
+def hen_measures(points: Mapping[str, Point], floor_z: float) -> dict[str, float]:
+    """The height of the hen standing, crest included: the marker ``crest`` is
+    the highest point of the model."""
+    height = points["crest"][2] - floor_z
+    if height <= 0:
+        raise ValueError("La altura de la gallina debe ser positiva.")
+    return {"height": height}
+
+
+def hen_checks(measures: Mapping[str, float], offset: float, config: Config) -> list[CheckResult]:
+    """The checks of the hen against the ranges of the configuration."""
+    return [
+        ratio_in_range("hen_height", measures["height"], config.quality.hen_height_tiles),
+        _origin_check(offset, config),
+    ]
+
+
+def hue_degrees(color: Sequence[float]) -> float:
+    """The hue of an RGB colour in degrees (0 to 360). A grey has none."""
+    r, g, b = color
+    high, low = max(color), min(color)
+    if high - low < 1e-9:
+        raise ValueError("Un gris no tiene tono.")
+    if high == r:
+        hue = ((g - b) / (high - low)) % 6
+    elif high == g:
+        hue = (b - r) / (high - low) + 2
+    else:
+        hue = (r - g) / (high - low) + 4
+    return hue * 60.0
+
+
+def hue_distance(a: float, b: float) -> float:
+    """The distance between two hues, going round the circle."""
+    gap = abs(a - b) % 360.0
+    return min(gap, 360.0 - gap)
+
+
+def plumage_hue_check(
+    colors: Sequence[Sequence[float]], base: Sequence[float], config: Config
+) -> CheckResult:
+    """Every colour of the plumage keeps the hue of ``base`` within the
+    tolerance (RF-7: one natural colour, only the brightness changes). The
+    value is the largest distance found."""
+    if not colors:
+        raise ValueError("No hay colores del plumaje que comprobar.")
+    base_hue = hue_degrees(base)
+    worst = max(hue_distance(base_hue, hue_degrees(color)) for color in colors)
+    limit = config.quality.plumage_hue_degrees
+    details = () if worst <= limit else (f"Un color del plumaje se aparta {worst:.1f}° del tono base.",)
+    return CheckResult("plumage_hue", worst <= limit, worst, limit, details)
+
+
+def shape_checks(
+    model_type: str, markers: Mapping[str, Point], low: Point, high: Point, config: Config
+) -> list[CheckResult]:
+    """The checks of the shape of a model, chosen by its type: ``dog`` or
+    ``farm_animal`` (the hen). ``low`` and ``high`` are the corners of the
+    bounding box of its meshes."""
+    offset = origin_offset(low, high)
+    if model_type == "dog":
+        return dog_checks(dog_measures(markers, low[2]), offset, config)
+    if model_type == "farm_animal":
+        return hen_checks(hen_measures(markers, low[2]), offset, config)
+    raise ValueError(f"No hay comprobaciones de forma para el tipo {model_type!r}.")
+
+
+def geometry_hash(objects: Mapping[str, Sequence[Point]]) -> str:
+    """A fingerprint of the geometry: object names and point positions rounded
+    to a micro-tile, independent of the order of the objects."""
+    digest = hashlib.sha256()
+    for name in sorted(objects):
+        digest.update(name.encode("utf-8") + b"\0")
+        for point in objects[name]:
+            digest.update(
+                ",".join(f"{round(c, _HASH_DIGITS) + 0.0:.{_HASH_DIGITS}f}" for c in point).encode()
+                + b";"
+            )
+    return digest.hexdigest()
+
+
+# ---- animation measurements (spec 007b, T12; RF-12, RF-13, RF-15) ----------------
+
+
+def stance_speed(samples: Sequence[tuple[float, float, float]], ground: float) -> float:
+    """The speed of a planted foot in the space of the body.
+
+    ``samples`` are (time in seconds, position along the body, height above the
+    floor) in time order. The foot is planted while its height is at most
+    ``ground``. The speed is the travel of the first planted run that does not
+    touch either end of the samples (so it is complete) over its duration: the
+    speed at which the body must move for the foot not to slide.
+    """
+    count = len(samples)
+    index = 0
+    while index < count:
+        if samples[index][2] > ground:
+            index += 1
+            continue
+        end = index
+        while end + 1 < count and samples[end + 1][2] <= ground:
+            end += 1
+        if index > 0 and end < count - 1 and end > index:
+            seconds = samples[end][0] - samples[index][0]
+            return abs(samples[end][1] - samples[index][1]) / seconds
+        index = end + 1
+    raise ValueError("No hay ningún apoyo completo del pie: el pie no llega a posarse en el suelo.")
+
+
+def stride_check(
+    animation: str, leg_speeds: Mapping[str, float], target: float, tolerance: float
+) -> CheckResult:
+    """Every leg moves at the speed of the game, within ``tolerance`` (a
+    fraction), so that the feet do not slide."""
+    low, high = target * (1 - tolerance), target * (1 + tolerance)
+    worst = max(leg_speeds, key=lambda leg: abs(leg_speeds[leg] - target))
+    value = leg_speeds[worst]
+    bad = sorted(leg for leg, speed in leg_speeds.items() if not low <= speed <= high)
+    details = tuple(
+        f"{leg} avanza a {leg_speeds[leg]:.3g} tiles/s y se esperan entre {low:.3g} y {high:.3g}."
+        for leg in bad
+    )
+    return CheckResult(f"{animation}_stride", not bad, value, low if value < target else high, details)
+
+
+def duration_check(
+    animation: str, frames: int, seconds: float, fps: int, tolerance: float
+) -> CheckResult:
+    """The animation lasts ``seconds`` within ``tolerance`` source frames."""
+    nominal = seconds * fps
+    ok = abs(frames - nominal) <= tolerance + 1e-9
+    details = (
+        ()
+        if ok
+        else (f"Tiene {frames} fotogramas de origen y se esperan {nominal:.3g} ± {tolerance:g}.",)
+    )
+    return CheckResult(f"{animation}_duration", ok, frames, nominal, details)
+
+
+def loop_closed_check(
+    animation: str,
+    first: Sequence[Point],
+    last: Sequence[Point],
+    tolerance: float,
+) -> CheckResult:
+    """The pose after the last frame equals the first one: no point of the
+    skeleton differs by more than ``tolerance`` tiles."""
+    if len(first) != len(last):
+        raise ValueError("Las dos poses deben tener los mismos puntos.")
+    worst = max(
+        (abs(a - b) for p, q in zip(first, last) for a, b in zip(p, q)), default=0.0
+    )
+    ok = worst <= tolerance
+    details = () if ok else (f"El bucle no cierra: un punto difiere {worst:.3g} tiles (máximo {tolerance:g}).",)
+    return CheckResult(f"{animation}_loop_closed", ok, worst, tolerance, details)
+
+
+def signature_hash(items: Mapping[str, object]) -> str:
+    """A fingerprint of any nested data (materials, fur settings): names and
+    numbers, with the numbers rounded to a micro-unit."""
+
+    def clean(value):
+        if isinstance(value, float):
+            return round(value, _HASH_DIGITS) + 0.0
+        if isinstance(value, (list, tuple)):
+            return [clean(v) for v in value]
+        if isinstance(value, dict):
+            return {str(k): clean(v) for k, v in value.items()}
+        return value
+
+    return hashlib.sha256(json.dumps(clean(dict(items)), sort_keys=True).encode()).hexdigest()

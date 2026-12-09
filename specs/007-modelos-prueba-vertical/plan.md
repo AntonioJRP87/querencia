@@ -18,7 +18,7 @@ Los marcados **(cal.)** son valores de partida que se calibran con el primer ren
 | Color casi uniforme | Imágenes, el primer fotograma de cada animación | Se divide el cuerpo en bloques de 16 × 16 px totalmente opacos (alfa ≥ 250). Una desviación típica de la luminancia (0 a 255) menor de 2,0 marca el bloque como «liso». Fallo si más del 15 % de los bloques son lisos **(cal.)** | RF-5, RF-19 |
 | Contorno oscuro | Imágenes, el primer fotograma de cada animación | Píxeles de borde (alfa de 40 a 215 con un vecino opaco) con luminancia menor del 70 % de la de los píxeles opacos a 3 px: fallo si superan el 10 % del borde **(cal.)** | RF-6, RF-19 |
 | Salto de bucle | Imágenes, por animación y dirección, pasada `body` | Salto = media de \|ΔRGB\| ponderada por alfa (peso = máx(α1, α2)). El salto del último al primero ≤ 1,5 × el mayor salto entre consecutivos. Con un suelo absoluto de 0,5 niveles de gris para el reposo, donde los saltos son casi nulos (D-3 aprobada) | RF-20 |
-| Zancada del perro | Blender, huesos de las patas | Velocidad implícita = avance del pie apoyado por ciclo / duración del ciclo: caminar 3 ± 0,3 tiles/s y correr 5 ± 0,5 tiles/s. D-1 aceptada: «caminar» es un trote. | RF-15 |
+| Zancada del perro | Blender, huesos de las patas | Velocidad implícita = recorrido del pie apoyado / duración del apoyo (2 ciclos por clip, decisión del 8 dic): caminar 3 ± 0,3 tiles/s y correr 5 ± 0,5 tiles/s. D-1 aceptada: «caminar» es un trote. | RF-15 |
 | Frente | Lámina | En «s» se ve la cara (revisión manual) y la comprobación de escena de la 006 | RF-26 |
 | Atlas | Imágenes | ≤ 2048 × 2048 px; tamaño en MB y px en el resumen | RNF-4, RF-23 |
 
@@ -66,7 +66,7 @@ Primera tarea con Blender: exportar el perro con pelo en el CI con tiempos por p
 - **Salto de bucle** (RF-20): para una animación y dirección, `d[i] = MAE_alfa(frame[i], frame[i+1])` con `MAE_alfa(a, b) = Σ w · mean(|RGB_a − RGB_b|) / Σ w`, `w = max(α_a, α_b)/255`. Fallo si `d_cierre > 1,5 · max(d[0..N-2], suelo)`, con `d_cierre = MAE_alfa(frame[N-1], frame[0])`.
 - **Bloques lisos** (RF-5): se recorre la rejilla de 16 × 16 px; un bloque cuenta solo si todos sus píxeles tienen alfa ≥ 250; `liso` si `std(luminancia) < 2,0`. Si no hay bloques completamente opacos, es error de configuración (el modelo es demasiado pequeño para medir).
 - **Contorno oscuro** (RF-6): para cada píxel de borde (40 ≤ alfa ≤ 215 con un vecino a 1 px con alfa ≥ 250), se compara su luminancia con la media de los opacos a 3 px; cuenta como oscuro si es < 0,7 de esa media.
-- **Zancada** (RF-15): en Blender se evalúa el hueso del pie en el espacio del cuerpo durante la fase de apoyo (pie por debajo de 2 cm sobre el suelo); `avance_por_ciclo` = distancia recorrida por el pie en apoyo; `velocidad = avance_por_ciclo / duración_del_ciclo`.
+- **Zancada** (RF-15): en Blender se evalúa el hueso del pie en el espacio del cuerpo durante la fase de apoyo (pie por debajo de 2 cm sobre el suelo); `recorrido` = distancia recorrida por el pie en apoyo; `velocidad = recorrido / duración_del_apoyo` (no entre el ciclo entero; decisión del 8 dic, 2 ciclos por clip).
 - **Alturas y proporciones**: tomadas de los marcadores en el fotograma de origen inicial del reposo con la pose aplicada.
 
 ## 5. Interfaz y datos fuera de Dart
@@ -94,3 +94,5 @@ No hay Bloc ni pantallas, ni textos de la app, ni cambios de Drift ni de assets/
 
 ## 9. Orden previsto (para las tareas)
 1. Umbrales y utilidades puras (`quality.py`, configuración). 2. Láminas y GIF. 3. Cambio de render para el ruido (D-5). 4. Modelo del perro y medición de tiempo. 5. Animaciones del perro y comprobaciones de Blender. 6. Workflows. 7. Gallina. 8. Revisión de arte y cierre. (El plan tendrá más de 10 tareas: se dividirá en 007a lógica y CI y 007b modelos, como la 006.)
+
+Nota de cierre (9 dic 2026): los dos llamadores por modelo se sustituyeron por un solo workflow (`sprites-export-vertical.yml`) porque la lámina conjunta necesita los dos modelos en la misma ejecución; por eso RF-17 se cumple por conjunto (un cambio en un modelo renderiza los dos, en paralelo) y no por modelo.

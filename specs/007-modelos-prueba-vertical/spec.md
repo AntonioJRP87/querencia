@@ -1,5 +1,5 @@
 # Spec 007 — Modelos de la prueba vertical: perro border collie y gallina
-Estado: aprobada (5 dic 2026; cambios del usuario del mismo día incorporados: duraciones, proporciones, cabeza 0,35 ± 0,05, respuestas a la clarificación)
+Estado: implementada (9 dic 2026; revisión de arte aprobada por el usuario el 9 dic 2026)
 Jira: QUER-33 (historia; subtareas QUER-150 perro y QUER-151 gallina; QUER-152 queda para la spec de integración) · Épica QUER-2 · Carpeta fijada por el usuario: specs/007-modelos-prueba-vertical.
 
 ## Contexto y objetivo
@@ -102,6 +102,6 @@ Por qué estos dos: el perro es el personaje más importante después del jugado
 - El reviewer da VEREDICTO: APROBADO y el CI está en verde.
 
 ## Dudas abiertas
-- Resuelta (5 dic): el «caminar» del perro es un trote (2,4 tiles por ciclo a 3 tiles/s en 0,8 s; 3,3 tiles a 5 tiles/s en 0,67 s), natural junto a una persona. La spec de integración debe revisar las velocidades del jugador: 3 tiles/s son unos 2,5 m/s si el jugador mide 2 tiles (≈ 1,70 m).
+- Resuelta (5 dic): el «caminar» del perro es un trote (2,4 tiles por ciclo a 3 tiles/s en 0,8 s; 3,3 tiles a 5 tiles/s en 0,67 s), natural junto a una persona. Decisión del 8 dic: 2 ciclos por clip y patas que además de girar desde la cadera se deslizan, y la velocidad es el recorrido del pie apoyado entre la duración del apoyo (no entre el ciclo entero); el recorrido sale de unos 0,62 tiles al caminar y 0,68 al correr. La spec de integración debe revisar las velocidades del jugador: 3 tiles/s son unos 2,5 m/s si el jugador mide 2 tiles (≈ 1,70 m).
 - La gallina no tiene velocidad definida en `controls_rules`: su comprobación de zancada queda sin cifra hasta que exista.
 - Los umbrales numéricos de RF-19 y RF-20 están en el plan y el dueño del producto los revisa antes de aprobarlo.

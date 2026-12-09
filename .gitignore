@@ -56,3 +56,4 @@ docs/pantallas.pdf
 __pycache__/
 tools/blender/test_assets/*.blend
 tools/blender/test_assets/*.blend1
+tools/blender/models/generated/

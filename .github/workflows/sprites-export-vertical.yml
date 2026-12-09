@@ -1,0 +1,114 @@
+name: Sprites export - vertical slice
+
+# Generates, checks and exports the two models of the vertical slice (spec 007)
+# with the reusable workflow, and then builds the joint review package (the
+# sheet with both animals, the size of each against the player, sizes and times).
+# It only runs for what the models depend on, and by hand. It is not a requirement
+# of the protected branches. The timeouts cover the slowest runner seen: a render is
+# 2.1 s on one runner and 4.5 s on another; the dog took 22 min 40 s and the hen
+# 27 min 25 s (tasks.md of 007b).
+on:
+  pull_request:
+    branches: [develop, main]
+    paths:
+      - 'tools/blender/models/border_collie/**'
+      - 'tools/blender/models/border-collie.json'
+      - 'tools/blender/models/hen/**'
+      - 'tools/blender/models/hen.json'
+      - 'tools/blender/models/common/**'
+      - 'tools/blender/sprite_export/**'
+      - 'tools/blender/export_config.json'
+      - 'tools/blender/export_sprites.py'
+      - 'tools/blender/escena_plantilla.blend'
+      - 'tools/blender/requirements-ci.txt'
+      - 'tools/blender/ci/**'
+      - '.github/workflows/sprites-export-vertical.yml'
+      - '.github/workflows/sprites-export-model.yml'
+  push:
+    branches: [develop, main]
+    paths:
+      - 'tools/blender/models/border_collie/**'
+      - 'tools/blender/models/border-collie.json'
+      - 'tools/blender/models/hen/**'
+      - 'tools/blender/models/hen.json'
+      - 'tools/blender/models/common/**'
+      - 'tools/blender/sprite_export/**'
+      - 'tools/blender/export_config.json'
+      - 'tools/blender/export_sprites.py'
+      - 'tools/blender/escena_plantilla.blend'
+      - 'tools/blender/requirements-ci.txt'
+      - 'tools/blender/ci/**'
+      - '.github/workflows/sprites-export-vertical.yml'
+      - '.github/workflows/sprites-export-model.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: sprites-export-vertical-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  border-collie:
+    uses: ./.github/workflows/sprites-export-model.yml
+    with:
+      model: border-collie
+      timeout: 45
+
+  hen:
+    uses: ./.github/workflows/sprites-export-model.yml
+    with:
+      model: hen
+      timeout: 45
+
+  joint-review:
+    # Only when both models went green (RF-25): the package is for the art review.
+    needs: [border-collie, hen]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read  # to download the artifacts of this run and read the times of its jobs
+    defaults:
+      run:
+        shell: bash
+        working-directory: tools/blender
+    env:
+      GH_TOKEN: ${{ github.token }}
+      JOINT_DIR: ${{ github.workspace }}/joint
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: tools/blender/requirements-ci.txt
+
+      - name: Install Python dependencies
+        run: pip install -r requirements-ci.txt
+
+      - name: Download the exports of both models
+        run: |
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" -n border-collie-output -D "$JOINT_DIR/border-collie"
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" -n hen-output -D "$JOINT_DIR/hen"
+          gh run view "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --json jobs > "$JOINT_DIR/jobs.json"
+
+      - name: Joint review package
+        run: |
+          python ci/joint_review.py --out "$JOINT_DIR/border-collie" --out "$JOINT_DIR/hen" \
+            --expect border-collie=0.30 --expect hen=0.25 --tolerance 0.05 \
+            --jobs "$JOINT_DIR/jobs.json" \
+            --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+            --artifacts "$JOINT_DIR/review" --summary "$JOINT_DIR/review/summary.md"
+          cat "$JOINT_DIR/review/summary.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the joint review package
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: vertical-joint-review
+          path: joint/review/
+          retention-days: 7
+          if-no-files-found: ignore

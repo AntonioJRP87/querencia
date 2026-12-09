@@ -1,0 +1,36 @@
+{
+  "rules": {
+    "fps": 12,
+    "idleBelowTilesPerSecond": 0.1,
+    "playbackMin": 0.8,
+    "playbackMax": 1.2,
+    "directionHysteresisDegrees": 10,
+    "shadowWidthRatio": 0.7,
+    "shadowHeightRatio": 0.35,
+    "shadowOpacity": 0.35,
+    "cullMarginTiles": 1,
+    "strideTolerance": 0.1
+  },
+  "animals": [
+    {
+      "id": "dog",
+      "model": "border-collie",
+      "heightTiles": 0.6,
+      "animations": {
+        "idle": { "tilesPerSecond": 0 },
+        "walk": { "controlsRule": "walkTilesPerSecond" },
+        "run": { "controlsRule": "dogTilesPerSecond" }
+      }
+    },
+    {
+      "id": "hen",
+      "model": "hen",
+      "heightTiles": 0.5,
+      "animations": {
+        "idle": { "tilesPerSecond": 0 },
+        "walk": { "tilesPerSecond": 0.29 },
+        "eat": { "tilesPerSecond": 0 }
+      }
+    }
+  ]
+}

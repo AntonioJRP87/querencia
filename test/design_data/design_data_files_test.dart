@@ -26,7 +26,7 @@ void main() {
       expect(checkDesignDataFolder(data), isEmpty);
     });
 
-    test('the seven collections and the five rules files exist', () {
+    test('the seven collections and the seven rules files exist', () {
       for (final name in [
         ...collections,
         'time_rules',
@@ -34,6 +34,8 @@ void main() {
         'controls_rules',
         'camera_rules',
         'action_rules',
+        'animal_art',
+        'world_scenes',
       ]) {
         expect(
           File('assets/data/$name.json').existsSync(),

@@ -1,0 +1,48 @@
+{
+  "type": "object",
+  "required": ["hen", "scenes"],
+  "additionalProperties": false,
+  "properties": {
+    "hen": {
+      "type": "object",
+      "required": [
+        "restMinSeconds",
+        "restMaxSeconds",
+        "walkMaxTiles",
+        "eatMinSeconds",
+        "eatMaxSeconds",
+        "restWeight",
+        "walkWeight",
+        "eatWeight",
+        "recomputeSeconds",
+        "separationTiles"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "restMinSeconds": { "type": "number", "minimum": 0.1 },
+        "restMaxSeconds": { "type": "number", "minimum": 0.1 },
+        "walkMaxTiles": { "type": "number", "minimum": 0.1 },
+        "eatMinSeconds": { "type": "number", "minimum": 0.1 },
+        "eatMaxSeconds": { "type": "number", "minimum": 0.1 },
+        "restWeight": { "type": "number", "minimum": 0 },
+        "walkWeight": { "type": "number", "minimum": 0 },
+        "eatWeight": { "type": "number", "minimum": 0 },
+        "recomputeSeconds": { "type": "number", "minimum": 0.1 },
+        "separationTiles": { "type": "number", "minimum": 0 }
+      }
+    },
+    "scenes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "henCount", "seed"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "henCount": { "type": "integer", "minimum": 0, "maximum": 29 },
+          "seed": { "type": "integer" }
+        }
+      }
+    }
+  }
+}

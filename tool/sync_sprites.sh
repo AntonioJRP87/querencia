@@ -25,7 +25,7 @@ while [ $# -gt 0 ]; do
     --run) run="${2:?--run needs an id}"; shift 2 ;;
     --models) models="${2:?--models needs a list}"; shift 2 ;;
     --dest) dest="${2:?--dest needs a folder}"; shift 2 ;;
-    -h|--help) sed -n '2,13p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,15p' "$0"; exit 0 ;;
     *) echo "Unknown argument: $1" >&2; exit 4 ;;
   esac
 done

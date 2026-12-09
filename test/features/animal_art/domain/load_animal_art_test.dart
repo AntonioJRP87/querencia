@@ -230,6 +230,83 @@ void main() {
     },
   );
 
+  SpriteSheet withFrame(SpriteSheet base, SpriteFrame Function(SpriteFrame) f) {
+    final walk = base.animations['walk']!;
+    return SpriteSheet(
+      model: base.model,
+      fps: base.fps,
+      canvas: base.canvas,
+      directions: base.directions,
+      atlases: base.atlases,
+      animations: {
+        ...base.animations,
+        'walk': SpriteAnimation(
+          name: 'walk',
+          loop: true,
+          frames: {
+            ...walk.frames,
+            's': [f(walk.frames['s']!.first), ...walk.frames['s']!.skip(1)],
+          },
+        ),
+      },
+    );
+  }
+
+  test('a JSON of another model than the one of the animal is told', () async {
+    givenSheets(dog: sheet(model: 'wolf'));
+    final failure = await failureOf(['dog']);
+
+    expect(failure.problem, AnimalArtProblem.invalidJson);
+    expect(failure.message, contains('wolf'));
+  });
+
+  test('a frame in an atlas that the model does not declare is told', () async {
+    final base = sheet();
+    givenSheets(
+      dog: withFrame(
+        base,
+        (f) => SpriteFrame(
+          name: f.name,
+          atlas: 'dog_body_07',
+          rect: f.rect,
+          offset: f.offset,
+          pivotTrimmed: f.pivotTrimmed,
+        ),
+      ),
+    );
+    final failure = await failureOf(['dog']);
+
+    expect(failure.problem, AnimalArtProblem.invalidJson);
+    expect(failure.message, contains('dog_body_07'));
+  });
+
+  test('a frame that is not inside its atlas is told', () async {
+    final base = sheet();
+    for (final rect in [
+      const PixelRect(x: 60, y: 0, width: 10, height: 12), // past the right
+      const PixelRect(x: 0, y: 60, width: 10, height: 12), // past the bottom
+      const PixelRect(x: -1, y: 0, width: 10, height: 12),
+      const PixelRect(x: 0, y: 0, width: 0, height: 12),
+    ]) {
+      givenSheets(
+        dog: withFrame(
+          base,
+          (f) => SpriteFrame(
+            name: f.name,
+            atlas: f.atlas,
+            rect: rect,
+            offset: f.offset,
+            pivotTrimmed: f.pivotTrimmed,
+          ),
+        ),
+      );
+      final failure = await failureOf(['dog']);
+
+      expect(failure.problem, AnimalArtProblem.invalidJson, reason: '$rect');
+      expect(failure.message, contains('inside its atlas'), reason: '$rect');
+    }
+  });
+
   test('does not load any atlas of an animal whose sheet is wrong', () async {
     givenSheets(dog: sheet(fps: 24));
     await failureOf(['dog']);

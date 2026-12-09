@@ -93,6 +93,13 @@ class LoadAnimalArt implements UseCase<AnimalArtSet, LoadAnimalArtParams> {
     SpriteSheet sheet,
   ) {
     final model = art.model;
+    if (sheet.model != model) {
+      return AnimalArtFailure(
+        AnimalArtProblem.invalidJson,
+        model,
+        'the JSON in its folder is of the model ${sheet.model}',
+      );
+    }
     if (sheet.fps != catalog.rules.fps) {
       return AnimalArtFailure(
         AnimalArtProblem.wrongFps,
@@ -129,6 +136,40 @@ class LoadAnimalArt implements UseCase<AnimalArtSet, LoadAnimalArtParams> {
             'the animation $name has a different number of frames in '
             'the direction $direction',
           );
+        }
+      }
+    }
+    return _checkFrames(model, sheet);
+  }
+
+  /// Every frame has to be in an atlas that the sheet declares and inside it.
+  AnimalArtFailure? _checkFrames(String model, SpriteSheet sheet) {
+    final atlases = {for (final atlas in sheet.atlases) atlas.name: atlas};
+    for (final animation in sheet.animations.values) {
+      for (final frames in animation.frames.values) {
+        for (final frame in frames) {
+          final atlas = atlases[frame.atlas];
+          if (atlas == null) {
+            return AnimalArtFailure(
+              AnimalArtProblem.invalidJson,
+              model,
+              'the frame ${frame.name} is in the atlas ${frame.atlas}, which '
+              'the model does not declare',
+            );
+          }
+          final rect = frame.rect;
+          if (rect.x < 0 ||
+              rect.y < 0 ||
+              rect.width <= 0 ||
+              rect.height <= 0 ||
+              rect.x + rect.width > atlas.width ||
+              rect.y + rect.height > atlas.height) {
+            return AnimalArtFailure(
+              AnimalArtProblem.invalidJson,
+              model,
+              'the frame ${frame.name} is not inside its atlas ${atlas.name}',
+            );
+          }
         }
       }
     }

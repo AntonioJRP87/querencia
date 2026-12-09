@@ -120,8 +120,10 @@ jobs:
           apk=$(ls build/app/outputs/flutter-apk/*prod*.apk | head -n 1)
           files=$(unzip -Z1 "$apk")
           # The design data must be there, or an empty list would pass by mistake.
-          echo "$files" | grep -q 'flutter_assets/assets/data/' || { echo "::error::no design data in $apk"; exit 1; }
-          if echo "$files" | grep -q 'flutter_assets/assets/sprites/'; then
+          # Here-strings, not pipes: grep -q closing the pipe early would give
+          # SIGPIPE (141) with pipefail on a long list.
+          grep -q 'flutter_assets/assets/data/' <<< "$files" || { echo "::error::no design data in $apk"; exit 1; }
+          if grep -q 'flutter_assets/assets/sprites/' <<< "$files"; then
             echo "::error::the prod app carries the test art (assets/sprites)"
             exit 1
           fi

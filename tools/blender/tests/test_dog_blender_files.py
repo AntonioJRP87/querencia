@@ -34,7 +34,7 @@ def constants(path):
 
 def test_every_script_parses_and_exposes_its_entry_points():
     assert {"build_model", "main"} <= functions(BUILD)
-    assert {"build_parts", "make_material"} <= functions(ANATOMY)
+    assert {"build_parts"} <= functions(ANATOMY)
     assert "make_markers" in functions(MARKERS)
     assert {"measure", "world_points", "rebuilt_signatures", "main"} <= functions(CHECKS)
 

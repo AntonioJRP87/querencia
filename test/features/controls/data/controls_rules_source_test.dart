@@ -20,13 +20,13 @@ void main() {
     holdMilliseconds: 200,
     tapSlopDp: 8,
     runTiltThreshold: 0.5,
-    walkTilesPerSecond: 3,
-    runTilesPerSecond: 5,
+    walkTilesPerSecond: 1.6,
+    runTilesPerSecond: 3.5,
     pathCellTiles: 0.5,
     stuckSeconds: 0.5,
     dogMinTiles: 2,
     dogMaxTiles: 3,
-    dogTilesPerSecond: 6,
+    dogTilesPerSecond: 4,
     dogRepathSeconds: 0.5,
   );
 
@@ -41,13 +41,13 @@ void main() {
       'holdMilliseconds': 200,
       'tapSlopDp': 8,
       'runTiltThreshold': 0.5,
-      'walkTilesPerSecond': 3,
-      'runTilesPerSecond': 5,
+      'walkTilesPerSecond': 1.6,
+      'runTilesPerSecond': 3.5,
       'pathCellTiles': 0.5,
       'stuckSeconds': 0.5,
       'dogMinTiles': 2,
       'dogMaxTiles': 3,
-      'dogTilesPerSecond': 6,
+      'dogTilesPerSecond': 4,
       'dogRepathSeconds': 0.5,
       ...overrides,
     }..removeWhere((key, value) => value == null && overrides.containsKey(key));
@@ -88,7 +88,11 @@ void main() {
 
     test('whole numbers where a decimal is allowed', () async {
       final result = await sourceOf(
-        textWith({'tapSlopDp': 8, 'walkTilesPerSecond': 3, 'stuckSeconds': 1}),
+        textWith({
+          'tapSlopDp': 8,
+          'walkTilesPerSecond': 1.6,
+          'stuckSeconds': 1,
+        }),
       ).load();
 
       expect(result.getRight().toNullable()!.stuckSeconds, 1.0);

@@ -7,8 +7,10 @@ import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:querencia/core/config/flavor_extensions.dart';
 import 'package:querencia/core/di/deferred_use_case.dart';
+import 'package:querencia/core/di/register_animal_art.dart';
 import 'package:querencia/core/di/register_controls_test.dart';
 import 'package:querencia/core/di/register_map_test.dart';
+import 'package:querencia/core/di/register_world_scene.dart';
 import 'package:querencia/core/errors/app_logger.dart';
 import 'package:querencia/core/errors/use_case.dart';
 import 'package:querencia/core/l10n/generated/app_localizations.dart';
@@ -49,6 +51,9 @@ import 'package:querencia/features/settings/presentation/bloc/locale_bloc.dart';
 ///   button that opens it on the test screen.
 /// - The big map with the controls (`registerControlsTest`), with its
 ///   `/controls-test` route and its button.
+/// - The loading of the art of the animals (`registerAnimalArt`): the art
+///   is only in the dev flavor.
+/// - The loading of the scenes with their hens (`registerWorldScene`).
 void registerDebugTools(GetIt container) {
   final base = SystemGameClock();
 
@@ -74,6 +79,8 @@ void registerDebugTools(GetIt container) {
 
   registerMapTest(container);
   registerControlsTest(container);
+  registerAnimalArt(container);
+  registerWorldScene(container);
 
   // Nothing has asked for the clock yet: replace the one of the core.
   if (container.isRegistered<GameClock>()) {

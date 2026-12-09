@@ -24,6 +24,8 @@ import 'package:querencia/core/time/catch_up.dart';
 import 'package:querencia/core/time/game_clock.dart';
 import 'package:querencia/core/time/system_game_clock.dart';
 import 'package:querencia/core/ui/app_theme.dart';
+import 'package:querencia/features/animal_art/domain/repositories/animal_art_repository.dart';
+import 'package:querencia/features/animal_art/domain/usecases/load_animal_art.dart';
 import 'package:querencia/features/controls/domain/repositories/controls_repository.dart';
 import 'package:querencia/features/controls/domain/usecases/load_controls_setup.dart';
 import 'package:querencia/features/controls/presentation/bloc/controls_test_bloc.dart';
@@ -40,6 +42,8 @@ import 'package:querencia/features/session/domain/usecases/save_last_played.dart
 import 'package:querencia/features/session/domain/usecases/simulate_absence.dart';
 import 'package:querencia/features/session/presentation/bloc/autosave_bloc.dart';
 import 'package:querencia/features/settings/presentation/bloc/locale_bloc.dart';
+import 'package:querencia/features/world_scene/domain/repositories/world_scene_repository.dart';
+import 'package:querencia/features/world_scene/domain/usecases/load_world_scene.dart';
 
 class _MockStartupBloc extends MockBloc<StartupEvent, StartupState>
     implements StartupBloc {}
@@ -236,6 +240,42 @@ void main() {
       addTearDown(first.close);
       addTearDown(second.close);
       expect(first, isNot(same(second)));
+    });
+
+    test('has no art of animals: the prod app does not contain it', () async {
+      await configure(dev: false);
+
+      expect(getIt.isRegistered<LoadAnimalArt>(), isFalse);
+      expect(getIt.isRegistered<AnimalArtRepository>(), isFalse);
+    });
+
+    test(
+      'has no scenes with hens: the prod app does not contain them',
+      () async {
+        await configure(dev: false);
+
+        expect(getIt.isRegistered<LoadWorldScene>(), isFalse);
+        expect(getIt.isRegistered<WorldSceneRepository>(), isFalse);
+      },
+    );
+
+    test('the scenes are registered: repository and use case are lazy '
+        'singletons', () async {
+      await configure(dev: true);
+
+      expect(
+        getIt<WorldSceneRepository>(),
+        same(getIt<WorldSceneRepository>()),
+      );
+      expect(getIt<LoadWorldScene>(), same(getIt<LoadWorldScene>()));
+    });
+
+    test('the art of the animals is registered: repository and use case are '
+        'lazy singletons', () async {
+      await configure(dev: true);
+
+      expect(getIt<AnimalArtRepository>(), same(getIt<AnimalArtRepository>()));
+      expect(getIt<LoadAnimalArt>(), same(getIt<LoadAnimalArt>()));
     });
 
     test('the use cases of the tools are lazy singletons', () async {

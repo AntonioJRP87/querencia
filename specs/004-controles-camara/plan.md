@@ -16,7 +16,7 @@ Joystick flotante, «tocar para ir» con camino más corto, cámara que sigue al
 ## 1. Fuera del código Dart
 | Qué | Detalle | RF |
 |---|---|---|
-| `assets/data/controls_rules.json` + esquema (nuevos) | `joystickBaseDp` 112, `joystickThumbDp` 48, `joystickRestOpacity` 0.4, `restZoneDp` 128, `holdMilliseconds` 200, `tapSlopDp` 8, `runTiltThreshold` 0.5, `walkTilesPerSecond` 3, `runTilesPerSecond` 5, `pathCellTiles` 0.5, `stuckSeconds` 0.5, `dogMinTiles` 2, `dogMaxTiles` 3, `dogTilesPerSecond` 6, `dogRepathSeconds` 0.5 | RF-1, 6, 7, 9, 14, 15, 34, RNF-8 |
+| `assets/data/controls_rules.json` + esquema (nuevos) | `joystickBaseDp` 112, `joystickThumbDp` 48, `joystickRestOpacity` 0.4, `restZoneDp` 128, `holdMilliseconds` 200, `tapSlopDp` 8, `runTiltThreshold` 0.5, `walkTilesPerSecond` 1.6, `runTilesPerSecond` 3.5, `pathCellTiles` 0.5, `stuckSeconds` 0.5, `dogMinTiles` 2, `dogMaxTiles` 3, `dogTilesPerSecond` 4, `dogRepathSeconds` 0.5 | RF-1, 6, 7, 9, 14, 15, 34, RNF-8 |
 | `assets/data/camera_rules.json` + esquema (nuevos) | `zoom` 1, `settleSeconds` 0.3, `centralZoneFraction` 0.5, `snapDp` 0.5, **`followerWeight` 0.25** (peso del perro en el punto que sigue la cámara; el del jugador es `1 − followerWeight`) | RF-24, 25, 27, 30, RNF-8 |
 | `assets/data/map_rules.json` y su esquema | `cameraMarginTiles` 1 (margen lateral entre la zona transitable y el borde de la cámara, en altos de tile: 64 px) y `cameraMarginVerticalTiles` 1,5 (margen arriba y abajo: 96 px, la altura del jugador de prueba). Se comprueba que el margen es al menos medio ancho de tile (64 px) y que la zona transitable queda a margen + medio ancho de tile (lados) o + media fila (arriba y abajo) del borde del dibujo: el borde de un mapa escalonado es un zigzag y con 2 tiles de margen la cámara enseñaba el fondo (verificado en el emulador) | RF-26, 28, 32 |
 | `DesignCollection` y su validación | Pasa de 9 a 11 archivos (`controlsRules`, `cameraRules`); `docs/design-data.md` actualizado | RNF-8 |
@@ -208,7 +208,7 @@ si d > 3: ruta al jugador (FindPath cada dogRepathSeconds); avanza a dogTilesPer
 si d < 2: se aleja por la línea jugador→perro hasta d >= 2 (MoveOnMap; desliza si choca)
 sin sitio libre a 2–3 tiles: al punto libre más cercano (pushOut)
 ```
-`dogTilesPerSecond` (6) supera a correr (5), para que siempre alcance al jugador. Sin ningún otro comportamiento.
+`dogTilesPerSecond` (4) supera a correr (3,5) (valores del 9 dic 2026), para que siempre alcance al jugador. Sin ningún otro comportamiento.
 
 ### 7.6 Cámara (RF-24 a 30, 32)
 ```

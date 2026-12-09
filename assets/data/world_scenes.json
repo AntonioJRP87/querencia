@@ -1,0 +1,17 @@
+{
+  "hen": {
+    "restMinSeconds": 2,
+    "restMaxSeconds": 6,
+    "walkMaxTiles": 3,
+    "eatMinSeconds": 1,
+    "eatMaxSeconds": 3,
+    "restWeight": 50,
+    "walkWeight": 30,
+    "eatWeight": 20,
+    "recomputeSeconds": 2,
+    "separationTiles": 0.5
+  },
+  "scenes": [
+    { "id": "mapa_grande", "henCount": 10, "seed": 7 }
+  ]
+}

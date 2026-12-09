@@ -74,6 +74,16 @@ flutter:
     - path: assets/tiles/
       flavors:
         - dev
+    # Art of the vertical slice (spec 008): only the dev flavor has it.
+    - path: assets/sprites/
+      flavors:
+        - dev
+    - path: assets/sprites/border-collie/
+      flavors:
+        - dev
+    - path: assets/sprites/hen/
+      flavors:
+        - dev
 
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in

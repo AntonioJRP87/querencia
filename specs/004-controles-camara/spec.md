@@ -6,6 +6,7 @@ Cambio del 4 dic 2026 (spec 005, botón de acción): RF-5, RF-18 y RF-40 y la de
 Renombrada de «002-controles-camara» a 004-controles-camara porque ya existe specs/002-ci.
 Jira: QUER-35 (joystick flotante y tocar para ir; subtareas QUER-156, 157, 158) y QUER-36 (cámara que sigue al jugador; subtareas QUER-159, 160), ambas dentro de QUER-3 (prototipo de controles y cámara). GDD: secciones 5, 8, 12 y 19.5.
 Dependencias: requiere el mapa isométrico, el objeto de prueba y las colisiones de la spec 003 (integrada en develop).
+Cambio del 9 dic 2026 (velocidades): caminar 1,6 tiles/s, correr 3,5 tiles/s y regreso del perro 4 tiles/s (RF-9, RF-34, casos límite y dudas resueltas); docs/gdd.md, sección 6. Aprobado por el dueño del producto; el cambio de datos y de tests va en el plan de la spec 008.
 
 ## Contexto y objetivo
 Primer prototipo de cómo se mueve el jugador y cómo lo sigue la cámara. El jugador se mueve de dos maneras: con un joystick flotante abajo a la izquierda, o tocando un punto del suelo para ir hasta allí por el camino más corto. La cámara lo sigue con un ligero retraso, sin salirse del mapa, y mantiene al jugador y al perro cerca del centro de la pantalla.
@@ -58,7 +59,7 @@ Resultado visible: en dev, desde la pantalla de prueba se abre el mapa grande. E
 - RF-6. MIENTRAS la inclinación del joystick es menor del 50 %, EL SISTEMA mueve al jugador de prueba en estado «caminar».
 - RF-7. MIENTRAS la inclinación del joystick es del 50 % o más, EL SISTEMA mueve al jugador de prueba en estado «correr», más rápido que caminar.
 - RF-8. EL SISTEMA mantiene el estado de movimiento (parado, caminar o correr) del jugador de prueba como un dato propio, separado del joystick, de modo que más adelante correr pueda consumir energía sin cambiar el joystick. En esta spec correr no consume nada.
-- RF-9. EL SISTEMA define las velocidades de caminar y de correr como valores ajustables por el equipo de diseño sin tocar el código.
+- RF-9. EL SISTEMA define las velocidades de caminar y de correr como valores ajustables por el equipo de diseño sin tocar el código. Sus valores de partida son 1,6 tiles/s al caminar y 3,5 tiles/s al correr (cambio del 9 dic 2026; docs/gdd.md, sección 6).
 
 ### Lado del joystick
 - RF-10. EL SISTEMA coloca el joystick por defecto en la mitad inferior izquierda.
@@ -94,7 +95,7 @@ Resultado visible: en dev, desde la pantalla de prueba se abre el mapa grande. E
 - RF-31. DONDE el sabor sea dev, EL SISTEMA ofrece abrir el mapa grande de prueba desde la pantalla de prueba, además del mapa de 12 × 12 que ya existe.
 - RF-32. EL SISTEMA dibuja el mapa grande de prueba de 48 columnas por 36 filas de tiles (rectangular en pantalla), con obstáculos bloqueados suficientes (al menos uno que obligue a rodearlo y un paso estrecho) para comprobar las rutas, con arte provisional y con un borde no transitable (árboles o maleza de prueba) lo bastante ancho para que toda la zona transitable quepa dentro del rectángulo de cámara. El borde es fino (de 2 tiles o menos de ancho en cada lado) y la zona transitable ocupa al menos el 70 % del mapa.
 - RF-33. DONDE el sabor sea dev, EL SISTEMA muestra el jugador de prueba y el perro de prueba, ambos con una marca visible que los identifica como provisionales, distinta entre sí, y diferente del aspecto de los objetos definitivos.
-- RF-34. MIENTRAS el jugador de prueba se mueve o está parado, EL SISTEMA mantiene al perro de prueba siguiéndolo a una distancia de entre 2 y 3 tiles, sin ningún otro comportamiento propio.
+- RF-34. MIENTRAS el jugador de prueba se mueve o está parado, EL SISTEMA mantiene al perro de prueba siguiéndolo a una distancia de entre 2 y 3 tiles, sin ningún otro comportamiento propio. Cuando se ha quedado a más de 3 tiles, vuelve junto al jugador a 4 tiles/s, más rápido que correr para que siempre lo alcance (cambio del 9 dic 2026; docs/gdd.md, sección 6).
 - RF-35. EL SISTEMA no permite que el perro de prueba atraviese zonas bloqueadas ni salga del mapa.
 - RF-36. EL SISTEMA ordena en pantalla al jugador de prueba y al perro de prueba con los objetos del mapa con la misma regla de profundidad de la spec 003: lo más cercano a la cámara se dibuja delante.
 - RF-37. DONDE el sabor sea dev, EL SISTEMA deja en el mapa de 12 × 12 el arrastre con el dedo como hasta ahora; en el mapa grande el objeto de prueba solo se mueve con el joystick y «tocar para ir».
@@ -134,6 +135,8 @@ Resultado visible: en dev, desde la pantalla de prueba se abre el mapa grande. E
 - El perro de prueba se queda encerrado o sin sitio libre a 2-3 tiles: se coloca en el punto libre más cercano.
 - La app pasa a segundo plano con el dedo apoyado o con una ruta en curso: al volver, el jugador de prueba está parado y el joystick en reposo.
 - El mapa grande se abre y se cierra varias veces seguidas: no quedan rutas, dedos ni cámaras de la sesión anterior.
+- El jugador corre (3,5 tiles/s) y el perro está a más de 3 tiles: el perro lo alcanza a 4 tiles/s, solo 0,5 tiles/s más rápido, así que un perro muy rezagado tarda más en volver; nunca deja de alcanzarlo (cambio del 9 dic 2026).
+- «Tocar para ir» camina a 1,6 tiles/s: las rutas largas del mapa grande tardan más que con los valores anteriores, que es el efecto buscado (cambio del 9 dic 2026).
 
 ## Fuera de alcance
 - El jugador y el perro reales, su arte, su animación, su comportamiento propio (tumbarse, olfatear, menú rápido) y su sustitución por los objetos de prueba.
@@ -142,6 +145,7 @@ Resultado visible: en dev, desde la pantalla de prueba se abre el mapa grande. E
 - La opción definitiva de joystick a la derecha en Ajustes y su guardado en el dispositivo: aquí solo hay un interruptor provisional en dev. Lo mismo para el tamaño del joystick (Pequeño, Normal, Grande), que la pantalla de Ajustes de docs/pantallas/20-ajustes-accesibilidad.png ya prevé: aquí el joystick tiene solo el tamaño del GDD (base de 112 dp).
 - Interacción con objetos, animales y vecinos al tocar; los toques sobre ellos solo sirven para calcular la ruta (RF-20).
 - Montar a caballo, velocidad según el terreno, energía agotada que ralentiza al jugador.
+- La zancada y la animación del jugador y del perro reales a estas velocidades: son de la spec 008.
 - Zoom de la cámara con los dedos, giro de la cámara o cambios de cámara en cinemáticas.
 - Las zonas reales del juego (Granja y cabaña, Pradera, Bosque y río, Pueblo) y las transiciones entre ellas; el mapa grande es de prueba.
 - Vibración o sonido en los controles, y animación de la marca de destino más allá de aparecer y desaparecer (el aspecto definitivo de la marca lo decide arte).
@@ -162,7 +166,7 @@ Resultado visible: en dev, desde la pantalla de prueba se abre el mapa grande. E
 ## Dudas abiertas
 Resueltas por el usuario (3 dic 2026), que aceptó todas las propuestas:
 - Numeración: la spec pasa a 004-controles-camara.
-- Valores de partida del prototipo, ajustables a mano (RF-9, RNF-8): caminar 3 tiles/s, correr 5 tiles/s, y la cámara alcanza al jugador parado en unos 0,3 s.
+- Valores de partida del prototipo, ajustables a mano (RF-9, RNF-8): caminar 3 tiles/s, correr 5 tiles/s, y la cámara alcanza al jugador parado en unos 0,3 s. **Cambio del 9 dic 2026** (aprobado por el dueño del producto): caminar 1,6 tiles/s, correr 3,5 tiles/s y velocidad de regreso del perro 4 tiles/s (antes 6); la cámara no cambia.
 - Zona central: rectángulo del 50 % del ancho y del alto (RF-27).
 - Segundo dedo: con un dedo en el joystick, otro dedo en el suelo se ignora (RF-5).
 - Pantallas de referencia: ya convertidas a docs/pantallas/; el HUD (05-hud.png y 05-hud-21x9.png) coincide con la sección 19.5 en la posición del joystick abajo a la izquierda y del botón de acción abajo a la derecha.

@@ -220,7 +220,7 @@ void main() {
       await run(tester, game, 500);
 
       final after = h.playerOnScreen(game);
-      expect(after.x - before.x, closeTo(357.75 * 0.5, 3));
+      expect(after.x - before.x, closeTo(250.425 * 0.5, 3));
     });
 
     testWidgets('stops when the app goes to the background', (tester) async {

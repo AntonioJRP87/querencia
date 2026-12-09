@@ -3,6 +3,7 @@ Estado: implementada
 
 Parte de la spec 004 (dividida en 004a y 004b el 3 dic 2026). Los números de RF, HU y RNF son los de la spec maestra (specs/004-controles-camara/spec.md), que sigue siendo la referencia.
 Sincronizada el 4 dic 2026 con el cambio de la maestra (spec 005): hueco del botón de acción como interfaz, RF-5, RF-18 y RF-40. Las tareas no se reabren: el cambio de código va en el plan de la 005.
+Sincronizada el 9 dic 2026 con el cambio de velocidades de la maestra (RF-9 y RF-34: caminar 1,6, correr 3,5 y regreso del perro 4 tiles/s). Las tareas no se reabren: el cambio de datos y de tests va en el plan de la 008.
 Jira: QUER-35 (156, 157, 158) y QUER-36 (159, 160), en el dominio. GDD: secciones 5, 8, 12 y 19.5.
 Dependencias: requiere 001, 002 y 003 integradas en develop. La spec 004b (el juego y la pantalla) depende de esta.
 
@@ -45,7 +46,7 @@ Los de la spec maestra: equipo de desarrollo y diseño, y el jugador (indirecto)
 - RF-6. MIENTRAS la inclinación del joystick es menor del 50 %, EL SISTEMA mueve al jugador de prueba en estado «caminar».
 - RF-7. MIENTRAS la inclinación del joystick es del 50 % o más, EL SISTEMA mueve al jugador de prueba en estado «correr», más rápido que caminar.
 - RF-8. EL SISTEMA mantiene el estado de movimiento (parado, caminar o correr) del jugador de prueba como un dato propio, separado del joystick, de modo que más adelante correr pueda consumir energía sin cambiar el joystick. En esta spec correr no consume nada.
-- RF-9. EL SISTEMA define las velocidades de caminar y de correr como valores ajustables por el equipo de diseño sin tocar el código.
+- RF-9. EL SISTEMA define las velocidades de caminar y de correr como valores ajustables por el equipo de diseño sin tocar el código. Sus valores de partida son 1,6 tiles/s al caminar y 3,5 tiles/s al correr (cambio del 9 dic 2026; docs/gdd.md, sección 6).
 
 ### Lado del joystick
 

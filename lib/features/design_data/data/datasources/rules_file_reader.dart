@@ -56,13 +56,22 @@ class RulesFileReader {
 /// The values of a file of rules, read with the checks that each kind of
 /// value needs. Every wrong value adds an issue to [issues] and gives `null`.
 class RulesFields {
-  RulesFields._(this._file, this._values);
+  RulesFields._(this._file, this._values) : _prefix = '', issues = [];
+
+  RulesFields._inside(
+    this._file,
+    this._values,
+    this._prefix,
+    this.issues,
+  );
 
   final String _file;
   final Map<String, Object?> _values;
+  final String _prefix;
 
-  /// The problems found so far, in the order they were found.
-  final List<DesignDataIssue> issues = [];
+  /// The problems found so far, in the order they were found. The fields of
+  /// an object inside this one (see [nested] and [objects]) add to this list.
+  final List<DesignDataIssue> issues;
 
   /// Whether any value was missing or wrong.
   bool get hasIssues => issues.isNotEmpty;
@@ -153,12 +162,54 @@ class RulesFields {
     return null;
   }
 
+  /// A text that is not empty.
+  String? nonEmptyString(String key) {
+    if (!_has(key)) return null;
+    final value = _values[key];
+    if (value is String && value.trim().isNotEmpty) return value;
+    issue(key, 'must be a text that is not empty');
+    return null;
+  }
+
+  /// The fields of the object [key], whose issues are written as
+  /// `key.field` in [issues]; `null` (with an issue) if it is missing or is
+  /// not an object.
+  RulesFields? nested(String key) {
+    final map = object(key);
+    if (map == null) return null;
+    return RulesFields._inside(_file, map, '$_prefix$key.', issues);
+  }
+
+  /// The fields of each object of the list [key], whose issues are written as
+  /// `key[0].field`; an item that is not an object gives an issue and is left
+  /// out. `null` (with an issue) if the list is missing or is not a list.
+  List<RulesFields>? objects(String key) {
+    final items = list(key);
+    if (items == null) return null;
+    final result = <RulesFields>[];
+    for (var i = 0; i < items.length; i++) {
+      final item = items[i];
+      if (item is Map<String, Object?>) {
+        result.add(
+          RulesFields._inside(_file, item, '$_prefix$key[$i].', issues),
+        );
+      } else {
+        issue('$key[$i]', 'must be an object');
+      }
+    }
+    return result;
+  }
+
+  /// The names of the fields that the object has.
+  Iterable<String> get keys => _values.keys;
+
   String _plain(double value) =>
       value == value.roundToDouble() ? '${value.round()}' : '$value';
 
   /// Records an issue of the field [key].
-  void issue(String key, String reason) =>
-      issues.add(DesignDataIssue(file: _file, path: key, reason: reason));
+  void issue(String key, String reason) => issues.add(
+    DesignDataIssue(file: _file, path: '$_prefix$key', reason: reason),
+  );
 
   /// Whether the file has [key]; if not, records that it is required.
   bool _has(String key) {

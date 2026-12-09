@@ -1,0 +1,58 @@
+{
+  "type": "object",
+  "required": ["rules", "animals"],
+  "additionalProperties": false,
+  "properties": {
+    "rules": {
+      "type": "object",
+      "required": [
+        "fps",
+        "idleBelowTilesPerSecond",
+        "playbackMin",
+        "playbackMax",
+        "directionHysteresisDegrees",
+        "shadowWidthRatio",
+        "shadowHeightRatio",
+        "shadowOpacity",
+        "cullMarginTiles",
+        "strideTolerance"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "fps": { "type": "integer", "minimum": 1, "maximum": 60 },
+        "idleBelowTilesPerSecond": { "type": "number", "minimum": 0.001 },
+        "playbackMin": { "type": "number", "minimum": 0.1 },
+        "playbackMax": { "type": "number", "minimum": 0.1 },
+        "directionHysteresisDegrees": { "type": "number", "minimum": 0, "maximum": 22.5 },
+        "shadowWidthRatio": { "type": "number", "minimum": 0.01, "maximum": 2 },
+        "shadowHeightRatio": { "type": "number", "minimum": 0.01, "maximum": 1 },
+        "shadowOpacity": { "type": "number", "minimum": 0.01, "maximum": 1 },
+        "cullMarginTiles": { "type": "number", "minimum": 0 },
+        "strideTolerance": { "type": "number", "minimum": 0.001, "maximum": 1 }
+      }
+    },
+    "animals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "model", "heightTiles", "animations"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "model": { "type": "string" },
+          "heightTiles": { "type": "number", "minimum": 0.01 },
+          "animations": {
+            "type": "object",
+            "required": ["idle", "walk"],
+            "properties": {
+              "idle": { "type": "object" },
+              "walk": { "type": "object" },
+              "run": { "type": "object" },
+              "eat": { "type": "object" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

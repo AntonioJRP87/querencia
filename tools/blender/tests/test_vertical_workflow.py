@@ -68,3 +68,9 @@ def test_it_runs_only_for_what_the_models_depend_on_and_by_hand():
         for path in ("models/border_collie/**", "models/hen/**", "models/common/**", "ci/**", "sprite_export/**"):
             assert f"'tools/blender/{path}'" in block, (trigger, path)
     assert "workflow_dispatch:" in TEXT
+
+
+def test_the_output_artifact_keeps_the_hidden_registry_the_joint_review_reads():
+    model = (WORKFLOWS / "sprites-export-model.yml").read_text(encoding="utf-8")
+    block = model.split("name: ${{ inputs.model }}-output")[1].split("retention-days")[0]
+    assert "include-hidden-files: true" in block

@@ -128,6 +128,8 @@ jobs:
         with:
           name: ${{ inputs.model }}-output
           path: model-ci/out/
+          # The registry of the export is a hidden file and the joint review reads it.
+          include-hidden-files: true
           retention-days: 7
           if-no-files-found: ignore
 

@@ -2,9 +2,8 @@ name: Sprites export - hen
 
 # Generates, checks and exports the hen (spec 007) with the reusable
 # workflow. It only runs for what the hen depends on, and by hand. It is not a
-# requirement of the protected branches. The timeout is 30 minutes: the complete job with
-# plumage took 9 min 24 s on a fast runner (and 19 min without plumage on the slowest seen), so
-# 30 minutes leaves room without hiding a stuck job (007b T17).
+# requirement of the protected branches. The timeout is 45 minutes, as the dog's: the complete job
+# with plumage took 9 min 24 s on a fast runner and 27 min 25 s on a slow one (007b T17).
 on:
   pull_request:
     branches: [develop, main]
@@ -44,4 +43,4 @@ jobs:
     uses: ./.github/workflows/sprites-export-model.yml
     with:
       model: hen
-      timeout: 30
+      timeout: 45

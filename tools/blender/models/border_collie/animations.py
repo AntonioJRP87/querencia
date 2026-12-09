@@ -1,9 +1,10 @@
 """The animations of the border collie (spec 007b, T12): idle, walk and run as
 actions of the armature, at 24 fps, in a loop and in place. The numbers come
 from gait.py; this file turns them into keyframes. Run inside Blender."""
-from mathutils import Euler, Vector
+import math
 
 import bpy
+from mathutils import Euler, Vector
 
 from border_collie import gait, layout
 
@@ -11,15 +12,17 @@ KEY_STEP = 0.5  # source frames between keys; linear interpolation between them
 TRUNK_BONES = ("body", "head", "tail")
 
 
-def _leg_pose(pose_bone, dy, dz, lean):
+def _leg_pose(pose_bone, dy, dz):
     """Location and rotation of a leg bone that put its foot ``dy`` along the
-    body and ``dz`` up from where it rests, leaning ``lean`` radians (the sign
-    is the one that tilts the foot the way it moves)."""
+    body and ``dz`` up from where it rests. The leg swings from the hip by the
+    angle that gives that travel (the sign is the one that moves the foot the
+    right way) and the location only corrects what the swing does not give:
+    the foot rises as the leg turns and the hip goes down to keep it at ``dz``."""
     bone = pose_bone.bone
     basis = bone.matrix_local.to_3x3()
     along = Vector((0.0, bone.length, 0.0))
     rest_foot = basis @ along
-    angle = lean
+    angle = math.asin(max(-1.0, min(1.0, dy / bone.length)))
     turned = basis @ (Euler((angle, 0.0, 0.0)).to_matrix() @ along)
     if (turned - rest_foot).y * dy < 0:
         angle = -angle
@@ -58,8 +61,8 @@ def _make_action(rig, name, gaits):
         legs = gait.leg_targets(name, u, gaits)
         for bone in TRUNK_BONES:
             _key(rig, bone, trunk[bone]["location"], trunk[bone]["rotation"], frame)
-        for leg, (dy, dz, lean) in legs.items():
-            location, rotation = _leg_pose(rig.pose.bones[leg], dy, dz, lean)
+        for leg, (dy, dz, _share) in legs.items():
+            location, rotation = _leg_pose(rig.pose.bones[leg], dy, dz)
             _key(rig, leg, location, rotation, frame)
     return action
 

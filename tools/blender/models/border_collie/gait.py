@@ -6,8 +6,8 @@ The dog trots: each diagonal pair of legs moves together. A planted foot slides
 backwards along the body at the speed the body advances, so that it does not
 slide on the ground; the travel of the foot is solved from the speed of the
 game (assets/data/controls_rules.json) and the length of the cycle. The legs
-are rigid, so besides turning they slide along the body (the foot travels about
-0.6 tiles in each step).
+are rigid and swing from the hip (animations.py), so the travel of the foot must
+stay well under the length of a leg.
 """
 from __future__ import annotations
 
@@ -30,7 +30,6 @@ class Gait:
     cycles: int  # trot cycles in one loop of the animation
     duty: float  # fraction of the cycle a foot is planted
     lift: float  # tiles the foot rises while swinging
-    tilt: float  # radians the leg leans at the ends of its travel
     bob: float  # tiles the body goes up and down
     pitch: float  # radians the body rocks
     head: float  # radians the head nods against the body
@@ -39,8 +38,8 @@ class Gait:
 
 
 _SHAPES = {
-    "walk": Gait(cycles=2, duty=0.55, lift=0.08, tilt=0.25, bob=0.008, pitch=0.03, head=0.05, tail=0.20),
-    "run": Gait(cycles=2, duty=0.40, lift=0.12, tilt=0.35, bob=0.020, pitch=0.06, head=0.06, tail=0.30),
+    "walk": Gait(cycles=2, duty=0.45, lift=0.09, bob=0.008, pitch=0.03, head=0.05, tail=0.20),
+    "run": Gait(cycles=2, duty=0.35, lift=0.12, bob=0.020, pitch=0.06, head=0.06, tail=0.30),
 }
 
 
@@ -95,15 +94,15 @@ def build_gaits(rules_path: Path | str, frames: dict[str, int]) -> dict[str, Gai
 
 
 def leg_targets(animation: str, u: float, gaits: dict[str, Gait]) -> dict[str, tuple[float, float, float]]:
-    """Per leg: (along the body, height, lean) of the foot at ``u`` in 0..1 of
-    the loop. The lean is the angle the leg turns about its hip."""
+    """Per leg: (along the body, height, share of the travel) of the foot at
+    ``u`` in 0..1 of the loop. The leg swings from the hip to put the foot there."""
     if animation == "idle":
         return {leg: ZERO for leg in LEG_PHASE}
     gait = gaits[animation]
     targets = {}
     for leg, offset in LEG_PHASE.items():
         dy, dz = foot_offset(u * gait.cycles + offset, gait.travel, gait.duty, gait.lift)
-        targets[leg] = (dy, dz, gait.tilt * dy / (gait.travel / 2))
+        targets[leg] = (dy, dz, dy / (gait.travel / 2))
     return targets
 
 

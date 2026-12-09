@@ -119,3 +119,18 @@ def test_every_coat_colour_has_a_natural_alternative_without_pure_black_or_white
         alternative = layout.COAT_ALT[part.color]
         assert all(0.02 <= c <= 0.9 for c in alternative), part.name
         assert alternative != part.color
+
+
+def test_the_legs_start_inside_the_trunk_so_that_no_hip_shows_when_a_leg_swings():
+    torso = next(p for p in layout.PARTS if p.name == "Torso")
+    for leg in (p for p in layout.PARTS if p.name.startswith("Leg")):
+        assert torso.low[2] < leg.high[2] < torso.high[2], leg.name  # the top hides in the body
+        assert leg.high[2] >= 0.45, leg.name
+
+
+def test_the_coat_is_light_enough_for_the_blocks_to_show_texture():
+    def luminance(c):
+        return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+
+    assert luminance(layout.BLACK) >= 0.06 and luminance(layout.COAT_ALT[layout.BLACK]) >= 0.11
+    assert luminance(layout.WHITE) >= 0.7

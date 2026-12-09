@@ -14,9 +14,9 @@ from dataclasses import dataclass
 # Natural coat colours (linear values of the material, neutral light): the base
 # of each tone and the lighter or darker tone it is mixed with. Never pure black
 # or white: the CI rejects a body pixel that is (0, 0, 0) or (255, 255, 255).
-BLACK = (0.045, 0.043, 0.047)
-WHITE = (0.50, 0.49, 0.46)
-COAT_ALT = {BLACK: (0.10, 0.085, 0.08), WHITE: (0.34, 0.31, 0.27)}
+BLACK = (0.070, 0.066, 0.072)
+WHITE = (0.80, 0.78, 0.72)
+COAT_ALT = {BLACK: (0.17, 0.14, 0.12), WHITE: (0.58, 0.53, 0.45)}
 
 
 @dataclass(frozen=True)
@@ -55,10 +55,12 @@ _RAW_PARTS = [
     _ellipsoid("NoseTip", (0, -0.54, 0.51), (0.018, 0.015, 0.015), BLACK),
     _ellipsoid("EarL", (-0.05, -0.37, 0.645), (0.018, 0.03, 0.04), BLACK),
     _ellipsoid("EarR", (0.05, -0.37, 0.645), (0.018, 0.03, 0.04), BLACK),
-    _cylinder("LegFL", (-0.07, -0.20, 0.18), 0.032, 0.36, WHITE),
-    _cylinder("LegFR", (0.07, -0.20, 0.18), 0.032, 0.36, WHITE),
-    _cylinder("LegBL", (-0.08, 0.28, 0.20), 0.040, 0.40, WHITE),
-    _cylinder("LegBR", (0.08, 0.28, 0.20), 0.040, 0.40, WHITE),
+    # The legs go up into the trunk (their top is hidden in it), so that no hip
+    # shows when a leg swings.
+    _cylinder("LegFL", (-0.07, -0.20, 0.25), 0.032, 0.50, WHITE),
+    _cylinder("LegFR", (0.07, -0.20, 0.25), 0.032, 0.50, WHITE),
+    _cylinder("LegBL", (-0.08, 0.28, 0.26), 0.040, 0.52, WHITE),
+    _cylinder("LegBR", (0.08, 0.28, 0.26), 0.040, 0.52, WHITE),
     _ellipsoid("Tail", (0, 0.46, 0.36), (0.035, 0.10, 0.035), BLACK),
 ]
 

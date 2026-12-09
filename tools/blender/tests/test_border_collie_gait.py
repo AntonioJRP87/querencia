@@ -105,3 +105,10 @@ def test_the_durations_and_ranges_are_those_of_the_manifest():
         assert layout.ANIMATION_FRAMES[animation["name"]] == (animation["start"], animation["end"])
     assert layout.DURATION_SECONDS == {"idle": 2.0, "walk": 0.8, "run": 0.67}
     assert math.isclose(layout.ANIMATION_FRAMES["idle"][1] / 24, 2.0)
+
+
+def test_the_feet_travel_less_than_the_half_of_a_leg_so_that_the_legs_swing_from_the_hip():
+    gaits = gait.build_gaits(RULES, {"walk": 19, "run": 16})
+    leg = max(p.high[2] for p in layout.PARTS if p.name.startswith("Leg"))
+    for g in gaits.values():
+        assert g.travel / 2 < 0.7 * leg  # the angle at each end stays under 45 degrees

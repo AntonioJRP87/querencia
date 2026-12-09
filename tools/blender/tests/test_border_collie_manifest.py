@@ -67,7 +67,7 @@ def test_the_caller_uses_the_reusable_workflow_with_the_model_and_a_timeout():
     assert "uses: ./.github/workflows/sprites-export-model.yml" in content
     assert re.search(r"model:\s*border-collie\b", content)
     timeout = int(re.search(r"timeout:\s*(\d+)", content).group(1))
-    assert 30 <= timeout <= 180  # measured in 007b T13
+    assert 15 <= timeout <= 60  # 1.5 times the measure of 007b T13 (13 min 13 s)
 
 
 @pytest.mark.parametrize("trigger", ["pull_request", "push"])

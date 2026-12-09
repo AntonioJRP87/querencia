@@ -12,7 +12,7 @@ Jira: QUER-152 (En curso al empezar). Sin tocar lib/game.
   - Hecho cuando: tests de los 8 sectores de 45°, histéresis de 10°, parado conserva la última dirección y giro de 180°.
 - [x] **T5. `AnimationSelector` y `FrameClock`.** RF-5, 6, 10, 11
   - Hecho cuando: tests de umbral 0,1 tiles/s, punto medio caminar/correr, gallina sin correr, velocidad de reproducción acotada a 0,8-1,2, 12 fps en bucle y pausa sin avance.
-- [ ] **T6. `HenBrain`.** RF-18, 19, 6
+- [x] **T6. `HenBrain`.** RF-18, 19, 6
   - Hecho cuando: tests con `Random` fijo de reposo 2-6 s, paseo ≤ 3 tiles a punto libre visible en línea recta, comer 1-3 s, probabilidades 50/30/20, ≤ 1 recálculo cada 2 s, sin solape y reinicio de temporizadores.
 - [ ] **T7. `ScenePlacement` y `AnimalDepth`.** RF-8, 17, 19
   - Hecho cuando: tests de aparición determinista en celdas libres (0-29, sin sitio suficiente = las que caben y aviso) y del orden de profundidad con desempate por x y luego id.

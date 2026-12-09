@@ -41,24 +41,57 @@ def origin_offset(low: Point, high: Point) -> float:
     return max(abs(low[0] + high[0]) / 2, abs(low[1] + high[1]) / 2, abs(low[2]))
 
 
+def _origin_check(offset: float, config: Config) -> CheckResult:
+    tolerance = config.origin_tolerance_tiles
+    ok = offset <= tolerance
+    details = (
+        ()
+        if ok
+        else (f"El origen está a {offset:.3g} tiles del centro de la base; el máximo es {tolerance}.",)
+    )
+    return CheckResult("origin_offset", ok, offset, tolerance, details)
+
+
 def dog_checks(measures: Mapping[str, float], offset: float, config: Config) -> list[CheckResult]:
     """The checks of the dog against the ranges of the configuration."""
     quality = config.quality
-    tolerance = config.origin_tolerance_tiles
     return [
         ratio_in_range("dog_height", measures["height"], quality.dog_height_tiles),
         ratio_in_range("dog_head_ratio", measures["head_ratio"], quality.dog_head_ratio),
         ratio_in_range("dog_leg_ratio", measures["leg_ratio"], quality.dog_leg_ratio),
-        CheckResult(
-            "origin_offset",
-            offset <= tolerance,
-            offset,
-            tolerance,
-            ()
-            if offset <= tolerance
-            else (f"El origen está a {offset:.3g} tiles del centro de la base; el máximo es {tolerance}.",),
-        ),
+        _origin_check(offset, config),
     ]
+
+
+def hen_measures(points: Mapping[str, Point], floor_z: float) -> dict[str, float]:
+    """The height of the hen standing, crest included: the marker ``crest`` is
+    the highest point of the model."""
+    height = points["crest"][2] - floor_z
+    if height <= 0:
+        raise ValueError("La altura de la gallina debe ser positiva.")
+    return {"height": height}
+
+
+def hen_checks(measures: Mapping[str, float], offset: float, config: Config) -> list[CheckResult]:
+    """The checks of the hen against the ranges of the configuration."""
+    return [
+        ratio_in_range("hen_height", measures["height"], config.quality.hen_height_tiles),
+        _origin_check(offset, config),
+    ]
+
+
+def shape_checks(
+    model_type: str, markers: Mapping[str, Point], low: Point, high: Point, config: Config
+) -> list[CheckResult]:
+    """The checks of the shape of a model, chosen by its type: ``dog`` or
+    ``farm_animal`` (the hen). ``low`` and ``high`` are the corners of the
+    bounding box of its meshes."""
+    offset = origin_offset(low, high)
+    if model_type == "dog":
+        return dog_checks(dog_measures(markers, low[2]), offset, config)
+    if model_type == "farm_animal":
+        return hen_checks(hen_measures(markers, low[2]), offset, config)
+    raise ValueError(f"No hay comprobaciones de forma para el tipo {model_type!r}.")
 
 
 def geometry_hash(objects: Mapping[str, Sequence[Point]]) -> str:

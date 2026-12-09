@@ -1,0 +1,46 @@
+name: Sprites export - hen
+
+# Generates, checks and exports the hen (spec 007) with the reusable
+# workflow. It only runs for what the hen depends on, and by hand. It is not a
+# requirement of the protected branches. The timeout is provisional (as the dog's) until the first
+# complete render of the hen is measured (007b T17).
+on:
+  pull_request:
+    branches: [develop, main]
+    paths:
+      - 'tools/blender/models/hen/**'
+      - 'tools/blender/models/hen.json'
+      - 'tools/blender/models/common/**'
+      - 'tools/blender/sprite_export/**'
+      - 'tools/blender/export_config.json'
+      - 'tools/blender/export_sprites.py'
+      - 'tools/blender/ci/**'
+      - '.github/workflows/sprites-export-hen.yml'
+      - '.github/workflows/sprites-export-model.yml'
+  push:
+    branches: [develop, main]
+    paths:
+      - 'tools/blender/models/hen/**'
+      - 'tools/blender/models/hen.json'
+      - 'tools/blender/models/common/**'
+      - 'tools/blender/sprite_export/**'
+      - 'tools/blender/export_config.json'
+      - 'tools/blender/export_sprites.py'
+      - 'tools/blender/ci/**'
+      - '.github/workflows/sprites-export-hen.yml'
+      - '.github/workflows/sprites-export-model.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: sprites-export-hen-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  hen:
+    uses: ./.github/workflows/sprites-export-model.yml
+    with:
+      model: hen
+      timeout: 45

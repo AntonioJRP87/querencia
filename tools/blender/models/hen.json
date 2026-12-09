@@ -1,0 +1,16 @@
+{
+  "model": "hen",
+  "type": "farm_animal",
+  "blend": "generated/hen.blend",
+  "source": { "collection": "Hen" },
+  "armature": "HenRig",
+  "front": "-Y",
+  "directions": 8,
+  "canvas": 512,
+  "shadow": false,
+  "animations": [
+    { "name": "idle", "action": "idle", "start": 1, "end": 48, "loop": true },
+    { "name": "walk", "action": "walk", "start": 1, "end": 19, "loop": true },
+    { "name": "eat", "action": "eat", "start": 1, "end": 24, "loop": true }
+  ]
+}

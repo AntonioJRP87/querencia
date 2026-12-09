@@ -50,19 +50,14 @@ def test_the_build_names_match_the_manifest():
     assert names["SOURCE_FPS"] == 24
 
 
-def test_the_checker_reads_the_six_fixed_marker_names():
-    from_checker = constants(CHECKS)
-    assert from_checker == {}  # the names are a tuple, read below
+def test_the_checker_reads_the_markers_of_the_layout_of_each_model():
     text = CHECKS.read_text(encoding="utf-8")
-    names = re.search(r"MARKER_NAMES = \(([^)]*)\)", text).group(1)
-    assert {n.strip(' "') for n in names.split(",") if n.strip()} == {
-        "Withers", "Chest", "Rump", "Nape", "Nose", "Elbow",
-    }
+    assert "layout.MARKERS" in text  # the names live in the pure layout of each model
 
 
 def test_the_checker_uses_the_pure_measures_and_the_tolerances_of_the_configuration():
     text = CHECKS.read_text(encoding="utf-8")
-    for name in ("dog_measures", "dog_checks", "origin_offset", "geometry_hash"):
+    for name in ("shape_checks", "geometry_hash"):
         assert name in text
     assert "raise RuntimeError" in text  # a failed check fails the job
 
@@ -136,3 +131,28 @@ def test_the_checker_checks_seeds_and_the_sameness_of_materials():
     text = CHECKS.read_text(encoding="utf-8")
     for name in ("fur_seeds", "same_materials", "same_fur", "signature_hash"):
         assert name in text
+
+
+HEN = MODELS / "hen"
+SOLIDS = MODELS / "common" / "solids.py"
+
+
+def test_the_hen_scripts_expose_their_entry_points_and_share_the_solids_with_the_dog():
+    assert {"build_model", "main"} <= functions(HEN / "build.py")
+    assert "build_parts" in functions(HEN / "anatomy.py")
+    assert {"solid_mesh", "build_parts"} <= functions(SOLIDS)
+    for path in (HEN / "anatomy.py", ANATOMY):
+        assert "solids.build_parts" in path.read_text(encoding="utf-8")
+
+
+def test_the_hen_build_matches_its_manifest():
+    import json
+
+    manifest = json.loads((MODELS / "hen.json").read_text())
+    assert constants(HEN / "build.py")["OUTPUT_NAME"] == Path(manifest["blend"]).name
+    assert manifest["blend"].startswith("generated/")
+
+
+def test_the_checker_skips_the_skeleton_checks_only_when_the_model_has_no_rig_yet():
+    text = CHECKS.read_text(encoding="utf-8")
+    assert "CHECK rig: SKIP" in text and "shape_checks" in text

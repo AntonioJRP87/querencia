@@ -171,3 +171,32 @@ def test_a_signature_is_stable_and_sees_any_change_in_a_value_or_a_name():
     assert mm.signature_hash(base) != mm.signature_hash(changed)
     assert mm.signature_hash(base) != mm.signature_hash(renamed)
     assert mm.signature_hash({}) == mm.signature_hash({})
+
+
+# ---- the hen and the choice of checks by type (T15; RF-9) ---------------------------------
+
+
+def test_the_height_of_the_hen_is_its_crest_above_the_floor():
+    assert mm.hen_measures({"crest": (0.0, -0.1, 0.5)}, floor_z=0.0)["height"] == pytest.approx(0.5)
+    assert mm.hen_measures({"crest": (0.0, -0.1, 0.5)}, floor_z=0.1)["height"] == pytest.approx(0.4)
+    with pytest.raises(ValueError, match="altura"):
+        mm.hen_measures({"crest": (0.0, -0.1, 0.0)}, floor_z=0.0)
+
+
+def test_the_hen_checks_are_its_height_and_its_origin(config):
+    results = mm.hen_checks({"height": 0.5}, 0.0, config)
+    assert [r.name for r in results] == ["hen_height", "origin_offset"]
+    assert all(r.ok for r in results)
+    assert [r.name for r in mm.hen_checks({"height": 0.7}, 0.0, config) if not r.ok] == ["hen_height"]
+    assert [r.name for r in mm.hen_checks({"height": 0.5}, 0.05, config) if not r.ok] == ["origin_offset"]
+
+
+def test_the_shape_checks_follow_the_type_of_the_model(config):
+    dog = {k.lower(): v for k, v in POINTS.items()}
+    names = {r.name for r in mm.shape_checks("dog", dog, (-0.1, -0.5, 0.0), (0.1, 0.5, 0.7), config)}
+    assert names == {"dog_height", "dog_head_ratio", "dog_leg_ratio", "origin_offset"}
+    hen = {"crest": (0.0, -0.1, 0.5)}
+    names = {r.name for r in mm.shape_checks("farm_animal", hen, (-0.1, -0.2, 0.0), (0.1, 0.2, 0.5), config)}
+    assert names == {"hen_height", "origin_offset"}
+    with pytest.raises(ValueError, match="tipo"):
+        mm.shape_checks("bird", {}, (0, 0, 0), (1, 1, 1), config)

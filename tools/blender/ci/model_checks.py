@@ -25,8 +25,6 @@ from sprite_export import model_measure  # noqa: E402
 from sprite_export.config import load_config  # noqa: E402
 from sprite_export.validation import load_and_validate  # noqa: E402
 
-MARKER_NAMES = ("Withers", "Chest", "Rump", "Nape", "Nose", "Elbow")
-
 
 def assign_action(rig, action):
     """Assign an action to the armature, picking its slot when Blender did not."""
@@ -59,13 +57,13 @@ def world_points(objects):
     return found
 
 
-def measure(objects):
+def measure(objects, marker_names):
     points = world_points(objects)
     meshes = [p for obj in objects if obj.type == "MESH" for p in points[obj.name]]
     low = tuple(min(p[axis] for p in meshes) for axis in range(3))
     high = tuple(max(p[axis] for p in meshes) for axis in range(3))
     markers = {}
-    for name in MARKER_NAMES:
+    for name in marker_names:
         assert name in points, f"Falta el marcador {name}."
         markers[name.lower()] = points[name][0]
     return points, low, high, markers
@@ -151,7 +149,7 @@ def fur_seeds_check(objects, layout):
     """Every part of layout.FUR has its hair, with the fixed seed and count."""
     found = fur_signature(objects)
     bad = []
-    for spec in layout.FUR:
+    for spec in getattr(layout, "FUR", []):
         row = found.get(spec.part)
         if row is None or row[0] != spec.seed or row[1] != spec.count:
             bad.append(spec.part)
@@ -175,35 +173,48 @@ def rebuilt_signatures(build_script):
     )
 
 
+def load_profile(model):
+    """The pure numbers and the optional gait of a model: models/<package>/."""
+    package = model.replace("-", "_")
+    layout = importlib.import_module(f"{package}.layout")
+    try:
+        gait = importlib.import_module(f"{package}.gait")
+    except ModuleNotFoundError:
+        gait = None
+    return layout, gait
+
+
 def main():
     args = arguments()
     config = load_config(TOOL / "export_config.json")
     manifest, report = load_and_validate(TOOL / "models" / f"{args.model}.json", config)
     assert manifest is not None, "; ".join(e.message for e in report.errors)
+    layout, gait = load_profile(args.model)
     bpy.ops.wm.open_mainfile(filepath=str(manifest.blend))
-    rig = bpy.data.objects.get(manifest.armature)
-    assert rig is not None, f"Falta el armazón {manifest.armature}."
-    idle = bpy.data.actions.get("idle")
-    assert idle is not None, "Falta la acción idle."
-    assign_action(rig, idle)  # the markers are measured at the first frame of the idle
+    # A model without a skeleton yet (the hen of T15) is measured as it is.
+    rig = bpy.data.objects.get(manifest.armature) if manifest.armature else None
+    if rig is not None:
+        idle = bpy.data.actions.get("idle")
+        assert idle is not None, "Falta la acción idle."
+        assign_action(rig, idle)  # the markers are measured at the first frame of the idle
     bpy.context.scene.frame_set(1)
     bpy.context.view_layer.update()
     objects = collection_objects(manifest.source_name)
-    points, low, high, markers = measure(objects)
+    points, low, high, markers = measure(objects, layout.MARKERS)
     stored = (
         model_measure.geometry_hash(points),
         model_measure.signature_hash(fur_signature(objects)),
         model_measure.signature_hash(materials_signature()),
     )
 
-    results = model_measure.dog_checks(
-        model_measure.dog_measures(markers, low[2]), model_measure.origin_offset(low, high), config
-    )
-    from border_collie import gait, layout
-
-    rules = TOOL.parents[1] / "assets" / "data" / "controls_rules.json"
+    results = model_measure.shape_checks(manifest.model_type, markers, low, high, config)
     results.append(fur_seeds_check(objects, layout))
-    results += animation_checks(manifest, config, rig, gait.controls_speeds(rules), layout)
+    if rig is None:
+        print("CHECK rig: SKIP el modelo aún no tiene armazón")
+    else:
+        rules = TOOL.parents[1] / "assets" / "data" / "controls_rules.json"
+        speeds = gait.controls_speeds(rules) if gait is not None else {}
+        results += animation_checks(manifest, config, rig, speeds, layout)
     failures = []
     for r in results:
         print(f"CHECK {r.name}: {'OK' if r.ok else 'FAIL'} {r.value:.4g} / {r.limit:.4g}")

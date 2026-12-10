@@ -73,7 +73,7 @@ DI: `lib/core/di/register_animal_art.dart` (casos de uso, repositorio, fuente) y
 **Bloc `ControlsTestBloc` (existente):** se amplía con carga del arte: eventos `ControlsTestStarted` → estado `Loading` (con barra si > 2 s: se informa, no se falla), `Ready(setup, art, scene)`, `Failed(texto)` con el nombre del modelo (RF-20, 22); `SceneAnimalCountChanged(n)` solo dev (escenas 1/10/20/30) (RF-17, 25); `MeasurementToggled`. Nuevo `MeasurementBloc` (un Bloc por panel) con estados `Idle/Warming/Capturing/Done(report)`.
 **UI (solo dev):** contador sobre el mapa con fps medio/p95, animales visibles y memoria de texturas (ARB con parámetros: `animalCounter(visible, total, fps, p95)`, `loadingArtSlow(seconds)`, `artLoadFailed(model)`) en `app_es.arb`/`app_en.arb` (RF-24).
 **Escenas de medición:** el mismo mapa grande con 1, 10, 20 y 30 animales (perro + gallinas) todos en vista, jugador quieto en el centro, cámara fija (RF-25).
-**Informe:** `docs/medicion-prueba-vertical.md` escrito a mano con lo leído en el emulador Pixel (memoria) y el móvil físico (fps p95 ≤ 16,6 ms, solo informar); memoria de texturas = Σ w×h×4 frente a 256 MB; memoria de proceso informada; tiempo de carga frente a 2 s; peso del paquete frente a 500 MB; opciones (sin aplicar) si algo falla; estimación del peor caso del GDD (30 animales + 8 vecinos + jugador + fauna) con el tamaño medido (RF-26-29). Ciclo abrir/cerrar ×3 ±10 % de memoria (RF-23).
+**Informe:** `docs/medicion-prueba-vertical.md` escrito a mano con lo leído en el emulador Pixel (memoria y fps p95 frente a ≤ 16,6 ms, solo informar; no certifica un móvil real, la medición en un móvil de gama media queda pendiente); memoria de texturas = Σ w×h×4 frente a 256 MB; memoria de proceso informada; tiempo de carga frente a 2 s; peso del paquete frente a 500 MB; opciones (sin aplicar) si algo falla; estimación del peor caso del GDD (30 animales + 8 vecinos + jugador + fauna) con el tamaño medido (RF-26-29). Ciclo abrir/cerrar ×3 ±10 % de memoria (RF-23).
 
 ## F. Jugador de prueba humanoide (RF-30, 31, 32)
 `tools/blender/models/test_player/{layout,anatomy,rig,animations,build}.py` reutilizando `models/common` (parts, rig, posing, fur no), `models/test-player.json` (lienzo 1024, 2 tiles de alto, idle/walk/run, bucle, sin sombra), job `test-player` en `sprites-export-vertical.yml` con 60 min de timeout, comprobaciones genéricas de `vertical_checks` (sin umbrales anatómicos propios); la lámina conjunta incluye la barra de 2 tiles (RF-32). `PlayerArtComponent` lo usa en dev (RF-31).
@@ -99,7 +99,7 @@ RF-1 A2 · RF-2 D · RF-3 B, C, D · RF-4 B · RF-5 B, D · RF-6 B, D · RF-7 D 
 - Bloc: `bloc_test` para `ControlsTestBloc` ampliado y `MeasurementBloc` (estados, error con nombre del modelo, carga lenta informada).
 - Flame: `ControlsGameHarness` con arte falso pequeño (generado en memoria); comprobar dirección y animación tras mover al jugador, sombra bajo el actor, no se pinta fuera de vista pero la lógica sigue, pausa y reinicio, 30 animales sin solape.
 - CI: test `yaml` del filtro de rutas con `controls_rules.json`; paso de prod sin `assets/sprites`; pytest del jugador de prueba y su manifiesto.
-- Medición y aprobación: manual (emulador Pixel horizontal, móvil físico), registradas en el informe.
+- Medición y aprobación: manual (emulador Pixel horizontal), registradas en el informe.
 - Cobertura: dominio ≥ 80 %, global ≥ 60 %; Python 100 % como hasta ahora.
 
 ## Constitución

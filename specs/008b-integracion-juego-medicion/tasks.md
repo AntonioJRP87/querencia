@@ -9,7 +9,7 @@ Hija de specs/008-integracion-prueba-vertical. Plan: secciones D, E y F. Rama: f
   - Hecho cuando: `ControlsGame` acepta el arte opcional y pone el perro real con «Acariciar» intacto; no pinta fuera de vista con margen de 1 tile pero la lógica sigue; pausa en segundo plano; tests 004/005 sin cambios en verde.
 - [x] **T4. Gallinas en el mapa grande.** RF-17, 18, 19
   - Hecho cuando: `HenComponent` ejecuta `HenBrain` con el `dt` del motor; N gallinas sin solapar; test de harness con 30 animales.
-- [ ] **T5. Bloc, carga, contador y textos.** RF-17, 20, 22, 24 [DEV]
+- [x] **T5. Bloc, carga, contador y textos.** RF-17, 20, 22, 24 [DEV]
   - Hecho cuando: `ControlsTestBloc` con Loading/Ready/Failed (carga > 2 s informada), contador solo dev con claves ARB con parámetros (`flutter gen-l10n` lo ejecuta el usuario), error de modelo con su nombre; `bloc_test` en verde.
 - [ ] **T6. Sonda de rendimiento y escenas de medición.** RF-24, 25, 26, 27
   - Hecho cuando: `FrameProbe` (calentamiento 5 s, captura 20 s, 3 repeticiones, media y p95 separando lógica y dibujo, Stopwatch de `core/time`) y `MeasurementBloc` con tests; escenas de 1/10/20/30 animales seleccionables en dev.

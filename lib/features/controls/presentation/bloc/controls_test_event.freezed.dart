@@ -55,12 +55,13 @@ extension ControlsTestEventPatterns on ControlsTestEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( ControlsTestOpened value)?  opened,TResult Function( JoystickSideChanged value)?  sideChanged,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( ControlsTestOpened value)?  opened,TResult Function( JoystickSideChanged value)?  sideChanged,TResult Function( HenCountChanged value)?  henCountChanged,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case ControlsTestOpened() when opened != null:
 return opened(_that);case JoystickSideChanged() when sideChanged != null:
-return sideChanged(_that);case _:
+return sideChanged(_that);case HenCountChanged() when henCountChanged != null:
+return henCountChanged(_that);case _:
   return orElse();
 
 }
@@ -78,12 +79,13 @@ return sideChanged(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( ControlsTestOpened value)  opened,required TResult Function( JoystickSideChanged value)  sideChanged,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( ControlsTestOpened value)  opened,required TResult Function( JoystickSideChanged value)  sideChanged,required TResult Function( HenCountChanged value)  henCountChanged,}){
 final _that = this;
 switch (_that) {
 case ControlsTestOpened():
 return opened(_that);case JoystickSideChanged():
-return sideChanged(_that);}
+return sideChanged(_that);case HenCountChanged():
+return henCountChanged(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
 ///
@@ -97,12 +99,13 @@ return sideChanged(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( ControlsTestOpened value)?  opened,TResult? Function( JoystickSideChanged value)?  sideChanged,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( ControlsTestOpened value)?  opened,TResult? Function( JoystickSideChanged value)?  sideChanged,TResult? Function( HenCountChanged value)?  henCountChanged,}){
 final _that = this;
 switch (_that) {
 case ControlsTestOpened() when opened != null:
 return opened(_that);case JoystickSideChanged() when sideChanged != null:
-return sideChanged(_that);case _:
+return sideChanged(_that);case HenCountChanged() when henCountChanged != null:
+return henCountChanged(_that);case _:
   return null;
 
 }
@@ -119,11 +122,12 @@ return sideChanged(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String fileName)?  opened,TResult Function( JoystickSide side)?  sideChanged,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String fileName)?  opened,TResult Function( JoystickSide side)?  sideChanged,TResult Function( int count)?  henCountChanged,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case ControlsTestOpened() when opened != null:
 return opened(_that.fileName);case JoystickSideChanged() when sideChanged != null:
-return sideChanged(_that.side);case _:
+return sideChanged(_that.side);case HenCountChanged() when henCountChanged != null:
+return henCountChanged(_that.count);case _:
   return orElse();
 
 }
@@ -141,11 +145,12 @@ return sideChanged(_that.side);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String fileName)  opened,required TResult Function( JoystickSide side)  sideChanged,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String fileName)  opened,required TResult Function( JoystickSide side)  sideChanged,required TResult Function( int count)  henCountChanged,}) {final _that = this;
 switch (_that) {
 case ControlsTestOpened():
 return opened(_that.fileName);case JoystickSideChanged():
-return sideChanged(_that.side);}
+return sideChanged(_that.side);case HenCountChanged():
+return henCountChanged(_that.count);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -159,11 +164,12 @@ return sideChanged(_that.side);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String fileName)?  opened,TResult? Function( JoystickSide side)?  sideChanged,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String fileName)?  opened,TResult? Function( JoystickSide side)?  sideChanged,TResult? Function( int count)?  henCountChanged,}) {final _that = this;
 switch (_that) {
 case ControlsTestOpened() when opened != null:
 return opened(_that.fileName);case JoystickSideChanged() when sideChanged != null:
-return sideChanged(_that.side);case _:
+return sideChanged(_that.side);case HenCountChanged() when henCountChanged != null:
+return henCountChanged(_that.count);case _:
   return null;
 
 }
@@ -297,6 +303,72 @@ class _$JoystickSideChangedCopyWithImpl<$Res>
   return _then(JoystickSideChanged(
 null == side ? _self.side : side // ignore: cast_nullable_to_non_nullable
 as JoystickSide,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class HenCountChanged implements ControlsTestEvent {
+  const HenCountChanged(this.count);
+  
+
+ final  int count;
+
+/// Create a copy of ControlsTestEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$HenCountChangedCopyWith<HenCountChanged> get copyWith => _$HenCountChangedCopyWithImpl<HenCountChanged>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is HenCountChanged&&(identical(other.count, count) || other.count == count));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,count);
+
+@override
+String toString() {
+  return 'ControlsTestEvent.henCountChanged(count: $count)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $HenCountChangedCopyWith<$Res> implements $ControlsTestEventCopyWith<$Res> {
+  factory $HenCountChangedCopyWith(HenCountChanged value, $Res Function(HenCountChanged) _then) = _$HenCountChangedCopyWithImpl;
+@useResult
+$Res call({
+ int count
+});
+
+
+
+
+}
+/// @nodoc
+class _$HenCountChangedCopyWithImpl<$Res>
+    implements $HenCountChangedCopyWith<$Res> {
+  _$HenCountChangedCopyWithImpl(this._self, this._then);
+
+  final HenCountChanged _self;
+  final $Res Function(HenCountChanged) _then;
+
+/// Create a copy of ControlsTestEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? count = null,}) {
+  return _then(HenCountChanged(
+null == count ? _self.count : count // ignore: cast_nullable_to_non_nullable
+as int,
   ));
 }
 

@@ -39,5 +39,13 @@
   "actionEnter": "Enter",
   "actionPickUp": "Pick up",
   "actionPet": "Pet",
-  "actionUse": "Use"
+  "actionUse": "Use",
+  "artLoadingSlow": "Loading takes more than {seconds} s",
+  "animalCounter": "{visible}/{total} animals · {fps} fps · {ms} ms · {mb} MB",
+  "henCountMore": "More hens",
+  "henCountFewer": "Fewer hens",
+  "counterHide": "Hide data",
+  "counterShow": "Show data",
+  "errorArtTitle": "The art is not valid",
+  "errorArtBody": "The art of {model} could not be loaded. Fix it and open the map again."
 }

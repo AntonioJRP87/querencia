@@ -12,4 +12,8 @@ sealed class ControlsTestEvent with _$ControlsTestEvent {
   /// The player chose the side of the screen for the joystick.
   const factory ControlsTestEvent.sideChanged(JoystickSide side) =
       JoystickSideChanged;
+
+  /// The number of hens on the map was changed (dev only; the bloc keeps it
+  /// from 0 to the most the scene allows).
+  const factory ControlsTestEvent.henCountChanged(int count) = HenCountChanged;
 }

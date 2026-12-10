@@ -2,11 +2,13 @@ import 'package:flutter/widgets.dart';
 import 'package:querencia/core/errors/failure.dart';
 import 'package:querencia/core/l10n/generated/app_localizations.dart';
 import 'package:querencia/core/ui/error_page.dart';
+import 'package:querencia/features/animal_art/domain/entities/animal_art_failure.dart';
 import 'package:querencia/features/design_data/domain/entities/design_data_failure.dart';
 
 /// The screen that says the test map could not be opened.
 ///
-/// When the map does not follow the rules and [showTechnicalDetails] is set
+/// When the map does not follow the rules, or the art of a model is not right,
+/// and [showTechnicalDetails] is set
 /// (the dev flavor), it lists every issue as «file · layer · reason». In any
 /// other case it shows the generic error, with nothing technical.
 class MapErrorView extends StatelessWidget {
@@ -41,6 +43,15 @@ class MapErrorView extends StatelessWidget {
               issue.reason,
             ),
         ],
+      );
+    }
+    // The art of a model that is not right (dev flavor): the model is named
+    // and what is wrong with it is the detail.
+    if (problem is AnimalArtFailure && showTechnicalDetails) {
+      return ErrorPage(
+        title: texts.errorArtTitle,
+        message: texts.errorArtBody(problem.model),
+        details: [problem.detail],
       );
     }
     return ErrorPage(

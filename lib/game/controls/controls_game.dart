@@ -49,6 +49,7 @@ import 'package:querencia/game/controls/components/floating_joystick_component.d
 import 'package:querencia/game/controls/components/ground_actor_component.dart';
 import 'package:querencia/game/controls/components/player_test_component.dart';
 import 'package:querencia/game/map/map_scene_game.dart';
+import 'package:querencia/game/measure/scene_stats.dart';
 import 'package:querencia/game/scene/grid_hen_surroundings.dart';
 import 'package:querencia/game/scene/hen_component.dart';
 
@@ -160,6 +161,17 @@ class ControlsGame extends MapSceneGame {
   late final GroundActorComponent dog;
 
   final List<HenComponent> _hens = [];
+  bool _hasActors = false;
+  int? _pendingHens;
+
+  /// What the game says about itself (animals, frames, memory of the atlases),
+  /// renewed every half second.
+  final ValueNotifier<SceneStats> stats = ValueNotifier(SceneStats.empty);
+  double _statsTime = 0;
+  int _statsFrames = 0;
+
+  /// Seconds between two renewals of [stats].
+  static const double statsEverySeconds = 0.5;
 
   /// The hens that wander on the map (none without the art and a scene).
   List<HenComponent> get hens => List.unmodifiable(_hens);
@@ -267,8 +279,9 @@ class ControlsGame extends MapSceneGame {
             devicePixelRatio: _devicePixelRatio,
           );
     await world.addAll([player, dog, marker]);
+    _hasActors = true;
     if (_art != null && _scene != null) {
-      await setHenCount(_scene.scene.henCount);
+      await setHenCount(_pendingHens ?? _scene.scene.henCount);
     }
 
     final zone = map.walkable;
@@ -689,6 +702,7 @@ class ControlsGame extends MapSceneGame {
       _followWithCamera(dt);
       _cullAnimals();
       _rankAnimals();
+      _countFrame(dt);
     }
     super.update(dt);
   }
@@ -911,6 +925,25 @@ class ControlsGame extends MapSceneGame {
     }());
   }
 
+  // ------------------------------------------------------------------- stats
+
+  void _countFrame(double dt) {
+    if (dt <= 0) return;
+    _statsTime += dt;
+    _statsFrames++;
+    if (_statsTime < statsEverySeconds) return;
+    final animals = _animals.toList();
+    stats.value = SceneStats(
+      visible: animals.where((animal) => !animal.culled).length,
+      total: animals.length,
+      fps: _statsFrames / _statsTime,
+      frameMillis: _statsTime / _statsFrames * 1000,
+      textureBytes: _art?.atlases.bytes ?? 0,
+    );
+    _statsTime = 0;
+    _statsFrames = 0;
+  }
+
   // ------------------------------------------------------------------- hens
 
   /// Puts [count] hens on the map, from 0 to [SceneSpec.maxHens], instead of
@@ -920,7 +953,8 @@ class ControlsGame extends MapSceneGame {
   /// from the dog, in places that depend only on the seed of the scene. The
   /// game must have the art and a scene. A [count] out of range is a
   /// programming error ([ArgumentError]); not having room for all of them is
-  /// recorded in the log.
+  /// recorded in the log. Before the game has loaded there is nothing to place
+  /// them by: the number is kept for when it has, and this gives 0.
   Future<int> setHenCount(int count) async {
     final art = _art;
     final scene = _scene;
@@ -933,6 +967,10 @@ class ControlsGame extends MapSceneGame {
         'count',
         'must be from 0 to ${SceneSpec.maxHens}',
       );
+    }
+    if (!_hasActors) {
+      _pendingHens = count;
+      return 0;
     }
     for (final hen in _hens) {
       hen.removeFromParent();

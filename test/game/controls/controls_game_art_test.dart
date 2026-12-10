@@ -11,6 +11,7 @@ import 'package:querencia/game/art/animal_actor.dart';
 import 'package:querencia/game/controls/components/dog_test_component.dart';
 import 'package:querencia/game/controls/controls_game.dart';
 import 'package:querencia/game/map/depth_priority.dart';
+import 'package:querencia/game/measure/scene_stats.dart';
 
 import '../../support/controls_game_harness.dart';
 import '../../support/fake_animal_art.dart';
@@ -256,6 +257,31 @@ void main() {
       expect([for (final hen in other.hens) hen.base], isNot(firstPoints));
     });
 
+    testWidgets('a number asked for before the game has loaded is kept', (
+      tester,
+    ) async {
+      tester.view
+        ..physicalSize = const Size(800, 360)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final art = await loadFakeArt(tester);
+      final game = ControlsGame(
+        setup: h.setup,
+        bundle: h.fixture.bundle,
+        art: art,
+        scene: sceneOf(10),
+      );
+
+      expect(await game.setHenCount(5), 0);
+      await tester.runAsync(() async {
+        await tester.pumpWidget(GameWidget(game: game));
+        await game.toBeLoaded();
+      });
+      await tester.pump();
+
+      expect(game.hens, hasLength(5));
+    });
+
     testWidgets('the number changes while it is playing', (tester) async {
       final game = await pump(tester, scene: sceneOf(10));
 
@@ -354,6 +380,77 @@ void main() {
         game.hens.every((hen) => hen.brain.activity == HenActivity.rest),
         isTrue,
       );
+    });
+  });
+
+  group('the data of the scene', () {
+    const wander = HenWanderRules(
+      restMinSeconds: 2,
+      restMaxSeconds: 6,
+      walkMaxTiles: 3,
+      eatMinSeconds: 1,
+      eatMaxSeconds: 3,
+      restWeight: 50,
+      walkWeight: 30,
+      eatWeight: 20,
+      recomputeSeconds: 2,
+      separationTiles: 0.5,
+    );
+    const scene = WorldSceneSetup(
+      scene: SceneSpec(id: 'mapa_grande', henCount: 10, seed: 7),
+      hen: wander,
+    );
+
+    testWidgets('start empty and say what is in the scene after half a '
+        'second', (tester) async {
+      final game = await pump(tester, scene: scene);
+      expect(game.stats.value, SceneStats.empty);
+
+      await h.advance(tester, game, 600, step: 20);
+
+      final stats = game.stats.value;
+      expect(stats.total, 11);
+      expect(stats.visible, inInclusiveRange(1, 11));
+      expect(stats.fps, closeTo(50, 1));
+      expect(stats.frameMillis, closeTo(20, 0.5));
+    });
+
+    testWidgets('count the memory of the atlases that are loaded', (
+      tester,
+    ) async {
+      final art = await loadFakeArt(tester);
+      final game = await h.pump(tester, art: art, scene: scene);
+
+      await h.advance(tester, game, 600, step: 20);
+
+      expect(game.stats.value.textureBytes, art.atlases.bytes);
+      expect(art.atlases.bytes, greaterThan(0));
+    });
+
+    testWidgets('follow the number of hens', (tester) async {
+      final game = await pump(tester, scene: scene);
+
+      await tester.runAsync(() => game.setHenCount(25));
+      await h.advance(tester, game, 600, step: 20);
+
+      expect(game.stats.value.total, 26);
+    });
+
+    testWidgets('the dog alone, when there are no hens', (tester) async {
+      final game = await pump(tester);
+
+      await h.advance(tester, game, 600, step: 20);
+
+      expect(game.stats.value.total, 1);
+    });
+
+    testWidgets('are not counted with the test dog', (tester) async {
+      final game = await pump(tester, withArt: false);
+
+      await h.advance(tester, game, 600, step: 20);
+
+      expect(game.stats.value.total, 0);
+      expect(game.stats.value.textureBytes, 0);
     });
   });
 }

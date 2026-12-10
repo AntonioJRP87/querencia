@@ -122,11 +122,11 @@ return failed(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loading,TResult Function( ControlsSetup setup,  JoystickSide side)?  ready,TResult Function( Failure failure)?  failed,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( bool slow)?  loading,TResult Function( ControlsSetup setup,  JoystickSide side,  ArtBundle? art,  WorldSceneSetup? scene,  int hens)?  ready,TResult Function( Failure failure)?  failed,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case ControlsTestLoading() when loading != null:
-return loading();case ControlsTestReady() when ready != null:
-return ready(_that.setup,_that.side);case ControlsTestFailed() when failed != null:
+return loading(_that.slow);case ControlsTestReady() when ready != null:
+return ready(_that.setup,_that.side,_that.art,_that.scene,_that.hens);case ControlsTestFailed() when failed != null:
 return failed(_that.failure);case _:
   return orElse();
 
@@ -145,11 +145,11 @@ return failed(_that.failure);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loading,required TResult Function( ControlsSetup setup,  JoystickSide side)  ready,required TResult Function( Failure failure)  failed,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( bool slow)  loading,required TResult Function( ControlsSetup setup,  JoystickSide side,  ArtBundle? art,  WorldSceneSetup? scene,  int hens)  ready,required TResult Function( Failure failure)  failed,}) {final _that = this;
 switch (_that) {
 case ControlsTestLoading():
-return loading();case ControlsTestReady():
-return ready(_that.setup,_that.side);case ControlsTestFailed():
+return loading(_that.slow);case ControlsTestReady():
+return ready(_that.setup,_that.side,_that.art,_that.scene,_that.hens);case ControlsTestFailed():
 return failed(_that.failure);}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -164,11 +164,11 @@ return failed(_that.failure);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loading,TResult? Function( ControlsSetup setup,  JoystickSide side)?  ready,TResult? Function( Failure failure)?  failed,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( bool slow)?  loading,TResult? Function( ControlsSetup setup,  JoystickSide side,  ArtBundle? art,  WorldSceneSetup? scene,  int hens)?  ready,TResult? Function( Failure failure)?  failed,}) {final _that = this;
 switch (_that) {
 case ControlsTestLoading() when loading != null:
-return loading();case ControlsTestReady() when ready != null:
-return ready(_that.setup,_that.side);case ControlsTestFailed() when failed != null:
+return loading(_that.slow);case ControlsTestReady() when ready != null:
+return ready(_that.setup,_that.side,_that.art,_that.scene,_that.hens);case ControlsTestFailed() when failed != null:
 return failed(_that.failure);case _:
   return null;
 
@@ -181,43 +181,80 @@ return failed(_that.failure);case _:
 
 
 class ControlsTestLoading implements ControlsTestState {
-  const ControlsTestLoading();
+  const ControlsTestLoading({this.slow = false});
   
 
+@JsonKey() final  bool slow;
 
-
+/// Create a copy of ControlsTestState
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$ControlsTestLoadingCopyWith<ControlsTestLoading> get copyWith => _$ControlsTestLoadingCopyWithImpl<ControlsTestLoading>(this, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ControlsTestLoading);
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ControlsTestLoading&&(identical(other.slow, slow) || other.slow == slow));
 }
 
 
 @override
-int get hashCode => runtimeType.hashCode;
+int get hashCode => Object.hash(runtimeType,slow);
 
 @override
 String toString() {
-  return 'ControlsTestState.loading()';
+  return 'ControlsTestState.loading(slow: $slow)';
 }
 
 
 }
 
+/// @nodoc
+abstract mixin class $ControlsTestLoadingCopyWith<$Res> implements $ControlsTestStateCopyWith<$Res> {
+  factory $ControlsTestLoadingCopyWith(ControlsTestLoading value, $Res Function(ControlsTestLoading) _then) = _$ControlsTestLoadingCopyWithImpl;
+@useResult
+$Res call({
+ bool slow
+});
 
 
+
+
+}
+/// @nodoc
+class _$ControlsTestLoadingCopyWithImpl<$Res>
+    implements $ControlsTestLoadingCopyWith<$Res> {
+  _$ControlsTestLoadingCopyWithImpl(this._self, this._then);
+
+  final ControlsTestLoading _self;
+  final $Res Function(ControlsTestLoading) _then;
+
+/// Create a copy of ControlsTestState
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? slow = null,}) {
+  return _then(ControlsTestLoading(
+slow: null == slow ? _self.slow : slow // ignore: cast_nullable_to_non_nullable
+as bool,
+  ));
+}
+
+
+}
 
 /// @nodoc
 
 
 class ControlsTestReady implements ControlsTestState {
-  const ControlsTestReady(this.setup, this.side);
+  const ControlsTestReady(this.setup, this.side, {this.art, this.scene, this.hens = 0});
   
 
  final  ControlsSetup setup;
  final  JoystickSide side;
+ final  ArtBundle? art;
+ final  WorldSceneSetup? scene;
+@JsonKey() final  int hens;
 
 /// Create a copy of ControlsTestState
 /// with the given fields replaced by the non-null parameter values.
@@ -229,16 +266,16 @@ $ControlsTestReadyCopyWith<ControlsTestReady> get copyWith => _$ControlsTestRead
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ControlsTestReady&&(identical(other.setup, setup) || other.setup == setup)&&(identical(other.side, side) || other.side == side));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ControlsTestReady&&(identical(other.setup, setup) || other.setup == setup)&&(identical(other.side, side) || other.side == side)&&(identical(other.art, art) || other.art == art)&&(identical(other.scene, scene) || other.scene == scene)&&(identical(other.hens, hens) || other.hens == hens));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,setup,side);
+int get hashCode => Object.hash(runtimeType,setup,side,art,scene,hens);
 
 @override
 String toString() {
-  return 'ControlsTestState.ready(setup: $setup, side: $side)';
+  return 'ControlsTestState.ready(setup: $setup, side: $side, art: $art, scene: $scene, hens: $hens)';
 }
 
 
@@ -249,7 +286,7 @@ abstract mixin class $ControlsTestReadyCopyWith<$Res> implements $ControlsTestSt
   factory $ControlsTestReadyCopyWith(ControlsTestReady value, $Res Function(ControlsTestReady) _then) = _$ControlsTestReadyCopyWithImpl;
 @useResult
 $Res call({
- ControlsSetup setup, JoystickSide side
+ ControlsSetup setup, JoystickSide side, ArtBundle? art, WorldSceneSetup? scene, int hens
 });
 
 
@@ -266,11 +303,14 @@ class _$ControlsTestReadyCopyWithImpl<$Res>
 
 /// Create a copy of ControlsTestState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? setup = null,Object? side = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? setup = null,Object? side = null,Object? art = freezed,Object? scene = freezed,Object? hens = null,}) {
   return _then(ControlsTestReady(
 null == setup ? _self.setup : setup // ignore: cast_nullable_to_non_nullable
 as ControlsSetup,null == side ? _self.side : side // ignore: cast_nullable_to_non_nullable
-as JoystickSide,
+as JoystickSide,art: freezed == art ? _self.art : art // ignore: cast_nullable_to_non_nullable
+as ArtBundle?,scene: freezed == scene ? _self.scene : scene // ignore: cast_nullable_to_non_nullable
+as WorldSceneSetup?,hens: null == hens ? _self.hens : hens // ignore: cast_nullable_to_non_nullable
+as int,
   ));
 }
 

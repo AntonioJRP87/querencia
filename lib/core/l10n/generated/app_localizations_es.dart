@@ -172,4 +172,40 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get actionUse => 'Usar';
+
+  @override
+  String artLoadingSlow(Object seconds) {
+    return 'La carga tarda más de $seconds s';
+  }
+
+  @override
+  String animalCounter(
+    Object fps,
+    Object mb,
+    Object ms,
+    Object total,
+    Object visible,
+  ) {
+    return '$visible/$total animales · $fps fps · $ms ms · $mb MB';
+  }
+
+  @override
+  String get henCountMore => 'Más gallinas';
+
+  @override
+  String get henCountFewer => 'Menos gallinas';
+
+  @override
+  String get counterHide => 'Ocultar datos';
+
+  @override
+  String get counterShow => 'Mostrar datos';
+
+  @override
+  String get errorArtTitle => 'El arte no es válido';
+
+  @override
+  String errorArtBody(Object model) {
+    return 'No se pudo cargar el arte de $model. Corrígelo y vuelve a abrir el mapa.';
+  }
 }

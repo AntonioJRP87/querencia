@@ -4,11 +4,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:querencia/core/l10n/generated/app_localizations.dart';
 import 'package:querencia/features/controls/domain/entities/joystick_side.dart';
 import 'package:querencia/features/controls/domain/entities/movement_state.dart';
+import 'package:querencia/features/controls/presentation/widgets/animal_counter.dart';
 import 'package:querencia/features/controls/presentation/widgets/controls_game_view.dart';
 import 'package:querencia/features/controls/presentation/widgets/touch_surface.dart';
+import 'package:querencia/features/world_scene/domain/entities/hen_wander_rules.dart';
+import 'package:querencia/features/world_scene/domain/entities/world_scene.dart';
+import 'package:querencia/features/world_scene/domain/usecases/load_world_scene.dart';
 import 'package:querencia/game/controls/controls_game.dart';
 
 import '../../../support/controls_game_harness.dart';
+import '../../../support/fake_animal_art.dart';
 
 /// The view of the game of the controls: the Flame game under a surface that
 /// gives it the fingers. The game is the real one, on the big map, and the
@@ -280,6 +285,110 @@ void main() {
 
       expect(game.action.button.text, 'Use');
       expect(game.action.button.actionId, 'use');
+    });
+  });
+
+  group('ControlsGameView with the art', () {
+    const wander = HenWanderRules(
+      restMinSeconds: 2,
+      restMaxSeconds: 6,
+      walkMaxTiles: 3,
+      eatMinSeconds: 1,
+      eatMaxSeconds: 3,
+      restWeight: 50,
+      walkWeight: 30,
+      eatWeight: 20,
+      recomputeSeconds: 2,
+      separationTiles: 0.5,
+    );
+    const scene = WorldSceneSetup(
+      scene: SceneSpec(id: 'mapa_grande', henCount: 4, seed: 7),
+      hen: wander,
+    );
+
+    Future<ControlsGame> pumpArt(
+      WidgetTester tester,
+      ValueNotifier<int> hens,
+      List<int> asked,
+    ) async {
+      tester.view
+        ..physicalSize = const Size(800, 360)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final art = await loadFakeArt(tester);
+
+      late ControlsGame game;
+      await tester.runAsync(() async {
+        await tester.pumpWidget(
+          MaterialApp(
+            locale: const Locale('es'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: ValueListenableBuilder<int>(
+              valueListenable: hens,
+              builder: (context, count, _) => ControlsGameView(
+                setup: h.setup,
+                side: JoystickSide.left,
+                art: art,
+                scene: scene,
+                hens: count,
+                onHensChanged: asked.add,
+                createGame: (setup, side) => game = ControlsGame(
+                  setup: setup,
+                  bundle: h.fixture.bundle,
+                  joystickSide: side,
+                  art: art,
+                  scene: scene,
+                ),
+              ),
+            ),
+          ),
+        );
+        await game.toBeLoaded();
+      });
+      await tester.pump();
+      return game;
+    }
+
+    testWidgets('shows the counter over the game, and the hens of the scene', (
+      tester,
+    ) async {
+      final game = await pumpArt(tester, ValueNotifier(4), []);
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(find.byType(AnimalCounter), findsOneWidget);
+      expect(game.hens, hasLength(4));
+    });
+
+    testWidgets('the buttons of the counter ask for another number', (
+      tester,
+    ) async {
+      final asked = <int>[];
+      await pumpArt(tester, ValueNotifier(4), asked);
+
+      await tester.tap(find.byTooltip('Más gallinas'));
+
+      expect(asked, [5]);
+    });
+
+    testWidgets('a new number of hens is given to the game that is running', (
+      tester,
+    ) async {
+      final hens = ValueNotifier(4);
+      final game = await pumpArt(tester, hens, []);
+
+      hens.value = 9;
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+      await tester.pump();
+      await tester.runAsync(game.settled);
+
+      expect(game.hens, hasLength(9));
+    });
+
+    testWidgets('has no counter without the art', (tester) async {
+      await pumpView(tester);
+
+      expect(find.byType(AnimalCounter), findsNothing);
     });
   });
 }

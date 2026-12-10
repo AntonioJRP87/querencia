@@ -197,7 +197,7 @@ void main() {
       verify: (_) {
         verify(
           () => loadArt(
-            const LoadAnimalArtParams(animalIds: ['dog', 'hen']),
+            const LoadAnimalArtParams(animalIds: ['dog', 'hen', 'player']),
           ),
         ).called(1);
         verify(

@@ -10,3 +10,17 @@ new ones with `tool/sync_sprites.sh` and a pull request.
 - Blender: 5.3.0
 - Speeds of the game when it was exported (tiles/s): walk 1.6, run 3.5, dog 4
 - Models: border-collie hen
+
+## test-player (spec 008b, T9)
+
+The test player comes from another run than the animals: the animals were
+approved with the run above and are kept as they were (a later run packs them
+differently), so only this model was taken from the new run.
+
+- Run: https://github.com/AntonioJRP87/querencia/actions/runs/48536565425
+- Commit of the tool: 273d9d962fdf880c3a3daa004b4dac256cb80579
+- Date of the run: 2026-12-10T11:33:20Z
+- Blender: 5.3.0
+- Speeds of the game when it was exported (tiles/s): walk 1.6, run 3.5
+- Models: test-player
+

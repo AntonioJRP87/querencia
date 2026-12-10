@@ -63,7 +63,7 @@ class ControlsTestBloc extends Bloc<ControlsTestEvent, ControlsTestState> {
   static const Duration defaultSlowLoad = Duration(seconds: 2);
 
   /// The ids of the animals whose art is loaded.
-  static const List<String> animalIds = ['dog', 'hen'];
+  static const List<String> animalIds = ['dog', 'hen', 'player'];
 
   /// The scene of the big map in `world_scenes.json`.
   static const String sceneId = 'mapa_grande';

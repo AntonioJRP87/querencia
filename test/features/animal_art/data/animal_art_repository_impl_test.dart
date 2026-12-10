@@ -68,7 +68,7 @@ void main() {
       final catalog = (await repositoryOf(
         bundle(),
       ).loadCatalog()).toNullable()!;
-      expect(catalog.animals.map((a) => a.id), ['dog', 'hen']);
+      expect(catalog.animals.map((a) => a.id), ['dog', 'hen', 'player']);
     });
 
     test('with something wrong in the file is given as it is', () async {

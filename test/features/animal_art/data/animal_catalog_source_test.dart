@@ -45,7 +45,7 @@ void main() {
     expect(catalog.rules.shadowOpacity, 0.35);
     expect(catalog.rules.cullMarginTiles, 1);
     expect(catalog.rules.strideTolerance, 0.1);
-    expect(catalog.animals.map((a) => a.id), ['dog', 'hen']);
+    expect(catalog.animals.map((a) => a.id), ['dog', 'hen', 'player']);
     final dog = catalog.byId('dog')!;
     expect(dog.model, 'border-collie');
     expect(dog.heightTiles, 0.6);

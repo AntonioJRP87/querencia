@@ -1,0 +1,6516 @@
+{
+  "format": "1",
+  "unit": "px",
+  "fps": 12,
+  "model": "test-player",
+  "type": "player",
+  "canvas": {
+    "width": 1024,
+    "height": 1024
+  },
+  "directions": [
+    "s",
+    "sw",
+    "w",
+    "nw",
+    "n",
+    "ne",
+    "e",
+    "se"
+  ],
+  "passes": {
+    "body": {
+      "atlases": [
+        {
+          "name": "test-player_body_00",
+          "file": "test-player_body_00.png",
+          "width": 2036,
+          "height": 2048
+        },
+        {
+          "name": "test-player_body_01",
+          "file": "test-player_body_01.png",
+          "width": 2048,
+          "height": 1972
+        },
+        {
+          "name": "test-player_body_02",
+          "file": "test-player_body_02.png",
+          "width": 1236,
+          "height": 1900
+        }
+      ]
+    }
+  },
+  "animations": [
+    {
+      "name": "idle",
+      "loop": true,
+      "frames": 12,
+      "directions": {
+        "s": [
+          {
+            "name": "test-player_idle_s_000",
+            "index": 0,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 1215,
+                "y": 674,
+                "w": 118,
+                "h": 331
+              },
+              "offset": {
+                "x": 453,
+                "y": 191
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 59.0,
+                "y": 321.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_s_001",
+            "index": 1,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 1353,
+                "y": 1008,
+                "w": 118,
+                "h": 330
+              },
+              "offset": {
+                "x": 453,
+                "y": 192
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 59.0,
+                "y": 320.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_s_002",
+            "index": 2,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 1459,
+                "y": 672,
+                "w": 118,
+                "h": 330
+              },
+              "offset": {
+                "x": 453,
+                "y": 192
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 59.0,
+                "y": 320.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_s_003",
+            "index": 3,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 1528,
+                "y": 337,
+                "w": 118,
+                "h": 330
+              },
+              "offset": {
+                "x": 453,
+                "y": 192
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 59.0,
+                "y": 320.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_s_004",
+            "index": 4,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 1614,
+                "y": 2,
+                "w": 118,
+                "h": 330
+              },
+              "offset": {
+                "x": 453,
+                "y": 192
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 59.0,
+                "y": 320.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_s_005",
+            "index": 5,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 1407,
+                "y": 1680,
+                "w": 118,
+                "h": 330
+              },
+              "offset": {
+                "x": 453,
+                "y": 192
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 59.0,
+                "y": 320.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_s_006",
+            "index": 6,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 1284,
+                "y": 338,
+                "w": 118,
+                "h": 331
+              },
+              "offset": {
+                "x": 453,
+                "y": 191
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 59.0,
+                "y": 321.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_s_007",
+            "index": 7,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 1370,
+                "y": 2,
+                "w": 118,
+                "h": 331
+              },
+              "offset": {
+                "x": 453,
+                "y": 191
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 59.0,
+                "y": 321.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_s_008",
+            "index": 8,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 1337,
+                "y": 673,
+                "w": 118,
+                "h": 331
+              },
+              "offset": {
+                "x": 453,
+                "y": 191
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 59.0,
+                "y": 321.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_s_009",
+            "index": 9,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 1406,
+                "y": 337,
+                "w": 118,
+                "h": 331
+              },
+              "offset": {
+                "x": 453,
+                "y": 191
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 59.0,
+                "y": 321.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_s_010",
+            "index": 10,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 1492,
+                "y": 2,
+                "w": 118,
+                "h": 331
+              },
+              "offset": {
+                "x": 453,
+                "y": 191
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 59.0,
+                "y": 321.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_s_011",
+            "index": 11,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 1163,
+                "y": 1681,
+                "w": 118,
+                "h": 331
+              },
+              "offset": {
+                "x": 453,
+                "y": 191
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 59.0,
+                "y": 321.0
+              }
+            }
+          }
+        ],
+        "sw": [
+          {
+            "name": "test-player_idle_sw_000",
+            "index": 0,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 1061,
+                "y": 1348,
+                "w": 88,
+                "h": 332
+              },
+              "offset": {
+                "x": 471,
+                "y": 193
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 41.0,
+                "y": 319.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_sw_001",
+            "index": 1,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 1103,
+                "y": 1010,
+                "w": 88,
+                "h": 332
+              },
+              "offset": {
+                "x": 471,
+                "y": 193
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 41.0,
+                "y": 319.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_sw_002",
+            "index": 2,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 1123,
+                "y": 674,
+                "w": 88,
+                "h": 332
+              },
+              "offset": {
+                "x": 471,
+                "y": 193
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 41.0,
+                "y": 319.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_sw_003",
+            "index": 3,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 876,
+                "y": 1353,
+                "w": 89,
+                "h": 332
+              },
+              "offset": {
+                "x": 470,
+                "y": 193
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 42.0,
+                "y": 319.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_sw_004",
+            "index": 4,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 1192,
+                "y": 338,
+                "w": 88,
+                "h": 332
+              },
+              "offset": {
+                "x": 471,
+                "y": 193
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 41.0,
+                "y": 319.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_sw_005",
+            "index": 5,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 1278,
+                "y": 2,
+                "w": 88,
+                "h": 332
+              },
+              "offset": {
+                "x": 471,
+                "y": 193
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 41.0,
+                "y": 319.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_sw_006",
+            "index": 6,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 1071,
+                "y": 1684,
+                "w": 88,
+                "h": 332
+              },
+              "offset": {
+                "x": 471,
+                "y": 193
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 41.0,
+                "y": 319.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_sw_007",
+            "index": 7,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 918,
+                "y": 1012,
+                "w": 89,
+                "h": 332
+              },
+              "offset": {
+                "x": 471,
+                "y": 193
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 41.0,
+                "y": 319.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_sw_008",
+            "index": 8,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 938,
+                "y": 676,
+                "w": 89,
+                "h": 332
+              },
+              "offset": {
+                "x": 471,
+                "y": 193
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 41.0,
+                "y": 319.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_sw_009",
+            "index": 9,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 1007,
+                "y": 338,
+                "w": 89,
+                "h": 332
+              },
+              "offset": {
+                "x": 471,
+                "y": 193
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 41.0,
+                "y": 319.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_sw_010",
+            "index": 10,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 1093,
+                "y": 2,
+                "w": 89,
+                "h": 332
+              },
+              "offset": {
+                "x": 471,
+                "y": 193
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 41.0,
+                "y": 319.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_sw_011",
+            "index": 11,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 886,
+                "y": 1689,
+                "w": 89,
+                "h": 332
+              },
+              "offset": {
+                "x": 471,
+                "y": 193
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 41.0,
+                "y": 319.0
+              }
+            }
+          }
+        ],
+        "w": [
+          {
+            "name": "test-player_idle_w_000",
+            "index": 0,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 1907,
+                "y": 332,
+                "w": 60,
+                "h": 326
+              },
+              "offset": {
+                "x": 482,
+                "y": 196
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 30.0,
+                "y": 316.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_w_001",
+            "index": 1,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 1650,
+                "y": 336,
+                "w": 59,
+                "h": 327
+              },
+              "offset": {
+                "x": 482,
+                "y": 195
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 30.0,
+                "y": 317.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_w_002",
+            "index": 2,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 1644,
+                "y": 1337,
+                "w": 58,
+                "h": 327
+              },
+              "offset": {
+                "x": 482,
+                "y": 195
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 30.0,
+                "y": 317.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_w_003",
+            "index": 3,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 1713,
+                "y": 336,
+                "w": 57,
+                "h": 327
+              },
+              "offset": {
+                "x": 482,
+                "y": 195
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 30.0,
+                "y": 317.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_w_004",
+            "index": 4,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 1674,
+                "y": 1002,
+                "w": 58,
+                "h": 327
+              },
+              "offset": {
+                "x": 482,
+                "y": 195
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 30.0,
+                "y": 317.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_w_005",
+            "index": 5,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 1529,
+                "y": 1673,
+                "w": 59,
+                "h": 327
+              },
+              "offset": {
+                "x": 482,
+                "y": 195
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 30.0,
+                "y": 317.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_w_006",
+            "index": 6,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 1972,
+                "y": 2,
+                "w": 60,
+                "h": 326
+              },
+              "offset": {
+                "x": 482,
+                "y": 196
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 30.0,
+                "y": 316.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_w_007",
+            "index": 7,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 1906,
+                "y": 2,
+                "w": 62,
+                "h": 326
+              },
+              "offset": {
+                "x": 482,
+                "y": 196
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 30.0,
+                "y": 316.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_w_008",
+            "index": 8,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 1971,
+                "y": 332,
+                "w": 63,
+                "h": 325
+              },
+              "offset": {
+                "x": 482,
+                "y": 197
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 30.0,
+                "y": 315.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_w_009",
+            "index": 9,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 2,
+                "y": 2,
+                "w": 63,
+                "h": 325
+              },
+              "offset": {
+                "x": 482,
+                "y": 197
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 30.0,
+                "y": 315.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_w_010",
+            "index": 10,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 2,
+                "y": 331,
+                "w": 63,
+                "h": 325
+              },
+              "offset": {
+                "x": 482,
+                "y": 197
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 30.0,
+                "y": 315.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_w_011",
+            "index": 11,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 1811,
+                "y": 1328,
+                "w": 62,
+                "h": 326
+              },
+              "offset": {
+                "x": 482,
+                "y": 196
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 30.0,
+                "y": 316.0
+              }
+            }
+          }
+        ],
+        "nw": [
+          {
+            "name": "test-player_idle_nw_000",
+            "index": 0,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 636,
+                "y": 328,
+                "w": 88,
+                "h": 322
+              },
+              "offset": {
+                "x": 471,
+                "y": 199
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 41.0,
+                "y": 313.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_nw_001",
+            "index": 1,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 218,
+                "y": 2,
+                "w": 88,
+                "h": 324
+              },
+              "offset": {
+                "x": 471,
+                "y": 197
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 41.0,
+                "y": 315.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_nw_002",
+            "index": 2,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 124,
+                "y": 1644,
+                "w": 88,
+                "h": 324
+              },
+              "offset": {
+                "x": 471,
+                "y": 197
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 41.0,
+                "y": 315.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_nw_003",
+            "index": 3,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 1916,
+                "y": 1650,
+                "w": 88,
+                "h": 325
+              },
+              "offset": {
+                "x": 471,
+                "y": 196
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 41.0,
+                "y": 316.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_nw_004",
+            "index": 4,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 216,
+                "y": 1644,
+                "w": 88,
+                "h": 324
+              },
+              "offset": {
+                "x": 471,
+                "y": 197
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 41.0,
+                "y": 315.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_nw_005",
+            "index": 5,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 222,
+                "y": 1316,
+                "w": 88,
+                "h": 324
+              },
+              "offset": {
+                "x": 471,
+                "y": 197
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 41.0,
+                "y": 315.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_nw_006",
+            "index": 6,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 650,
+                "y": 2,
+                "w": 88,
+                "h": 322
+              },
+              "offset": {
+                "x": 471,
+                "y": 199
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 41.0,
+                "y": 313.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_nw_007",
+            "index": 7,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 895,
+                "y": 1631,
+                "w": 89,
+                "h": 321
+              },
+              "offset": {
+                "x": 471,
+                "y": 200
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 41.0,
+                "y": 312.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_nw_008",
+            "index": 8,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 1164,
+                "y": 1299,
+                "w": 89,
+                "h": 320
+              },
+              "offset": {
+                "x": 471,
+                "y": 201
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 41.0,
+                "y": 311.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_nw_009",
+            "index": 9,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 1230,
+                "y": 974,
+                "w": 89,
+                "h": 320
+              },
+              "offset": {
+                "x": 471,
+                "y": 201
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 41.0,
+                "y": 311.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_nw_010",
+            "index": 10,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 1236,
+                "y": 650,
+                "w": 89,
+                "h": 320
+              },
+              "offset": {
+                "x": 471,
+                "y": 201
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 41.0,
+                "y": 311.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_nw_011",
+            "index": 11,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 901,
+                "y": 1304,
+                "w": 89,
+                "h": 321
+              },
+              "offset": {
+                "x": 471,
+                "y": 200
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 41.0,
+                "y": 312.0
+              }
+            }
+          }
+        ],
+        "n": [
+          {
+            "name": "test-player_idle_n_000",
+            "index": 0,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 1495,
+                "y": 1618,
+                "w": 118,
+                "h": 317
+              },
+              "offset": {
+                "x": 453,
+                "y": 200
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 59.0,
+                "y": 312.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_n_001",
+            "index": 1,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 260,
+                "y": 1727,
+                "w": 118,
+                "h": 319
+              },
+              "offset": {
+                "x": 453,
+                "y": 198
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 59.0,
+                "y": 314.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_n_002",
+            "index": 2,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 1011,
+                "y": 977,
+                "w": 118,
+                "h": 320
+              },
+              "offset": {
+                "x": 453,
+                "y": 197
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 59.0,
+                "y": 315.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_n_003",
+            "index": 3,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 1017,
+                "y": 651,
+                "w": 118,
+                "h": 320
+              },
+              "offset": {
+                "x": 453,
+                "y": 197
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 59.0,
+                "y": 315.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_n_004",
+            "index": 4,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 1120,
+                "y": 326,
+                "w": 118,
+                "h": 320
+              },
+              "offset": {
+                "x": 453,
+                "y": 197
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 59.0,
+                "y": 315.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_n_005",
+            "index": 5,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 1251,
+                "y": 1623,
+                "w": 118,
+                "h": 319
+              },
+              "offset": {
+                "x": 453,
+                "y": 198
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 59.0,
+                "y": 314.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_n_006",
+            "index": 6,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 1501,
+                "y": 1293,
+                "w": 118,
+                "h": 317
+              },
+              "offset": {
+                "x": 453,
+                "y": 200
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 59.0,
+                "y": 312.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_n_007",
+            "index": 7,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 1585,
+                "y": 646,
+                "w": 118,
+                "h": 316
+              },
+              "offset": {
+                "x": 453,
+                "y": 201
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 59.0,
+                "y": 311.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_n_008",
+            "index": 8,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 1737,
+                "y": 963,
+                "w": 118,
+                "h": 315
+              },
+              "offset": {
+                "x": 453,
+                "y": 202
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 59.0,
+                "y": 310.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_n_009",
+            "index": 9,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 1827,
+                "y": 643,
+                "w": 118,
+                "h": 315
+              },
+              "offset": {
+                "x": 453,
+                "y": 202
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 59.0,
+                "y": 310.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_n_010",
+            "index": 10,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 1859,
+                "y": 962,
+                "w": 118,
+                "h": 315
+              },
+              "offset": {
+                "x": 453,
+                "y": 202
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 59.0,
+                "y": 310.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_n_011",
+            "index": 11,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 1658,
+                "y": 323,
+                "w": 118,
+                "h": 316
+              },
+              "offset": {
+                "x": 453,
+                "y": 201
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 59.0,
+                "y": 311.0
+              }
+            }
+          }
+        ],
+        "ne": [
+          {
+            "name": "test-player_idle_ne_000",
+            "index": 0,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 556,
+                "y": 982,
+                "w": 88,
+                "h": 322
+              },
+              "offset": {
+                "x": 465,
+                "y": 199
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 47.0,
+                "y": 313.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_ne_001",
+            "index": 1,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 308,
+                "y": 1644,
+                "w": 88,
+                "h": 323
+              },
+              "offset": {
+                "x": 465,
+                "y": 198
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 47.0,
+                "y": 314.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_ne_002",
+            "index": 2,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 151,
+                "y": 658,
+                "w": 88,
+                "h": 324
+              },
+              "offset": {
+                "x": 465,
+                "y": 197
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 47.0,
+                "y": 315.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_ne_003",
+            "index": 3,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 1824,
+                "y": 1658,
+                "w": 88,
+                "h": 325
+              },
+              "offset": {
+                "x": 465,
+                "y": 196
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 47.0,
+                "y": 316.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_ne_004",
+            "index": 4,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 203,
+                "y": 330,
+                "w": 88,
+                "h": 324
+              },
+              "offset": {
+                "x": 465,
+                "y": 197
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 47.0,
+                "y": 315.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_ne_005",
+            "index": 5,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 314,
+                "y": 1313,
+                "w": 88,
+                "h": 323
+              },
+              "offset": {
+                "x": 465,
+                "y": 198
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 47.0,
+                "y": 314.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_ne_006",
+            "index": 6,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 565,
+                "y": 655,
+                "w": 88,
+                "h": 322
+              },
+              "offset": {
+                "x": 465,
+                "y": 199
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 47.0,
+                "y": 313.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_ne_007",
+            "index": 7,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 500,
+                "y": 1637,
+                "w": 89,
+                "h": 322
+              },
+              "offset": {
+                "x": 464,
+                "y": 199
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 48.0,
+                "y": 313.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_ne_008",
+            "index": 8,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 850,
+                "y": 327,
+                "w": 89,
+                "h": 321
+              },
+              "offset": {
+                "x": 464,
+                "y": 200
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 48.0,
+                "y": 312.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_ne_009",
+            "index": 9,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 1158,
+                "y": 1627,
+                "w": 89,
+                "h": 320
+              },
+              "offset": {
+                "x": 464,
+                "y": 201
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 48.0,
+                "y": 311.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_ne_010",
+            "index": 10,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 864,
+                "y": 2,
+                "w": 89,
+                "h": 321
+              },
+              "offset": {
+                "x": 464,
+                "y": 200
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 48.0,
+                "y": 312.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_ne_011",
+            "index": 11,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 506,
+                "y": 1311,
+                "w": 89,
+                "h": 322
+              },
+              "offset": {
+                "x": 464,
+                "y": 199
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 48.0,
+                "y": 313.0
+              }
+            }
+          }
+        ],
+        "e": [
+          {
+            "name": "test-player_idle_e_000",
+            "index": 0,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 1840,
+                "y": 992,
+                "w": 60,
+                "h": 326
+              },
+              "offset": {
+                "x": 482,
+                "y": 196
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 30.0,
+                "y": 316.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_e_001",
+            "index": 1,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 1581,
+                "y": 671,
+                "w": 59,
+                "h": 327
+              },
+              "offset": {
+                "x": 483,
+                "y": 195
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 29.0,
+                "y": 317.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_e_002",
+            "index": 2,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 1582,
+                "y": 1337,
+                "w": 58,
+                "h": 327
+              },
+              "offset": {
+                "x": 484,
+                "y": 195
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 28.0,
+                "y": 317.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_e_003",
+            "index": 3,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 1707,
+                "y": 667,
+                "w": 57,
+                "h": 327
+              },
+              "offset": {
+                "x": 485,
+                "y": 195
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 27.0,
+                "y": 317.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_e_004",
+            "index": 4,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 1592,
+                "y": 1668,
+                "w": 58,
+                "h": 327
+              },
+              "offset": {
+                "x": 484,
+                "y": 195
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 28.0,
+                "y": 317.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_e_005",
+            "index": 5,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 1644,
+                "y": 671,
+                "w": 59,
+                "h": 327
+              },
+              "offset": {
+                "x": 483,
+                "y": 195
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 29.0,
+                "y": 317.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_e_006",
+            "index": 6,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 1901,
+                "y": 662,
+                "w": 60,
+                "h": 326
+              },
+              "offset": {
+                "x": 482,
+                "y": 196
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 30.0,
+                "y": 316.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_e_007",
+            "index": 7,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 1835,
+                "y": 662,
+                "w": 62,
+                "h": 326
+              },
+              "offset": {
+                "x": 480,
+                "y": 196
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 32.0,
+                "y": 316.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_e_008",
+            "index": 8,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 1768,
+                "y": 667,
+                "w": 63,
+                "h": 326
+              },
+              "offset": {
+                "x": 479,
+                "y": 196
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 33.0,
+                "y": 316.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_e_009",
+            "index": 9,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 1965,
+                "y": 662,
+                "w": 63,
+                "h": 325
+              },
+              "offset": {
+                "x": 479,
+                "y": 197
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 33.0,
+                "y": 315.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_e_010",
+            "index": 10,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 1774,
+                "y": 332,
+                "w": 63,
+                "h": 326
+              },
+              "offset": {
+                "x": 479,
+                "y": 196
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 33.0,
+                "y": 316.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_e_011",
+            "index": 11,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 1841,
+                "y": 332,
+                "w": 62,
+                "h": 326
+              },
+              "offset": {
+                "x": 480,
+                "y": 196
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 32.0,
+                "y": 316.0
+              }
+            }
+          }
+        ],
+        "se": [
+          {
+            "name": "test-player_idle_se_000",
+            "index": 0,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 969,
+                "y": 1348,
+                "w": 88,
+                "h": 332
+              },
+              "offset": {
+                "x": 465,
+                "y": 193
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 47.0,
+                "y": 319.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_se_001",
+            "index": 1,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 1011,
+                "y": 1012,
+                "w": 88,
+                "h": 332
+              },
+              "offset": {
+                "x": 465,
+                "y": 193
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 47.0,
+                "y": 319.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_se_002",
+            "index": 2,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 1031,
+                "y": 674,
+                "w": 88,
+                "h": 332
+              },
+              "offset": {
+                "x": 465,
+                "y": 193
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 47.0,
+                "y": 319.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_se_003",
+            "index": 3,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 825,
+                "y": 1017,
+                "w": 89,
+                "h": 332
+              },
+              "offset": {
+                "x": 465,
+                "y": 193
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 47.0,
+                "y": 319.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_se_004",
+            "index": 4,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 1100,
+                "y": 338,
+                "w": 88,
+                "h": 332
+              },
+              "offset": {
+                "x": 465,
+                "y": 193
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 47.0,
+                "y": 319.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_se_005",
+            "index": 5,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 1186,
+                "y": 2,
+                "w": 88,
+                "h": 332
+              },
+              "offset": {
+                "x": 465,
+                "y": 193
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 47.0,
+                "y": 319.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_se_006",
+            "index": 6,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 979,
+                "y": 1684,
+                "w": 88,
+                "h": 332
+              },
+              "offset": {
+                "x": 465,
+                "y": 193
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 47.0,
+                "y": 319.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_se_007",
+            "index": 7,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 845,
+                "y": 676,
+                "w": 89,
+                "h": 332
+              },
+              "offset": {
+                "x": 464,
+                "y": 193
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 48.0,
+                "y": 319.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_se_008",
+            "index": 8,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 646,
+                "y": 1363,
+                "w": 89,
+                "h": 333
+              },
+              "offset": {
+                "x": 464,
+                "y": 192
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 48.0,
+                "y": 320.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_se_009",
+            "index": 9,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 732,
+                "y": 1019,
+                "w": 89,
+                "h": 333
+              },
+              "offset": {
+                "x": 464,
+                "y": 192
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 48.0,
+                "y": 320.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_se_010",
+            "index": 10,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 752,
+                "y": 680,
+                "w": 89,
+                "h": 333
+              },
+              "offset": {
+                "x": 464,
+                "y": 192
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 48.0,
+                "y": 320.0
+              }
+            }
+          },
+          {
+            "name": "test-player_idle_se_011",
+            "index": 11,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 793,
+                "y": 1692,
+                "w": 89,
+                "h": 332
+              },
+              "offset": {
+                "x": 464,
+                "y": 193
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 48.0,
+                "y": 319.0
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "walk",
+      "loop": true,
+      "frames": 12,
+      "directions": {
+        "s": [
+          {
+            "name": "test-player_walk_s_000",
+            "index": 0,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 124,
+                "y": 1056,
+                "w": 118,
+                "h": 343
+              },
+              "offset": {
+                "x": 453,
+                "y": 217
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 59.0,
+                "y": 295.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_s_001",
+            "index": 1,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 398,
+                "y": 686,
+                "w": 118,
+                "h": 337
+              },
+              "offset": {
+                "x": 453,
+                "y": 211
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 59.0,
+                "y": 301.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_s_002",
+            "index": 2,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 368,
+                "y": 344,
+                "w": 118,
+                "h": 338
+              },
+              "offset": {
+                "x": 453,
+                "y": 200
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 59.0,
+                "y": 312.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_s_003",
+            "index": 3,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 804,
+                "y": 2,
+                "w": 118,
+                "h": 334
+              },
+              "offset": {
+                "x": 453,
+                "y": 194
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 59.0,
+                "y": 318.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_s_004",
+            "index": 4,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 1463,
+                "y": 647,
+                "w": 118,
+                "h": 318
+              },
+              "offset": {
+                "x": 453,
+                "y": 200
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 59.0,
+                "y": 312.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_s_005",
+            "index": 5,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 1285,
+                "y": 1681,
+                "w": 118,
+                "h": 331
+              },
+              "offset": {
+                "x": 453,
+                "y": 211
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 59.0,
+                "y": 301.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_s_006",
+            "index": 6,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 150,
+                "y": 697,
+                "w": 118,
+                "h": 343
+              },
+              "offset": {
+                "x": 453,
+                "y": 217
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 59.0,
+                "y": 295.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_s_007",
+            "index": 7,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 490,
+                "y": 344,
+                "w": 118,
+                "h": 337
+              },
+              "offset": {
+                "x": 453,
+                "y": 211
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 59.0,
+                "y": 301.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_s_008",
+            "index": 8,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 408,
+                "y": 2,
+                "w": 118,
+                "h": 338
+              },
+              "offset": {
+                "x": 453,
+                "y": 200
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 59.0,
+                "y": 312.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_s_009",
+            "index": 9,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 534,
+                "y": 1705,
+                "w": 118,
+                "h": 334
+              },
+              "offset": {
+                "x": 453,
+                "y": 194
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 59.0,
+                "y": 318.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_s_010",
+            "index": 10,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 1536,
+                "y": 324,
+                "w": 118,
+                "h": 318
+              },
+              "offset": {
+                "x": 453,
+                "y": 200
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 59.0,
+                "y": 312.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_s_011",
+            "index": 11,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 1311,
+                "y": 1345,
+                "w": 118,
+                "h": 331
+              },
+              "offset": {
+                "x": 453,
+                "y": 211
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 59.0,
+                "y": 301.0
+              }
+            }
+          }
+        ],
+        "sw": [
+          {
+            "name": "test-player_walk_sw_000",
+            "index": 0,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 243,
+                "y": 658,
+                "w": 166,
+                "h": 323
+              },
+              "offset": {
+                "x": 416,
+                "y": 218
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 96.0,
+                "y": 294.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_sw_001",
+            "index": 1,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 994,
+                "y": 1303,
+                "w": 166,
+                "h": 320
+              },
+              "offset": {
+                "x": 433,
+                "y": 212
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 79.0,
+                "y": 300.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_sw_002",
+            "index": 2,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 69,
+                "y": 2,
+                "w": 145,
+                "h": 324
+              },
+              "offset": {
+                "x": 449,
+                "y": 200
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 63.0,
+                "y": 312.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_sw_003",
+            "index": 3,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 412,
+                "y": 329,
+                "w": 98,
+                "h": 323
+              },
+              "offset": {
+                "x": 467,
+                "y": 194
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 45.0,
+                "y": 318.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_sw_004",
+            "index": 4,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 1617,
+                "y": 1614,
+                "w": 98,
+                "h": 316
+              },
+              "offset": {
+                "x": 468,
+                "y": 200
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 44.0,
+                "y": 312.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_sw_005",
+            "index": 5,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 2,
+                "y": 988,
+                "w": 130,
+                "h": 324
+              },
+              "offset": {
+                "x": 451,
+                "y": 212
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 61.0,
+                "y": 300.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_sw_006",
+            "index": 6,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 382,
+                "y": 1379,
+                "w": 148,
+                "h": 335
+              },
+              "offset": {
+                "x": 439,
+                "y": 218
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 73.0,
+                "y": 294.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_sw_007",
+            "index": 7,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 739,
+                "y": 1356,
+                "w": 133,
+                "h": 332
+              },
+              "offset": {
+                "x": 446,
+                "y": 212
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 66.0,
+                "y": 300.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_sw_008",
+            "index": 8,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 520,
+                "y": 685,
+                "w": 122,
+                "h": 335
+              },
+              "offset": {
+                "x": 449,
+                "y": 200
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 63.0,
+                "y": 312.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_sw_009",
+            "index": 9,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 734,
+                "y": 341,
+                "w": 102,
+                "h": 335
+              },
+              "offset": {
+                "x": 462,
+                "y": 194
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 50.0,
+                "y": 318.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_sw_010",
+            "index": 10,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 406,
+                "y": 1311,
+                "w": 96,
+                "h": 322
+              },
+              "offset": {
+                "x": 461,
+                "y": 200
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 51.0,
+                "y": 312.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_sw_011",
+            "index": 11,
+            "body": {
+              "atlas": "test-player_body_02",
+              "rect": {
+                "x": 106,
+                "y": 638,
+                "w": 137,
+                "h": 313
+              },
+              "offset": {
+                "x": 428,
+                "y": 212
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 84.0,
+                "y": 300.0
+              }
+            }
+          }
+        ],
+        "w": [
+          {
+            "name": "test-player_walk_w_000",
+            "index": 0,
+            "body": {
+              "atlas": "test-player_body_02",
+              "rect": {
+                "x": 543,
+                "y": 1258,
+                "w": 197,
+                "h": 308
+              },
+              "offset": {
+                "x": 395,
+                "y": 219
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 117.0,
+                "y": 293.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_w_001",
+            "index": 1,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 1833,
+                "y": 2,
+                "w": 197,
+                "h": 317
+              },
+              "offset": {
+                "x": 419,
+                "y": 213
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 93.0,
+                "y": 299.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_w_002",
+            "index": 2,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 1337,
+                "y": 2,
+                "w": 168,
+                "h": 319
+              },
+              "offset": {
+                "x": 442,
+                "y": 202
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 70.0,
+                "y": 310.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_w_003",
+            "index": 3,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 1929,
+                "y": 1599,
+                "w": 101,
+                "h": 314
+              },
+              "offset": {
+                "x": 467,
+                "y": 196
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 45.0,
+                "y": 316.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_w_004",
+            "index": 4,
+            "body": {
+              "atlas": "test-player_body_02",
+              "rect": {
+                "x": 640,
+                "y": 311,
+                "w": 84,
+                "h": 305
+              },
+              "offset": {
+                "x": 459,
+                "y": 202
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 53.0,
+                "y": 310.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_w_005",
+            "index": 5,
+            "body": {
+              "atlas": "test-player_body_02",
+              "rect": {
+                "x": 809,
+                "y": 925,
+                "w": 156,
+                "h": 302
+              },
+              "offset": {
+                "x": 412,
+                "y": 213
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 100.0,
+                "y": 299.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_w_006",
+            "index": 6,
+            "body": {
+              "atlas": "test-player_body_02",
+              "rect": {
+                "x": 439,
+                "y": 313,
+                "w": 197,
+                "h": 307
+              },
+              "offset": {
+                "x": 395,
+                "y": 219
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 117.0,
+                "y": 293.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_w_007",
+            "index": 7,
+            "body": {
+              "atlas": "test-player_body_02",
+              "rect": {
+                "x": 237,
+                "y": 317,
+                "w": 198,
+                "h": 311
+              },
+              "offset": {
+                "x": 418,
+                "y": 213
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 94.0,
+                "y": 299.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_w_008",
+            "index": 8,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 657,
+                "y": 654,
+                "w": 167,
+                "h": 321
+              },
+              "offset": {
+                "x": 442,
+                "y": 202
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 70.0,
+                "y": 310.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_w_009",
+            "index": 9,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 1706,
+                "y": 1333,
+                "w": 101,
+                "h": 326
+              },
+              "offset": {
+                "x": 467,
+                "y": 196
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 45.0,
+                "y": 316.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_w_010",
+            "index": 10,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 929,
+                "y": 652,
+                "w": 84,
+                "h": 321
+              },
+              "offset": {
+                "x": 459,
+                "y": 202
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 53.0,
+                "y": 310.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_w_011",
+            "index": 11,
+            "body": {
+              "atlas": "test-player_body_02",
+              "rect": {
+                "x": 143,
+                "y": 955,
+                "w": 155,
+                "h": 311
+              },
+              "offset": {
+                "x": 413,
+                "y": 213
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 99.0,
+                "y": 299.0
+              }
+            }
+          }
+        ],
+        "nw": [
+          {
+            "name": "test-player_walk_nw_000",
+            "index": 0,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 413,
+                "y": 656,
+                "w": 148,
+                "h": 322
+              },
+              "offset": {
+                "x": 439,
+                "y": 220
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 73.0,
+                "y": 292.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_nw_001",
+            "index": 1,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 124,
+                "y": 1403,
+                "w": 132,
+                "h": 338
+              },
+              "offset": {
+                "x": 447,
+                "y": 214
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 65.0,
+                "y": 298.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_nw_002",
+            "index": 2,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 272,
+                "y": 696,
+                "w": 122,
+                "h": 338
+              },
+              "offset": {
+                "x": 449,
+                "y": 203
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 63.0,
+                "y": 309.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_nw_003",
+            "index": 3,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 795,
+                "y": 1306,
+                "w": 102,
+                "h": 321
+              },
+              "offset": {
+                "x": 462,
+                "y": 197
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 50.0,
+                "y": 315.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_nw_004",
+            "index": 4,
+            "body": {
+              "atlas": "test-player_body_02",
+              "rect": {
+                "x": 346,
+                "y": 632,
+                "w": 96,
+                "h": 310
+              },
+              "offset": {
+                "x": 461,
+                "y": 203
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 51.0,
+                "y": 309.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_nw_005",
+            "index": 5,
+            "body": {
+              "atlas": "test-player_body_02",
+              "rect": {
+                "x": 587,
+                "y": 624,
+                "w": 137,
+                "h": 307
+              },
+              "offset": {
+                "x": 428,
+                "y": 214
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 84.0,
+                "y": 298.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_nw_006",
+            "index": 6,
+            "body": {
+              "atlas": "test-player_body_02",
+              "rect": {
+                "x": 162,
+                "y": 1270,
+                "w": 166,
+                "h": 310
+              },
+              "offset": {
+                "x": 416,
+                "y": 220
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 96.0,
+                "y": 292.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_nw_007",
+            "index": 7,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 1654,
+                "y": 1668,
+                "w": 166,
+                "h": 326
+              },
+              "offset": {
+                "x": 433,
+                "y": 214
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 79.0,
+                "y": 298.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_nw_008",
+            "index": 8,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 1433,
+                "y": 1342,
+                "w": 145,
+                "h": 327
+              },
+              "offset": {
+                "x": 449,
+                "y": 203
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 63.0,
+                "y": 309.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_nw_009",
+            "index": 9,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 1236,
+                "y": 2,
+                "w": 97,
+                "h": 320
+              },
+              "offset": {
+                "x": 467,
+                "y": 197
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 45.0,
+                "y": 315.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_nw_010",
+            "index": 10,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 828,
+                "y": 653,
+                "w": 97,
+                "h": 321
+              },
+              "offset": {
+                "x": 469,
+                "y": 203
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 43.0,
+                "y": 309.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_nw_011",
+            "index": 11,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 1329,
+                "y": 649,
+                "w": 130,
+                "h": 318
+              },
+              "offset": {
+                "x": 451,
+                "y": 214
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 61.0,
+                "y": 298.0
+              }
+            }
+          }
+        ],
+        "n": [
+          {
+            "name": "test-player_walk_n_000",
+            "index": 0,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 1904,
+                "y": 992,
+                "w": 118,
+                "h": 325
+              },
+              "offset": {
+                "x": 453,
+                "y": 220
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 59.0,
+                "y": 292.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_n_001",
+            "index": 1,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 246,
+                "y": 350,
+                "w": 118,
+                "h": 342
+              },
+              "offset": {
+                "x": 453,
+                "y": 215
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 59.0,
+                "y": 297.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_n_002",
+            "index": 2,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 124,
+                "y": 350,
+                "w": 118,
+                "h": 343
+              },
+              "offset": {
+                "x": 453,
+                "y": 203
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 59.0,
+                "y": 309.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_n_003",
+            "index": 3,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 728,
+                "y": 328,
+                "w": 118,
+                "h": 321
+              },
+              "offset": {
+                "x": 453,
+                "y": 197
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 59.0,
+                "y": 315.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_n_004",
+            "index": 4,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 1257,
+                "y": 1298,
+                "w": 118,
+                "h": 319
+              },
+              "offset": {
+                "x": 453,
+                "y": 203
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 59.0,
+                "y": 309.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_n_005",
+            "index": 5,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 1373,
+                "y": 1621,
+                "w": 118,
+                "h": 318
+              },
+              "offset": {
+                "x": 453,
+                "y": 215
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 59.0,
+                "y": 297.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_n_006",
+            "index": 6,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 1904,
+                "y": 1321,
+                "w": 118,
+                "h": 325
+              },
+              "offset": {
+                "x": 453,
+                "y": 220
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 59.0,
+                "y": 292.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_n_007",
+            "index": 7,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 2,
+                "y": 1056,
+                "w": 118,
+                "h": 343
+              },
+              "offset": {
+                "x": 453,
+                "y": 215
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 59.0,
+                "y": 297.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_n_008",
+            "index": 8,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 2,
+                "y": 1403,
+                "w": 118,
+                "h": 343
+              },
+              "offset": {
+                "x": 453,
+                "y": 203
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 59.0,
+                "y": 309.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_n_009",
+            "index": 9,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 742,
+                "y": 2,
+                "w": 118,
+                "h": 321
+              },
+              "offset": {
+                "x": 453,
+                "y": 197
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 59.0,
+                "y": 315.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_n_010",
+            "index": 10,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 1379,
+                "y": 1296,
+                "w": 118,
+                "h": 318
+              },
+              "offset": {
+                "x": 453,
+                "y": 203
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 59.0,
+                "y": 309.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_n_011",
+            "index": 11,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 1457,
+                "y": 971,
+                "w": 118,
+                "h": 318
+              },
+              "offset": {
+                "x": 453,
+                "y": 215
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 59.0,
+                "y": 297.0
+              }
+            }
+          }
+        ],
+        "ne": [
+          {
+            "name": "test-player_walk_ne_000",
+            "index": 0,
+            "body": {
+              "atlas": "test-player_body_02",
+              "rect": {
+                "x": 2,
+                "y": 1588,
+                "w": 166,
+                "h": 310
+              },
+              "offset": {
+                "x": 442,
+                "y": 220
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 70.0,
+                "y": 292.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_ne_001",
+            "index": 1,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 1736,
+                "y": 2,
+                "w": 166,
+                "h": 326
+              },
+              "offset": {
+                "x": 425,
+                "y": 214
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 87.0,
+                "y": 298.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_ne_002",
+            "index": 2,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 382,
+                "y": 1718,
+                "w": 145,
+                "h": 327
+              },
+              "offset": {
+                "x": 430,
+                "y": 203
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 82.0,
+                "y": 309.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_ne_003",
+            "index": 3,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 1134,
+                "y": 2,
+                "w": 98,
+                "h": 320
+              },
+              "offset": {
+                "x": 459,
+                "y": 197
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 53.0,
+                "y": 315.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_ne_004",
+            "index": 4,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 820,
+                "y": 979,
+                "w": 98,
+                "h": 321
+              },
+              "offset": {
+                "x": 458,
+                "y": 203
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 54.0,
+                "y": 309.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_ne_005",
+            "index": 5,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 1323,
+                "y": 974,
+                "w": 130,
+                "h": 318
+              },
+              "offset": {
+                "x": 443,
+                "y": 214
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 69.0,
+                "y": 298.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_ne_006",
+            "index": 6,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 404,
+                "y": 985,
+                "w": 148,
+                "h": 322
+              },
+              "offset": {
+                "x": 437,
+                "y": 220
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 75.0,
+                "y": 292.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_ne_007",
+            "index": 7,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 272,
+                "y": 2,
+                "w": 132,
+                "h": 338
+              },
+              "offset": {
+                "x": 445,
+                "y": 214
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 67.0,
+                "y": 298.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_ne_008",
+            "index": 8,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 246,
+                "y": 1044,
+                "w": 122,
+                "h": 338
+              },
+              "offset": {
+                "x": 453,
+                "y": 203
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 59.0,
+                "y": 309.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_ne_009",
+            "index": 9,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 789,
+                "y": 1633,
+                "w": 102,
+                "h": 321
+              },
+              "offset": {
+                "x": 460,
+                "y": 197
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 52.0,
+                "y": 315.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_ne_010",
+            "index": 10,
+            "body": {
+              "atlas": "test-player_body_02",
+              "rect": {
+                "x": 302,
+                "y": 947,
+                "w": 96,
+                "h": 310
+              },
+              "offset": {
+                "x": 467,
+                "y": 203
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 45.0,
+                "y": 309.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_ne_011",
+            "index": 11,
+            "body": {
+              "atlas": "test-player_body_02",
+              "rect": {
+                "x": 446,
+                "y": 624,
+                "w": 137,
+                "h": 307
+              },
+              "offset": {
+                "x": 459,
+                "y": 214
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 53.0,
+                "y": 298.0
+              }
+            }
+          }
+        ],
+        "e": [
+          {
+            "name": "test-player_walk_e_000",
+            "index": 0,
+            "body": {
+              "atlas": "test-player_body_02",
+              "rect": {
+                "x": 439,
+                "y": 2,
+                "w": 197,
+                "h": 307
+              },
+              "offset": {
+                "x": 432,
+                "y": 219
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 80.0,
+                "y": 293.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_e_001",
+            "index": 1,
+            "body": {
+              "atlas": "test-player_body_02",
+              "rect": {
+                "x": 237,
+                "y": 2,
+                "w": 198,
+                "h": 311
+              },
+              "offset": {
+                "x": 408,
+                "y": 213
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 104.0,
+                "y": 299.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_e_002",
+            "index": 2,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 648,
+                "y": 981,
+                "w": 168,
+                "h": 321
+              },
+              "offset": {
+                "x": 414,
+                "y": 202
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 98.0,
+                "y": 310.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_e_003",
+            "index": 3,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 1736,
+                "y": 998,
+                "w": 100,
+                "h": 326
+              },
+              "offset": {
+                "x": 457,
+                "y": 196
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 55.0,
+                "y": 316.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_e_004",
+            "index": 4,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 922,
+                "y": 978,
+                "w": 85,
+                "h": 321
+              },
+              "offset": {
+                "x": 481,
+                "y": 202
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 31.0,
+                "y": 310.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_e_005",
+            "index": 5,
+            "body": {
+              "atlas": "test-player_body_02",
+              "rect": {
+                "x": 2,
+                "y": 1273,
+                "w": 156,
+                "h": 311
+              },
+              "offset": {
+                "x": 456,
+                "y": 213
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 56.0,
+                "y": 299.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_e_006",
+            "index": 6,
+            "body": {
+              "atlas": "test-player_body_02",
+              "rect": {
+                "x": 396,
+                "y": 1573,
+                "w": 197,
+                "h": 308
+              },
+              "offset": {
+                "x": 432,
+                "y": 219
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 80.0,
+                "y": 293.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_e_007",
+            "index": 7,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 1631,
+                "y": 2,
+                "w": 198,
+                "h": 317
+              },
+              "offset": {
+                "x": 408,
+                "y": 213
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 104.0,
+                "y": 299.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_e_008",
+            "index": 8,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 1242,
+                "y": 326,
+                "w": 168,
+                "h": 319
+              },
+              "offset": {
+                "x": 414,
+                "y": 202
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 98.0,
+                "y": 310.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_e_009",
+            "index": 9,
+            "body": {
+              "atlas": "test-player_body_02",
+              "rect": {
+                "x": 2,
+                "y": 638,
+                "w": 100,
+                "h": 314
+              },
+              "offset": {
+                "x": 457,
+                "y": 196
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 55.0,
+                "y": 316.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_e_010",
+            "index": 10,
+            "body": {
+              "atlas": "test-player_body_02",
+              "rect": {
+                "x": 640,
+                "y": 2,
+                "w": 85,
+                "h": 305
+              },
+              "offset": {
+                "x": 481,
+                "y": 202
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 31.0,
+                "y": 310.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_e_011",
+            "index": 11,
+            "body": {
+              "atlas": "test-player_body_02",
+              "rect": {
+                "x": 728,
+                "y": 619,
+                "w": 156,
+                "h": 302
+              },
+              "offset": {
+                "x": 456,
+                "y": 213
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 56.0,
+                "y": 299.0
+              }
+            }
+          }
+        ],
+        "se": [
+          {
+            "name": "test-player_walk_se_000",
+            "index": 0,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 530,
+                "y": 2,
+                "w": 148,
+                "h": 335
+              },
+              "offset": {
+                "x": 437,
+                "y": 218
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 75.0,
+                "y": 294.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_se_001",
+            "index": 1,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 656,
+                "y": 1700,
+                "w": 133,
+                "h": 332
+              },
+              "offset": {
+                "x": 445,
+                "y": 212
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 67.0,
+                "y": 300.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_se_002",
+            "index": 2,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 494,
+                "y": 1027,
+                "w": 122,
+                "h": 335
+              },
+              "offset": {
+                "x": 453,
+                "y": 200
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 59.0,
+                "y": 312.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_se_003",
+            "index": 3,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 646,
+                "y": 680,
+                "w": 102,
+                "h": 335
+              },
+              "offset": {
+                "x": 460,
+                "y": 194
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 52.0,
+                "y": 318.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_se_004",
+            "index": 4,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 400,
+                "y": 1640,
+                "w": 96,
+                "h": 322
+              },
+              "offset": {
+                "x": 467,
+                "y": 200
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 45.0,
+                "y": 312.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_se_005",
+            "index": 5,
+            "body": {
+              "atlas": "test-player_body_02",
+              "rect": {
+                "x": 2,
+                "y": 956,
+                "w": 137,
+                "h": 313
+              },
+              "offset": {
+                "x": 459,
+                "y": 212
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 53.0,
+                "y": 300.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_se_006",
+            "index": 6,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 234,
+                "y": 986,
+                "w": 166,
+                "h": 323
+              },
+              "offset": {
+                "x": 442,
+                "y": 218
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 70.0,
+                "y": 294.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_se_007",
+            "index": 7,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 988,
+                "y": 1629,
+                "w": 166,
+                "h": 320
+              },
+              "offset": {
+                "x": 425,
+                "y": 212
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 87.0,
+                "y": 300.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_se_008",
+            "index": 8,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 2,
+                "y": 660,
+                "w": 145,
+                "h": 324
+              },
+              "offset": {
+                "x": 430,
+                "y": 200
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 82.0,
+                "y": 312.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_se_009",
+            "index": 9,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 427,
+                "y": 2,
+                "w": 97,
+                "h": 323
+              },
+              "offset": {
+                "x": 460,
+                "y": 194
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 52.0,
+                "y": 318.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_se_010",
+            "index": 10,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 1900,
+                "y": 323,
+                "w": 98,
+                "h": 316
+              },
+              "offset": {
+                "x": 458,
+                "y": 200
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 54.0,
+                "y": 312.0
+              }
+            }
+          },
+          {
+            "name": "test-player_walk_se_011",
+            "index": 11,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 69,
+                "y": 330,
+                "w": 130,
+                "h": 324
+              },
+              "offset": {
+                "x": 443,
+                "y": 212
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 69.0,
+                "y": 300.0
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "run",
+      "loop": true,
+      "frames": 8,
+      "directions": {
+        "s": [
+          {
+            "name": "test-player_run_s_000",
+            "index": 0,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 260,
+                "y": 1386,
+                "w": 118,
+                "h": 337
+              },
+              "offset": {
+                "x": 453,
+                "y": 221
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 59.0,
+                "y": 291.0
+              }
+            }
+          },
+          {
+            "name": "test-player_run_s_001",
+            "index": 1,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 2,
+                "y": 1316,
+                "w": 118,
+                "h": 324
+              },
+              "offset": {
+                "x": 453,
+                "y": 211
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 59.0,
+                "y": 301.0
+              }
+            }
+          },
+          {
+            "name": "test-player_run_s_002",
+            "index": 2,
+            "body": {
+              "atlas": "test-player_body_02",
+              "rect": {
+                "x": 2,
+                "y": 2,
+                "w": 118,
+                "h": 314
+              },
+              "offset": {
+                "x": 453,
+                "y": 200
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 59.0,
+                "y": 312.0
+              }
+            }
+          },
+          {
+            "name": "test-player_run_s_003",
+            "index": 3,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 1414,
+                "y": 325,
+                "w": 118,
+                "h": 318
+              },
+              "offset": {
+                "x": 453,
+                "y": 211
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 59.0,
+                "y": 301.0
+              }
+            }
+          },
+          {
+            "name": "test-player_run_s_004",
+            "index": 4,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 372,
+                "y": 1038,
+                "w": 118,
+                "h": 337
+              },
+              "offset": {
+                "x": 453,
+                "y": 221
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 59.0,
+                "y": 291.0
+              }
+            }
+          },
+          {
+            "name": "test-player_run_s_005",
+            "index": 5,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 2,
+                "y": 1644,
+                "w": 118,
+                "h": 324
+              },
+              "offset": {
+                "x": 453,
+                "y": 211
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 59.0,
+                "y": 301.0
+              }
+            }
+          },
+          {
+            "name": "test-player_run_s_006",
+            "index": 6,
+            "body": {
+              "atlas": "test-player_body_02",
+              "rect": {
+                "x": 2,
+                "y": 320,
+                "w": 118,
+                "h": 314
+              },
+              "offset": {
+                "x": 453,
+                "y": 200
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 59.0,
+                "y": 312.0
+              }
+            }
+          },
+          {
+            "name": "test-player_run_s_007",
+            "index": 7,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 1509,
+                "y": 2,
+                "w": 118,
+                "h": 318
+              },
+              "offset": {
+                "x": 453,
+                "y": 211
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 59.0,
+                "y": 301.0
+              }
+            }
+          }
+        ],
+        "sw": [
+          {
+            "name": "test-player_run_sw_000",
+            "index": 0,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 957,
+                "y": 2,
+                "w": 173,
+                "h": 320
+              },
+              "offset": {
+                "x": 419,
+                "y": 220
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 93.0,
+                "y": 292.0
+              }
+            }
+          },
+          {
+            "name": "test-player_run_sw_001",
+            "index": 1,
+            "body": {
+              "atlas": "test-player_body_02",
+              "rect": {
+                "x": 124,
+                "y": 318,
+                "w": 109,
+                "h": 312
+              },
+              "offset": {
+                "x": 455,
+                "y": 210
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 57.0,
+                "y": 302.0
+              }
+            }
+          },
+          {
+            "name": "test-player_run_sw_002",
+            "index": 2,
+            "body": {
+              "atlas": "test-player_body_02",
+              "rect": {
+                "x": 284,
+                "y": 1584,
+                "w": 108,
+                "h": 309
+              },
+              "offset": {
+                "x": 462,
+                "y": 199
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 50.0,
+                "y": 313.0
+              }
+            }
+          },
+          {
+            "name": "test-player_run_sw_003",
+            "index": 3,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 1781,
+                "y": 1599,
+                "w": 144,
+                "h": 314
+              },
+              "offset": {
+                "x": 444,
+                "y": 210
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 68.0,
+                "y": 302.0
+              }
+            }
+          },
+          {
+            "name": "test-player_run_sw_004",
+            "index": 4,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 1195,
+                "y": 1010,
+                "w": 154,
+                "h": 331
+              },
+              "offset": {
+                "x": 442,
+                "y": 220
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 70.0,
+                "y": 292.0
+              }
+            }
+          },
+          {
+            "name": "test-player_run_sw_005",
+            "index": 5,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 310,
+                "y": 2,
+                "w": 113,
+                "h": 323
+              },
+              "offset": {
+                "x": 461,
+                "y": 210
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 51.0,
+                "y": 302.0
+              }
+            }
+          },
+          {
+            "name": "test-player_run_sw_006",
+            "index": 6,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 1139,
+                "y": 650,
+                "w": 93,
+                "h": 320
+              },
+              "offset": {
+                "x": 462,
+                "y": 199
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 50.0,
+                "y": 313.0
+              }
+            }
+          },
+          {
+            "name": "test-player_run_sw_007",
+            "index": 7,
+            "body": {
+              "atlas": "test-player_body_02",
+              "rect": {
+                "x": 896,
+                "y": 2,
+                "w": 163,
+                "h": 302
+              },
+              "offset": {
+                "x": 430,
+                "y": 210
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 82.0,
+                "y": 302.0
+              }
+            }
+          }
+        ],
+        "w": [
+          {
+            "name": "test-player_run_w_000",
+            "index": 0,
+            "body": {
+              "atlas": "test-player_body_02",
+              "rect": {
+                "x": 1025,
+                "y": 308,
+                "w": 207,
+                "h": 293
+              },
+              "offset": {
+                "x": 399,
+                "y": 218
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 113.0,
+                "y": 294.0
+              }
+            }
+          },
+          {
+            "name": "test-player_run_w_001",
+            "index": 1,
+            "body": {
+              "atlas": "test-player_body_02",
+              "rect": {
+                "x": 940,
+                "y": 1231,
+                "w": 116,
+                "h": 299
+              },
+              "offset": {
+                "x": 450,
+                "y": 207
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 62.0,
+                "y": 305.0
+              }
+            }
+          },
+          {
+            "name": "test-player_run_w_002",
+            "index": 2,
+            "body": {
+              "atlas": "test-player_body_02",
+              "rect": {
+                "x": 247,
+                "y": 632,
+                "w": 95,
+                "h": 311
+              },
+              "offset": {
+                "x": 460,
+                "y": 196
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 52.0,
+                "y": 316.0
+              }
+            }
+          },
+          {
+            "name": "test-player_run_w_003",
+            "index": 3,
+            "body": {
+              "atlas": "test-player_body_02",
+              "rect": {
+                "x": 744,
+                "y": 1244,
+                "w": 192,
+                "h": 305
+              },
+              "offset": {
+                "x": 415,
+                "y": 207
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 97.0,
+                "y": 305.0
+              }
+            }
+          },
+          {
+            "name": "test-player_run_w_004",
+            "index": 4,
+            "body": {
+              "atlas": "test-player_body_02",
+              "rect": {
+                "x": 402,
+                "y": 946,
+                "w": 207,
+                "h": 308
+              },
+              "offset": {
+                "x": 399,
+                "y": 218
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 113.0,
+                "y": 294.0
+              }
+            }
+          },
+          {
+            "name": "test-player_run_w_005",
+            "index": 5,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 1780,
+                "y": 323,
+                "w": 116,
+                "h": 316
+              },
+              "offset": {
+                "x": 450,
+                "y": 207
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 62.0,
+                "y": 305.0
+              }
+            }
+          },
+          {
+            "name": "test-player_run_w_006",
+            "index": 6,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 1575,
+                "y": 1006,
+                "w": 95,
+                "h": 327
+              },
+              "offset": {
+                "x": 460,
+                "y": 196
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 52.0,
+                "y": 316.0
+              }
+            }
+          },
+          {
+            "name": "test-player_run_w_007",
+            "index": 7,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 599,
+                "y": 1308,
+                "w": 192,
+                "h": 321
+              },
+              "offset": {
+                "x": 415,
+                "y": 207
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 97.0,
+                "y": 305.0
+              }
+            }
+          }
+        ],
+        "nw": [
+          {
+            "name": "test-player_run_nw_000",
+            "index": 0,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 1623,
+                "y": 1289,
+                "w": 154,
+                "h": 315
+              },
+              "offset": {
+                "x": 442,
+                "y": 215
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 70.0,
+                "y": 297.0
+              }
+            }
+          },
+          {
+            "name": "test-player_run_nw_001",
+            "index": 1,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 2,
+                "y": 1750,
+                "w": 113,
+                "h": 296
+              },
+              "offset": {
+                "x": 461,
+                "y": 204
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 51.0,
+                "y": 308.0
+              }
+            }
+          },
+          {
+            "name": "test-player_run_nw_002",
+            "index": 2,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 136,
+                "y": 988,
+                "w": 94,
+                "h": 324
+              },
+              "offset": {
+                "x": 462,
+                "y": 193
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 50.0,
+                "y": 319.0
+              }
+            }
+          },
+          {
+            "name": "test-player_run_nw_003",
+            "index": 3,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 926,
+                "y": 2,
+                "w": 163,
+                "h": 332
+              },
+              "offset": {
+                "x": 430,
+                "y": 204
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 82.0,
+                "y": 308.0
+              }
+            }
+          },
+          {
+            "name": "test-player_run_nw_004",
+            "index": 4,
+            "body": {
+              "atlas": "test-player_body_02",
+              "rect": {
+                "x": 728,
+                "y": 311,
+                "w": 173,
+                "h": 304
+              },
+              "offset": {
+                "x": 419,
+                "y": 215
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 93.0,
+                "y": 297.0
+              }
+            }
+          },
+          {
+            "name": "test-player_run_nw_005",
+            "index": 5,
+            "body": {
+              "atlas": "test-player_body_02",
+              "rect": {
+                "x": 597,
+                "y": 1570,
+                "w": 109,
+                "h": 308
+              },
+              "offset": {
+                "x": 455,
+                "y": 204
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 57.0,
+                "y": 308.0
+              }
+            }
+          },
+          {
+            "name": "test-player_run_nw_006",
+            "index": 6,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 620,
+                "y": 1024,
+                "w": 108,
+                "h": 335
+              },
+              "offset": {
+                "x": 462,
+                "y": 193
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 50.0,
+                "y": 319.0
+              }
+            }
+          },
+          {
+            "name": "test-player_run_nw_007",
+            "index": 7,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 124,
+                "y": 2,
+                "w": 144,
+                "h": 344
+              },
+              "offset": {
+                "x": 444,
+                "y": 204
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 68.0,
+                "y": 308.0
+              }
+            }
+          }
+        ],
+        "n": [
+          {
+            "name": "test-player_run_n_000",
+            "index": 0,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 514,
+                "y": 329,
+                "w": 118,
+                "h": 322
+              },
+              "offset": {
+                "x": 453,
+                "y": 213
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 59.0,
+                "y": 299.0
+              }
+            }
+          },
+          {
+            "name": "test-player_run_n_001",
+            "index": 1,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 124,
+                "y": 1745,
+                "w": 118,
+                "h": 301
+              },
+              "offset": {
+                "x": 453,
+                "y": 203
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 59.0,
+                "y": 309.0
+              }
+            }
+          },
+          {
+            "name": "test-player_run_n_002",
+            "index": 2,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 612,
+                "y": 341,
+                "w": 118,
+                "h": 335
+              },
+              "offset": {
+                "x": 453,
+                "y": 192
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 59.0,
+                "y": 320.0
+              }
+            }
+          },
+          {
+            "name": "test-player_run_n_003",
+            "index": 3,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 2,
+                "y": 2,
+                "w": 118,
+                "h": 349
+              },
+              "offset": {
+                "x": 453,
+                "y": 203
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 59.0,
+                "y": 309.0
+              }
+            }
+          },
+          {
+            "name": "test-player_run_n_004",
+            "index": 4,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 528,
+                "y": 2,
+                "w": 118,
+                "h": 322
+              },
+              "offset": {
+                "x": 453,
+                "y": 213
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 59.0,
+                "y": 299.0
+              }
+            }
+          },
+          {
+            "name": "test-player_run_n_005",
+            "index": 5,
+            "body": {
+              "atlas": "test-player_body_02",
+              "rect": {
+                "x": 888,
+                "y": 619,
+                "w": 118,
+                "h": 301
+              },
+              "offset": {
+                "x": 453,
+                "y": 203
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 59.0,
+                "y": 309.0
+              }
+            }
+          },
+          {
+            "name": "test-player_run_n_006",
+            "index": 6,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 682,
+                "y": 2,
+                "w": 118,
+                "h": 335
+              },
+              "offset": {
+                "x": 453,
+                "y": 192
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 59.0,
+                "y": 320.0
+              }
+            }
+          },
+          {
+            "name": "test-player_run_n_007",
+            "index": 7,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 2,
+                "y": 355,
+                "w": 118,
+                "h": 349
+              },
+              "offset": {
+                "x": 453,
+                "y": 203
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 59.0,
+                "y": 309.0
+              }
+            }
+          }
+        ],
+        "ne": [
+          {
+            "name": "test-player_run_ne_000",
+            "index": 0,
+            "body": {
+              "atlas": "test-player_body_02",
+              "rect": {
+                "x": 822,
+                "y": 1553,
+                "w": 173,
+                "h": 305
+              },
+              "offset": {
+                "x": 432,
+                "y": 214
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 80.0,
+                "y": 298.0
+              }
+            }
+          },
+          {
+            "name": "test-player_run_ne_001",
+            "index": 1,
+            "body": {
+              "atlas": "test-player_body_02",
+              "rect": {
+                "x": 710,
+                "y": 1570,
+                "w": 108,
+                "h": 308
+              },
+              "offset": {
+                "x": 461,
+                "y": 204
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 51.0,
+                "y": 308.0
+              }
+            }
+          },
+          {
+            "name": "test-player_run_ne_002",
+            "index": 2,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 534,
+                "y": 1366,
+                "w": 108,
+                "h": 335
+              },
+              "offset": {
+                "x": 454,
+                "y": 193
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 58.0,
+                "y": 319.0
+              }
+            }
+          },
+          {
+            "name": "test-player_run_ne_003",
+            "index": 3,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 2,
+                "y": 708,
+                "w": 144,
+                "h": 344
+              },
+              "offset": {
+                "x": 436,
+                "y": 204
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 76.0,
+                "y": 308.0
+              }
+            }
+          },
+          {
+            "name": "test-player_run_ne_004",
+            "index": 4,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 1579,
+                "y": 969,
+                "w": 154,
+                "h": 316
+              },
+              "offset": {
+                "x": 428,
+                "y": 214
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 84.0,
+                "y": 298.0
+              }
+            }
+          },
+          {
+            "name": "test-player_run_ne_005",
+            "index": 5,
+            "body": {
+              "atlas": "test-player_body_02",
+              "rect": {
+                "x": 969,
+                "y": 924,
+                "w": 113,
+                "h": 297
+              },
+              "offset": {
+                "x": 450,
+                "y": 204
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 62.0,
+                "y": 308.0
+              }
+            }
+          },
+          {
+            "name": "test-player_run_ne_006",
+            "index": 6,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 124,
+                "y": 1316,
+                "w": 94,
+                "h": 324
+              },
+              "offset": {
+                "x": 468,
+                "y": 193
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 44.0,
+                "y": 319.0
+              }
+            }
+          },
+          {
+            "name": "test-player_run_ne_007",
+            "index": 7,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 840,
+                "y": 340,
+                "w": 163,
+                "h": 332
+              },
+              "offset": {
+                "x": 431,
+                "y": 204
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 81.0,
+                "y": 308.0
+              }
+            }
+          }
+        ],
+        "e": [
+          {
+            "name": "test-player_run_e_000",
+            "index": 0,
+            "body": {
+              "atlas": "test-player_body_02",
+              "rect": {
+                "x": 332,
+                "y": 1261,
+                "w": 207,
+                "h": 308
+              },
+              "offset": {
+                "x": 418,
+                "y": 218
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 94.0,
+                "y": 294.0
+              }
+            }
+          },
+          {
+            "name": "test-player_run_e_001",
+            "index": 1,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 1707,
+                "y": 643,
+                "w": 116,
+                "h": 316
+              },
+              "offset": {
+                "x": 458,
+                "y": 207
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 54.0,
+                "y": 305.0
+              }
+            }
+          },
+          {
+            "name": "test-player_run_e_002",
+            "index": 2,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 1475,
+                "y": 1006,
+                "w": 96,
+                "h": 327
+              },
+              "offset": {
+                "x": 469,
+                "y": 196
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 43.0,
+                "y": 316.0
+              }
+            }
+          },
+          {
+            "name": "test-player_run_e_003",
+            "index": 3,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 593,
+                "y": 1637,
+                "w": 192,
+                "h": 321
+              },
+              "offset": {
+                "x": 417,
+                "y": 207
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 95.0,
+                "y": 305.0
+              }
+            }
+          },
+          {
+            "name": "test-player_run_e_004",
+            "index": 4,
+            "body": {
+              "atlas": "test-player_body_02",
+              "rect": {
+                "x": 1010,
+                "y": 611,
+                "w": 207,
+                "h": 293
+              },
+              "offset": {
+                "x": 418,
+                "y": 218
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 94.0,
+                "y": 294.0
+              }
+            }
+          },
+          {
+            "name": "test-player_run_e_005",
+            "index": 5,
+            "body": {
+              "atlas": "test-player_body_02",
+              "rect": {
+                "x": 905,
+                "y": 308,
+                "w": 116,
+                "h": 299
+              },
+              "offset": {
+                "x": 458,
+                "y": 207
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 54.0,
+                "y": 305.0
+              }
+            }
+          },
+          {
+            "name": "test-player_run_e_006",
+            "index": 6,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 1949,
+                "y": 643,
+                "w": 96,
+                "h": 311
+              },
+              "offset": {
+                "x": 469,
+                "y": 196
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 43.0,
+                "y": 316.0
+              }
+            }
+          },
+          {
+            "name": "test-player_run_e_007",
+            "index": 7,
+            "body": {
+              "atlas": "test-player_body_02",
+              "rect": {
+                "x": 613,
+                "y": 935,
+                "w": 192,
+                "h": 305
+              },
+              "offset": {
+                "x": 417,
+                "y": 207
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 95.0,
+                "y": 305.0
+              }
+            }
+          }
+        ],
+        "se": [
+          {
+            "name": "test-player_run_se_000",
+            "index": 0,
+            "body": {
+              "atlas": "test-player_body_00",
+              "rect": {
+                "x": 1153,
+                "y": 1346,
+                "w": 154,
+                "h": 331
+              },
+              "offset": {
+                "x": 428,
+                "y": 220
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 84.0,
+                "y": 292.0
+              }
+            }
+          },
+          {
+            "name": "test-player_run_se_001",
+            "index": 1,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 295,
+                "y": 330,
+                "w": 113,
+                "h": 323
+              },
+              "offset": {
+                "x": 450,
+                "y": 210
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 62.0,
+                "y": 302.0
+              }
+            }
+          },
+          {
+            "name": "test-player_run_se_002",
+            "index": 2,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 1133,
+                "y": 975,
+                "w": 93,
+                "h": 320
+              },
+              "offset": {
+                "x": 469,
+                "y": 199
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 43.0,
+                "y": 313.0
+              }
+            }
+          },
+          {
+            "name": "test-player_run_se_003",
+            "index": 3,
+            "body": {
+              "atlas": "test-player_body_02",
+              "rect": {
+                "x": 729,
+                "y": 2,
+                "w": 163,
+                "h": 302
+              },
+              "offset": {
+                "x": 431,
+                "y": 210
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 81.0,
+                "y": 302.0
+              }
+            }
+          },
+          {
+            "name": "test-player_run_se_004",
+            "index": 4,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 943,
+                "y": 327,
+                "w": 173,
+                "h": 320
+              },
+              "offset": {
+                "x": 432,
+                "y": 220
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 80.0,
+                "y": 292.0
+              }
+            }
+          },
+          {
+            "name": "test-player_run_se_005",
+            "index": 5,
+            "body": {
+              "atlas": "test-player_body_02",
+              "rect": {
+                "x": 124,
+                "y": 2,
+                "w": 109,
+                "h": 312
+              },
+              "offset": {
+                "x": 460,
+                "y": 210
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 52.0,
+                "y": 302.0
+              }
+            }
+          },
+          {
+            "name": "test-player_run_se_006",
+            "index": 6,
+            "body": {
+              "atlas": "test-player_body_02",
+              "rect": {
+                "x": 172,
+                "y": 1584,
+                "w": 108,
+                "h": 309
+              },
+              "offset": {
+                "x": 454,
+                "y": 199
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 58.0,
+                "y": 313.0
+              }
+            }
+          },
+          {
+            "name": "test-player_run_se_007",
+            "index": 7,
+            "body": {
+              "atlas": "test-player_body_01",
+              "rect": {
+                "x": 1859,
+                "y": 1281,
+                "w": 144,
+                "h": 314
+              },
+              "offset": {
+                "x": 436,
+                "y": 210
+              },
+              "pivot_canvas": {
+                "x": 512.0,
+                "y": 512.0
+              },
+              "pivot_trimmed": {
+                "x": 76.0,
+                "y": 302.0
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

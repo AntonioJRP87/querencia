@@ -1,5 +1,5 @@
 # Spec 008 — Integración de la prueba vertical: perro y gallina en el juego, medición y lienzo del jugador
-Estado: aprobada
+Estado: implementada
 
 Jira: QUER-152 «Integrar y medir memoria y fps» (subtarea de QUER-33, «Prueba vertical: perro adulto y gallina en el juego»; épica QUER-2). QUER-33 solo se cierra con esta spec. GDD: secciones 6 (velocidades), 13 (arte, cámara, escala, atlas) y 15 (rendimiento y memoria). Dependencias: spec 007 (modelos exportados), specs 004 y 005 (mapa grande, controles, perro de prueba, botón de acción; con el cambio de velocidades del 9 dic 2026) y spec 006 (herramienta de exportación).
 Revisada el 9 dic 2026 tras la clarificación: el cómo (compilaciones, formatos, herramientas, arquitectura) pasa al plan; el apartado «Decisiones para el plan» recoge lo que el dueño del producto ya resolvió.

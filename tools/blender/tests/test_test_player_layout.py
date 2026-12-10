@@ -130,10 +130,11 @@ def test_the_animations_last_what_the_game_needs():
 
 def test_cloth_and_skin_get_a_coarse_grain_and_a_relief_because_the_denoiser_flattens_a_fine_one():
     """CI of 10 dec: with the fine grain of the animals 59 % of the blocks of the
-    player were flat (limit 15 %); the cloth has no hair to give it texture."""
+    player were flat (limit 15 %), and 47 % with a soft coarser grain; the cloth has no hair to give it texture."""
     anatomy = (TOOL_DIR / "models" / "test_player" / "anatomy.py").read_text(encoding="utf-8")
     materials = (TOOL_DIR / "models" / "common" / "materials.py").read_text(encoding="utf-8")
     assert "grain_scale=GRAIN_SCALE" in anatomy and "bump=RELIEF" in anatomy
-    assert "GRAIN_SCALE = 10.0" in anatomy and "RELIEF = 0.5" in anatomy
+    assert "GRAIN_SCALE = 24.0" in anatomy and "PATCH_CONTRAST = 0.3" in anatomy and "RELIEF = 0.5" in anatomy
+    assert "patch_contrast=PATCH_CONTRAST" in anatomy and "patch_contrast" in materials
     assert "ShaderNodeBump" in materials and 'shader.inputs["Normal"]' in materials
     assert "grain_scale=GRAIN_SCALE" not in (TOOL_DIR / "models" / "hen" / "anatomy.py").read_text(encoding="utf-8")

@@ -40,7 +40,8 @@ def _ramp(nodes, x, y, low, high):
 
 
 def make_fur_material(
-    name, color, alternative, grain_scale=GRAIN_SCALE, grain_strength=NOISE_MULTIPLY, bump=0.0
+    name, color, alternative, grain_scale=GRAIN_SCALE, grain_strength=NOISE_MULTIPLY, bump=0.0,
+    patch_contrast=0.0,
 ):
     """A coat of ``color`` mixed with ``alternative`` (linear RGB). The grain
     is ``grain_scale`` per tile and darkens at most ``grain_strength``; with
@@ -77,7 +78,16 @@ def make_fur_material(
     multiplied = _mix(nodes, -400, 100, "MULTIPLY")
     multiplied.inputs[FACTOR].default_value = grain_strength
     links.new(two_tones.outputs[RESULT], multiplied.inputs[COLOR_A])
-    links.new(grain.outputs["Fac"], multiplied.inputs[COLOR_B])
+    if patch_contrast > 0:
+        edges = _node(nodes, "ShaderNodeValToRGB", -700, -150)
+        edges.color_ramp.elements[0].position = 0.42
+        edges.color_ramp.elements[0].color = (1.0 - patch_contrast,) * 3 + (1.0,)
+        edges.color_ramp.elements[1].position = 0.58
+        edges.color_ramp.elements[1].color = (1.0, 1.0, 1.0, 1.0)
+        links.new(grain.outputs["Fac"], edges.inputs["Fac"])
+        links.new(edges.outputs["Color"], multiplied.inputs[COLOR_B])
+    else:
+        links.new(grain.outputs["Fac"], multiplied.inputs[COLOR_B])
 
     # On hair: the root is darker than the tip (the intercept goes from 0 to 1;
     # on a surface it is 0, a constant that does not change the colour).

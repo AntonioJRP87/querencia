@@ -47,5 +47,10 @@
   "counterHide": "Hide data",
   "counterShow": "Show data",
   "errorArtTitle": "The art is not valid",
-  "errorArtBody": "The art of {model} could not be loaded. Fix it and open the map again."
+  "errorArtBody": "The art of {model} could not be loaded. Fix it and open the map again.",
+  "measureStart": "Measure",
+  "measureCancel": "Cancel",
+  "measureWarming": "Warming up {repetition}/{repetitions} · {seconds} s",
+  "measureCapturing": "Measuring {repetition}/{repetitions} · {seconds} s",
+  "measureResult": "{animals} animals · logic {logic} ms · draw {draw} ms · frame p95 {frame} ms"
 }

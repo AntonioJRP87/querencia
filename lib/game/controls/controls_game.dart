@@ -49,6 +49,7 @@ import 'package:querencia/game/controls/components/floating_joystick_component.d
 import 'package:querencia/game/controls/components/ground_actor_component.dart';
 import 'package:querencia/game/controls/components/player_test_component.dart';
 import 'package:querencia/game/map/map_scene_game.dart';
+import 'package:querencia/game/measure/frame_probe.dart';
 import 'package:querencia/game/measure/scene_stats.dart';
 import 'package:querencia/game/scene/grid_hen_surroundings.dart';
 import 'package:querencia/game/scene/hen_component.dart';
@@ -98,6 +99,7 @@ class ControlsGame extends MapSceneGame {
     this._actionTexts = const {},
     this._art,
     this._scene,
+    this.probe,
     this._devicePixelRatio = 1,
     this.safeInsets = const EdgeInsets.symmetric(
       horizontal: AppSpacing.safeHorizontal,
@@ -159,6 +161,9 @@ class ControlsGame extends MapSceneGame {
   /// The dog, which follows the player: the real one if the game was given
   /// the art, and the test one if not.
   late final GroundActorComponent dog;
+
+  /// What measures the frames, if the game is being measured (dev tool).
+  final FrameProbe? probe;
 
   final List<HenComponent> _hens = [];
   bool _hasActors = false;
@@ -691,6 +696,7 @@ class ControlsGame extends MapSceneGame {
 
   @override
   void update(double dt) {
+    probe?.beginUpdate();
     if (_ready) {
       final time = Duration(
         microseconds: (dt * Duration.microsecondsPerSecond).round(),
@@ -705,6 +711,16 @@ class ControlsGame extends MapSceneGame {
       _countFrame(dt);
     }
     super.update(dt);
+    probe
+      ?..endUpdate()
+      ..advance(dt);
+  }
+
+  @override
+  void render(Canvas canvas) {
+    probe?.beginRender();
+    super.render(canvas);
+    probe?.endRender();
   }
 
   void _advancePlayer(Duration time) {
@@ -955,7 +971,29 @@ class ControlsGame extends MapSceneGame {
   /// programming error ([ArgumentError]); not having room for all of them is
   /// recorded in the log. Before the game has loaded there is nothing to place
   /// them by: the number is kept for when it has, and this gives 0.
-  Future<int> setHenCount(int count) async {
+  Future<int> setHenCount(int count) => _placeHens(count);
+
+  /// How far from the player the animals of a scene to measure are put, in
+  /// tiles: close enough for the camera to show all of them.
+  static const double measurementRadiusTiles = 2.5;
+
+  /// Puts the animals of a scene to measure (RF-25): the dog and
+  /// `animals - 1` hens, from 1 to 30, all within [measurementRadiusTiles] of
+  /// the player so that the camera shows them. It gives how many hens there
+  /// was room for, plus the dog.
+  Future<int> setMeasurementScene(int animals) async {
+    if (animals < 1 || animals > SceneSpec.maxHens + 1) {
+      throw ArgumentError.value(
+        animals,
+        'animals',
+        'must be from 1 to ${SceneSpec.maxHens + 1}',
+      );
+    }
+    final hens = await _placeHens(animals - 1, near: true);
+    return hens + 1;
+  }
+
+  Future<int> _placeHens(int count, {bool near = false}) async {
     final art = _art;
     final scene = _scene;
     if (art == null || scene == null) {
@@ -983,6 +1021,8 @@ class ControlsGame extends MapSceneGame {
       seed: scene.scene.seed,
       separationTiles: scene.hen.separationTiles,
       occupied: [player.base, dog.base],
+      around: near ? player.base : null,
+      radiusTiles: near ? measurementRadiusTiles : null,
     );
     if (!placed.complete) {
       _logger?.error(
@@ -1047,9 +1087,14 @@ class ControlsGame extends MapSceneGame {
       height: view.height,
     );
     final margin = art.rules.cullMarginTiles * map.rules.tileWidth;
+    var visible = 0;
+    var total = 0;
     for (final animal in _animals) {
       animal.cull(area, marginPx: margin);
+      total++;
+      if (!animal.culled) visible++;
     }
+    probe?.recordVisible(visible: visible, total: total);
   }
 
   void _followWithCamera(double dt) {

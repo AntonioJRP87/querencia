@@ -208,4 +208,34 @@ class AppLocalizationsEs extends AppLocalizations {
   String errorArtBody(Object model) {
     return 'No se pudo cargar el arte de $model. Corrígelo y vuelve a abrir el mapa.';
   }
+
+  @override
+  String get measureStart => 'Medir';
+
+  @override
+  String get measureCancel => 'Cancelar';
+
+  @override
+  String measureWarming(Object repetition, Object repetitions, Object seconds) {
+    return 'Calentando $repetition/$repetitions · $seconds s';
+  }
+
+  @override
+  String measureCapturing(
+    Object repetition,
+    Object repetitions,
+    Object seconds,
+  ) {
+    return 'Midiendo $repetition/$repetitions · $seconds s';
+  }
+
+  @override
+  String measureResult(
+    Object animals,
+    Object draw,
+    Object frame,
+    Object logic,
+  ) {
+    return '$animals animales · lógica $logic ms · dibujo $draw ms · fotograma p95 $frame ms';
+  }
 }

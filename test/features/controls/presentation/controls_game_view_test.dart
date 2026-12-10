@@ -6,6 +6,7 @@ import 'package:querencia/features/controls/domain/entities/joystick_side.dart';
 import 'package:querencia/features/controls/domain/entities/movement_state.dart';
 import 'package:querencia/features/controls/presentation/widgets/animal_counter.dart';
 import 'package:querencia/features/controls/presentation/widgets/controls_game_view.dart';
+import 'package:querencia/features/controls/presentation/widgets/measurement_panel.dart';
 import 'package:querencia/features/controls/presentation/widgets/touch_surface.dart';
 import 'package:querencia/features/world_scene/domain/entities/hen_wander_rules.dart';
 import 'package:querencia/features/world_scene/domain/entities/world_scene.dart';
@@ -312,7 +313,7 @@ void main() {
       List<int> asked,
     ) async {
       tester.view
-        ..physicalSize = const Size(800, 360)
+        ..physicalSize = const Size(1280, 360)
         ..devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       final art = await loadFakeArt(tester);
@@ -385,10 +386,25 @@ void main() {
       expect(game.hens, hasLength(9));
     });
 
+    testWidgets('shows the panel of the measure and puts the scene that is '
+        'chosen', (tester) async {
+      final game = await pumpArt(tester, ValueNotifier(4), []);
+      expect(find.byType(MeasurementPanel), findsOneWidget);
+
+      await tester.tap(find.text('10'));
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+      await tester.pump();
+      await tester.runAsync(game.settled);
+
+      // The dog and nine hens.
+      expect(game.hens, hasLength(9));
+    });
+
     testWidgets('has no counter without the art', (tester) async {
       await pumpView(tester);
 
       expect(find.byType(AnimalCounter), findsNothing);
+      expect(find.byType(MeasurementPanel), findsNothing);
     });
   });
 }

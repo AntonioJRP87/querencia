@@ -208,4 +208,34 @@ class AppLocalizationsEn extends AppLocalizations {
   String errorArtBody(Object model) {
     return 'The art of $model could not be loaded. Fix it and open the map again.';
   }
+
+  @override
+  String get measureStart => 'Measure';
+
+  @override
+  String get measureCancel => 'Cancel';
+
+  @override
+  String measureWarming(Object repetition, Object repetitions, Object seconds) {
+    return 'Warming up $repetition/$repetitions · $seconds s';
+  }
+
+  @override
+  String measureCapturing(
+    Object repetition,
+    Object repetitions,
+    Object seconds,
+  ) {
+    return 'Measuring $repetition/$repetitions · $seconds s';
+  }
+
+  @override
+  String measureResult(
+    Object animals,
+    Object draw,
+    Object frame,
+    Object logic,
+  ) {
+    return '$animals animals · logic $logic ms · draw $draw ms · frame p95 $frame ms';
+  }
 }

@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:flame/game.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,6 +13,7 @@ import 'package:querencia/game/art/animal_actor.dart';
 import 'package:querencia/game/controls/components/dog_test_component.dart';
 import 'package:querencia/game/controls/controls_game.dart';
 import 'package:querencia/game/map/depth_priority.dart';
+import 'package:querencia/game/measure/frame_probe.dart';
 import 'package:querencia/game/measure/scene_stats.dart';
 
 import '../../support/controls_game_harness.dart';
@@ -451,6 +454,148 @@ void main() {
 
       expect(game.stats.value.total, 0);
       expect(game.stats.value.textureBytes, 0);
+    });
+  });
+
+  group('the measure', () {
+    const wander = HenWanderRules(
+      restMinSeconds: 2,
+      restMaxSeconds: 6,
+      walkMaxTiles: 3,
+      eatMinSeconds: 1,
+      eatMaxSeconds: 3,
+      restWeight: 50,
+      walkWeight: 30,
+      eatWeight: 20,
+      recomputeSeconds: 2,
+      separationTiles: 0.5,
+    );
+    const scene = WorldSceneSetup(
+      scene: SceneSpec(id: 'mapa_grande', henCount: 10, seed: 7),
+      hen: wander,
+    );
+
+    Future<ControlsGame> pumpMeasured(
+      WidgetTester tester,
+      FrameProbe probe,
+    ) async {
+      tester.view
+        ..physicalSize = const Size(800, 360)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final art = await loadFakeArt(tester);
+      final game = ControlsGame(
+        setup: h.setup,
+        bundle: h.fixture.bundle,
+        art: art,
+        scene: scene,
+        probe: probe,
+      );
+      await tester.runAsync(() async {
+        await tester.pumpWidget(GameWidget(game: game));
+        await game.toBeLoaded();
+      });
+      await tester.pump();
+      return game;
+    }
+
+    Future<void> render(WidgetTester tester, ControlsGame game) =>
+        tester.runAsync(() async {
+          final recorder = ui.PictureRecorder();
+          game.render(ui.Canvas(recorder));
+          recorder.endRecording().dispose();
+        });
+
+    testWidgets('a scene of N animals is the dog and N - 1 hens, all near the '
+        'player', (tester) async {
+      final game = await pump(tester, scene: scene);
+
+      for (final animals in [1, 10, 20, 30]) {
+        final placed = await tester.runAsync(
+          () => game.setMeasurementScene(animals),
+        );
+        await h.advance(tester, game, 20);
+
+        expect(placed, animals, reason: '$animals');
+        expect(game.hens, hasLength(animals - 1));
+        for (final hen in game.hens) {
+          expect(
+            h.distance(hen.base, game.player.base),
+            lessThanOrEqualTo(ControlsGame.measurementRadiusTiles),
+          );
+        }
+      }
+    });
+
+    testWidgets('the animals of a scene do not overlap each other or the '
+        'player and the dog', (tester) async {
+      final game = await pump(tester, scene: scene);
+
+      await tester.runAsync(() => game.setMeasurementScene(30));
+
+      final points = [
+        for (final hen in game.hens) hen.base,
+        game.player.base,
+        game.dog.base,
+      ];
+      for (var i = 0; i < points.length; i++) {
+        for (var j = i + 1; j < points.length; j++) {
+          expect(h.distance(points[i], points[j]), greaterThanOrEqualTo(0.5));
+        }
+      }
+    });
+
+    testWidgets('they are all in the view of the camera', (tester) async {
+      final game = await pump(tester, scene: scene);
+
+      await tester.runAsync(() => game.setMeasurementScene(30));
+      await h.advance(tester, game, 600, step: 20);
+
+      expect(game.stats.value.total, 30);
+      expect(game.stats.value.visible, 30);
+    });
+
+    testWidgets('a scene is asked for between 1 and 30 animals', (
+      tester,
+    ) async {
+      final game = await pump(tester, scene: scene);
+
+      await expectLater(game.setMeasurementScene(0), throwsArgumentError);
+      await expectLater(game.setMeasurementScene(31), throwsArgumentError);
+    });
+
+    testWidgets('the probe measures the logic and the drawing of the game', (
+      tester,
+    ) async {
+      final probe = FrameProbe(
+        clock: StopwatchMeasureClock(),
+        warmup: const Duration(milliseconds: 100),
+        capture: const Duration(milliseconds: 200),
+        repetitions: 1,
+      );
+      final game = await pumpMeasured(tester, probe);
+      probe.start(animals: 11);
+
+      for (var i = 0; i < 40; i++) {
+        await h.advance(tester, game, 20, step: 20);
+        await render(tester, game);
+      }
+
+      expect(probe.status.phase, ProbePhase.done);
+      final run = probe.report!.runs.single;
+      expect(run.logic.count, greaterThan(5));
+      expect(run.draw.count, greaterThan(5));
+      expect(run.meanVisible, greaterThan(0));
+      expect(probe.report!.animals, 11);
+    });
+
+    testWidgets('a game with no probe is not measured', (tester) async {
+      final game = await pump(tester, scene: scene);
+
+      await h.advance(tester, game, 100);
+      await render(tester, game);
+
+      expect(game.probe, isNull);
     });
   });
 }

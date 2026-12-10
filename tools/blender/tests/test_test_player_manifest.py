@@ -30,7 +30,7 @@ def test_the_manifest_is_valid_for_a_player_in_8_directions_on_a_1024_canvas(man
     assert len(config.directions_for_type("player")) == 8
     assert manifest.canvas == 1024 and manifest.shadow is False and manifest.front == "-Y"
     assert "generated" in Path(manifest.blend).parts
-    assert manifest.source_name == "TestPlayer"
+    assert manifest.source_name == "TestPlayer" and manifest.armature == "TestPlayerRig"
 
 
 def test_idle_walk_and_run_are_loops(manifest, config):
@@ -38,6 +38,7 @@ def test_idle_walk_and_run_are_loops(manifest, config):
     assert set(ranges) == {"idle", "walk", "run"}
     assert all(loop for *_, loop in ranges.values())
     assert ranges["idle"][1:3] == (1, 48)
+    assert ranges["walk"][1:3] == (1, 24) and ranges["run"][1:3] == (1, 16)
     for animation in manifest.animations:
         assert timing.frame_count(animation.start, animation.end, 24.0, config.fps) >= 6
 

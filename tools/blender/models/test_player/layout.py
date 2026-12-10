@@ -7,7 +7,7 @@ a little away from the body, looking at -Y. The origin is the centre of its base
 on the floor. The top of the hair is the highest point of the model. The
 colours are provisional: the same two-tone material of the animals.
 """
-from common.parts import centre, cylinder, ellipsoid
+from common.parts import BoneSpec, centre, cylinder, ellipsoid
 
 COLLECTION_NAME = "TestPlayer"
 RIG_NAME = "TestPlayerRig"
@@ -63,3 +63,59 @@ _RAW_MARKERS = {
 }
 
 PARTS, MARKERS = centre(_RAW_PARTS, _RAW_MARKERS)
+
+
+# ---- skeleton and animations (T8) --------------------------------------------------------
+
+ANIMATION_FRAMES = {"idle": (1, 48), "walk": (1, 24), "run": (1, 16)}
+DURATION_SECONDS = {"idle": 2.0, "walk": 1.0, "run": 0.67}
+
+
+def _bones() -> list[BoneSpec]:
+    """The body and the head are horizontal bones that point to +Y (the player
+    looks at -Y), so that a positive turn about X leans forward. Each leg and
+    each arm is a vertical bone from the hip or the shoulder to the sole or the
+    hand: it swings from there, rigid."""
+    part = {p.name: p for p in PARTS}
+    pelvis, torso, neck = part["Pelvis"], part["Torso"], part["Neck"]
+    waist = (0.0, 0.0, pelvis.center[2])
+    base = (0.0, 0.0, neck.center[2] - neck.size[2])
+    bones = [
+        BoneSpec("root", (0.0, 0.0, 0.0), (0.0, 0.0, 0.1), None, ()),
+        BoneSpec("body", waist, (0.0, 0.2, waist[2]), "root", ("Pelvis", "Torso")),
+        BoneSpec(
+            "head", base, (0.0, 0.1, base[2]), "body",
+            ("Neck", "Head", "Hair", "EyeL", "EyeR", "Nose"),
+        ),
+    ]
+    for side, suffix in (("l", "L"), ("r", "R")):
+        arm_top = part[f"UpperArm{suffix}"]
+        hand = part[f"Hand{suffix}"]
+        x = arm_top.center[0]
+        bones.append(
+            BoneSpec(
+                f"arm_{side}",
+                (x, 0.0, arm_top.center[2] + arm_top.size[2]),
+                (x, 0.0, hand.center[2] - hand.size[2]),
+                "body",
+                (f"UpperArm{suffix}", f"Forearm{suffix}", f"Hand{suffix}"),
+            )
+        )
+    for side, suffix in (("l", "L"), ("r", "R")):
+        thigh = part[f"Thigh{suffix}"]
+        x = thigh.center[0]
+        bones.append(
+            BoneSpec(
+                f"leg_{side}",
+                (x, 0.0, thigh.center[2] + thigh.size[2]),
+                (x, 0.0, 0.0),
+                "root",
+                (f"Thigh{suffix}", f"Shin{suffix}", f"Foot{suffix}"),
+            )
+        )
+    return bones
+
+
+BONES = _bones()
+
+MARKER_BONES = {"Crown": "head", "Face": "head"}

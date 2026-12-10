@@ -69,7 +69,7 @@ jobs:
       timeout: 45
 
   # The 2-tile player (spec 008b): a 1024 px canvas costs 4 times a 512 one, so
-  # it has the longest timeout. Not a need of the joint review until T8.
+  # it has the longest timeout.
   test-player:
     uses: ./.github/workflows/sprites-export-model.yml
     with:
@@ -77,8 +77,8 @@ jobs:
       timeout: 60
 
   joint-review:
-    # Only when both models went green (RF-25): the package is for the art review.
-    needs: [border-collie, hen]
+    # Only when the three models went green (RF-25, RF-32): the package is for the art review.
+    needs: [border-collie, hen, test-player]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -103,16 +103,18 @@ jobs:
       - name: Install Python dependencies
         run: pip install -r requirements-ci.txt
 
-      - name: Download the exports of both models
+      - name: Download the exports of the three models
         run: |
           gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" -n border-collie-output -D "$JOINT_DIR/border-collie"
           gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" -n hen-output -D "$JOINT_DIR/hen"
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" -n test-player-output -D "$JOINT_DIR/test-player"
           gh run view "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --json jobs > "$JOINT_DIR/jobs.json"
 
       - name: Joint review package
         run: |
           python ci/joint_review.py --out "$JOINT_DIR/border-collie" --out "$JOINT_DIR/hen" \
-            --expect border-collie=0.30 --expect hen=0.25 --tolerance 0.05 \
+            --out "$JOINT_DIR/test-player" \
+            --expect border-collie=0.30 --expect hen=0.25 --expect test-player=1.00 --tolerance 0.05 \
             --jobs "$JOINT_DIR/jobs.json" \
             --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
             --artifacts "$JOINT_DIR/review" --summary "$JOINT_DIR/review/summary.md"

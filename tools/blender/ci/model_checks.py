@@ -74,7 +74,10 @@ def pose_points(rig):
     return [tuple(point) for bone in rig.pose.bones for point in (bone.head, bone.tail)]
 
 
-def animation_checks(manifest, config, rig, speeds, layout):
+DOG_LEGS = ("leg_fl", "leg_fr", "leg_bl", "leg_br")
+
+
+def animation_checks(manifest, config, rig, speeds, layout, legs=DOG_LEGS):
     """Duration, closed loop and, for the gaits of the game, the speed of the
     planted foot of every animation (RF-12, RF-13, RF-15)."""
     quality = config.quality
@@ -101,14 +104,14 @@ def animation_checks(manifest, config, rig, speeds, layout):
             model_measure.loop_closed_check(spec.name, first, pose_points(rig), config.in_place_tolerance_tiles)
         )
         if spec.name in speeds:
-            results.append(stride_result(spec, quality, rig, speeds[spec.name]))
+            results.append(stride_result(spec, quality, rig, speeds[spec.name], legs))
     return results
 
 
-def stride_result(spec, quality, rig, target):
+def stride_result(spec, quality, rig, target, leg_names=DOG_LEGS):
     """The speed of each planted foot, sampled eight times per source frame."""
     scene = bpy.context.scene
-    legs = {name: [] for name in ("leg_fl", "leg_fr", "leg_bl", "leg_br")}
+    legs = {name: [] for name in leg_names}
     steps = 8
     for index in range((spec.end + 1 - spec.start) * steps + 1):
         frame, sub = divmod(index, steps)
@@ -251,7 +254,8 @@ def main():
     else:
         rules = TOOL.parents[1] / "assets" / "data" / "controls_rules.json"
         speeds = gait.controls_speeds(rules) if gait is not None else {}
-        results += animation_checks(manifest, config, rig, speeds, layout)
+        legs = getattr(gait, "LEGS", DOG_LEGS)  # the feet the gait of the model plants
+        results += animation_checks(manifest, config, rig, speeds, layout, legs)
         if gait is None and (line := implied_speed_line(args.model)):
             print(line)
     failures = []

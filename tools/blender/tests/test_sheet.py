@@ -20,7 +20,7 @@ HEAD = 314 - 256  # headroom above the pivot (at 256) for the 2-tile bar
 ROW = CELL + HEAD
 
 
-def build_export(base, config, model, animations, directions=4, model_type="wildlife"):
+def build_export(base, config, model, animations, directions=4, model_type="wildlife", canvas=512):
     base.mkdir()
     (base / "model.blend").write_bytes(b"b")
     manifest = {
@@ -29,6 +29,7 @@ def build_export(base, config, model, animations, directions=4, model_type="wild
         "blend": "model.blend",
         "source": {"collection": "C"},
         "directions": directions,
+        "canvas": canvas,
         "shadow": False,
         "animations": [
             {"name": n, "action": n, "start": 1, "end": 12, "loop": True} for n in animations
@@ -231,6 +232,30 @@ def test_a_direction_missing_in_a_model_is_left_blank(dog, tmp_path):
     assert odd.shape[1] == sheet.MARGIN + 8 * CELL
     blank = odd[ROW + HEAD :, sheet.MARGIN : sheet.MARGIN + CELL]  # "s" in the second row
     assert (blank == np.array(sheet.BACKGROUND, dtype=np.uint8)).all()
+
+
+def test_models_with_different_canvases_share_one_cell_centred_on_the_pivot(dog, tmp_path):
+    from conftest import CONFIG_PATH
+    from sprite_export.config import load_config
+
+    config = load_config(CONFIG_PATH)
+    big = build_export(tmp_path / "p", config, "player-a", ["idle"], canvas=1024)
+    image = sheet.joint_sheet([dog, big])
+    cell = 1024
+    assert image.shape == (2 * cell, sheet.MARGIN + 4 * cell, 4)  # no headroom: the pivot is at 512
+    # The small canvas sits in the middle of the cell, so that its pivot is at the ground line.
+    offset = (cell - CELL) // 2
+    inner = image[offset : offset + CELL, sheet.MARGIN + offset : sheet.MARGIN + offset + CELL]
+    background = np.empty((CELL, CELL, 4), dtype=np.uint8)
+    background[:] = sheet.BACKGROUND
+    shadow = sheet.ground_shadow((CELL, CELL), dog.pivot("idle", "sw", 0), dog.body_width("idle", "sw", 0))
+    assert np.array_equal(inner, sheet.composite(sheet.composite(background, shadow), dog.frame("idle", "sw", 0)))
+    # Both rows have the bar on the same ground line of their cell (the centre of the canvas).
+    x = sheet.BAR_X + 1
+    for row in (0, 1):
+        ground = row * cell + cell // 2
+        assert tuple(image[ground, x]) == sheet.BAR_COLOR
+        assert tuple(image[ground - sheet.PLAYER_HEIGHT_PX, x]) == sheet.BAR_COLOR
 
 
 # ---- writing ------------------------------------------------------------

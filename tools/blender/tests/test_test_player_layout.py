@@ -87,3 +87,42 @@ def test_the_limbs_hang_in_one_piece_without_gaps():
 
 def test_the_marker_names_are_the_ones_the_ci_reads():
     assert set(layout.MARKERS) == {"Crown", "Face"}
+
+
+# ---- skeleton and animations (T8) -----------------------------------------------------------
+
+
+def test_every_part_follows_exactly_one_bone():
+    owned = [name for bone in layout.BONES for name in bone.parts]
+    assert sorted(owned) == sorted(p.name for p in layout.PARTS)
+
+
+def test_the_bones_have_a_root_and_parents_that_exist():
+    names = [bone.name for bone in layout.BONES]
+    assert names[0] == "root" and layout.BONES[0].parent is None
+    assert len(names) == len(set(names))
+    for bone in layout.BONES[1:]:
+        assert bone.parent in names[: names.index(bone.name)]
+    assert {"body", "head", "arm_l", "arm_r", "leg_l", "leg_r"} <= set(names)
+
+
+def test_the_legs_hang_from_the_hip_to_the_floor_and_the_arms_from_the_shoulder():
+    bones = {bone.name: bone for bone in layout.BONES}
+    for side in "lr":
+        leg, arm = bones[f"leg_{side}"], bones[f"arm_{side}"]
+        assert leg.parent == "root" and leg.tail[2] == pytest.approx(0.0, abs=1e-9)
+        assert 0.9 < leg.head[2] < 1.1
+        assert arm.parent == "body" and arm.head[2] > arm.tail[2] > 0.8
+        assert leg.head[0] == leg.tail[0] and arm.head[0] == arm.tail[0]  # vertical, in the plane of the limb
+
+
+def test_the_markers_follow_bones_that_exist():
+    assert set(layout.MARKER_BONES) == set(layout.MARKERS)
+    assert set(layout.MARKER_BONES.values()) <= {bone.name for bone in layout.BONES}
+
+
+def test_the_animations_last_what_the_game_needs():
+    assert layout.ANIMATION_FRAMES == {"idle": (1, 48), "walk": (1, 24), "run": (1, 16)}
+    for name, seconds in layout.DURATION_SECONDS.items():
+        start, end = layout.ANIMATION_FRAMES[name]
+        assert (end + 1 - start) / 24 == pytest.approx(seconds, abs=1 / 24)

@@ -64,7 +64,7 @@ Resultado visible: en la versión de desarrollo, en el mapa grande, el perro rea
 - RF-20: SI falta un atlas o un JSON, o el JSON no tiene el formato «1», las animaciones del perro (reposo, caminar, correr) o de la gallina (reposo, caminar, comer) en las 8 direcciones, ENTONCES EL SISTEMA debe mostrar un error de configuración que nombre el modelo y lo que falta, no una pantalla en blanco.
 - RF-21: DONDE la app es de producción, EL SISTEMA no debe contener el arte de prueba (perro, gallina y jugador de prueba humanoide) ni la escena de gallinas, y el CI debe comprobarlo con el paquete de producción.
 - RF-22: EL SISTEMA debe precargar el arte durante la pantalla de carga; SI la carga pasa de 2 segundos, ENTONCES EL SISTEMA lo debe informar, sin que falle nada.
-- RF-23: CUANDO el jugador sale del mapa grande, EL SISTEMA debe liberar el arte cargado; tras 3 ciclos de abrir y cerrar el mapa, la memoria debe volver a ±10 % de la inicial.
+- RF-23: CUANDO el jugador sale del mapa grande, EL SISTEMA debe liberar el arte cargado; tras 3 ciclos de abrir y cerrar el mapa, la memoria de texturas cargada (la estimación de las definiciones) debe volver a ±10 % de la inicial; la memoria del proceso solo se informa (decisión del 10 dic 2026).
 
 ### Medición
 - RF-24: DONDE la app es de desarrollo, EL SISTEMA debe mostrar en pantalla, de forma que se pueda ocultar, los fps actuales, el tiempo de fotograma, el número de animales en escena y la memoria de texturas cargada, con sus textos en español y en inglés.

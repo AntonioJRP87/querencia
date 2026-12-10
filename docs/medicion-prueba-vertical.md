@@ -49,7 +49,7 @@ Es el 33 % de los 256 MB por zona del GDD. No depende de la escena: se cargan lo
 | Ciclo 2: mapa abierto / cerrado | 156,0 / 148,5 MB |
 | Ciclo 3: mapa abierto / cerrado | 149,4 / 154,9 MB |
 
-**Resultado: no cumple la letra de RF-23** si se mide con la memoria del proceso: tras 3 ciclos el proceso está un 28 % por encima del menú inicial. **No parece una fuga**: después del primer ciclo oscila entre 148 y 156 MB sin crecer ciclo a ciclo, y el contador de texturas vuelve a su valor. Lo más probable es que el motor y el recolector de basura de Dart conserven memoria que el proceso no devuelve al sistema. Hace falta decidir si el criterio de RF-23 es la memoria de texturas (que sí vuelve) o la del proceso (ver «Decisiones pendientes»).
+**Resultado: cumple RF-23**, que se mide con la memoria de texturas (decisión del 10 dic 2026): tras cada ciclo vuelve a los mismos 85,4 MiB de partida. La memoria del proceso solo se informa: tras 3 ciclos queda un 28 % por encima del menú inicial, sin crecer ciclo a ciclo (oscila entre 148 y 156 MB después del primero), lo que no apunta a una fuga; lo más probable es que el motor y el recolector de Dart conserven memoria que el proceso no devuelve al sistema.
 
 ## 3. Carga, peso del arte y del paquete (RF-27)
 
@@ -93,6 +93,6 @@ Para los fps: con lo medido no hay nada que optimizar en el código del juego (l
 ## 6. Decisiones pendientes del dueño del producto
 
 1. **RF-26**: medir los fps con un móvil físico de gama media (el actual no sirve de referencia).
-2. **RF-23**: decidir si «la memoria vuelve a ±10 %» se refiere a las texturas (cumple) o al proceso (no cumple por un 28 %, sin fuga aparente).
+2. ~~RF-23~~: decidido el 10 dic 2026: se mide con las texturas (cumple).
 3. **Presupuesto de memoria y peso** (apartados 4 y 5): elegir qué opciones se estudian en una spec propia antes del hito 2; con el formato actual el peor caso del GDD no cabe en 256 MB.
 4. **QUER-383** (sombra renderizada): sigue abierta; el juego usa una sombra elíptica provisional bajo cada actor (35 % de opacidad).

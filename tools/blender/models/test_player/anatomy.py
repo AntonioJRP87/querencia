@@ -5,6 +5,12 @@ inside Blender."""
 from common import materials, solids
 from test_player import layout
 
+# Cloth and skin have no hair to give them texture, and the denoiser removes a
+# fine grain: a coarser grain with more contrast and a relief (spec 008b, T8).
+GRAIN_SCALE = 10.0  # per tile
+GRAIN_STRENGTH = 0.7
+RELIEF = 0.5
+
 
 def build_parts(collection, parts):
     """Create the mesh object of every part and link it to ``collection``."""
@@ -12,6 +18,11 @@ def build_parts(collection, parts):
         collection,
         parts,
         lambda part: materials.make_fur_material(
-            part.name + "_mat", part.color, layout.COAT_ALT[part.color]
+            part.name + "_mat",
+            part.color,
+            layout.COAT_ALT[part.color],
+            grain_scale=GRAIN_SCALE,
+            grain_strength=GRAIN_STRENGTH,
+            bump=RELIEF,
         ),
     )

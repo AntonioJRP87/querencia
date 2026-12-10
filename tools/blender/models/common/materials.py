@@ -39,8 +39,14 @@ def _ramp(nodes, x, y, low, high):
     return ramp
 
 
-def make_fur_material(name, color, alternative):
-    """A coat of ``color`` mixed with ``alternative`` (linear RGB)."""
+def make_fur_material(
+    name, color, alternative, grain_scale=GRAIN_SCALE, grain_strength=NOISE_MULTIPLY, bump=0.0
+):
+    """A coat of ``color`` mixed with ``alternative`` (linear RGB). The grain
+    is ``grain_scale`` per tile and darkens at most ``grain_strength``; with
+    ``bump`` above 0 the grain is also a relief that the light shows (cloth and
+    skin, which have no hair to give them texture: the denoiser removes a fine
+    grain and the image comes out flat, spec 008b T8)."""
     material = bpy.data.materials.new(name)
     material.use_nodes = True
     tree = material.node_tree
@@ -54,7 +60,7 @@ def make_fur_material(name, color, alternative):
     patches.inputs["Detail"].default_value = 4.0
     patches.inputs["Roughness"].default_value = 0.6
     grain = _node(nodes, "ShaderNodeTexNoise", -950, -150, noise_dimensions="3D")
-    grain.inputs["Scale"].default_value = GRAIN_SCALE
+    grain.inputs["Scale"].default_value = grain_scale
     grain.inputs["Detail"].default_value = 7.0
     grain.inputs["Roughness"].default_value = 0.6
     links.new(coordinates.outputs["Object"], patches.inputs["Vector"])
@@ -69,7 +75,7 @@ def make_fur_material(name, color, alternative):
 
     # Fine fractal noise multiplied at 35 %.
     multiplied = _mix(nodes, -400, 100, "MULTIPLY")
-    multiplied.inputs[FACTOR].default_value = NOISE_MULTIPLY
+    multiplied.inputs[FACTOR].default_value = grain_strength
     links.new(two_tones.outputs[RESULT], multiplied.inputs[COLOR_A])
     links.new(grain.outputs["Fac"], multiplied.inputs[COLOR_B])
 
@@ -86,6 +92,11 @@ def make_fur_material(name, color, alternative):
     shader = _node(nodes, "ShaderNodeBsdfPrincipled", 150, 0)
     shader.inputs["Roughness"].default_value = ROUGHNESS
     links.new(shaded.outputs[RESULT], shader.inputs["Base Color"])
+    if bump > 0:
+        relief = _node(nodes, "ShaderNodeBump", -150, -250)
+        relief.inputs["Strength"].default_value = bump
+        links.new(grain.outputs["Fac"], relief.inputs["Height"])
+        links.new(relief.outputs["Normal"], shader.inputs["Normal"])
     output = _node(nodes, "ShaderNodeOutputMaterial", 450, 0)
     links.new(shader.outputs["BSDF"], output.inputs["Surface"])
     material.diffuse_color = (*color, 1.0)

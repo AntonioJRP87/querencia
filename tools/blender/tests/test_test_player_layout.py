@@ -126,3 +126,14 @@ def test_the_animations_last_what_the_game_needs():
     for name, seconds in layout.DURATION_SECONDS.items():
         start, end = layout.ANIMATION_FRAMES[name]
         assert (end + 1 - start) / 24 == pytest.approx(seconds, abs=1 / 24)
+
+
+def test_cloth_and_skin_get_a_coarse_grain_and_a_relief_because_the_denoiser_flattens_a_fine_one():
+    """CI of 10 dec: with the fine grain of the animals 59 % of the blocks of the
+    player were flat (limit 15 %); the cloth has no hair to give it texture."""
+    anatomy = (TOOL_DIR / "models" / "test_player" / "anatomy.py").read_text(encoding="utf-8")
+    materials = (TOOL_DIR / "models" / "common" / "materials.py").read_text(encoding="utf-8")
+    assert "grain_scale=GRAIN_SCALE" in anatomy and "bump=RELIEF" in anatomy
+    assert "GRAIN_SCALE = 10.0" in anatomy and "RELIEF = 0.5" in anatomy
+    assert "ShaderNodeBump" in materials and 'shader.inputs["Normal"]' in materials
+    assert "grain_scale=GRAIN_SCALE" not in (TOOL_DIR / "models" / "hen" / "anatomy.py").read_text(encoding="utf-8")

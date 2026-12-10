@@ -1,6 +1,6 @@
 # Medición de la prueba vertical (spec 008)
 
-Informe de la integración del perro, la gallina y el jugador de prueba en el mapa grande (sabor dev), medido el 10 dic 2026 con el commit `5c348d5` de la rama `feat/008b-integracion-juego-medicion`. Cubre RF-23 y RF-25 a RF-29.
+Informe de la integración del perro, la gallina y el jugador de prueba en el mapa grande (sabor dev), medido el 10 dic 2026 con el commit `5c348d5` de la rama (las mediciones de coste del jugador y del contador de la sección 3, con el mismo código y parches temporales no versionados) `feat/008b-integracion-juego-medicion`. Cubre RF-23 y RF-25 a RF-29.
 
 **Cómo leerlo.** Todo lo medido sale del emulador Android «sdk_gphone16k_arm64» (Pixel, Android 17, pantalla 1080 × 2424) en modo `profile`. El emulador pinta con una GPU emulada: sirve para comparar escenas entre sí y para ver la lógica del juego, **no** como referencia de fps de un móvil. El móvil físico del dueño del producto es muy antiguo y no vale de referencia (decisión del 9 dic); **los fps de un móvil físico de gama media siguen sin medirse** (RF-26) y quedan como pendiente.
 

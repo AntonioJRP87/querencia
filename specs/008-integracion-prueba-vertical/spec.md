@@ -76,7 +76,7 @@ Resultado visible: en la versión de desarrollo, en el mapa grande, el perro rea
 
 ### Jugador de prueba humanoide (lienzo de 1024)
 - RF-30: EL SISTEMA debe poder exportar, con la herramienta y sin pasos manuales, un jugador de prueba humanoide de 2 tiles de alto con reposo, caminar y correr, con lienzo de 1024 píxeles: sin elementos pegados al borde, pivote en el centro del lienzo, atlas de 2048 × 2048 como máximo, y pasando solo las comprobaciones genéricas de la spec 007 (bordes, color, bucles y zancada), no las de altura de las especies.
-- RF-31: DONDE la app es de desarrollo, EL SISTEMA debe usar el jugador de prueba humanoide en el mapa grande en lugar del jugador provisional, y el informe debe incluir su coste real medido en el móvil.
+- RF-31: DONDE la app es de desarrollo, EL SISTEMA debe usar el jugador de prueba humanoide en el mapa grande en lugar del jugador provisional, y el informe debe incluir su coste medido en el emulador Pixel (tiempo de lógica y dibujo, y memoria de texturas); el coste de GPU del lienzo de 1024 px queda como pendiente de un móvil físico de gama media si el emulador no permite aislarlo.
 - RF-32: EL SISTEMA debe dejar disponible, para la revisión del dueño del producto, una lámina con el jugador de prueba, el perro y la gallina juntos a escala frente a una barra de 2 tiles.
 
 ### Revisión

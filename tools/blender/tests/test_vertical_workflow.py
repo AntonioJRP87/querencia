@@ -26,7 +26,7 @@ def test_the_test_player_has_its_job_with_the_longest_timeout():
     block = TEXT.split("  test-player:\n")[1].split("\n\n")[0]
     assert "uses: ./.github/workflows/sprites-export-model.yml" in block
     assert "model: test-player" in block
-    assert int(re.search(r"timeout:\s*(\d+)", block).group(1)) == 60
+    assert int(re.search(r"timeout:\s*(\d+)", block).group(1)) == 120
 
 
 def test_the_player_files_trigger_the_vertical_workflow():

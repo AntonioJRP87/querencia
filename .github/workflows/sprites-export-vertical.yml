@@ -68,13 +68,14 @@ jobs:
       model: hen
       timeout: 45
 
-  # The 2-tile player (spec 008b): a 1024 px canvas costs 4 times a 512 one, so
-  # it has the longest timeout.
+  # The 2-tile player (spec 008b): a 1024 px canvas costs 4 times a 512 one: a body
+  # render took 12 s on 10 dec 2026 (256 renders, about 55 min, and runners can be
+  # twice as slow), and the 60 min of the first attempt were not enough.
   test-player:
     uses: ./.github/workflows/sprites-export-model.yml
     with:
       model: test-player
-      timeout: 60
+      timeout: 120
 
   joint-review:
     # Only when the three models went green (RF-25, RF-32): the package is for the art review.

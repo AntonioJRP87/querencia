@@ -67,8 +67,10 @@ PARTS, MARKERS = centre(_RAW_PARTS, _RAW_MARKERS)
 
 # ---- skeleton and animations (T8) --------------------------------------------------------
 
-ANIMATION_FRAMES = {"idle": (1, 48), "walk": (1, 24), "run": (1, 16)}
-DURATION_SECONDS = {"idle": 2.0, "walk": 1.0, "run": 0.67}
+# The idle is 1 s: a 1024 px frame takes 12 s to render, so 12 frames of idle instead of 24
+# save 16 minutes of a job that already takes about an hour.
+ANIMATION_FRAMES = {"idle": (1, 24), "walk": (1, 24), "run": (1, 16)}
+DURATION_SECONDS = {"idle": 1.0, "walk": 1.0, "run": 0.67}
 
 
 def _bones() -> list[BoneSpec]:

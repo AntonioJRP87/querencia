@@ -37,7 +37,7 @@ def test_idle_walk_and_run_are_loops(manifest, config):
     ranges = {a.name: (a.action, a.start, a.end, a.loop) for a in manifest.animations}
     assert set(ranges) == {"idle", "walk", "run"}
     assert all(loop for *_, loop in ranges.values())
-    assert ranges["idle"][1:3] == (1, 48)
+    assert ranges["idle"][1:3] == (1, 24)
     assert ranges["walk"][1:3] == (1, 24) and ranges["run"][1:3] == (1, 16)
     for animation in manifest.animations:
         assert timing.frame_count(animation.start, animation.end, 24.0, config.fps) >= 6

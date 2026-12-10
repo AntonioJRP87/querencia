@@ -122,7 +122,7 @@ def test_the_markers_follow_bones_that_exist():
 
 
 def test_the_animations_last_what_the_game_needs():
-    assert layout.ANIMATION_FRAMES == {"idle": (1, 48), "walk": (1, 24), "run": (1, 16)}
+    assert layout.ANIMATION_FRAMES == {"idle": (1, 24), "walk": (1, 24), "run": (1, 16)}
     for name, seconds in layout.DURATION_SECONDS.items():
         start, end = layout.ANIMATION_FRAMES[name]
         assert (end + 1 - start) / 24 == pytest.approx(seconds, abs=1 / 24)

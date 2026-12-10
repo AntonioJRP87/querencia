@@ -3,7 +3,7 @@ Hija de specs/008-integracion-prueba-vertical. Plan: secciones D, E y F. Rama: f
 
 - [x] **T1. `AtlasLoader`.** RF-22, 23, 27
   - Hecho cuando: decodifica los atlas, cuenta bytes (w×h×4) y `dispose()` los libera; tests con atlas pequeños generados en memoria.
-- [ ] **T2. `AnimalSpriteComponent` y `GroundShadowComponent`.** RF-2, 3, 5, 7
+- [x] **T2. `AnimalSpriteComponent` y `GroundShadowComponent`.** RF-2, 3, 5, 7
   - Hecho cuando: tests de componente de rect del atlas, 1 px = 0,5 px lógicos, posición redondeada, pivote al pie y sombra elíptica 70 % × 35 % con 35 % de opacidad bajo el actor.
 - [ ] **T3. `AnimalActor`, recorte y perro real en `ControlsGame`.** RF-6, 8, 9, 16
   - Hecho cuando: `ControlsGame` acepta el arte opcional y pone el perro real con «Acariciar» intacto; no pinta fuera de vista con margen de 1 tile pero la lógica sigue; pausa en segundo plano; tests 004/005 sin cambios en verde.

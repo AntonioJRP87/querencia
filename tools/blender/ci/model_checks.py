@@ -109,13 +109,16 @@ def animation_checks(manifest, config, rig, speeds, layout, legs=DOG_LEGS):
 
 
 def stride_result(spec, quality, rig, target, leg_names=DOG_LEGS):
-    """The speed of each planted foot, sampled eight times per source frame."""
+    """The speed of each planted foot, sampled eight times per source frame over two loops."""
     scene = bpy.context.scene
     legs = {name: [] for name in leg_names}
     steps = 8
-    for index in range((spec.end + 1 - spec.start) * steps + 1):
+    length = spec.end + 1 - spec.start
+    # Two loops: with one step cycle per loop a foot is planted from the start and
+    # no planting is whole. The loop is closed, so the second one repeats the first.
+    for index in range(2 * length * steps + 1):
         frame, sub = divmod(index, steps)
-        scene.frame_set(spec.start + frame, subframe=sub / steps)
+        scene.frame_set(spec.start + frame % length, subframe=sub / steps)
         for name, samples in legs.items():
             foot = rig.pose.bones[name].tail
             samples.append((index / steps / 24, foot.y, foot.z))

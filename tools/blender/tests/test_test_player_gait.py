@@ -120,3 +120,12 @@ def test_the_ci_measures_the_feet_the_gait_declares():
     text = (tool / "ci" / "model_checks.py").read_text(encoding="utf-8")
     assert 'getattr(gait, "LEGS", DOG_LEGS)' in text
     assert gait.LEGS == ("leg_l", "leg_r")
+
+
+def test_the_ci_samples_two_loops_so_that_a_whole_planting_is_seen():
+    """With one step cycle per loop a foot is planted from the very start: no
+    planting is whole in a single loop (CI of 8 dec, walk_stride 0)."""
+    from conftest import TOOL_DIR as tool
+
+    text = (tool / "ci" / "model_checks.py").read_text(encoding="utf-8")
+    assert "range(2 * length * steps + 1)" in text and "frame % length" in text

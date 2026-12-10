@@ -44,9 +44,15 @@ _SHAPES = {
 
 
 def controls_speeds(rules_path: Path | str) -> dict[str, float]:
-    """The walking and running speed of the game, in tiles per second."""
+    """The speeds the dog is animated for, in tiles per second.
+
+    It walks like the player (``walkTilesPerSecond``) and its run is the speed at
+    which it goes back to the player (``dogTilesPerSecond``): the dog does not
+    run at the running speed of the player, it is a little faster (spec 008,
+    RF-14).
+    """
     rules = json.loads(Path(rules_path).read_text(encoding="utf-8"))
-    return {"walk": rules["walkTilesPerSecond"], "run": rules["runTilesPerSecond"]}
+    return {"walk": rules["walkTilesPerSecond"], "run": rules["dogTilesPerSecond"]}
 
 
 def foot_offset(phase: float, travel: float, duty: float, lift: float) -> tuple[float, float]:

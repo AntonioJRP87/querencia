@@ -57,9 +57,23 @@ Es el 33 % de los 256 MB por zona del GDD. No depende de la escena: se cargan lo
 - **Arte en disco**: 17,5 MB de PNG y JSON (`assets/sprites`): perro 7,2 MB, gallina 3,1 MB y jugador 7,2 MB.
 - **Paquete de instalación** (APK `release`): prod 55,1 MB (sin arte de prueba) y dev 77,1 MB (ambos APK `release` universales, sin dividir por arquitectura). De la diferencia de 22 MB, 17,8 MB son el arte de prueba (comprimido en el APK, medido con `unzip -lv`); los ~4 MB restantes no se han desglosado y se atribuyen al código y los mapas solo-dev (herramientas de dev, mapa grande). El objetivo del GDD es ≤ 500 MB.
 
-**Coste del jugador de 1024 px (RF-31): sin medir por separado.** Solo se ha medido su memoria (40,3 MiB, el 47 % de las texturas). Las escenas de la sección 1 se midieron ya con el jugador real y dan lógica + dibujo < 0,5 ms, pero no hay una pasada con el jugador provisional para restar. Queda pendiente medir tiempo de dibujo y de fotograma con y sin él, mejor en el móvil de gama media.
+**Coste del jugador de 1024 px (RF-31), medido el 10 dic 2026 en el emulador Pixel, escena de 30 animales.** Se compara el jugador real (atlas de 1024 px) con el jugador provisional (cápsula), con el mismo código y 6 repeticiones de cada uno (2 sesiones × 3):
 
-**Coste del contador de medición (RNF-6): sin medir.** La sonda solo guarda unos números por fotograma y escribe en el registro al terminar cada pasada; no se ha comparado con una ejecución sin sonda. Dato aparte: el juego recalcula el orden de profundidad de los animales en cada fotograma (una lista y un mapa nuevos), y está dentro de los 0,12–0,14 ms de lógica medidos.
+| Jugador | Lógica (media) | Dibujo (media) | Memoria de texturas |
+|---|---|---|---|
+| Real (1024 px) | 0,12 ms | 0,29 ms | 85,4 MiB |
+| Provisional (cápsula) | 0,13 ms | 0,31 ms | 45,1 MiB |
+
+La diferencia en CPU (lógica y dibujo) no se distingue del ruido: el jugador real no añade tiempo medible en Dart. **Su coste real es de memoria: +40,3 MiB (el 47 % del total).** El tiempo de raster y de fotograma de estas sesiones salió en el modo de espera al refresco del emulador (raster ≈ 16,5 ms en todas las pasadas), así que el coste de GPU del lienzo de 1024 px no se puede aislar aquí: queda para un móvil de gama media.
+
+**Coste del contador de medición (RNF-6), medido en las mismas condiciones.** Se compara la app con el contador en pantalla (con su renovación cada 0,5 s) y sin él:
+
+| Contador | Lógica (media) | Dibujo (media) |
+|---|---|---|
+| Con contador | 0,12 ms | 0,29 ms |
+| Sin contador | 0,13 ms | 0,30 ms |
+
+Diferencia dentro del ruido (≤ 0,01 ms). La sonda de medición en sí cuesta unos 0,16 µs por fotograma (microbenchmark de sus llamadas por fotograma en un test, 200 000 fotogramas), unas 100 000 veces menos que el presupuesto de 16,6 ms. Dato aparte: el juego recalcula el orden de profundidad de los animales en cada fotograma (una lista y un mapa nuevos), y ya está dentro de los 0,12–0,14 ms de lógica medidos.
 
 ## 4. Peor caso del GDD, solo como estimación (RF-29)
 

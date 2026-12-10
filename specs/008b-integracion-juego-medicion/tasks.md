@@ -21,4 +21,4 @@ Hija de specs/008-integracion-prueba-vertical. Plan: secciones D, E y F. Rama: f
   - Hecho cuando: el usuario aprueba el arte (máx. 3 rondas); el jugador real sustituye al provisional en dev; arte sincronizado con el script.
 - [x] **T10. Informe de medición y cierre.** RF-25 a 29, 23, 33
   - Hecho cuando: `docs/medicion-prueba-vertical.md` con las 4 escenas, fps p95 y memoria en el emulador Pixel (móvil de gama media pendiente), ciclos abrir/cerrar, carga, peso, opciones y estimación del peor caso; comentario de aprobación del usuario en QUER-33; QUER-152 y QUER-33 a Listo tras mergear.
-  - Estado (10 dic 2026): informe escrito; aprobación del arte comentada en QUER-33 (RF-33). Pendiente fuera de esta spec: medición en móvil de gama media; coste del jugador y del contador sin medir por separado (anotado en el informe).
+  - Estado (10 dic 2026): informe escrito; aprobación del arte comentada en QUER-33 (RF-33). Pendiente fuera de esta spec: medición en móvil de gama media; coste de GPU del jugador de 1024 px (el de CPU y el del contador están medidos en el informe).

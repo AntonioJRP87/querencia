@@ -123,5 +123,6 @@ def test_the_generic_workflow_ignores_the_folders_of_the_new_models():
     for trigger, block in zip(("pull_request", "push"), blocks):
         for path in (
             "border_collie/**", "border-collie.json", "hen/**", "hen.json",
+            "test_player/**", "test-player.json",
         ):
             assert f"'!tools/blender/models/{path}'" in block, (trigger, path)

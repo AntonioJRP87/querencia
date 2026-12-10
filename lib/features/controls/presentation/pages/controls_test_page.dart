@@ -50,13 +50,30 @@ class ControlsTestPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<ControlsTestBloc, ControlsTestState>(
       builder: (context, state) => switch (state) {
-        ControlsTestLoading() => const _LoadingView(),
-        ControlsTestReady(:final setup, :final side) => _ReadyView(
-          side: side,
-          child:
-              gameBuilder?.call(context, setup, side) ??
-              ControlsGameView(setup: setup, side: side, logger: logger),
-        ),
+        ControlsTestLoading(:final slow) => _LoadingView(slow: slow),
+        ControlsTestReady(
+          :final setup,
+          :final side,
+          :final art,
+          :final scene,
+          :final hens,
+        ) =>
+          _ReadyView(
+            side: side,
+            child:
+                gameBuilder?.call(context, setup, side) ??
+                ControlsGameView(
+                  setup: setup,
+                  side: side,
+                  logger: logger,
+                  art: art,
+                  scene: scene,
+                  hens: hens,
+                  onHensChanged: (count) => context
+                      .read<ControlsTestBloc>()
+                      .add(ControlsTestEvent.henCountChanged(count)),
+                ),
+          ),
         ControlsTestFailed(:final failure) => MapErrorView(
           failure: failure,
           showTechnicalDetails: showTechnicalDetails,
@@ -67,7 +84,10 @@ class ControlsTestPage extends StatelessWidget {
 }
 
 class _LoadingView extends StatelessWidget {
-  const _LoadingView();
+  const _LoadingView({required this.slow});
+
+  /// Whether it has taken longer than it should: it says so.
+  final bool slow;
 
   @override
   Widget build(BuildContext context) {
@@ -86,6 +106,16 @@ class _LoadingView extends StatelessWidget {
                   texts.mapTestLoading,
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
+                if (slow)
+                  Padding(
+                    padding: const EdgeInsets.only(top: AppSpacing.buttonGap),
+                    child: Text(
+                      texts.artLoadingSlow(
+                        ControlsTestBloc.defaultSlowLoad.inSeconds,
+                      ),
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ),
               ],
             ),
           ),

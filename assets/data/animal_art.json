@@ -31,6 +31,16 @@
         "walk": { "tilesPerSecond": 0.29 },
         "eat": { "tilesPerSecond": 0 }
       }
+    },
+    {
+      "id": "player",
+      "model": "test-player",
+      "heightTiles": 2,
+      "animations": {
+        "idle": { "tilesPerSecond": 0 },
+        "walk": { "controlsRule": "walkTilesPerSecond" },
+        "run": { "controlsRule": "runTilesPerSecond" }
+      }
     }
   ]
 }

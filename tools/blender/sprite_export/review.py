@@ -92,7 +92,7 @@ def summary(
 ) -> str:
     """The Markdown of the review package: where the files are, the notices, the
     sizes of the atlases and the times of the jobs."""
-    lines = ["## Paquete de revisión de arte (perro y gallina)", ""]
+    lines = ["## Paquete de revisión de arte (perro, gallina y jugador de prueba)", ""]
     if run_url:
         lines += [f"Artefactos de esta ejecución: {run_url}", ""]
     lines += [
@@ -110,7 +110,7 @@ def summary(
         lines += [
             "",
             "La altura que fija la spec del perro es a la cruz (0,6 tiles = 30 %), no el punto más alto: "
-            "la cabeza y las orejas la superan. La de la gallina incluye la cresta (0,5 tiles = 25 %).",
+            "la cabeza y las orejas la superan. La de la gallina incluye la cresta (0,5 tiles = 25 %) y la del jugador el pelo (2 tiles = 100 %).",
             "",
         ]
     lines += ["### Atlas", "", "| Modelo | Atlas | Pasada | Tamaño | Peso |", "|---|---|---|---|---|"]

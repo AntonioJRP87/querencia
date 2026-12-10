@@ -80,6 +80,24 @@ def hen_checks(measures: Mapping[str, float], offset: float, config: Config) -> 
     ]
 
 
+def player_measures(points: Mapping[str, Point], floor_z: float) -> dict[str, float]:
+    """The height of the player standing: the marker ``crown`` is the highest
+    point of the model (the top of the hair)."""
+    height = points["crown"][2] - floor_z
+    if height <= 0:
+        raise ValueError("La altura del jugador debe ser positiva.")
+    return {"height": height}
+
+
+def player_checks(measures: Mapping[str, float], offset: float, config: Config) -> list[CheckResult]:
+    """The checks of the test player: 2 tiles high and the origin at the centre
+    of its base. Only the shape; the rest are the generic checks of the images."""
+    return [
+        ratio_in_range("player_height", measures["height"], config.quality.player_height_tiles),
+        _origin_check(offset, config),
+    ]
+
+
 def hue_degrees(color: Sequence[float]) -> float:
     """The hue of an RGB colour in degrees (0 to 360). A grey has none."""
     r, g, b = color
@@ -120,13 +138,15 @@ def shape_checks(
     model_type: str, markers: Mapping[str, Point], low: Point, high: Point, config: Config
 ) -> list[CheckResult]:
     """The checks of the shape of a model, chosen by its type: ``dog`` or
-    ``farm_animal`` (the hen). ``low`` and ``high`` are the corners of the
+    ``farm_animal`` (the hen) or ``player`` (the test player). ``low`` and ``high`` are the corners of the
     bounding box of its meshes."""
     offset = origin_offset(low, high)
     if model_type == "dog":
         return dog_checks(dog_measures(markers, low[2]), offset, config)
     if model_type == "farm_animal":
         return hen_checks(hen_measures(markers, low[2]), offset, config)
+    if model_type == "player":
+        return player_checks(player_measures(markers, low[2]), offset, config)
     raise ValueError(f"No hay comprobaciones de forma para el tipo {model_type!r}.")
 
 

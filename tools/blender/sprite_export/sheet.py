@@ -116,8 +116,15 @@ def write_sheets(models: Sequence[ExportedModel], folder: Path | str) -> list[Pa
 
 
 def _sheet(rows: list[tuple[ExportedModel, str]], directions: tuple[str, ...]) -> np.ndarray:
-    height, width = rows[0][0].canvas
-    grounds = [_ground_line(model, animation, directions) for model, animation in rows]
+    # Models may have canvases of different sizes (512 for the animals, 1024 for
+    # the player): every cell is as big as the biggest one and the smaller canvases
+    # sit in its middle, where their pivot is, so that the ground line is shared.
+    height = max(model.canvas[0] for model, _ in rows)
+    width = max(model.canvas[1] for model, _ in rows)
+    grounds = [
+        _ground_line(model, animation, directions) + (height - model.canvas[0]) // 2
+        for model, animation in rows
+    ]
     # The pivot is at the centre of the canvas and the player is taller than the
     # half canvas above it, so every row gets headroom for the bar.
     headroom = max(0, PLAYER_HEIGHT_PX - min(grounds))
@@ -131,7 +138,10 @@ def _sheet(rows: list[tuple[ExportedModel, str]], directions: tuple[str, ...]) -
             if direction not in model.directions:
                 continue
             left = MARGIN + column * width
-            image[top : top + height, left : left + width] = _cell(model, animation, direction)
+            cell = _cell(model, animation, direction)
+            high, wide = cell.shape[:2]
+            y, x = top + (height - high) // 2, left + (width - wide) // 2
+            image[y : y + high, x : x + wide] = cell
     return image
 
 

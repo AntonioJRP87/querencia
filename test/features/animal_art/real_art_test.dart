@@ -50,7 +50,7 @@ void main() {
       ),
     );
     final result = await loadArt(
-      const LoadAnimalArtParams(animalIds: ['dog', 'hen']),
+      const LoadAnimalArtParams(animalIds: ['dog', 'hen', 'player']),
     );
     art = result.fold(
       (failure) => throw StateError('The art cannot be loaded: $failure'),
@@ -58,8 +58,20 @@ void main() {
     );
   });
 
-  test('the dog and the hen load with the use case of the game', () {
-    expect(art.assets.keys, ['dog', 'hen']);
+  test(
+    'the dog, the hen and the player load with the use case of the game',
+    () {
+      expect(art.assets.keys, ['dog', 'hen', 'player']);
+    },
+  );
+
+  test('the player is two tiles high and walks and runs at the speeds of the '
+      'game', () {
+    final player = art.assets['player']!;
+    expect(player.art.heightTiles, 2);
+    expect(player.sheet.animations.keys, containsAll(['idle', 'walk', 'run']));
+    expect(player.sheet.canvas, 1024);
+    expect(player.art.animations['walk'], isNotNull);
   });
 
   test('every animation of the data is in the model, in eight directions', () {
@@ -162,6 +174,7 @@ void main() {
       'assets/sprites/',
       'assets/sprites/border-collie/',
       'assets/sprites/hen/',
+      'assets/sprites/test-player/',
     ]) {
       expect(
         pubspec,
@@ -179,7 +192,7 @@ void main() {
 
   test('the art is the one of the model that animal_art.json names', () {
     final catalog = File('assets/data/animal_art.json').readAsStringSync();
-    for (final model in ['border-collie', 'hen']) {
+    for (final model in ['border-collie', 'hen', 'test-player']) {
       expect(catalog, contains('"model": "$model"'));
       expect(File('assets/sprites/$model/$model.json').existsSync(), isTrue);
     }

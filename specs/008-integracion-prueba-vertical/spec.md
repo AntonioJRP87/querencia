@@ -64,19 +64,19 @@ Resultado visible: en la versión de desarrollo, en el mapa grande, el perro rea
 - RF-20: SI falta un atlas o un JSON, o el JSON no tiene el formato «1», las animaciones del perro (reposo, caminar, correr) o de la gallina (reposo, caminar, comer) en las 8 direcciones, ENTONCES EL SISTEMA debe mostrar un error de configuración que nombre el modelo y lo que falta, no una pantalla en blanco.
 - RF-21: DONDE la app es de producción, EL SISTEMA no debe contener el arte de prueba (perro, gallina y jugador de prueba humanoide) ni la escena de gallinas, y el CI debe comprobarlo con el paquete de producción.
 - RF-22: EL SISTEMA debe precargar el arte durante la pantalla de carga; SI la carga pasa de 2 segundos, ENTONCES EL SISTEMA lo debe informar, sin que falle nada.
-- RF-23: CUANDO el jugador sale del mapa grande, EL SISTEMA debe liberar el arte cargado; tras 3 ciclos de abrir y cerrar el mapa, la memoria debe volver a ±10 % de la inicial.
+- RF-23: CUANDO el jugador sale del mapa grande, EL SISTEMA debe liberar el arte cargado; tras 3 ciclos de abrir y cerrar el mapa, la memoria de texturas cargada (la estimación de las definiciones) debe volver a ±10 % de la inicial; la memoria del proceso solo se informa (decisión del 10 dic 2026).
 
 ### Medición
 - RF-24: DONDE la app es de desarrollo, EL SISTEMA debe mostrar en pantalla, de forma que se pueda ocultar, los fps actuales, el tiempo de fotograma, el número de animales en escena y la memoria de texturas cargada, con sus textos en español y en inglés.
 - RF-25: EL SISTEMA debe dejar en el repositorio un informe de medición con cuatro escenas: 1 animal (solo el perro), 10, 20 y 30 animales (el perro más 29 gallinas), todos a la vista, con el jugador quieto en el centro y la cámara fija. Cada escena se captura en modo de rendimiento (profile), con 5 s de calentamiento, 20 s de captura y 3 repeticiones, e informa de la media y del p95 del tiempo de fotograma, separando lógica y dibujo.
-- RF-26: EL SISTEMA debe tomar como referencia de fps el móvil físico del dueño del producto, con el criterio p95 del tiempo de fotograma ≤ 16,6 ms en la escena de 30 animales; la memoria se mide aparte en un entorno de pruebas controlado.
+- RF-26: EL SISTEMA debe medir los fps en el emulador Pixel (modo profile) y informar del p95 del tiempo de fotograma en la escena de 30 animales frente al objetivo de ≤ 16,6 ms, indicando que el emulador no es referencia de un móvil real; SI el emulador da dos modos de fotograma (con y sin espera al refresco de pantalla), ENTONCES EL SISTEMA debe informar de cada pasada y dejar la medición en un móvil físico de gama media como pendiente. La memoria se mide aparte en un entorno de pruebas controlado.
 - RF-27: EL SISTEMA debe informar de la memoria de texturas (la estimación de las definiciones, de todo lo cargado en la escena) y compararla con los 256 MB del GDD; informar, sin criterio, de la memoria del proceso; informar del tiempo de carga frente a los 2 segundos del GDD; y del peso del arte en disco y del paquete de instalación frente a los 500 MB.
 - RF-28: SI una medida no cumple su objetivo, ENTONCES EL SISTEMA debe incluir en el informe opciones para cumplirlo (por ejemplo menos fotogramas, menos tamaño de atlas, compresión, carga bajo demanda) con su efecto estimado, sin aplicar ninguna sin aprobación del dueño del producto.
 - RF-29: EL SISTEMA debe incluir en el informe una estimación, con el tamaño medido del perro, del peor caso del GDD (30 animales, 8 vecinos, el jugador y la fauna), solo como informe.
 
 ### Jugador de prueba humanoide (lienzo de 1024)
 - RF-30: EL SISTEMA debe poder exportar, con la herramienta y sin pasos manuales, un jugador de prueba humanoide de 2 tiles de alto con reposo, caminar y correr, con lienzo de 1024 píxeles: sin elementos pegados al borde, pivote en el centro del lienzo, atlas de 2048 × 2048 como máximo, y pasando solo las comprobaciones genéricas de la spec 007 (bordes, color, bucles y zancada), no las de altura de las especies.
-- RF-31: DONDE la app es de desarrollo, EL SISTEMA debe usar el jugador de prueba humanoide en el mapa grande en lugar del jugador provisional, y el informe debe incluir su coste real medido en el móvil.
+- RF-31: DONDE la app es de desarrollo, EL SISTEMA debe usar el jugador de prueba humanoide en el mapa grande en lugar del jugador provisional, y el informe debe incluir su coste medido en el emulador Pixel (tiempo de lógica y dibujo, y memoria de texturas); el coste de GPU del lienzo de 1024 px queda como pendiente de un móvil físico de gama media si el emulador no permite aislarlo.
 - RF-32: EL SISTEMA debe dejar disponible, para la revisión del dueño del producto, una lámina con el jugador de prueba, el perro y la gallina juntos a escala frente a una barra de 2 tiles.
 
 ### Revisión
@@ -113,7 +113,7 @@ Resultado visible: en la versión de desarrollo, en el mapa grande, el perro rea
 - Acciones reales con la gallina (comer, recoger huevos), ciclo de vida, necesidades o inteligencia: la gallina solo se anima y deambula.
 - La sombra renderizada de los sprites (QUER-383): aquí la sombra es una elipse dibujada por el juego.
 - Aplicar las optimizaciones propuestas (compresión, carga bajo demanda, menos fotogramas): solo se proponen.
-- La medición en iOS y la certificación de los 60 fps para móviles de gama media: el móvil físico del dueño del producto es la referencia de fps de esta spec.
+- La medición en iOS y la certificación de los 60 fps en un móvil físico de gama media: el móvil del dueño del producto es demasiado antiguo para servir de referencia (decisión del 9 dic 2026); esta spec solo informa de las medidas del emulador Pixel y deja la medición en un móvil de gama media como pendiente.
 - Mapas de producción y la carga por zona definitiva: se usa el mapa grande de pruebas.
 - Cambiar las velocidades más allá de los valores fijados por las specs 004 y 005 y el GDD.
 
@@ -130,7 +130,7 @@ Son el cómo; el plan las desarrolla sin reabrirlas.
 - **Cambio de velocidades:** primero /sdd-change de las specs 004 y 005 y el GDD, sección 6 (hecho el 9 dic 2026, pendiente de aprobación). Esta spec solo remite a esos valores.
 - **Arte en el repositorio:** un script baja los artefactos del CI y los sube a la carpeta de arte de la app en una PR; si han caducado se relanza el trabajo de exportación; la herramienta solo escribe en la app a través de esa PR. El filtro de rutas del CI de sprites incluye `assets/data/controls_rules.json` y la comprobación de zancada lee de ahí las velocidades (RF-13).
 - **Producción sin arte de prueba:** un paso de CI compila el sabor prod en release y comprueba que el paquete no contiene el arte de prueba (RF-21).
-- **Medición:** modo profile; fps en el móvil físico; el emulador (Pixel) solo para la memoria; memoria de texturas como ancho × alto × 4 de todo lo cargado; memoria del proceso con adb, solo informada; arte precargado durante la pantalla de carga.
+- **Medición:** modo profile; fps y memoria en el emulador Pixel (informativos, no certifican un móvil real); memoria de texturas como ancho × alto × 4 de todo lo cargado; memoria del proceso con adb, solo informada; arte precargado durante la pantalla de carga.
 - **Jugador de prueba humanoide:** simple, generado como el cuadrúpedo de prueba, con reposo, caminar y correr; lienzo de 1024 y tiempo máximo de 60 minutos en su trabajo del CI; sustituye al jugador provisional; solo comprobaciones genéricas.
 - **Revisión:** máximo 3 rondas, como en la 007.
 - **Arquitectura:** la carga de atlas y JSON va en data, con un caso de uso que devuelve Either<Failure, T>; el cálculo de rumbo y dirección va en domain; la reproducción de animaciones, en lib/game.
@@ -143,7 +143,7 @@ Son el cómo; el plan las desarrolla sin reabrirlas.
 - La dirección inicial de un animal al aparecer no está definida (hasta que se mueva).
 - La sombra del 35 % «de alto» se interpreta como el 35 % del ancho del cuerpo (relación 2:1 de la elipse); confirmar con el aspecto.
 - La velocidad de caminar de la gallina sale de su zancada exportada, que hoy implica 0,29 tiles/s (muy lenta): puede quedar poco natural en el juego.
-- El móvil físico del dueño del producto es antiguo: si no llega a 16,6 ms no significa que un móvil de gama media tampoco; y su temperatura y la carga del equipo anfitrión del emulador hacen variar las medidas entre repeticiones.
+- El emulador Pixel pinta con una GPU emulada y a veces espera al refresco de pantalla (fotogramas de ~20 ms sin relación con el número de animales); por eso sus fps no certifican un móvil real. La temperatura y la carga del equipo anfitrión del emulador hacen variar las medidas entre repeticiones.
 - Cambios de densidad de pantalla, giro del dispositivo y diferencias del emulador con el móvil real no se miden en esta spec.
 - El peso del paquete de instalación depende de la variante y de las arquitecturas incluidas: el informe debe decir cuál pesó.
 - El perro acompaña al jugador a 3,5 tiles/s con una animación de correr de nominal 4: el patinaje de 12,5 % que se evita con la velocidad de reproducción (RF-11) depende de que el límite 0,8–1,2 sea suficiente.

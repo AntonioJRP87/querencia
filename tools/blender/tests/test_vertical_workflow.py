@@ -22,8 +22,22 @@ def test_both_models_use_the_reusable_workflow_with_a_timeout():
         assert 15 <= int(re.search(r"timeout:\s*(\d+)", block).group(1)) <= 60
 
 
-def test_the_joint_review_waits_for_both_models():
-    assert re.search(r"needs:\s*\[border-collie, hen\]", JOINT)
+def test_the_test_player_has_its_job_with_the_longest_timeout():
+    block = TEXT.split("  test-player:\n")[1].split("\n\n")[0]
+    assert "uses: ./.github/workflows/sprites-export-model.yml" in block
+    assert "model: test-player" in block
+    assert int(re.search(r"timeout:\s*(\d+)", block).group(1)) == 120
+
+
+def test_the_player_files_trigger_the_vertical_workflow():
+    for trigger in ("pull_request", "push"):
+        block = TEXT.split(f"  {trigger}:")[1].split("\n  push:")[0].split("\n  workflow_dispatch:")[0]
+        for path in ("models/test_player/**", "models/test-player.json"):
+            assert f"'tools/blender/{path}'" in block, (trigger, path)
+
+
+def test_the_joint_review_waits_for_the_three_models():
+    assert re.search(r"needs:\s*\[border-collie, hen, test-player\]", JOINT)
     assert "if:" not in JOINT.split("steps:")[0]  # no condition: it runs only if both succeed
 
 
@@ -33,7 +47,7 @@ def test_the_joint_job_may_read_the_actions_of_its_run_and_nothing_else():
 
 
 def test_the_joint_job_downloads_the_outputs_of_this_run_without_a_new_action():
-    for artifact in ("border-collie-output", "hen-output"):
+    for artifact in ("border-collie-output", "hen-output", "test-player-output"):
         assert f"-n {artifact}" in JOINT
     assert "gh run download \"$GITHUB_RUN_ID\"" in JOINT and "--json jobs" in JOINT
     assert "download-artifact" not in TEXT
@@ -52,6 +66,7 @@ def test_every_action_is_pinned_by_commit_and_none_is_new():
 
 def test_the_joint_command_gets_the_expected_sizes_and_the_run_link():
     assert "--expect border-collie=0.30" in JOINT and "--expect hen=0.25" in JOINT
+    assert "--expect test-player=1.00" in JOINT and '--out "$JOINT_DIR/test-player"' in JOINT
     assert "--tolerance 0.05" in JOINT and "--run-url" in JOINT and "--jobs" in JOINT
     assert 'cat "$JOINT_DIR/review/summary.md" >> "$GITHUB_STEP_SUMMARY"' in JOINT
 

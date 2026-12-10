@@ -343,6 +343,94 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Usar'**
   String get actionUse;
+
+  /// No description provided for @artLoadingSlow.
+  ///
+  /// In es, this message translates to:
+  /// **'La carga tarda más de {seconds} s'**
+  String artLoadingSlow(Object seconds);
+
+  /// No description provided for @animalCounter.
+  ///
+  /// In es, this message translates to:
+  /// **'{visible}/{total} animales · {fps} fps · {ms} ms · {mb} MB'**
+  String animalCounter(
+    Object fps,
+    Object mb,
+    Object ms,
+    Object total,
+    Object visible,
+  );
+
+  /// No description provided for @henCountMore.
+  ///
+  /// In es, this message translates to:
+  /// **'Más gallinas'**
+  String get henCountMore;
+
+  /// No description provided for @henCountFewer.
+  ///
+  /// In es, this message translates to:
+  /// **'Menos gallinas'**
+  String get henCountFewer;
+
+  /// No description provided for @counterHide.
+  ///
+  /// In es, this message translates to:
+  /// **'Ocultar datos'**
+  String get counterHide;
+
+  /// No description provided for @counterShow.
+  ///
+  /// In es, this message translates to:
+  /// **'Mostrar datos'**
+  String get counterShow;
+
+  /// No description provided for @errorArtTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'El arte no es válido'**
+  String get errorArtTitle;
+
+  /// No description provided for @errorArtBody.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo cargar el arte de {model}. Corrígelo y vuelve a abrir el mapa.'**
+  String errorArtBody(Object model);
+
+  /// No description provided for @measureStart.
+  ///
+  /// In es, this message translates to:
+  /// **'Medir'**
+  String get measureStart;
+
+  /// No description provided for @measureCancel.
+  ///
+  /// In es, this message translates to:
+  /// **'Cancelar'**
+  String get measureCancel;
+
+  /// No description provided for @measureWarming.
+  ///
+  /// In es, this message translates to:
+  /// **'Calentando {repetition}/{repetitions} · {seconds} s'**
+  String measureWarming(Object repetition, Object repetitions, Object seconds);
+
+  /// No description provided for @measureCapturing.
+  ///
+  /// In es, this message translates to:
+  /// **'Midiendo {repetition}/{repetitions} · {seconds} s'**
+  String measureCapturing(
+    Object repetition,
+    Object repetitions,
+    Object seconds,
+  );
+
+  /// No description provided for @measureResult.
+  ///
+  /// In es, this message translates to:
+  /// **'{animals} animales · lógica {logic} ms · dibujo {draw} ms · fotograma p95 {frame} ms'**
+  String measureResult(Object animals, Object draw, Object frame, Object logic);
 }
 
 class _AppLocalizationsDelegate

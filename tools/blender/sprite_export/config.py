@@ -48,6 +48,7 @@ class QualityConfig:
     plumage_hue_degrees: float
     dog_height_tiles: tuple[float, float]
     hen_height_tiles: tuple[float, float]
+    player_height_tiles: tuple[float, float]
     dog_head_ratio: tuple[float, float]
     dog_leg_ratio: tuple[float, float]
 
@@ -284,6 +285,7 @@ def _quality(node: Mapping[str, Any]) -> QualityConfig:
         plumage_hue_degrees=hue_tolerance,
         dog_height_tiles=_range(node, "dog_height_tiles"),
         hen_height_tiles=_range(node, "hen_height_tiles"),
+        player_height_tiles=_range(node, "player_height_tiles"),
         dog_head_ratio=_range(node, "dog_head_ratio"),
         dog_leg_ratio=_range(node, "dog_leg_ratio"),
     )

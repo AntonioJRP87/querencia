@@ -1,10 +1,7 @@
 import 'dart:ui';
 
 import 'package:flame/components.dart';
-import 'package:querencia/features/map/domain/entities/map_point.dart';
-import 'package:querencia/features/map/domain/services/isometric_projection.dart';
-import 'package:querencia/game/controls/components/contour_target.dart';
-import 'package:querencia/game/map/depth_priority.dart';
+import 'package:querencia/game/controls/components/ground_actor_component.dart';
 
 /// The shape of the body of a provisional actor.
 enum ActorShape {
@@ -28,33 +25,17 @@ enum ProvisionalMark {
 /// A stand-in for a character that does not exist yet: a coloured body with a
 /// warning mark on it. The player and the dog of the test map are two of them,
 /// and they are replaced by the real ones.
-///
-/// Its position is its base, where it touches the ground, seen with the
-/// projection of the map, and its drawing priority is the one of its base, as
-/// for the objects of the map: it goes behind what is lower on the screen and
-/// in front of what is higher. [order] breaks a tie of height, always in the
-/// same way: it is above the orders of the objects of the map.
-abstract class ProvisionalActorComponent extends PositionComponent
-    with ContourTarget {
+abstract class ProvisionalActorComponent extends GroundActorComponent {
   /// Creates an actor with its base at [base], of [size] logical pixels.
   ProvisionalActorComponent({
-    required this._base,
-    required this._projection,
-    required this.order,
+    required super.base,
+    required super.projection,
+    required super.order,
     required Vector2 size,
-  }) : super(size: size, anchor: Anchor.bottomCenter) {
-    _place();
-  }
+  }) : super(size: size, anchor: Anchor.bottomCenter);
 
   static const Color _stripeColor = Color(0xFFF2C230);
   static const Color _darkColor = Color(0xFF2B2B2B);
-
-  final IsometricProjection _projection;
-
-  /// What breaks a tie of height with another object.
-  final int order;
-
-  MapPoint _base;
 
   /// The colour of the body.
   Color get bodyColor;
@@ -64,20 +45,6 @@ abstract class ProvisionalActorComponent extends PositionComponent
 
   /// The warning mark across the body.
   ProvisionalMark get mark;
-
-  /// Where the actor touches the ground, in tiles.
-  MapPoint get base => _base;
-
-  set base(MapPoint value) {
-    _base = value;
-    _place();
-  }
-
-  void _place() {
-    final screen = _projection.toScreen(_base);
-    position = Vector2(screen.x, screen.y);
-    priority = depthPriority(base: _base, order: order);
-  }
 
   RRect get _body {
     final radius = switch (shape) {

@@ -34,13 +34,25 @@ import 'package:querencia/features/map/domain/entities/map_point.dart';
 import 'package:querencia/features/map/domain/entities/screen_point.dart';
 import 'package:querencia/features/map/domain/entities/screen_rect.dart';
 import 'package:querencia/features/map/domain/usecases/move_on_map.dart';
+import 'package:querencia/features/world_scene/domain/entities/world_scene.dart';
+import 'package:querencia/features/world_scene/domain/services/animal_depth.dart';
+import 'package:querencia/features/world_scene/domain/services/hen_brain.dart';
+import 'package:querencia/features/world_scene/domain/services/scene_placement.dart';
+import 'package:querencia/features/world_scene/domain/usecases/load_world_scene.dart';
+import 'package:querencia/game/art/animal_actor.dart';
+import 'package:querencia/game/art/art_bundle.dart';
 import 'package:querencia/game/controls/action_controller.dart';
 import 'package:querencia/game/controls/components/contour_target.dart';
 import 'package:querencia/game/controls/components/destination_marker.dart';
 import 'package:querencia/game/controls/components/dog_test_component.dart';
 import 'package:querencia/game/controls/components/floating_joystick_component.dart';
+import 'package:querencia/game/controls/components/ground_actor_component.dart';
 import 'package:querencia/game/controls/components/player_test_component.dart';
 import 'package:querencia/game/map/map_scene_game.dart';
+import 'package:querencia/game/measure/frame_probe.dart';
+import 'package:querencia/game/measure/scene_stats.dart';
+import 'package:querencia/game/scene/grid_hen_surroundings.dart';
+import 'package:querencia/game/scene/hen_component.dart';
 
 /// The game of the controls: the big test map, with a test player that the
 /// finger moves in two ways, a test dog that follows it and a camera that
@@ -85,6 +97,10 @@ class ControlsGame extends MapSceneGame {
     this._logger,
     this._joystickSide = JoystickSide.left,
     this._actionTexts = const {},
+    this._art,
+    this._scene,
+    this.probe,
+    this._devicePixelRatio = 1,
     this.safeInsets = const EdgeInsets.symmetric(
       horizontal: AppSpacing.safeHorizontal,
       vertical: AppSpacing.safeVertical,
@@ -109,6 +125,9 @@ class ControlsGame extends MapSceneGame {
   final FindPath _findPath;
   final FindActionTarget _findTarget;
   final AppLogger? _logger;
+  final ArtBundle? _art;
+  final WorldSceneSetup? _scene;
+  final double _devicePixelRatio;
   final TouchClassifier _classifier;
   final JoystickModel _model;
   final MovementMapper _mapper;
@@ -136,11 +155,32 @@ class ControlsGame extends MapSceneGame {
   JoystickSide _joystickSide;
   bool _ready = false;
 
-  /// The test player.
-  late final PlayerTestComponent player;
+  /// The player: the real one if the game was given its art (the dev flavor
+  /// has it), and the capsule of the test otherwise.
+  late final GroundActorComponent player;
 
-  /// The test dog, which follows the player.
-  late final DogTestComponent dog;
+  /// The dog, which follows the player: the real one if the game was given
+  /// the art, and the test one if not.
+  late final GroundActorComponent dog;
+
+  /// What measures the frames, if the game is being measured (dev tool).
+  final FrameProbe? probe;
+
+  final List<HenComponent> _hens = [];
+  bool _hasActors = false;
+  int? _pendingHens;
+
+  /// What the game says about itself (animals, frames, memory of the atlases),
+  /// renewed every half second.
+  final ValueNotifier<SceneStats> stats = ValueNotifier(SceneStats.empty);
+  double _statsTime = 0;
+  int _statsFrames = 0;
+
+  /// Seconds between two renewals of [stats].
+  static const double statsEverySeconds = 0.5;
+
+  /// The hens that wander on the map (none without the art and a scene).
+  List<HenComponent> get hens => List.unmodifiable(_hens);
 
   /// The mark of the destination of a route.
   late final DestinationMarker marker;
@@ -215,24 +255,51 @@ class ControlsGame extends MapSceneGame {
     final start =
         map.start ??
         MapPoint(x: map.widthInTiles / 2, y: map.heightInTiles / 2);
-    player = PlayerTestComponent(
-      base: start,
-      rules: map.rules,
-      projection: projection,
-      order: map.objects.length,
-    );
+    final playerArt = _art;
+    player = playerArt != null && playerArt.has(playerArtId)
+        ? AnimalActor(
+            id: playerArtId,
+            art: playerArt,
+            controls: setup.controls,
+            projection: projection,
+            base: start,
+            order: map.objects.length,
+            devicePixelRatio: _devicePixelRatio,
+          )
+        : PlayerTestComponent(
+            base: start,
+            rules: map.rules,
+            projection: projection,
+            order: map.objects.length,
+          );
     marker = DestinationMarker(rules: map.rules, projection: projection);
     // It starts in the middle of the band where it stays, near the player.
     final rest = (setup.controls.dogMinTiles + setup.controls.dogMaxTiles) / 2;
-    dog = DogTestComponent(
-      base:
-          _grid.nearestFreePoint(MapPoint(x: start.x + rest, y: start.y)) ??
-          start,
-      rules: map.rules,
-      projection: projection,
-      order: map.objects.length + 1,
-    );
+    final dogBase =
+        _grid.nearestFreePoint(MapPoint(x: start.x + rest, y: start.y)) ??
+        start;
+    final art = _art;
+    dog = art == null
+        ? DogTestComponent(
+            base: dogBase,
+            rules: map.rules,
+            projection: projection,
+            order: map.objects.length + 1,
+          )
+        : AnimalActor(
+            id: dogCandidateId,
+            art: art,
+            controls: setup.controls,
+            projection: projection,
+            base: dogBase,
+            order: map.objects.length + 1,
+            devicePixelRatio: _devicePixelRatio,
+          );
     await world.addAll([player, dog, marker]);
+    _hasActors = true;
+    if (_art != null && _scene != null) {
+      await setHenCount(_pendingHens ?? _scene.scene.henCount);
+    }
 
     final zone = map.walkable;
     _cameraBounds = zone == null ? null : CameraBounds.forZone(zone, map.rules);
@@ -327,6 +394,9 @@ class ControlsGame extends MapSceneGame {
 
   /// The id of the dog among the candidates.
   static const String dogCandidateId = 'dog';
+
+  /// The id of the art of the player in `animal_art.json`.
+  static const String playerArtId = 'player';
 
   ActionCandidate? _candidateOf(MapObject object) {
     final definition = setup.action.actionFor(object.name);
@@ -462,6 +532,22 @@ class ControlsGame extends MapSceneGame {
   void lifecycleStateChange(AppLifecycleState state) {
     super.lifecycleStateChange(state);
     if (state != AppLifecycleState.resumed) _stopEverything();
+    _holdAnimals(state != AppLifecycleState.resumed);
+  }
+
+  // The animations do not advance in the background (RF-6), and what the
+  // animals moved while nobody followed them is not taken for a speed.
+  void _holdAnimals(bool held) {
+    if (!_ready) return;
+    for (final animal in [?_playerActor, ..._animals]) {
+      animal.paused = held;
+      if (!held) animal.resetMotion();
+    }
+    // A hen that comes back starts again by resting.
+    if (held) return;
+    for (final hen in _hens) {
+      hen.resume();
+    }
   }
 
   void _stopEverything() {
@@ -625,6 +711,7 @@ class ControlsGame extends MapSceneGame {
 
   @override
   void update(double dt) {
+    probe?.beginUpdate();
     if (_ready) {
       final time = Duration(
         microseconds: (dt * Duration.microsecondsPerSecond).round(),
@@ -634,8 +721,21 @@ class ControlsGame extends MapSceneGame {
       _advanceDog(time);
       _updateTarget(time);
       _followWithCamera(dt);
+      _cullAnimals();
+      _rankAnimals();
+      _countFrame(dt);
     }
     super.update(dt);
+    probe
+      ?..endUpdate()
+      ..advance(dt);
+  }
+
+  @override
+  void render(Canvas canvas) {
+    probe?.beginRender();
+    super.render(canvas);
+    probe?.endRender();
   }
 
   void _advancePlayer(Duration time) {
@@ -856,7 +956,168 @@ class ControlsGame extends MapSceneGame {
     }());
   }
 
+  // ------------------------------------------------------------------- stats
+
+  void _countFrame(double dt) {
+    if (dt <= 0) return;
+    _statsTime += dt;
+    _statsFrames++;
+    if (_statsTime < statsEverySeconds) return;
+    final animals = _animals.toList();
+    stats.value = SceneStats(
+      visible: animals.where((animal) => !animal.culled).length,
+      total: animals.length,
+      fps: _statsFrames / _statsTime,
+      frameMillis: _statsTime / _statsFrames * 1000,
+      textureBytes: _art?.atlases.bytes ?? 0,
+    );
+    _statsTime = 0;
+    _statsFrames = 0;
+  }
+
+  // ------------------------------------------------------------------- hens
+
+  /// Puts [count] hens on the map, from 0 to [SceneSpec.maxHens], instead of
+  /// the ones there were, and gives how many there was room for.
+  ///
+  /// They stand on free cells, apart from each other, from the player and
+  /// from the dog, in places that depend only on the seed of the scene. The
+  /// game must have the art and a scene. A [count] out of range is a
+  /// programming error ([ArgumentError]); not having room for all of them is
+  /// recorded in the log. Before the game has loaded there is nothing to place
+  /// them by: the number is kept for when it has, and this gives 0.
+  Future<int> setHenCount(int count) => _placeHens(count);
+
+  /// How far from the player the animals of a scene to measure are put, in
+  /// tiles: close enough for the camera to show all of them.
+  static const double measurementRadiusTiles = 2.5;
+
+  /// Puts the animals of a scene to measure (RF-25): the dog and
+  /// `animals - 1` hens, from 1 to 30, all within [measurementRadiusTiles] of
+  /// the player so that the camera shows them. It gives how many hens there
+  /// was room for, plus the dog.
+  Future<int> setMeasurementScene(int animals) async {
+    if (animals < 1 || animals > SceneSpec.maxHens + 1) {
+      throw ArgumentError.value(
+        animals,
+        'animals',
+        'must be from 1 to ${SceneSpec.maxHens + 1}',
+      );
+    }
+    final hens = await _placeHens(animals - 1, near: true);
+    return hens + 1;
+  }
+
+  Future<int> _placeHens(int count, {bool near = false}) async {
+    final art = _art;
+    final scene = _scene;
+    if (art == null || scene == null) {
+      throw StateError('The hens need the art and a scene.');
+    }
+    if (count < 0 || count > SceneSpec.maxHens) {
+      throw ArgumentError.value(
+        count,
+        'count',
+        'must be from 0 to ${SceneSpec.maxHens}',
+      );
+    }
+    if (!_hasActors) {
+      _pendingHens = count;
+      return 0;
+    }
+    for (final hen in _hens) {
+      hen.removeFromParent();
+    }
+    _hens.clear();
+
+    final placed = const ScenePlacement().place(
+      grid: _grid,
+      count: count,
+      seed: scene.scene.seed,
+      separationTiles: scene.hen.separationTiles,
+      occupied: [player.base, dog.base],
+      around: near ? player.base : null,
+      radiusTiles: near ? measurementRadiusTiles : null,
+    );
+    if (!placed.complete) {
+      _logger?.error(
+        'There was room for ${placed.points.length} of $count hens',
+      );
+    }
+    final surroundings = GridHenSurroundings(_grid);
+    for (var i = 0; i < placed.points.length; i++) {
+      _hens.add(
+        HenComponent(
+          art: art,
+          controls: setup.controls,
+          projection: projection,
+          base: placed.points[i],
+          order: map.objects.length + 2,
+          tag: 'hen-$i',
+          brain: HenBrain(
+            scene.hen,
+            math.Random(scene.scene.seed * 1000 + i),
+          ),
+          surroundings: surroundings,
+          devicePixelRatio: _devicePixelRatio,
+        ),
+      );
+    }
+    await world.addAll(_hens);
+    return _hens.length;
+  }
+
+  /// The player, if it is the real one: it is not one of the animals that are
+  /// counted, but it is held with them and goes by the same rules of depth.
+  AnimalActor? get _playerActor {
+    final actor = player;
+    return actor is AnimalActor ? actor : null;
+  }
+
+  /// The animals with art: the dog, if it is the real one, and the hens.
+  Iterable<AnimalActor> get _animals sync* {
+    final animal = dog;
+    if (animal is AnimalActor) yield animal;
+    yield* _hens;
+  }
+
+  // Animals at the same height tie: the one more to the left goes behind, and
+  // then the one with the lower tag (RF-8).
+  void _rankAnimals() {
+    final animals = [?_playerActor, ..._animals];
+    if (animals.length < 2) return;
+    final ranks = const AnimalDepth().tieRanks([
+      for (final animal in animals)
+        DepthEntry(id: animal.tag, base: animal.base),
+    ]);
+    for (final animal in animals) {
+      animal.tieRank = ranks[animal.tag]!;
+    }
+  }
+
   // ------------------------------------------------------------------ camera
+
+  // The animals out of the view, with a margin of the rules, are not drawn;
+  // their logic goes on (RF-9).
+  void _cullAnimals() {
+    final view = _view;
+    final art = _art;
+    if (view == null || art == null) return;
+    final area = Rect.fromCenter(
+      center: Offset(view.center.x, view.center.y),
+      width: view.width,
+      height: view.height,
+    );
+    final margin = art.rules.cullMarginTiles * map.rules.tileWidth;
+    var visible = 0;
+    var total = 0;
+    for (final animal in _animals) {
+      animal.cull(area, marginPx: margin);
+      total++;
+      if (!animal.culled) visible++;
+    }
+    probe?.recordVisible(visible: visible, total: total);
+  }
 
   void _followWithCamera(double dt) {
     final view = _view;

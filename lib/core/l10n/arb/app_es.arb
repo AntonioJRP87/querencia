@@ -39,5 +39,18 @@
   "actionEnter": "Entrar",
   "actionPickUp": "Recoger",
   "actionPet": "Acariciar",
-  "actionUse": "Usar"
+  "actionUse": "Usar",
+  "artLoadingSlow": "La carga tarda más de {seconds} s",
+  "animalCounter": "{visible}/{total} animales · {fps} fps · {ms} ms · {mb} MB",
+  "henCountMore": "Más gallinas",
+  "henCountFewer": "Menos gallinas",
+  "counterHide": "Ocultar datos",
+  "counterShow": "Mostrar datos",
+  "errorArtTitle": "El arte no es válido",
+  "errorArtBody": "No se pudo cargar el arte de {model}. Corrígelo y vuelve a abrir el mapa.",
+  "measureStart": "Medir",
+  "measureCancel": "Cancelar",
+  "measureWarming": "Calentando {repetition}/{repetitions} · {seconds} s",
+  "measureCapturing": "Midiendo {repetition}/{repetitions} · {seconds} s",
+  "measureResult": "{animals} animales · lógica {logic} ms · dibujo {draw} ms · fotograma p95 {frame} ms"
 }

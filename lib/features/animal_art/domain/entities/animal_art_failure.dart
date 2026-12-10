@@ -23,6 +23,9 @@ enum AnimalArtProblem {
 
   /// The frames per second of the model are not the ones of the rules.
   wrongFps,
+
+  /// An atlas is there but its PNG cannot be decoded.
+  undecodable,
 }
 
 /// The art of an animal cannot be used. It is an error of configuration, not

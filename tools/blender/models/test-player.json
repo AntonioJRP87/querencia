@@ -1,0 +1,16 @@
+{
+  "model": "test-player",
+  "type": "player",
+  "blend": "generated/test-player.blend",
+  "source": { "collection": "TestPlayer" },
+  "armature": "TestPlayerRig",
+  "front": "-Y",
+  "directions": 8,
+  "canvas": 1024,
+  "shadow": false,
+  "animations": [
+    { "name": "idle", "action": "idle", "start": 1, "end": 24, "loop": true },
+    { "name": "walk", "action": "walk", "start": 1, "end": 24, "loop": true },
+    { "name": "run", "action": "run", "start": 1, "end": 16, "loop": true }
+  ]
+}

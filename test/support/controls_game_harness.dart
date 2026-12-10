@@ -14,6 +14,8 @@ import 'package:querencia/features/controls/domain/usecases/find_path.dart';
 import 'package:querencia/features/map/domain/entities/map_point.dart';
 import 'package:querencia/features/map/domain/entities/screen_point.dart';
 import 'package:querencia/features/map/domain/usecases/move_on_map.dart';
+import 'package:querencia/features/world_scene/domain/usecases/load_world_scene.dart';
+import 'package:querencia/game/art/art_bundle.dart';
 import 'package:querencia/game/controls/controls_game.dart';
 
 import 'controls_files_check.dart';
@@ -71,6 +73,8 @@ class ControlsGameHarness {
     Size size = const Size(800, 360),
     JoystickSide side = JoystickSide.left,
     Map<String, String> actionTexts = const {},
+    ArtBundle? art,
+    WorldSceneSetup? scene,
   }) async {
     tester.view
       ..physicalSize = size
@@ -86,6 +90,8 @@ class ControlsGameHarness {
       logger: logger,
       joystickSide: side,
       actionTexts: actionTexts,
+      art: art,
+      scene: scene,
     );
     await tester.runAsync(() async {
       await tester.pumpWidget(GameWidget(game: game));

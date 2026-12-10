@@ -34,11 +34,14 @@ import 'package:querencia/features/map/domain/entities/map_point.dart';
 import 'package:querencia/features/map/domain/entities/screen_point.dart';
 import 'package:querencia/features/map/domain/entities/screen_rect.dart';
 import 'package:querencia/features/map/domain/usecases/move_on_map.dart';
+import 'package:querencia/game/art/animal_actor.dart';
+import 'package:querencia/game/art/art_bundle.dart';
 import 'package:querencia/game/controls/action_controller.dart';
 import 'package:querencia/game/controls/components/contour_target.dart';
 import 'package:querencia/game/controls/components/destination_marker.dart';
 import 'package:querencia/game/controls/components/dog_test_component.dart';
 import 'package:querencia/game/controls/components/floating_joystick_component.dart';
+import 'package:querencia/game/controls/components/ground_actor_component.dart';
 import 'package:querencia/game/controls/components/player_test_component.dart';
 import 'package:querencia/game/map/map_scene_game.dart';
 
@@ -85,6 +88,8 @@ class ControlsGame extends MapSceneGame {
     this._logger,
     this._joystickSide = JoystickSide.left,
     this._actionTexts = const {},
+    this._art,
+    this._devicePixelRatio = 1,
     this.safeInsets = const EdgeInsets.symmetric(
       horizontal: AppSpacing.safeHorizontal,
       vertical: AppSpacing.safeVertical,
@@ -109,6 +114,8 @@ class ControlsGame extends MapSceneGame {
   final FindPath _findPath;
   final FindActionTarget _findTarget;
   final AppLogger? _logger;
+  final ArtBundle? _art;
+  final double _devicePixelRatio;
   final TouchClassifier _classifier;
   final JoystickModel _model;
   final MovementMapper _mapper;
@@ -139,8 +146,9 @@ class ControlsGame extends MapSceneGame {
   /// The test player.
   late final PlayerTestComponent player;
 
-  /// The test dog, which follows the player.
-  late final DogTestComponent dog;
+  /// The dog, which follows the player: the real one if the game was given
+  /// the art, and the test one if not.
+  late final GroundActorComponent dog;
 
   /// The mark of the destination of a route.
   late final DestinationMarker marker;
@@ -224,14 +232,26 @@ class ControlsGame extends MapSceneGame {
     marker = DestinationMarker(rules: map.rules, projection: projection);
     // It starts in the middle of the band where it stays, near the player.
     final rest = (setup.controls.dogMinTiles + setup.controls.dogMaxTiles) / 2;
-    dog = DogTestComponent(
-      base:
-          _grid.nearestFreePoint(MapPoint(x: start.x + rest, y: start.y)) ??
-          start,
-      rules: map.rules,
-      projection: projection,
-      order: map.objects.length + 1,
-    );
+    final dogBase =
+        _grid.nearestFreePoint(MapPoint(x: start.x + rest, y: start.y)) ??
+        start;
+    final art = _art;
+    dog = art == null
+        ? DogTestComponent(
+            base: dogBase,
+            rules: map.rules,
+            projection: projection,
+            order: map.objects.length + 1,
+          )
+        : AnimalActor(
+            id: dogCandidateId,
+            art: art,
+            controls: setup.controls,
+            projection: projection,
+            base: dogBase,
+            order: map.objects.length + 1,
+            devicePixelRatio: _devicePixelRatio,
+          );
     await world.addAll([player, dog, marker]);
 
     final zone = map.walkable;
@@ -462,6 +482,17 @@ class ControlsGame extends MapSceneGame {
   void lifecycleStateChange(AppLifecycleState state) {
     super.lifecycleStateChange(state);
     if (state != AppLifecycleState.resumed) _stopEverything();
+    _holdAnimals(state != AppLifecycleState.resumed);
+  }
+
+  // The animations do not advance in the background (RF-6), and what the
+  // animals moved while nobody followed them is not taken for a speed.
+  void _holdAnimals(bool held) {
+    if (!_ready) return;
+    final animal = dog;
+    if (animal is! AnimalActor) return;
+    animal.paused = held;
+    if (!held) animal.resetMotion();
   }
 
   void _stopEverything() {
@@ -634,6 +665,7 @@ class ControlsGame extends MapSceneGame {
       _advanceDog(time);
       _updateTarget(time);
       _followWithCamera(dt);
+      _cullAnimals();
     }
     super.update(dt);
   }
@@ -857,6 +889,23 @@ class ControlsGame extends MapSceneGame {
   }
 
   // ------------------------------------------------------------------ camera
+
+  // The animals out of the view, with a margin of the rules, are not drawn;
+  // their logic goes on (RF-9).
+  void _cullAnimals() {
+    final view = _view;
+    final art = _art;
+    final animal = dog;
+    if (view == null || art == null || animal is! AnimalActor) return;
+    animal.cull(
+      Rect.fromCenter(
+        center: Offset(view.center.x, view.center.y),
+        width: view.width,
+        height: view.height,
+      ),
+      marginPx: art.rules.cullMarginTiles * map.rules.tileWidth,
+    );
+  }
 
   void _followWithCamera(double dt) {
     final view = _view;

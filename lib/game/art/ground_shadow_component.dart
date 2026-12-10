@@ -31,6 +31,10 @@ class GroundShadowComponent extends PositionComponent {
   /// How opaque the shadow is, from 0 to 1.
   final double opacity;
 
+  /// Whether it is drawn: the animal that owns it turns it off when it is
+  /// out of the view.
+  bool visible = true;
+
   late final Paint _paint = Paint()
     ..color = AppColors.ink.withValues(alpha: opacity)
     ..maskFilter = const MaskFilter.blur(BlurStyle.normal, edgeBlur);
@@ -39,7 +43,7 @@ class GroundShadowComponent extends PositionComponent {
 
   @override
   void render(Canvas canvas) {
-    if (size.x <= 0 || size.y <= 0) return;
+    if (!visible || size.x <= 0 || size.y <= 0) return;
     canvas.drawOval(Rect.fromLTWH(0, 0, size.x, size.y), _paint);
   }
 }

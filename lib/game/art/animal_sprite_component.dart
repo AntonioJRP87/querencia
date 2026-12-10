@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:flame/components.dart';
@@ -127,6 +128,44 @@ class AnimalSpriteComponent extends PositionComponent {
       _paint,
     );
   }
+
+  /// The frame in one colour, moved [outset] to every side: what is left
+  /// showing behind the sprite is a line of that width round it.
+  void paintSilhouette(
+    Canvas canvas, {
+    required double outset,
+    required Color color,
+  }) {
+    final frame = currentFrame;
+    final atlas = _atlases.image(_fileOf(frame.atlas));
+    final rect = frame.rect;
+    final source = Rect.fromLTWH(
+      rect.x.toDouble(),
+      rect.y.toDouble(),
+      rect.width.toDouble(),
+      rect.height.toDouble(),
+    );
+    const scale = logicalPixelsPerSpritePixel;
+    final paint = Paint()
+      ..filterQuality = FilterQuality.low
+      ..colorFilter = ColorFilter.mode(color, BlendMode.srcIn);
+    for (var i = 0; i < _silhouetteDirections; i++) {
+      final angle = 2 * math.pi * i / _silhouetteDirections;
+      canvas.drawImageRect(
+        atlas,
+        source,
+        Rect.fromLTWH(
+          -frame.pivotTrimmed.x * scale + outset * math.cos(angle),
+          -frame.pivotTrimmed.y * scale + outset * math.sin(angle),
+          rect.width * scale,
+          rect.height * scale,
+        ),
+        paint,
+      );
+    }
+  }
+
+  static const int _silhouetteDirections = 16;
 
   List<SpriteFrame> _frames(String animation, AnimalFacing facing) {
     final found = _sheet.animations[animation]?.frames[facing.name];

@@ -55,7 +55,11 @@ Es el 33 % de los 256 MB por zona del GDD. No depende de la escena: se cargan lo
 
 - **Tiempo de carga**: de tocar «Big map» a tener el mapa y el jugador dibujados pasan entre 0,34 y 0,53 s (se ha mirado la pantalla cada 0,2 s; en seis ejecuciones salió ≤ 0,61 s como cota). El GDD pide menos de 2 s. **Cumple** con mucho margen, en el emulador y con el arte en disco local.
 - **Arte en disco**: 17,5 MB de PNG y JSON (`assets/sprites`): perro 7,2 MB, gallina 3,1 MB y jugador 7,2 MB.
-- **Paquete de instalación** (APK `release`): prod 55,1 MB (sin arte de prueba) y dev 77,1 MB; la diferencia de 22 MB es el arte de prueba. El objetivo del GDD es ≤ 500 MB.
+- **Paquete de instalación** (APK `release`): prod 55,1 MB (sin arte de prueba) y dev 77,1 MB (ambos APK `release` universales, sin dividir por arquitectura). De la diferencia de 22 MB, 17,8 MB son el arte de prueba (comprimido en el APK, medido con `unzip -lv`); los ~4 MB restantes no se han desglosado y se atribuyen al código y los mapas solo-dev (herramientas de dev, mapa grande). El objetivo del GDD es ≤ 500 MB.
+
+**Coste del jugador de 1024 px (RF-31): sin medir por separado.** Solo se ha medido su memoria (40,3 MiB, el 47 % de las texturas). Las escenas de la sección 1 se midieron ya con el jugador real y dan lógica + dibujo < 0,5 ms, pero no hay una pasada con el jugador provisional para restar. Queda pendiente medir tiempo de dibujo y de fotograma con y sin él, mejor en el móvil de gama media.
+
+**Coste del contador de medición (RNF-6): sin medir.** La sonda solo guarda unos números por fotograma y escribe en el registro al terminar cada pasada; no se ha comparado con una ejecución sin sonda. Dato aparte: el juego recalcula el orden de profundidad de los animales en cada fotograma (una lista y un mapa nuevos), y está dentro de los 0,12–0,14 ms de lógica medidos.
 
 ## 4. Peor caso del GDD, solo como estimación (RF-29)
 

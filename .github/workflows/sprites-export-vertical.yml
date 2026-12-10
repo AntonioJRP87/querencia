@@ -15,6 +15,8 @@ on:
       - 'tools/blender/models/border-collie.json'
       - 'tools/blender/models/hen/**'
       - 'tools/blender/models/hen.json'
+      - 'tools/blender/models/test_player/**'
+      - 'tools/blender/models/test-player.json'
       - 'tools/blender/models/common/**'
       - 'tools/blender/sprite_export/**'
       - 'tools/blender/export_config.json'
@@ -32,6 +34,8 @@ on:
       - 'tools/blender/models/border-collie.json'
       - 'tools/blender/models/hen/**'
       - 'tools/blender/models/hen.json'
+      - 'tools/blender/models/test_player/**'
+      - 'tools/blender/models/test-player.json'
       - 'tools/blender/models/common/**'
       - 'tools/blender/sprite_export/**'
       - 'tools/blender/export_config.json'
@@ -63,6 +67,14 @@ jobs:
     with:
       model: hen
       timeout: 45
+
+  # The 2-tile player (spec 008b): a 1024 px canvas costs 4 times a 512 one, so
+  # it has the longest timeout. Not a need of the joint review until T8.
+  test-player:
+    uses: ./.github/workflows/sprites-export-model.yml
+    with:
+      model: test-player
+      timeout: 60
 
   joint-review:
     # Only when both models went green (RF-25): the package is for the art review.

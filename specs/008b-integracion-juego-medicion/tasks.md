@@ -13,7 +13,7 @@ Hija de specs/008-integracion-prueba-vertical. Plan: secciones D, E y F. Rama: f
   - Hecho cuando: `ControlsTestBloc` con Loading/Ready/Failed (carga > 2 s informada), contador solo dev con claves ARB con parámetros (`flutter gen-l10n` lo ejecuta el usuario), error de modelo con su nombre; `bloc_test` en verde.
 - [x] **T6. Sonda de rendimiento y escenas de medición.** RF-24, 25, 26, 27
   - Hecho cuando: `FrameProbe` (calentamiento 5 s, captura 20 s, 3 repeticiones, media y p95 separando lógica y dibujo, Stopwatch de `core/time`) y `MeasurementBloc` con tests; escenas de 1/10/20/30 animales seleccionables en dev.
-- [ ] **T7. Jugador humanoide: modelo y manifiesto.** RF-30
+- [x] **T7. Jugador humanoide: modelo y manifiesto.** RF-30
   - Hecho cuando: `models/test-player.json` (lienzo 1024, 2 tiles, idle/walk/run, bucle) y malla en `models/test_player/` con comprobaciones de medidas pasando en el CI.
 - [ ] **T8. Jugador humanoide: armazón, animaciones y job.** RF-30, 32
   - Hecho cuando: armazón y animaciones exportan, el job `test-player` (60 min) sale verde en `sprites-export-vertical.yml`, la lámina conjunta lleva la barra de 2 tiles y se mide el coste del lienzo 1024.

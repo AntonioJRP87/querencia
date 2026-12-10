@@ -13,6 +13,8 @@ on:
       - '!tools/blender/models/border-collie.json'
       - '!tools/blender/models/hen/**'
       - '!tools/blender/models/hen.json'
+      - '!tools/blender/models/test_player/**'
+      - '!tools/blender/models/test-player.json'
       - '.github/workflows/sprites-export.yml'
   push:
     branches: [develop, main]
@@ -22,6 +24,8 @@ on:
       - '!tools/blender/models/border-collie.json'
       - '!tools/blender/models/hen/**'
       - '!tools/blender/models/hen.json'
+      - '!tools/blender/models/test_player/**'
+      - '!tools/blender/models/test-player.json'
       - '.github/workflows/sprites-export.yml'
   workflow_dispatch:
 

@@ -202,6 +202,32 @@ def test_the_shape_checks_follow_the_type_of_the_model(config):
         mm.shape_checks("bird", {}, (0, 0, 0), (1, 1, 1), config)
 
 
+# ---- the test player (spec 008b, T7; RF-30) ------------------------------------------------
+
+
+def test_the_player_height_is_from_the_floor_to_the_crown():
+    assert mm.player_measures({"crown": (0.0, 0.0, 2.0)}, floor_z=0.0)["height"] == pytest.approx(2.0)
+    assert mm.player_measures({"crown": (0.0, 0.0, 2.0)}, floor_z=0.1)["height"] == pytest.approx(1.9)
+    with pytest.raises(ValueError, match="altura"):
+        mm.player_measures({"crown": (0.0, 0.0, 0.0)}, floor_z=0.0)
+
+
+def test_the_player_checks_are_its_height_and_its_origin(config):
+    results = mm.player_checks({"height": 2.0}, 0.0, config)
+    assert [r.name for r in results] == ["player_height", "origin_offset"]
+    assert all(r.ok for r in results)
+    assert [r.name for r in mm.player_checks({"height": 1.5}, 0.0, config) if not r.ok] == ["player_height"]
+    assert [r.name for r in mm.player_checks({"height": 2.0}, 0.05, config) if not r.ok] == ["origin_offset"]
+
+
+def test_the_shape_checks_know_the_player(config):
+    names = {
+        r.name
+        for r in mm.shape_checks("player", {"crown": (0.0, 0.0, 2.0)}, (-0.3, -0.2, 0.0), (0.3, 0.2, 2.0), config)
+    }
+    assert names == {"player_height", "origin_offset"}
+
+
 # ---- hue of the plumage (spec 007b, T17; RF-7) -------------------------------------------
 
 

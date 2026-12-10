@@ -22,6 +22,20 @@ def test_both_models_use_the_reusable_workflow_with_a_timeout():
         assert 15 <= int(re.search(r"timeout:\s*(\d+)", block).group(1)) <= 60
 
 
+def test_the_test_player_has_its_job_with_the_longest_timeout():
+    block = TEXT.split("  test-player:\n")[1].split("\n\n")[0]
+    assert "uses: ./.github/workflows/sprites-export-model.yml" in block
+    assert "model: test-player" in block
+    assert int(re.search(r"timeout:\s*(\d+)", block).group(1)) == 60
+
+
+def test_the_player_files_trigger_the_vertical_workflow():
+    for trigger in ("pull_request", "push"):
+        block = TEXT.split(f"  {trigger}:")[1].split("\n  push:")[0].split("\n  workflow_dispatch:")[0]
+        for path in ("models/test_player/**", "models/test-player.json"):
+            assert f"'tools/blender/{path}'" in block, (trigger, path)
+
+
 def test_the_joint_review_waits_for_both_models():
     assert re.search(r"needs:\s*\[border-collie, hen\]", JOINT)
     assert "if:" not in JOINT.split("steps:")[0]  # no condition: it runs only if both succeed

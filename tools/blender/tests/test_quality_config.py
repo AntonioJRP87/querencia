@@ -148,6 +148,7 @@ def test_alternative_thresholds_are_accepted(config_data):
 RANGES = [
     ("dog_height_tiles", (0.5, 0.7)),
     ("hen_height_tiles", (0.4, 0.6)),
+    ("player_height_tiles", (1.9, 2.1)),
     ("dog_head_ratio", (0.30, 0.40)),
     ("dog_leg_ratio", (0.50, 0.60)),
 ]

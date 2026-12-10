@@ -1,7 +1,12 @@
 import 'package:flame/game.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:querencia/features/controls/domain/services/navigation_grid.dart';
 import 'package:querencia/features/map/domain/entities/map_point.dart';
+import 'package:querencia/features/world_scene/domain/entities/hen_action.dart';
+import 'package:querencia/features/world_scene/domain/entities/hen_wander_rules.dart';
+import 'package:querencia/features/world_scene/domain/entities/world_scene.dart';
+import 'package:querencia/features/world_scene/domain/usecases/load_world_scene.dart';
 import 'package:querencia/game/art/animal_actor.dart';
 import 'package:querencia/game/controls/components/dog_test_component.dart';
 import 'package:querencia/game/controls/controls_game.dart';
@@ -11,8 +16,9 @@ import '../../support/controls_game_harness.dart';
 import '../../support/fake_animal_art.dart';
 import '../../support/fake_app_logger.dart';
 
-/// The real dog in the game of the controls (spec 008, RF-6, 8, 9, 16): the
-/// art is given to the game and the dog keeps what the specs 004 and 005 say.
+/// The real dog and the hens in the game of the controls (spec 008, RF-6, 8,
+/// 9, 16, 17, 18): the art is given to the game and the dog keeps what the
+/// specs 004 and 005 say.
 void main() {
   late ControlsGameHarness h;
   late FakeAppLogger logger;
@@ -23,9 +29,13 @@ void main() {
 
   setUp(() => logger = FakeAppLogger());
 
-  Future<ControlsGame> pump(WidgetTester tester, {bool withArt = true}) async {
+  Future<ControlsGame> pump(
+    WidgetTester tester, {
+    bool withArt = true,
+    WorldSceneSetup? scene,
+  }) async {
     final art = withArt ? await loadFakeArt(tester) : null;
-    return h.pump(tester, logger: logger, art: art);
+    return h.pump(tester, logger: logger, art: art, scene: scene);
   }
 
   /// Runs to the right with a finger held in the zone of the joystick.
@@ -170,6 +180,180 @@ void main() {
 
       game.lifecycleStateChange(AppLifecycleState.resumed);
       expect(dog.paused, isFalse);
+    });
+  });
+
+  group('the hens', () {
+    // The values of assets/data/world_scenes.json.
+    const wander = HenWanderRules(
+      restMinSeconds: 2,
+      restMaxSeconds: 6,
+      walkMaxTiles: 3,
+      eatMinSeconds: 1,
+      eatMaxSeconds: 3,
+      restWeight: 50,
+      walkWeight: 30,
+      eatWeight: 20,
+      recomputeSeconds: 2,
+      separationTiles: 0.5,
+    );
+
+    WorldSceneSetup sceneOf(int hens, {int seed = 7}) => WorldSceneSetup(
+      scene: SceneSpec(id: 'mapa_grande', henCount: hens, seed: seed),
+      hen: wander,
+    );
+
+    double between(MapPoint a, MapPoint b) => h.distance(a, b);
+
+    testWidgets('are as many as the scene says, in the world', (tester) async {
+      final game = await pump(tester, scene: sceneOf(10));
+
+      expect(game.hens, hasLength(10));
+      for (final hen in game.hens) {
+        expect(hen.parent, game.world);
+        expect(hen.shadow.parent, game.world);
+      }
+    });
+
+    testWidgets('there are none without a scene, or without the art', (
+      tester,
+    ) async {
+      final noScene = await pump(tester);
+      expect(noScene.hens, isEmpty);
+
+      final noArt = await pump(tester, withArt: false, scene: sceneOf(10));
+      expect(noArt.hens, isEmpty);
+    });
+
+    testWidgets('stand on free ground, apart from each other, the player and '
+        'the dog', (tester) async {
+      final game = await pump(tester, scene: sceneOf(29));
+      final grid = NavigationGrid.forMap(h.fixture.world, h.controls);
+      final points = [
+        for (final hen in game.hens) hen.base,
+      ];
+
+      expect(points, hasLength(29));
+      for (var i = 0; i < points.length; i++) {
+        expect(grid.isPointFree(points[i]), isTrue, reason: 'hen $i');
+        expect(between(points[i], game.player.base), greaterThanOrEqualTo(0.5));
+        expect(between(points[i], game.dog.base), greaterThanOrEqualTo(0.5));
+        for (var j = i + 1; j < points.length; j++) {
+          expect(between(points[i], points[j]), greaterThanOrEqualTo(0.5));
+        }
+      }
+    });
+
+    testWidgets('are always in the same place for the same seed', (
+      tester,
+    ) async {
+      final first = await pump(tester, scene: sceneOf(10));
+      final firstPoints = [for (final hen in first.hens) hen.base];
+      final second = await pump(tester, scene: sceneOf(10));
+      final other = await pump(tester, scene: sceneOf(10, seed: 8));
+
+      expect([for (final hen in second.hens) hen.base], firstPoints);
+      expect([for (final hen in other.hens) hen.base], isNot(firstPoints));
+    });
+
+    testWidgets('the number changes while it is playing', (tester) async {
+      final game = await pump(tester, scene: sceneOf(10));
+
+      expect(await tester.runAsync(() => game.setHenCount(3)), 3);
+      await h.advance(tester, game, 20);
+      expect(game.hens, hasLength(3));
+      expect(
+        game.world.children.whereType<AnimalActor>().where(
+          (a) => a.id == 'hen',
+        ),
+        hasLength(3),
+      );
+
+      await tester.runAsync(() => game.setHenCount(0));
+      await h.advance(tester, game, 20);
+      expect(game.hens, isEmpty);
+    });
+
+    testWidgets('a number out of range is a programming error', (tester) async {
+      final game = await pump(tester, scene: sceneOf(1));
+
+      await expectLater(game.setHenCount(30), throwsArgumentError);
+      await expectLater(game.setHenCount(-1), throwsArgumentError);
+    });
+
+    testWidgets('without art there is no way to ask for hens', (tester) async {
+      final game = await pump(tester, withArt: false);
+
+      await expectLater(game.setHenCount(1), throwsStateError);
+    });
+
+    testWidgets('30 animals (29 hens and the dog) rest, walk and eat '
+        'while the player runs', (tester) async {
+      final game = await pump(tester, scene: sceneOf(29));
+      final activities = <HenActivity>{};
+
+      await run(
+        tester,
+        game,
+        20000,
+        onStep: () {
+          for (final hen in game.hens) {
+            activities.add(hen.brain.activity);
+          }
+        },
+      );
+
+      expect(activities, HenActivity.values.toSet());
+      expect(game.hens, hasLength(29));
+    });
+
+    testWidgets('go on walking where the camera does not see them', (
+      tester,
+    ) async {
+      final game = await pump(tester, scene: sceneOf(29));
+      final before = [for (final hen in game.hens) hen.base];
+
+      await h.advance(tester, game, 30000, step: 100);
+
+      final out = game.hens.where((hen) => hen.culled).toList();
+      expect(out, isNotEmpty);
+      final moved = [
+        for (var i = 0; i < game.hens.length; i++)
+          if (game.hens[i].culled && game.hens[i].base != before[i]) i,
+      ];
+      expect(moved, isNotEmpty);
+    });
+
+    testWidgets('tied in height they are put in order, by x and then by tag', (
+      tester,
+    ) async {
+      final game = await pump(tester, scene: sceneOf(2));
+      final a = game.hens[0];
+      final b = game.hens[1];
+      // The same height step: x + y is the same; b is more to the left.
+      a.base = const MapPoint(x: 20, y: 10);
+      b.base = const MapPoint(x: 18, y: 12);
+
+      await h.advance(tester, game, 20);
+
+      expect(b.tieRank, lessThan(a.tieRank));
+      expect(b.priority, lessThan(a.priority));
+    });
+
+    testWidgets('the background holds them, and they start resting when it '
+        'comes back', (tester) async {
+      final game = await pump(tester, scene: sceneOf(10));
+      await h.advance(tester, game, 12000, step: 100);
+
+      game.lifecycleStateChange(AppLifecycleState.paused);
+      expect(game.hens.every((hen) => hen.paused), isTrue);
+
+      game.lifecycleStateChange(AppLifecycleState.resumed);
+      expect(game.hens.every((hen) => !hen.paused), isTrue);
+      expect(
+        game.hens.every((hen) => hen.brain.activity == HenActivity.rest),
+        isTrue,
+      );
     });
   });
 }

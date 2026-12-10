@@ -37,8 +37,10 @@ class AnimalActor extends GroundActorComponent {
     required super.projection,
     required super.base,
     required super.order,
+    String? tag,
     double devicePixelRatio = 1,
-  }) : _art = art.asset(id).art,
+  }) : tag = tag ?? id,
+       _art = art.asset(id).art,
        _rules = art.rules,
        _directions = DirectionSelector(art.rules),
        _animations = AnimationSelector(art.rules),
@@ -68,6 +70,14 @@ class AnimalActor extends GroundActorComponent {
 
   /// The id of the animal in `animal_art.json`.
   final String id;
+
+  /// What tells this animal from the others of the same kind (`hen-3`): the
+  /// id of the art unless it is given another.
+  final String tag;
+
+  /// The animation that plays instead of `idle` while the animal does not
+  /// move, or null for `idle`: a hen that eats.
+  String? restAnimation;
 
   /// The frame of the animal.
   final AnimalSpriteComponent sprite;
@@ -176,8 +186,9 @@ class AnimalActor extends GroundActorComponent {
       controls: _controls,
       tilesPerSecond: speed,
     );
+    final rest = restAnimation;
     sprite.pose(
-      animation: choice.name,
+      animation: choice.name == 'idle' && rest != null ? rest : choice.name,
       facing: _facing,
       playback: choice.playback,
     );

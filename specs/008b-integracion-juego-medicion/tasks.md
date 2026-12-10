@@ -7,7 +7,7 @@ Hija de specs/008-integracion-prueba-vertical. Plan: secciones D, E y F. Rama: f
   - Hecho cuando: tests de componente de rect del atlas, 1 px = 0,5 px lógicos, posición redondeada, pivote al pie y sombra elíptica 70 % × 35 % con 35 % de opacidad bajo el actor.
 - [x] **T3. `AnimalActor`, recorte y perro real en `ControlsGame`.** RF-6, 8, 9, 16
   - Hecho cuando: `ControlsGame` acepta el arte opcional y pone el perro real con «Acariciar» intacto; no pinta fuera de vista con margen de 1 tile pero la lógica sigue; pausa en segundo plano; tests 004/005 sin cambios en verde.
-- [ ] **T4. Gallinas en el mapa grande.** RF-17, 18, 19
+- [x] **T4. Gallinas en el mapa grande.** RF-17, 18, 19
   - Hecho cuando: `HenComponent` ejecuta `HenBrain` con el `dt` del motor; N gallinas sin solapar; test de harness con 30 animales.
 - [ ] **T5. Bloc, carga, contador y textos.** RF-17, 20, 22, 24 [DEV]
   - Hecho cuando: `ControlsTestBloc` con Loading/Ready/Failed (carga > 2 s informada), contador solo dev con claves ARB con parámetros (`flutter gen-l10n` lo ejecuta el usuario), error de modelo con su nombre; `bloc_test` en verde.

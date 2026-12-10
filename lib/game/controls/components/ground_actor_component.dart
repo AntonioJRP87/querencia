@@ -33,6 +33,7 @@ abstract class GroundActorComponent extends PositionComponent
   final int order;
 
   MapPoint _base;
+  int _tieRank = 0;
 
   /// Where the actor touches the ground, in tiles.
   MapPoint get base => _base;
@@ -42,9 +43,19 @@ abstract class GroundActorComponent extends PositionComponent
     _place();
   }
 
+  /// How far behind the others this actor goes among the ones that tie with
+  /// it in height: 0 for the one that goes behind. It is added to [order].
+  int get tieRank => _tieRank;
+
+  set tieRank(int value) {
+    if (value == _tieRank) return;
+    _tieRank = value;
+    _place();
+  }
+
   void _place() {
     final screen = _projection.toScreen(_base);
     position = Vector2(screen.x, screen.y);
-    priority = depthPriority(base: _base, order: order);
+    priority = depthPriority(base: _base, order: order + _tieRank);
   }
 }

@@ -82,8 +82,20 @@ const AnimalArt fakeDogArt = AnimalArt(
   },
 );
 
-/// A bundle with the dog, drawn from a small atlas made in memory. Call it
-/// with `tester.runAsync`.
+/// The hen as `animal_art.json` has it.
+const AnimalArt fakeHenArt = AnimalArt(
+  id: 'hen',
+  model: 'hen',
+  heightTiles: 0.5,
+  animations: {
+    'idle': NominalSpeed.fixed(0),
+    'walk': NominalSpeed.fixed(0.29),
+    'eat': NominalSpeed.fixed(0),
+  },
+);
+
+/// A bundle with the dog and the hen, drawn from a small atlas made in
+/// memory. Call it with `tester.runAsync`.
 Future<ArtBundle> fakeArtBundle() async {
   final png = await makePng(
     80,
@@ -102,13 +114,21 @@ Future<ArtBundle> fakeArtBundle() async {
   final set = AnimalArtSet(
     catalog: const AnimalCatalog(
       rules: fakeAnimalRules,
-      animals: [fakeDogArt],
+      animals: [fakeDogArt, fakeHenArt],
     ),
     assets: {
       'dog': AnimalArtAsset(
         art: fakeDogArt,
         sheet: fakeSheet(),
         atlasBytes: {fakeAtlasFile('dog'): png},
+      ),
+      'hen': AnimalArtAsset(
+        art: fakeHenArt,
+        sheet: fakeSheet(
+          model: 'hen',
+          animations: const {'idle': 2, 'walk': 4, 'eat': 2},
+        ),
+        atlasBytes: {fakeAtlasFile('hen'): png},
       ),
     },
   );

@@ -34,6 +34,11 @@ import 'package:querencia/features/map/domain/entities/map_point.dart';
 import 'package:querencia/features/map/domain/entities/screen_point.dart';
 import 'package:querencia/features/map/domain/entities/screen_rect.dart';
 import 'package:querencia/features/map/domain/usecases/move_on_map.dart';
+import 'package:querencia/features/world_scene/domain/entities/world_scene.dart';
+import 'package:querencia/features/world_scene/domain/services/animal_depth.dart';
+import 'package:querencia/features/world_scene/domain/services/hen_brain.dart';
+import 'package:querencia/features/world_scene/domain/services/scene_placement.dart';
+import 'package:querencia/features/world_scene/domain/usecases/load_world_scene.dart';
 import 'package:querencia/game/art/animal_actor.dart';
 import 'package:querencia/game/art/art_bundle.dart';
 import 'package:querencia/game/controls/action_controller.dart';
@@ -44,6 +49,8 @@ import 'package:querencia/game/controls/components/floating_joystick_component.d
 import 'package:querencia/game/controls/components/ground_actor_component.dart';
 import 'package:querencia/game/controls/components/player_test_component.dart';
 import 'package:querencia/game/map/map_scene_game.dart';
+import 'package:querencia/game/scene/grid_hen_surroundings.dart';
+import 'package:querencia/game/scene/hen_component.dart';
 
 /// The game of the controls: the big test map, with a test player that the
 /// finger moves in two ways, a test dog that follows it and a camera that
@@ -89,6 +96,7 @@ class ControlsGame extends MapSceneGame {
     this._joystickSide = JoystickSide.left,
     this._actionTexts = const {},
     this._art,
+    this._scene,
     this._devicePixelRatio = 1,
     this.safeInsets = const EdgeInsets.symmetric(
       horizontal: AppSpacing.safeHorizontal,
@@ -115,6 +123,7 @@ class ControlsGame extends MapSceneGame {
   final FindActionTarget _findTarget;
   final AppLogger? _logger;
   final ArtBundle? _art;
+  final WorldSceneSetup? _scene;
   final double _devicePixelRatio;
   final TouchClassifier _classifier;
   final JoystickModel _model;
@@ -149,6 +158,11 @@ class ControlsGame extends MapSceneGame {
   /// The dog, which follows the player: the real one if the game was given
   /// the art, and the test one if not.
   late final GroundActorComponent dog;
+
+  final List<HenComponent> _hens = [];
+
+  /// The hens that wander on the map (none without the art and a scene).
+  List<HenComponent> get hens => List.unmodifiable(_hens);
 
   /// The mark of the destination of a route.
   late final DestinationMarker marker;
@@ -253,6 +267,9 @@ class ControlsGame extends MapSceneGame {
             devicePixelRatio: _devicePixelRatio,
           );
     await world.addAll([player, dog, marker]);
+    if (_art != null && _scene != null) {
+      await setHenCount(_scene.scene.henCount);
+    }
 
     final zone = map.walkable;
     _cameraBounds = zone == null ? null : CameraBounds.forZone(zone, map.rules);
@@ -489,10 +506,15 @@ class ControlsGame extends MapSceneGame {
   // animals moved while nobody followed them is not taken for a speed.
   void _holdAnimals(bool held) {
     if (!_ready) return;
-    final animal = dog;
-    if (animal is! AnimalActor) return;
-    animal.paused = held;
-    if (!held) animal.resetMotion();
+    for (final animal in _animals) {
+      animal.paused = held;
+      if (!held) animal.resetMotion();
+    }
+    // A hen that comes back starts again by resting.
+    if (held) return;
+    for (final hen in _hens) {
+      hen.resume();
+    }
   }
 
   void _stopEverything() {
@@ -666,6 +688,7 @@ class ControlsGame extends MapSceneGame {
       _updateTarget(time);
       _followWithCamera(dt);
       _cullAnimals();
+      _rankAnimals();
     }
     super.update(dt);
   }
@@ -888,6 +911,90 @@ class ControlsGame extends MapSceneGame {
     }());
   }
 
+  // ------------------------------------------------------------------- hens
+
+  /// Puts [count] hens on the map, from 0 to [SceneSpec.maxHens], instead of
+  /// the ones there were, and gives how many there was room for.
+  ///
+  /// They stand on free cells, apart from each other, from the player and
+  /// from the dog, in places that depend only on the seed of the scene. The
+  /// game must have the art and a scene. A [count] out of range is a
+  /// programming error ([ArgumentError]); not having room for all of them is
+  /// recorded in the log.
+  Future<int> setHenCount(int count) async {
+    final art = _art;
+    final scene = _scene;
+    if (art == null || scene == null) {
+      throw StateError('The hens need the art and a scene.');
+    }
+    if (count < 0 || count > SceneSpec.maxHens) {
+      throw ArgumentError.value(
+        count,
+        'count',
+        'must be from 0 to ${SceneSpec.maxHens}',
+      );
+    }
+    for (final hen in _hens) {
+      hen.removeFromParent();
+    }
+    _hens.clear();
+
+    final placed = const ScenePlacement().place(
+      grid: _grid,
+      count: count,
+      seed: scene.scene.seed,
+      separationTiles: scene.hen.separationTiles,
+      occupied: [player.base, dog.base],
+    );
+    if (!placed.complete) {
+      _logger?.error(
+        'There was room for ${placed.points.length} of $count hens',
+      );
+    }
+    final surroundings = GridHenSurroundings(_grid);
+    for (var i = 0; i < placed.points.length; i++) {
+      _hens.add(
+        HenComponent(
+          art: art,
+          controls: setup.controls,
+          projection: projection,
+          base: placed.points[i],
+          order: map.objects.length + 2,
+          tag: 'hen-$i',
+          brain: HenBrain(
+            scene.hen,
+            math.Random(scene.scene.seed * 1000 + i),
+          ),
+          surroundings: surroundings,
+          devicePixelRatio: _devicePixelRatio,
+        ),
+      );
+    }
+    await world.addAll(_hens);
+    return _hens.length;
+  }
+
+  /// The animals with art: the dog, if it is the real one, and the hens.
+  Iterable<AnimalActor> get _animals sync* {
+    final animal = dog;
+    if (animal is AnimalActor) yield animal;
+    yield* _hens;
+  }
+
+  // Animals at the same height tie: the one more to the left goes behind, and
+  // then the one with the lower tag (RF-8).
+  void _rankAnimals() {
+    final animals = _animals.toList();
+    if (animals.length < 2) return;
+    final ranks = const AnimalDepth().tieRanks([
+      for (final animal in animals)
+        DepthEntry(id: animal.tag, base: animal.base),
+    ]);
+    for (final animal in animals) {
+      animal.tieRank = ranks[animal.tag]!;
+    }
+  }
+
   // ------------------------------------------------------------------ camera
 
   // The animals out of the view, with a margin of the rules, are not drawn;
@@ -895,16 +1002,16 @@ class ControlsGame extends MapSceneGame {
   void _cullAnimals() {
     final view = _view;
     final art = _art;
-    final animal = dog;
-    if (view == null || art == null || animal is! AnimalActor) return;
-    animal.cull(
-      Rect.fromCenter(
-        center: Offset(view.center.x, view.center.y),
-        width: view.width,
-        height: view.height,
-      ),
-      marginPx: art.rules.cullMarginTiles * map.rules.tileWidth,
+    if (view == null || art == null) return;
+    final area = Rect.fromCenter(
+      center: Offset(view.center.x, view.center.y),
+      width: view.width,
+      height: view.height,
     );
+    final margin = art.rules.cullMarginTiles * map.rules.tileWidth;
+    for (final animal in _animals) {
+      animal.cull(area, marginPx: margin);
+    }
   }
 
   void _followWithCamera(double dt) {

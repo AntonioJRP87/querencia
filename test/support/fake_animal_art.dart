@@ -94,9 +94,21 @@ const AnimalArt fakeHenArt = AnimalArt(
   },
 );
 
-/// A bundle with the dog and the hen, drawn from a small atlas made in
-/// memory. Call it with `tester.runAsync`.
-Future<ArtBundle> fakeArtBundle() async {
+/// The test player as `animal_art.json` has it.
+const AnimalArt fakePlayerArt = AnimalArt(
+  id: 'player',
+  model: 'test-player',
+  heightTiles: 2,
+  animations: {
+    'idle': NominalSpeed.fixed(0),
+    'walk': NominalSpeed.fromControls('walkTilesPerSecond'),
+    'run': NominalSpeed.fromControls('runTilesPerSecond'),
+  },
+);
+
+/// A bundle with the dog and the hen (and the test player, if asked), drawn
+/// from a small atlas made in memory. Call it with `tester.runAsync`.
+Future<ArtBundle> fakeArtBundle({bool withPlayer = false}) async {
   final png = await makePng(
     80,
     20,
@@ -112,9 +124,9 @@ Future<ArtBundle> fakeArtBundle() async {
     ],
   );
   final set = AnimalArtSet(
-    catalog: const AnimalCatalog(
+    catalog: AnimalCatalog(
       rules: fakeAnimalRules,
-      animals: [fakeDogArt, fakeHenArt],
+      animals: [fakeDogArt, fakeHenArt, if (withPlayer) fakePlayerArt],
     ),
     assets: {
       'dog': AnimalArtAsset(
@@ -130,15 +142,26 @@ Future<ArtBundle> fakeArtBundle() async {
         ),
         atlasBytes: {fakeAtlasFile('hen'): png},
       ),
+      if (withPlayer)
+        'player': AnimalArtAsset(
+          art: fakePlayerArt,
+          sheet: fakeSheet(model: 'test-player'),
+          atlasBytes: {fakeAtlasFile('test-player'): png},
+        ),
     },
   );
   return ArtBundle.load(set);
 }
 
 /// The fake bundle, freed at the end of the test.
-Future<ArtBundle> loadFakeArt(WidgetTester tester) async {
+Future<ArtBundle> loadFakeArt(
+  WidgetTester tester, {
+  bool withPlayer = false,
+}) async {
   late ArtBundle bundle;
-  await tester.runAsync(() async => bundle = await fakeArtBundle());
+  await tester.runAsync(
+    () async => bundle = await fakeArtBundle(withPlayer: withPlayer),
+  );
   addTearDown(bundle.dispose);
   return bundle;
 }

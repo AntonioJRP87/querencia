@@ -11,6 +11,7 @@ import 'package:querencia/features/world_scene/domain/entities/world_scene.dart'
 import 'package:querencia/features/world_scene/domain/usecases/load_world_scene.dart';
 import 'package:querencia/game/art/animal_actor.dart';
 import 'package:querencia/game/controls/components/dog_test_component.dart';
+import 'package:querencia/game/controls/components/player_test_component.dart';
 import 'package:querencia/game/controls/controls_game.dart';
 import 'package:querencia/game/map/depth_priority.dart';
 import 'package:querencia/game/measure/frame_probe.dart';
@@ -36,9 +37,12 @@ void main() {
   Future<ControlsGame> pump(
     WidgetTester tester, {
     bool withArt = true,
+    bool withPlayer = false,
     WorldSceneSetup? scene,
   }) async {
-    final art = withArt ? await loadFakeArt(tester) : null;
+    final art = withArt
+        ? await loadFakeArt(tester, withPlayer: withPlayer)
+        : null;
     return h.pump(tester, logger: logger, art: art, scene: scene);
   }
 
@@ -60,6 +64,64 @@ void main() {
       final game = await pump(tester, withArt: false);
 
       expect(game.dog, isA<DogTestComponent>());
+    });
+  });
+
+  group('the real player', () {
+    testWidgets('without its art the player is still the test capsule', (
+      tester,
+    ) async {
+      final game = await pump(tester);
+
+      expect(game.player, isA<PlayerTestComponent>());
+    });
+
+    testWidgets('with its art the player is an animal actor of the world', (
+      tester,
+    ) async {
+      final game = await pump(tester, withPlayer: true);
+
+      final player = game.player;
+      expect(player, isA<AnimalActor>());
+      expect((player as AnimalActor).id, 'player');
+      expect(player.parent, isNotNull);
+      expect(player.shadow.parent, isNotNull);
+      expect(game.dog.order, player.order + 1);
+    });
+
+    testWidgets('it is not one of the animals that the counter counts', (
+      tester,
+    ) async {
+      final game = await pump(tester, withPlayer: true);
+      await h.advance(tester, game, 600);
+
+      // The dog alone: the player is not an animal of the scene.
+      expect(game.stats.value.total, 1);
+    });
+
+    testWidgets('it walks while the finger runs it and rests when it stops', (
+      tester,
+    ) async {
+      final game = await pump(tester, withPlayer: true);
+      final player = game.player as AnimalActor;
+      expect(player.animation, 'idle');
+
+      await run(tester, game, 1500);
+      expect(player.animation, anyOf('walk', 'run'));
+
+      game.pointerUp(1);
+      await h.advance(tester, game, 1000, step: 20);
+      expect(player.animation, 'idle');
+    });
+
+    testWidgets('it holds its animation in the background', (tester) async {
+      final game = await pump(tester, withPlayer: true);
+      final player = game.player as AnimalActor;
+
+      game.lifecycleStateChange(AppLifecycleState.paused);
+      expect(player.paused, isTrue);
+      game.lifecycleStateChange(AppLifecycleState.resumed);
+      expect(player.paused, isFalse);
     });
   });
 

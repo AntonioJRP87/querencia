@@ -155,8 +155,9 @@ class ControlsGame extends MapSceneGame {
   JoystickSide _joystickSide;
   bool _ready = false;
 
-  /// The test player.
-  late final PlayerTestComponent player;
+  /// The player: the real one if the game was given its art (the dev flavor
+  /// has it), and the capsule of the test otherwise.
+  late final GroundActorComponent player;
 
   /// The dog, which follows the player: the real one if the game was given
   /// the art, and the test one if not.
@@ -254,12 +255,23 @@ class ControlsGame extends MapSceneGame {
     final start =
         map.start ??
         MapPoint(x: map.widthInTiles / 2, y: map.heightInTiles / 2);
-    player = PlayerTestComponent(
-      base: start,
-      rules: map.rules,
-      projection: projection,
-      order: map.objects.length,
-    );
+    final playerArt = _art;
+    player = playerArt != null && playerArt.has(playerArtId)
+        ? AnimalActor(
+            id: playerArtId,
+            art: playerArt,
+            controls: setup.controls,
+            projection: projection,
+            base: start,
+            order: map.objects.length,
+            devicePixelRatio: _devicePixelRatio,
+          )
+        : PlayerTestComponent(
+            base: start,
+            rules: map.rules,
+            projection: projection,
+            order: map.objects.length,
+          );
     marker = DestinationMarker(rules: map.rules, projection: projection);
     // It starts in the middle of the band where it stays, near the player.
     final rest = (setup.controls.dogMinTiles + setup.controls.dogMaxTiles) / 2;
@@ -382,6 +394,9 @@ class ControlsGame extends MapSceneGame {
 
   /// The id of the dog among the candidates.
   static const String dogCandidateId = 'dog';
+
+  /// The id of the art of the player in `animal_art.json`.
+  static const String playerArtId = 'player';
 
   ActionCandidate? _candidateOf(MapObject object) {
     final definition = setup.action.actionFor(object.name);
@@ -524,7 +539,7 @@ class ControlsGame extends MapSceneGame {
   // animals moved while nobody followed them is not taken for a speed.
   void _holdAnimals(bool held) {
     if (!_ready) return;
-    for (final animal in _animals) {
+    for (final animal in [?_playerActor, ..._animals]) {
       animal.paused = held;
       if (!held) animal.resetMotion();
     }
@@ -1052,6 +1067,13 @@ class ControlsGame extends MapSceneGame {
     return _hens.length;
   }
 
+  /// The player, if it is the real one: it is not one of the animals that are
+  /// counted, but it is held with them and goes by the same rules of depth.
+  AnimalActor? get _playerActor {
+    final actor = player;
+    return actor is AnimalActor ? actor : null;
+  }
+
   /// The animals with art: the dog, if it is the real one, and the hens.
   Iterable<AnimalActor> get _animals sync* {
     final animal = dog;
@@ -1062,7 +1084,7 @@ class ControlsGame extends MapSceneGame {
   // Animals at the same height tie: the one more to the left goes behind, and
   // then the one with the lower tag (RF-8).
   void _rankAnimals() {
-    final animals = _animals.toList();
+    final animals = [?_playerActor, ..._animals];
     if (animals.length < 2) return;
     final ranks = const AnimalDepth().tieRanks([
       for (final animal in animals)

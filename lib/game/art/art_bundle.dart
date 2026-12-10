@@ -39,6 +39,9 @@ class ArtBundle {
   /// The common rules of the animals.
   AnimalRules get rules => set.catalog.rules;
 
+  /// Whether the art of the animal [id] was loaded.
+  bool has(String id) => set.assets.containsKey(id);
+
   /// The art of the animal [id]; a [StateError] if it was not loaded.
   AnimalArtAsset asset(String id) {
     final found = set.assets[id];

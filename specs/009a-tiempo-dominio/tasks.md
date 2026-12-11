@@ -64,7 +64,7 @@ Aprobado de antemano: las tablas Drift GameSave, WorldPreferences y WeatherDays 
     - RF-29 «con su transición»: una zona nueva que cae dentro de los 10 minutos del cambio muestra el fundido en ese punto (el modelo es una función de la hora); si cae después, el clima de la tarde directamente.
     - Continuidad (RF-14): 48 h desde las 00:00 del día anterior a cada estación (incluye el fundido de estación), las 15 parejas de climas con cambios a las 06:00, a las 14:00 y en mitad del atardecer; se comprueban r·I, g·I, b·I e I. Con un fundido de clima de 1 minuto el test falla (1,06/255): comprobado a mano.
 
-- [ ] **T7. [DEV] Drift v2: tablas nuevas y migración.** RF-4, RF-19, RF-24
+- [x] **T7. [DEV] Drift v2: tablas nuevas y migración.** RF-4, RF-19, RF-24
   - Hecho cuando:
     - `GameSave`, `WorldPreferences` y `WeatherDays` están en `tables.dart`;
     - `schemaVersion` es 2, con `stepByStep` de 1 a 2 (un archivo más nuevo que la app sigue dando `SchemaMigrationException`);
@@ -75,6 +75,7 @@ Aprobado de antemano: las tablas Drift GameSave, WorldPreferences y WeatherDays 
 
     Riesgo del plan: si `make-migrations` no funciona con drift_dev 2.34, se usan `schema dump`, `schema steps` y `schema generate`.
   - [DEV]: `dart run drift_dev make-migrations` (o los tres comandos `schema`) y `dart run build_runner build --delete-conflicting-outputs`.
+  - Nota (T7 hecha): `make-migrations` de drift_dev 2.34 funcionó (no hizo falta el plan B). Guarda los volcados en una carpeta por base de datos: el v1 se movió con `git mv` a `drift_schemas/app_database/drift_schema_v1.json` y el v2 está en `drift_schemas/app_database/drift_schema_v2.json`. Generó `lib/core/database/app_database.steps.dart` y `test/drift/app_database/` (`migration_test.dart` y `generated/`). `onUpgrade` lanza `SchemaMigrationException` si `from > to` y si no aplica `stepByStep` (`from1To2` crea las tres tablas). El test de migración rellena la plantilla con datos de sesión, idioma y tiempo dev, y comprueba que las tablas nuevas empiezan vacías. `database_opener_test` espera ahora `user_version` 2. El archivo de pasos cuenta en la cobertura global (no es `*.g.dart`).
 
 - [ ] **T8. Repositorio, región y semilla.** RF-4, RF-6, RF-9, RF-19, RF-24, RF-25, RNF-6
   - Hecho cuando hay tests con Drift en memoria de éxito, error (`drop table`) y vacío para:

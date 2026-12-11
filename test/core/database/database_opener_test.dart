@@ -63,7 +63,7 @@ void main() {
       final db = result.getRight().toNullable()!;
       expect(await db.select(db.sessionState).get(), isEmpty);
       final version = await db.customSelect('pragma user_version').getSingle();
-      expect(version.read<int>('user_version'), 1);
+      expect(version.read<int>('user_version'), 2);
     });
 
     test('logs nothing', () async {

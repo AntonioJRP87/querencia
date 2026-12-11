@@ -740,12 +740,845 @@ class DevTimeStateCompanion extends UpdateCompanion<DevTimeStateRow> {
   }
 }
 
+class $GameSaveTable extends GameSave
+    with TableInfo<$GameSaveTable, GameSaveRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $GameSaveTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _seedMeta = const VerificationMeta('seed');
+  @override
+  late final GeneratedColumn<int> seed = GeneratedColumn<int>(
+    'seed',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, seed, createdAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'game_save';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<GameSaveRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('seed')) {
+      context.handle(
+        _seedMeta,
+        seed.isAcceptableOrUnknown(data['seed']!, _seedMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_seedMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  GameSaveRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return GameSaveRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      seed: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}seed'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $GameSaveTable createAlias(String alias) {
+    return $GameSaveTable(attachedDatabase, alias);
+  }
+}
+
+class GameSaveRow extends DataClass implements Insertable<GameSaveRow> {
+  /// Always 1: there is a single row.
+  final int id;
+
+  /// Seed of the weather of the game, of 32 bits.
+  final int seed;
+
+  /// When the game was created.
+  final int createdAt;
+  const GameSaveRow({
+    required this.id,
+    required this.seed,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['seed'] = Variable<int>(seed);
+    map['created_at'] = Variable<int>(createdAt);
+    return map;
+  }
+
+  GameSaveCompanion toCompanion(bool nullToAbsent) {
+    return GameSaveCompanion(
+      id: Value(id),
+      seed: Value(seed),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory GameSaveRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return GameSaveRow(
+      id: serializer.fromJson<int>(json['id']),
+      seed: serializer.fromJson<int>(json['seed']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'seed': serializer.toJson<int>(seed),
+      'createdAt': serializer.toJson<int>(createdAt),
+    };
+  }
+
+  GameSaveRow copyWith({int? id, int? seed, int? createdAt}) => GameSaveRow(
+    id: id ?? this.id,
+    seed: seed ?? this.seed,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  GameSaveRow copyWithCompanion(GameSaveCompanion data) {
+    return GameSaveRow(
+      id: data.id.present ? data.id.value : this.id,
+      seed: data.seed.present ? data.seed.value : this.seed,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GameSaveRow(')
+          ..write('id: $id, ')
+          ..write('seed: $seed, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, seed, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is GameSaveRow &&
+          other.id == this.id &&
+          other.seed == this.seed &&
+          other.createdAt == this.createdAt);
+}
+
+class GameSaveCompanion extends UpdateCompanion<GameSaveRow> {
+  final Value<int> id;
+  final Value<int> seed;
+  final Value<int> createdAt;
+  const GameSaveCompanion({
+    this.id = const Value.absent(),
+    this.seed = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  GameSaveCompanion.insert({
+    this.id = const Value.absent(),
+    required int seed,
+    required int createdAt,
+  }) : seed = Value(seed),
+       createdAt = Value(createdAt);
+  static Insertable<GameSaveRow> custom({
+    Expression<int>? id,
+    Expression<int>? seed,
+    Expression<int>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (seed != null) 'seed': seed,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  GameSaveCompanion copyWith({
+    Value<int>? id,
+    Value<int>? seed,
+    Value<int>? createdAt,
+  }) {
+    return GameSaveCompanion(
+      id: id ?? this.id,
+      seed: seed ?? this.seed,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (seed.present) {
+      map['seed'] = Variable<int>(seed.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GameSaveCompanion(')
+          ..write('id: $id, ')
+          ..write('seed: $seed, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $WorldPreferencesTable extends WorldPreferences
+    with TableInfo<$WorldPreferencesTable, WorldPreferencesRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $WorldPreferencesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _hemisphereMeta = const VerificationMeta(
+    'hemisphere',
+  );
+  @override
+  late final GeneratedColumn<String> hemisphere = GeneratedColumn<String>(
+    'hemisphere',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, hemisphere];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'world_preferences';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<WorldPreferencesRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('hemisphere')) {
+      context.handle(
+        _hemisphereMeta,
+        hemisphere.isAcceptableOrUnknown(data['hemisphere']!, _hemisphereMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  WorldPreferencesRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return WorldPreferencesRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      hemisphere: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}hemisphere'],
+      ),
+    );
+  }
+
+  @override
+  $WorldPreferencesTable createAlias(String alias) {
+    return $WorldPreferencesTable(attachedDatabase, alias);
+  }
+}
+
+class WorldPreferencesRow extends DataClass
+    implements Insertable<WorldPreferencesRow> {
+  /// Always 1: there is a single row.
+  final int id;
+
+  /// `north` or `south`; null means automatic (by the region of the device).
+  final String? hemisphere;
+  const WorldPreferencesRow({required this.id, this.hemisphere});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    if (!nullToAbsent || hemisphere != null) {
+      map['hemisphere'] = Variable<String>(hemisphere);
+    }
+    return map;
+  }
+
+  WorldPreferencesCompanion toCompanion(bool nullToAbsent) {
+    return WorldPreferencesCompanion(
+      id: Value(id),
+      hemisphere: hemisphere == null && nullToAbsent
+          ? const Value.absent()
+          : Value(hemisphere),
+    );
+  }
+
+  factory WorldPreferencesRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return WorldPreferencesRow(
+      id: serializer.fromJson<int>(json['id']),
+      hemisphere: serializer.fromJson<String?>(json['hemisphere']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'hemisphere': serializer.toJson<String?>(hemisphere),
+    };
+  }
+
+  WorldPreferencesRow copyWith({
+    int? id,
+    Value<String?> hemisphere = const Value.absent(),
+  }) => WorldPreferencesRow(
+    id: id ?? this.id,
+    hemisphere: hemisphere.present ? hemisphere.value : this.hemisphere,
+  );
+  WorldPreferencesRow copyWithCompanion(WorldPreferencesCompanion data) {
+    return WorldPreferencesRow(
+      id: data.id.present ? data.id.value : this.id,
+      hemisphere: data.hemisphere.present
+          ? data.hemisphere.value
+          : this.hemisphere,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WorldPreferencesRow(')
+          ..write('id: $id, ')
+          ..write('hemisphere: $hemisphere')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, hemisphere);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is WorldPreferencesRow &&
+          other.id == this.id &&
+          other.hemisphere == this.hemisphere);
+}
+
+class WorldPreferencesCompanion extends UpdateCompanion<WorldPreferencesRow> {
+  final Value<int> id;
+  final Value<String?> hemisphere;
+  const WorldPreferencesCompanion({
+    this.id = const Value.absent(),
+    this.hemisphere = const Value.absent(),
+  });
+  WorldPreferencesCompanion.insert({
+    this.id = const Value.absent(),
+    this.hemisphere = const Value.absent(),
+  });
+  static Insertable<WorldPreferencesRow> custom({
+    Expression<int>? id,
+    Expression<String>? hemisphere,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (hemisphere != null) 'hemisphere': hemisphere,
+    });
+  }
+
+  WorldPreferencesCompanion copyWith({
+    Value<int>? id,
+    Value<String?>? hemisphere,
+  }) {
+    return WorldPreferencesCompanion(
+      id: id ?? this.id,
+      hemisphere: hemisphere ?? this.hemisphere,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (hemisphere.present) {
+      map['hemisphere'] = Variable<String>(hemisphere.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WorldPreferencesCompanion(')
+          ..write('id: $id, ')
+          ..write('hemisphere: $hemisphere')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $WeatherDaysTable extends WeatherDays
+    with TableInfo<$WeatherDaysTable, WeatherDayRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $WeatherDaysTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _dayNumberMeta = const VerificationMeta(
+    'dayNumber',
+  );
+  @override
+  late final GeneratedColumn<int> dayNumber = GeneratedColumn<int>(
+    'day_number',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _seasonMeta = const VerificationMeta('season');
+  @override
+  late final GeneratedColumn<String> season = GeneratedColumn<String>(
+    'season',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _morningMeta = const VerificationMeta(
+    'morning',
+  );
+  @override
+  late final GeneratedColumn<String> morning = GeneratedColumn<String>(
+    'morning',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _afternoonMeta = const VerificationMeta(
+    'afternoon',
+  );
+  @override
+  late final GeneratedColumn<String> afternoon = GeneratedColumn<String>(
+    'afternoon',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _changeMinuteMeta = const VerificationMeta(
+    'changeMinute',
+  );
+  @override
+  late final GeneratedColumn<int> changeMinute = GeneratedColumn<int>(
+    'change_minute',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    dayNumber,
+    season,
+    morning,
+    afternoon,
+    changeMinute,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'weather_days';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<WeatherDayRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('day_number')) {
+      context.handle(
+        _dayNumberMeta,
+        dayNumber.isAcceptableOrUnknown(data['day_number']!, _dayNumberMeta),
+      );
+    }
+    if (data.containsKey('season')) {
+      context.handle(
+        _seasonMeta,
+        season.isAcceptableOrUnknown(data['season']!, _seasonMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_seasonMeta);
+    }
+    if (data.containsKey('morning')) {
+      context.handle(
+        _morningMeta,
+        morning.isAcceptableOrUnknown(data['morning']!, _morningMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_morningMeta);
+    }
+    if (data.containsKey('afternoon')) {
+      context.handle(
+        _afternoonMeta,
+        afternoon.isAcceptableOrUnknown(data['afternoon']!, _afternoonMeta),
+      );
+    }
+    if (data.containsKey('change_minute')) {
+      context.handle(
+        _changeMinuteMeta,
+        changeMinute.isAcceptableOrUnknown(
+          data['change_minute']!,
+          _changeMinuteMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {dayNumber};
+  @override
+  WeatherDayRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return WeatherDayRow(
+      dayNumber: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}day_number'],
+      )!,
+      season: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}season'],
+      )!,
+      morning: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}morning'],
+      )!,
+      afternoon: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}afternoon'],
+      ),
+      changeMinute: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}change_minute'],
+      ),
+    );
+  }
+
+  @override
+  $WeatherDaysTable createAlias(String alias) {
+    return $WeatherDaysTable(attachedDatabase, alias);
+  }
+}
+
+class WeatherDayRow extends DataClass implements Insertable<WeatherDayRow> {
+  /// The date on which the weather day starts, as days since 1970-01-01.
+  final int dayNumber;
+
+  /// The season of the weather day (`spring`, `summer`, `autumn`, `winter`).
+  final String season;
+
+  /// The weather from 06:00 (a name of the weather, such as `rain`).
+  final String morning;
+
+  /// The weather of the afternoon, if the day changes.
+  final String? afternoon;
+
+  /// Minute of the day at which the weather changes, if it does.
+  final int? changeMinute;
+  const WeatherDayRow({
+    required this.dayNumber,
+    required this.season,
+    required this.morning,
+    this.afternoon,
+    this.changeMinute,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['day_number'] = Variable<int>(dayNumber);
+    map['season'] = Variable<String>(season);
+    map['morning'] = Variable<String>(morning);
+    if (!nullToAbsent || afternoon != null) {
+      map['afternoon'] = Variable<String>(afternoon);
+    }
+    if (!nullToAbsent || changeMinute != null) {
+      map['change_minute'] = Variable<int>(changeMinute);
+    }
+    return map;
+  }
+
+  WeatherDaysCompanion toCompanion(bool nullToAbsent) {
+    return WeatherDaysCompanion(
+      dayNumber: Value(dayNumber),
+      season: Value(season),
+      morning: Value(morning),
+      afternoon: afternoon == null && nullToAbsent
+          ? const Value.absent()
+          : Value(afternoon),
+      changeMinute: changeMinute == null && nullToAbsent
+          ? const Value.absent()
+          : Value(changeMinute),
+    );
+  }
+
+  factory WeatherDayRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return WeatherDayRow(
+      dayNumber: serializer.fromJson<int>(json['dayNumber']),
+      season: serializer.fromJson<String>(json['season']),
+      morning: serializer.fromJson<String>(json['morning']),
+      afternoon: serializer.fromJson<String?>(json['afternoon']),
+      changeMinute: serializer.fromJson<int?>(json['changeMinute']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'dayNumber': serializer.toJson<int>(dayNumber),
+      'season': serializer.toJson<String>(season),
+      'morning': serializer.toJson<String>(morning),
+      'afternoon': serializer.toJson<String?>(afternoon),
+      'changeMinute': serializer.toJson<int?>(changeMinute),
+    };
+  }
+
+  WeatherDayRow copyWith({
+    int? dayNumber,
+    String? season,
+    String? morning,
+    Value<String?> afternoon = const Value.absent(),
+    Value<int?> changeMinute = const Value.absent(),
+  }) => WeatherDayRow(
+    dayNumber: dayNumber ?? this.dayNumber,
+    season: season ?? this.season,
+    morning: morning ?? this.morning,
+    afternoon: afternoon.present ? afternoon.value : this.afternoon,
+    changeMinute: changeMinute.present ? changeMinute.value : this.changeMinute,
+  );
+  WeatherDayRow copyWithCompanion(WeatherDaysCompanion data) {
+    return WeatherDayRow(
+      dayNumber: data.dayNumber.present ? data.dayNumber.value : this.dayNumber,
+      season: data.season.present ? data.season.value : this.season,
+      morning: data.morning.present ? data.morning.value : this.morning,
+      afternoon: data.afternoon.present ? data.afternoon.value : this.afternoon,
+      changeMinute: data.changeMinute.present
+          ? data.changeMinute.value
+          : this.changeMinute,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WeatherDayRow(')
+          ..write('dayNumber: $dayNumber, ')
+          ..write('season: $season, ')
+          ..write('morning: $morning, ')
+          ..write('afternoon: $afternoon, ')
+          ..write('changeMinute: $changeMinute')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(dayNumber, season, morning, afternoon, changeMinute);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is WeatherDayRow &&
+          other.dayNumber == this.dayNumber &&
+          other.season == this.season &&
+          other.morning == this.morning &&
+          other.afternoon == this.afternoon &&
+          other.changeMinute == this.changeMinute);
+}
+
+class WeatherDaysCompanion extends UpdateCompanion<WeatherDayRow> {
+  final Value<int> dayNumber;
+  final Value<String> season;
+  final Value<String> morning;
+  final Value<String?> afternoon;
+  final Value<int?> changeMinute;
+  const WeatherDaysCompanion({
+    this.dayNumber = const Value.absent(),
+    this.season = const Value.absent(),
+    this.morning = const Value.absent(),
+    this.afternoon = const Value.absent(),
+    this.changeMinute = const Value.absent(),
+  });
+  WeatherDaysCompanion.insert({
+    this.dayNumber = const Value.absent(),
+    required String season,
+    required String morning,
+    this.afternoon = const Value.absent(),
+    this.changeMinute = const Value.absent(),
+  }) : season = Value(season),
+       morning = Value(morning);
+  static Insertable<WeatherDayRow> custom({
+    Expression<int>? dayNumber,
+    Expression<String>? season,
+    Expression<String>? morning,
+    Expression<String>? afternoon,
+    Expression<int>? changeMinute,
+  }) {
+    return RawValuesInsertable({
+      if (dayNumber != null) 'day_number': dayNumber,
+      if (season != null) 'season': season,
+      if (morning != null) 'morning': morning,
+      if (afternoon != null) 'afternoon': afternoon,
+      if (changeMinute != null) 'change_minute': changeMinute,
+    });
+  }
+
+  WeatherDaysCompanion copyWith({
+    Value<int>? dayNumber,
+    Value<String>? season,
+    Value<String>? morning,
+    Value<String?>? afternoon,
+    Value<int?>? changeMinute,
+  }) {
+    return WeatherDaysCompanion(
+      dayNumber: dayNumber ?? this.dayNumber,
+      season: season ?? this.season,
+      morning: morning ?? this.morning,
+      afternoon: afternoon ?? this.afternoon,
+      changeMinute: changeMinute ?? this.changeMinute,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (dayNumber.present) {
+      map['day_number'] = Variable<int>(dayNumber.value);
+    }
+    if (season.present) {
+      map['season'] = Variable<String>(season.value);
+    }
+    if (morning.present) {
+      map['morning'] = Variable<String>(morning.value);
+    }
+    if (afternoon.present) {
+      map['afternoon'] = Variable<String>(afternoon.value);
+    }
+    if (changeMinute.present) {
+      map['change_minute'] = Variable<int>(changeMinute.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WeatherDaysCompanion(')
+          ..write('dayNumber: $dayNumber, ')
+          ..write('season: $season, ')
+          ..write('morning: $morning, ')
+          ..write('afternoon: $afternoon, ')
+          ..write('changeMinute: $changeMinute')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
   late final $SessionStateTable sessionState = $SessionStateTable(this);
   late final $AppPreferencesTable appPreferences = $AppPreferencesTable(this);
   late final $DevTimeStateTable devTimeState = $DevTimeStateTable(this);
+  late final $GameSaveTable gameSave = $GameSaveTable(this);
+  late final $WorldPreferencesTable worldPreferences = $WorldPreferencesTable(
+    this,
+  );
+  late final $WeatherDaysTable weatherDays = $WeatherDaysTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -754,6 +1587,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     sessionState,
     appPreferences,
     devTimeState,
+    gameSave,
+    worldPreferences,
+    weatherDays,
   ];
 }
 
@@ -1217,6 +2053,497 @@ typedef $$DevTimeStateTableProcessedTableManager =
       DevTimeStateRow,
       PrefetchHooks Function()
     >;
+typedef $$GameSaveTableCreateCompanionBuilder =
+    GameSaveCompanion Function({
+      Value<int> id,
+      required int seed,
+      required int createdAt,
+    });
+typedef $$GameSaveTableUpdateCompanionBuilder =
+    GameSaveCompanion Function({
+      Value<int> id,
+      Value<int> seed,
+      Value<int> createdAt,
+    });
+
+class $$GameSaveTableFilterComposer
+    extends Composer<_$AppDatabase, $GameSaveTable> {
+  $$GameSaveTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get seed => $composableBuilder(
+    column: $table.seed,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$GameSaveTableOrderingComposer
+    extends Composer<_$AppDatabase, $GameSaveTable> {
+  $$GameSaveTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get seed => $composableBuilder(
+    column: $table.seed,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$GameSaveTableAnnotationComposer
+    extends Composer<_$AppDatabase, $GameSaveTable> {
+  $$GameSaveTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get seed =>
+      $composableBuilder(column: $table.seed, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$GameSaveTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $GameSaveTable,
+          GameSaveRow,
+          $$GameSaveTableFilterComposer,
+          $$GameSaveTableOrderingComposer,
+          $$GameSaveTableAnnotationComposer,
+          $$GameSaveTableCreateCompanionBuilder,
+          $$GameSaveTableUpdateCompanionBuilder,
+          (
+            GameSaveRow,
+            BaseReferences<_$AppDatabase, $GameSaveTable, GameSaveRow>,
+          ),
+          GameSaveRow,
+          PrefetchHooks Function()
+        > {
+  $$GameSaveTableTableManager(_$AppDatabase db, $GameSaveTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$GameSaveTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$GameSaveTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$GameSaveTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> seed = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+              }) => GameSaveCompanion(id: id, seed: seed, createdAt: createdAt),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int seed,
+                required int createdAt,
+              }) => GameSaveCompanion.insert(
+                id: id,
+                seed: seed,
+                createdAt: createdAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$GameSaveTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $GameSaveTable,
+      GameSaveRow,
+      $$GameSaveTableFilterComposer,
+      $$GameSaveTableOrderingComposer,
+      $$GameSaveTableAnnotationComposer,
+      $$GameSaveTableCreateCompanionBuilder,
+      $$GameSaveTableUpdateCompanionBuilder,
+      (GameSaveRow, BaseReferences<_$AppDatabase, $GameSaveTable, GameSaveRow>),
+      GameSaveRow,
+      PrefetchHooks Function()
+    >;
+typedef $$WorldPreferencesTableCreateCompanionBuilder =
+    WorldPreferencesCompanion Function({
+      Value<int> id,
+      Value<String?> hemisphere,
+    });
+typedef $$WorldPreferencesTableUpdateCompanionBuilder =
+    WorldPreferencesCompanion Function({
+      Value<int> id,
+      Value<String?> hemisphere,
+    });
+
+class $$WorldPreferencesTableFilterComposer
+    extends Composer<_$AppDatabase, $WorldPreferencesTable> {
+  $$WorldPreferencesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get hemisphere => $composableBuilder(
+    column: $table.hemisphere,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$WorldPreferencesTableOrderingComposer
+    extends Composer<_$AppDatabase, $WorldPreferencesTable> {
+  $$WorldPreferencesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get hemisphere => $composableBuilder(
+    column: $table.hemisphere,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$WorldPreferencesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $WorldPreferencesTable> {
+  $$WorldPreferencesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get hemisphere => $composableBuilder(
+    column: $table.hemisphere,
+    builder: (column) => column,
+  );
+}
+
+class $$WorldPreferencesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $WorldPreferencesTable,
+          WorldPreferencesRow,
+          $$WorldPreferencesTableFilterComposer,
+          $$WorldPreferencesTableOrderingComposer,
+          $$WorldPreferencesTableAnnotationComposer,
+          $$WorldPreferencesTableCreateCompanionBuilder,
+          $$WorldPreferencesTableUpdateCompanionBuilder,
+          (
+            WorldPreferencesRow,
+            BaseReferences<
+              _$AppDatabase,
+              $WorldPreferencesTable,
+              WorldPreferencesRow
+            >,
+          ),
+          WorldPreferencesRow,
+          PrefetchHooks Function()
+        > {
+  $$WorldPreferencesTableTableManager(
+    _$AppDatabase db,
+    $WorldPreferencesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$WorldPreferencesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$WorldPreferencesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$WorldPreferencesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String?> hemisphere = const Value.absent(),
+              }) => WorldPreferencesCompanion(id: id, hemisphere: hemisphere),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String?> hemisphere = const Value.absent(),
+              }) => WorldPreferencesCompanion.insert(
+                id: id,
+                hemisphere: hemisphere,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$WorldPreferencesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $WorldPreferencesTable,
+      WorldPreferencesRow,
+      $$WorldPreferencesTableFilterComposer,
+      $$WorldPreferencesTableOrderingComposer,
+      $$WorldPreferencesTableAnnotationComposer,
+      $$WorldPreferencesTableCreateCompanionBuilder,
+      $$WorldPreferencesTableUpdateCompanionBuilder,
+      (
+        WorldPreferencesRow,
+        BaseReferences<
+          _$AppDatabase,
+          $WorldPreferencesTable,
+          WorldPreferencesRow
+        >,
+      ),
+      WorldPreferencesRow,
+      PrefetchHooks Function()
+    >;
+typedef $$WeatherDaysTableCreateCompanionBuilder =
+    WeatherDaysCompanion Function({
+      Value<int> dayNumber,
+      required String season,
+      required String morning,
+      Value<String?> afternoon,
+      Value<int?> changeMinute,
+    });
+typedef $$WeatherDaysTableUpdateCompanionBuilder =
+    WeatherDaysCompanion Function({
+      Value<int> dayNumber,
+      Value<String> season,
+      Value<String> morning,
+      Value<String?> afternoon,
+      Value<int?> changeMinute,
+    });
+
+class $$WeatherDaysTableFilterComposer
+    extends Composer<_$AppDatabase, $WeatherDaysTable> {
+  $$WeatherDaysTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get dayNumber => $composableBuilder(
+    column: $table.dayNumber,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get season => $composableBuilder(
+    column: $table.season,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get morning => $composableBuilder(
+    column: $table.morning,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get afternoon => $composableBuilder(
+    column: $table.afternoon,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get changeMinute => $composableBuilder(
+    column: $table.changeMinute,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$WeatherDaysTableOrderingComposer
+    extends Composer<_$AppDatabase, $WeatherDaysTable> {
+  $$WeatherDaysTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get dayNumber => $composableBuilder(
+    column: $table.dayNumber,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get season => $composableBuilder(
+    column: $table.season,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get morning => $composableBuilder(
+    column: $table.morning,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get afternoon => $composableBuilder(
+    column: $table.afternoon,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get changeMinute => $composableBuilder(
+    column: $table.changeMinute,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$WeatherDaysTableAnnotationComposer
+    extends Composer<_$AppDatabase, $WeatherDaysTable> {
+  $$WeatherDaysTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get dayNumber =>
+      $composableBuilder(column: $table.dayNumber, builder: (column) => column);
+
+  GeneratedColumn<String> get season =>
+      $composableBuilder(column: $table.season, builder: (column) => column);
+
+  GeneratedColumn<String> get morning =>
+      $composableBuilder(column: $table.morning, builder: (column) => column);
+
+  GeneratedColumn<String> get afternoon =>
+      $composableBuilder(column: $table.afternoon, builder: (column) => column);
+
+  GeneratedColumn<int> get changeMinute => $composableBuilder(
+    column: $table.changeMinute,
+    builder: (column) => column,
+  );
+}
+
+class $$WeatherDaysTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $WeatherDaysTable,
+          WeatherDayRow,
+          $$WeatherDaysTableFilterComposer,
+          $$WeatherDaysTableOrderingComposer,
+          $$WeatherDaysTableAnnotationComposer,
+          $$WeatherDaysTableCreateCompanionBuilder,
+          $$WeatherDaysTableUpdateCompanionBuilder,
+          (
+            WeatherDayRow,
+            BaseReferences<_$AppDatabase, $WeatherDaysTable, WeatherDayRow>,
+          ),
+          WeatherDayRow,
+          PrefetchHooks Function()
+        > {
+  $$WeatherDaysTableTableManager(_$AppDatabase db, $WeatherDaysTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$WeatherDaysTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$WeatherDaysTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$WeatherDaysTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> dayNumber = const Value.absent(),
+                Value<String> season = const Value.absent(),
+                Value<String> morning = const Value.absent(),
+                Value<String?> afternoon = const Value.absent(),
+                Value<int?> changeMinute = const Value.absent(),
+              }) => WeatherDaysCompanion(
+                dayNumber: dayNumber,
+                season: season,
+                morning: morning,
+                afternoon: afternoon,
+                changeMinute: changeMinute,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> dayNumber = const Value.absent(),
+                required String season,
+                required String morning,
+                Value<String?> afternoon = const Value.absent(),
+                Value<int?> changeMinute = const Value.absent(),
+              }) => WeatherDaysCompanion.insert(
+                dayNumber: dayNumber,
+                season: season,
+                morning: morning,
+                afternoon: afternoon,
+                changeMinute: changeMinute,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$WeatherDaysTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $WeatherDaysTable,
+      WeatherDayRow,
+      $$WeatherDaysTableFilterComposer,
+      $$WeatherDaysTableOrderingComposer,
+      $$WeatherDaysTableAnnotationComposer,
+      $$WeatherDaysTableCreateCompanionBuilder,
+      $$WeatherDaysTableUpdateCompanionBuilder,
+      (
+        WeatherDayRow,
+        BaseReferences<_$AppDatabase, $WeatherDaysTable, WeatherDayRow>,
+      ),
+      WeatherDayRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -1227,4 +2554,10 @@ class $AppDatabaseManager {
       $$AppPreferencesTableTableManager(_db, _db.appPreferences);
   $$DevTimeStateTableTableManager get devTimeState =>
       $$DevTimeStateTableTableManager(_db, _db.devTimeState);
+  $$GameSaveTableTableManager get gameSave =>
+      $$GameSaveTableTableManager(_db, _db.gameSave);
+  $$WorldPreferencesTableTableManager get worldPreferences =>
+      $$WorldPreferencesTableTableManager(_db, _db.worldPreferences);
+  $$WeatherDaysTableTableManager get weatherDays =>
+      $$WeatherDaysTableTableManager(_db, _db.weatherDays);
 }

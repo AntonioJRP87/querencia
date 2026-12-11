@@ -65,7 +65,7 @@ Estado: aprobadas (11 dic 2026).
     - Sin `returnFadeSeconds` en los datos (valor por defecto 0), la vuelta es inmediata.
     - Tests con las reglas reales del disco (`test/support/real_world_time_rules.dart`): 13 tests nuevos, 27 en el archivo y cobertura de 72/72 líneas. Mutaciones comprobadas: sin el fundido o sin la pausa, fallan.
 
-- [ ] **T3. Capa de luz y velo de niebla.** RF-12, RF-15, RF-31, RF-33, RF-35, RF-37 · QUER-173, QUER-175
+- [x] **T3. Capa de luz y velo de niebla.** RF-12, RF-15, RF-31, RF-33, RF-35, RF-37 · QUER-173, QUER-175
   - Hecho cuando:
     - `LightLayerComponent` dibuja un rectángulo del tamaño del viewport con `BlendMode.multiply` y color `rgb × intensidad`. Lee la luz del controlador, con el destello ya aplicado.
     - `FogEffectComponent` dibuja el velo (color y opacidad × el nivel de `EffectMix`) y dos bandas con degradado que se desplazan a `bandSpeedDp`.
@@ -75,6 +75,16 @@ Estado: aprobadas (11 dic 2026).
       - con nivel 0 la niebla no dibuja nada;
       - el desplazamiento de las bandas con `dt`.
     - `flutter test` y `flutter analyze` limpios.
+
+  - Nota (T3 hecha):
+    - `LightLayerComponent(light:)` y `FogEffectComponent(fog:, paused:)` reciben funciones que leen el controlador (por ejemplo, `light: () => controller.light`). Así se prueban sin montar el juego; T5 las conecta.
+    - La capa de luz no dibuja nada si la luz es blanca e intensidad 1 (multiplicar por blanco no cambia nada).
+    - Niebla:
+      - el velo es un rectángulo con el color y la opacidad de `EffectMix`;
+      - las bandas ocupan el 30 % del alto (al 15 % y al 55 %), con un degradado horizontal repetido que se desplaza a `bandSpeedDp`, la segunda en sentido contrario;
+      - en pausa no se mueven.
+    - Helper nuevo `test/support/recording_canvas.dart`: un `Canvas` que registra `drawRect` y `drawRawPoints` (este último para T4).
+    - 12 tests nuevos (39 en test/game/world_time), con cobertura de 14/14 y 25/25 líneas.
 
 - [ ] **T4. Lluvia, tormenta y nieve.** RF-30, RF-31, RF-32, RF-34, RF-35, RF-36, RNF-5 · QUER-175
   - Hecho cuando:

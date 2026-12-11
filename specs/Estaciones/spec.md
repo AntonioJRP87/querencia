@@ -1,5 +1,5 @@
 # Spec 009 — Tiempo y calendario: estaciones, hemisferio, luz del día y clima
-Estado: aprobada (11 dic 2026)
+Estado: implementada (11 dic 2026; validación en validacion.md)
 
 Jira: épica QUER-4 «Reloj real, calendario y clima». Historias QUER-40 «Estaciones y hemisferio» (subtareas QUER-169, 170, 171), QUER-41 «Ciclo de luz del día» (QUER-172, 173), QUER-42 «Clima diario» (QUER-174, 175, 176), y el cierre de QUER-39 «Servicio de tiempo de juego» (QUER-166, 167, 168) y QUER-44 «Herramienta de tiempo acelerado (solo dev)» (QUER-180, 181). Sprint 3 · H2 Tiempo y jugador. GDD: sección 5 (Reloj y calendario, Clima; actualizada el 11 dic 2026 con las reglas de esta spec), sección 12 (Ajustes: hemisferio) y sección 15 (herramienta de tiempo acelerado). Dependencias: spec 001b (reloj de juego, última vez jugada, reloj que retrocede, límite de 60 días), spec 001c (menú de depuración y tiempo acelerado) y specs 004 y 008 (mapas de prueba de desarrollo y protocolo de medición).
 Carpeta fijada por el usuario: specs/Estaciones/ (no sigue la convención NNN-nombre).

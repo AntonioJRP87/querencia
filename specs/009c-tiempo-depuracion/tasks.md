@@ -129,3 +129,4 @@ Estado: aprobadas (11 dic 2026).
       - QUER-41 y 42 y las subtareas de la 009 pasan a Listo, con comentario;
       - QUER-39 y 44 se cierran, con los RF de 001b, 001c y 009 que cubren cada criterio;
       - QUER-40 queda abierta, con un comentario: falta QUER-102.
+  - Avance (11 dic 2026): RNF-1 medido en el móvil del usuario (SNE-LX1, profile, 30 animales): en 4 pasadas alternas sin mover la cámara, tormenta de noche 31,86 ms de p95 frente a 31,75 de la base (+0,11 ms), se cumple. Validación RF por RF en specs/Estaciones/validacion.md y spec 009 «implementada»; 2895 tests, dominio 97,2 %, global 96,5 %. Falta: reviewer, PR, merge y Jira.

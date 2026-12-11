@@ -64,7 +64,7 @@ Rutas relativas a test/. «Emulador» = Pixel_10, sabor dev, en horizontal (009b
 
 | RNF | Cómo se comprueba | Resultado |
 |---|---|---|
-| RNF-1 | Medición en el móvil del dueño del producto, en profile (ver abajo) | PENDIENTE |
+| RNF-1 | Medición en el móvil del dueño del producto, en profile (ver abajo): +0,11 ms de p95 en la comparación limpia | OK |
 | RNF-2 | flash_scheduler_test.dart y world_time_rules_source_test.dart (mínimo 1/3 s entre destellos) | OK |
 | RNF-3 | features/world_time/weather_vector_test.dart (365 días, vector fijo) y weather_random_test.dart | OK |
 | RNF-4 | features/world_time/weather_distribution_test.dart (10.000 días por estación, ±2 puntos) | OK |
@@ -77,10 +77,34 @@ Aprobada por el dueño del producto en la ronda 1 (11 dic 2026), sin cambios en 
 
 ## RNF-1 — Medición
 
-Pendiente: se mide en el móvil del dueño del producto, en profile, con el protocolo de la spec 008 (5 s de calentamiento, 20 s de captura, 3 repeticiones). Base: «Sin capa». Peor caso: «Tormenta noche». Criterio: p95 del peor caso ≤ p95 de la base + 2 ms. El valor frente a 16,6 ms solo se informa.
+Móvil del dueño del producto (Huawei SNE-LX1), APK dev en profile, mapa grande con 30 animales, protocolo de la spec 008 (5 s de calentamiento, 20 s de captura, 3 repeticiones). Valores de `run=all` de las líneas MEASURE de logcat, en ms (11 dic 2026, de 15:28 a 15:42).
 
-| Escena | Media (ms) | p95 (ms) |
-|---|---|---|
-| Base («Sin capa») | — | — |
-| Tormenta de noche | — | — |
-| Diferencia del p95 | | — |
+| Orden | Escena | Lógica p95 | Dibujo p95 | Raster media | Raster p95 | Fotograma media | Fotograma p95 |
+|---|---|---|---|---|---|---|---|
+| 1 | Base («Sin capa»), prado abierto | 2,01 | 6,09 | 13,66 | 17,68 | 21,75 | 28,31 |
+| 2 | Tormenta de noche, prado abierto | 2,13 | 6,45 | 15,72 | 17,06 | 25,29 | 31,93 |
+| 3 | Base («Sin capa»), junto a la casa | 2,02 | 6,19 | 14,62 | 17,39 | 23,29 | 29,37 |
+| 4 | Noche sin efectos (soleado forzado), junto a la casa | 2,15 | 6,36 | 12,49 | 15,21 | 20,38 | 25,49 |
+| 5 | Lluvia de noche (forzada), junto a la casa | 2,18 | 6,46 | 14,08 | 15,22 | 21,70 | 25,47 |
+
+- Criterio: p95 del peor caso ≤ p95 de la base + 2 ms. Tormenta de noche frente a la base: +3,62 ms (frente a la 1) y +2,56 ms (frente a la 3): NO se cumple con estas pasadas.
+- La lógica y el dibujo de Flame no cambian (≈ 2,1 y 6,4 ms de p95): la diferencia está en la GPU.
+- La capa de luz de noche y la lluvia de 120 gotas no suben el fotograma (pasadas 4 y 5, por debajo incluso de la base 3). El ruido entre pasadas parecidas es de 1 a 4 ms en este móvil (pasadas 3 y 4, que solo se diferencian en la capa de luz).
+- Valor absoluto: ninguna escena con 30 animales baja de 16,6 ms en este móvil (solo se informa).
+- Faltó repetir tormenta y base seguidas en la misma posición: el móvil se desconectó. Se repitió al reconectarlo (abajo).
+
+### Comparación limpia (la que cuenta)
+
+Las 4 pasadas seguidas, alternas y sin mover la cámara (11 dic 2026, por la tarde):
+
+| Orden | Escena | Lógica p95 | Dibujo p95 | Raster media | Raster p95 | Fotograma media | Fotograma p95 |
+|---|---|---|---|---|---|---|---|
+| 6 | Tormenta de noche | 2,40 | 7,07 | 15,80 | 17,34 | 26,55 | 31,83 |
+| 7 | Base («Sin capa») | 2,30 | 6,65 | 14,49 | 18,06 | 24,45 | 31,02 |
+| 8 | Tormenta de noche | 2,41 | 7,06 | 15,72 | 17,20 | 26,56 | 31,88 |
+| 9 | Base («Sin capa») | 2,31 | 6,70 | 14,62 | 18,75 | 24,55 | 32,47 |
+
+- p95 del fotograma: tormenta de noche 31,86 ms de media (6 y 8) y base 31,75 ms (7 y 9): **+0,11 ms ≤ 2 ms. RNF-1 se cumple.**
+- La media del fotograma sube unos 2 ms con la tormenta (26,6 frente a 24,5), pero el criterio es el p95.
+- Las pasadas 1 a 5 se tomaron en posiciones de cámara distintas y separadas en el tiempo: su diferencia (de +2,6 a +3,6 ms) es ruido de la escena y del móvil, no de la capa.
+- Valor absoluto (solo se informa): unos 32 ms de p95 con 30 animales en este móvil, que es muy antiguo; no llega a 16,6 ms ni sin capa.

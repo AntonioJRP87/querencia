@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:querencia/features/world_time/domain/entities/game_save.dart';
 import 'package:querencia/features/world_time/domain/entities/hemisphere.dart';
+import 'package:querencia/features/world_time/domain/entities/light_phase.dart';
 import 'package:querencia/features/world_time/domain/entities/local_date.dart';
 import 'package:querencia/features/world_time/domain/entities/season.dart';
 import 'package:querencia/features/world_time/domain/entities/weather.dart';
@@ -23,6 +24,7 @@ import 'package:querencia/game/controls/components/floating_joystick_component.d
 import 'package:querencia/game/map/map_game.dart';
 import 'package:querencia/game/map/map_scene_game.dart';
 import 'package:querencia/game/world_time/components/light_layer_component.dart';
+import 'package:querencia/game/world_time/measure_light.dart';
 import 'package:querencia/game/world_time/world_time_controller.dart';
 import 'package:querencia/game/world_time/world_time_inputs.dart';
 import 'package:querencia/game/world_time/world_time_layers.dart';
@@ -194,6 +196,55 @@ void main() {
       expect(game.worldTime!.overrides.weather, Weather.rain);
       expect(game.worldTime!.hemisphere, Hemisphere.south);
       expect(game.worldTime!.effects.rain.count, rules.effects.rain.count);
+    });
+
+    testWidgets('the light of the measure: off draws nothing, stormNight '
+        'draws the drops of a storm and the light of the night (RNF-1)', (
+      tester,
+    ) async {
+      final game = await pumpMap(tester, time: inputs(weather: Weather.rain))
+        ..setMeasureLight(MeasureLight.off)
+        ..update(0.016);
+      var canvas = RecordingCanvas();
+      for (final layer in layersOf(game)) {
+        layer.render(canvas);
+      }
+      expect(canvas.rects, isEmpty);
+      expect(canvas.points, isEmpty);
+
+      game
+        ..setMeasureLight(MeasureLight.stormNight)
+        ..update(0.016);
+      canvas = RecordingCanvas();
+      for (final layer in layersOf(game)) {
+        layer.render(canvas);
+      }
+      expect(game.worldTime!.conditions.phase, LightPhase.night);
+      expect(canvas.points, hasLength(1));
+      expect(
+        canvas.points.single.points.length,
+        rules.effects.storm.count * 4,
+      );
+      expect(canvas.rects, isNotEmpty);
+    });
+
+    testWidgets('the light of the measure asked before the map is loaded is '
+        'applied when it loads', (tester) async {
+      tester.view
+        ..physicalSize = const Size(800, 360)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final game = MapGame(
+        map: fixture.world,
+        bundle: fixture.bundle,
+        worldTime: inputs(),
+      )..setMeasureLight(MeasureLight.stormNight);
+      await tester.runAsync(() async {
+        await tester.pumpWidget(GameWidget(game: game));
+        await game.toBeLoaded();
+      });
+      await tester.pump();
+      expect(game.worldTime!.measureLight, MeasureLight.stormNight);
     });
 
     testWidgets('what the dev tools ask before the map is loaded is applied '

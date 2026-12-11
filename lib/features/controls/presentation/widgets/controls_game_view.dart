@@ -165,11 +165,20 @@ class _ControlsGameViewState extends State<ControlsGameView> {
     }
     return BlocProvider<MeasurementBloc>.value(
       value: measurement,
-      child: BlocListener<MeasurementBloc, MeasurementState>(
-        listenWhen: (before, now) =>
-            before.animals != now.animals ||
-            (!before.busy && now is MeasurementWarming),
-        listener: (_, state) => _placeScene(state),
+      child: MultiBlocListener(
+        listeners: [
+          BlocListener<MeasurementBloc, MeasurementState>(
+            listenWhen: (before, now) =>
+                before.animals != now.animals ||
+                (!before.busy && now is MeasurementWarming),
+            listener: (_, state) => _placeScene(state),
+          ),
+          // The base and the worst case of the light (spec 009, RNF-1).
+          BlocListener<MeasurementBloc, MeasurementState>(
+            listenWhen: (before, now) => before.light != now.light,
+            listener: (_, state) => _game.setMeasureLight(state.light),
+          ),
+        ],
         child: _stack(surface, measurement, onHensChanged),
       ),
     );

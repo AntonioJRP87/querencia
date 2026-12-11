@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:querencia/game/world_time/measure_light.dart';
 
 /// What can happen on the panel that measures the performance of the map.
 sealed class MeasurementEvent extends Equatable {
@@ -7,6 +8,11 @@ sealed class MeasurementEvent extends Equatable {
   /// A scene of [animals] animals was chosen (only 1, 10, 20 or 30).
   const factory MeasurementEvent.sceneSelected(int animals) =
       MeasurementSceneSelected;
+
+  /// A light of the measure was chosen, or taken away with `null` (spec
+  /// 009, RNF-1).
+  const factory MeasurementEvent.lightSelected(MeasureLight? light) =
+      MeasurementLightSelected;
 
   /// The player asked to measure the chosen scene.
   const factory MeasurementEvent.started() = MeasurementStarted;
@@ -28,6 +34,18 @@ class MeasurementSceneSelected extends MeasurementEvent {
 
   @override
   List<Object?> get props => [animals];
+}
+
+/// A light of the measure was chosen.
+class MeasurementLightSelected extends MeasurementEvent {
+  /// Creates the event.
+  const MeasurementLightSelected(this.light);
+
+  /// The light chosen, if any.
+  final MeasureLight? light;
+
+  @override
+  List<Object?> get props => [light];
 }
 
 /// The measure was asked for.

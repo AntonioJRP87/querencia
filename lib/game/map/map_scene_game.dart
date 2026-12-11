@@ -13,6 +13,7 @@ import 'package:querencia/features/world_time/domain/entities/hemisphere.dart';
 import 'package:querencia/features/world_time/domain/entities/world_overrides.dart';
 import 'package:querencia/game/map/components/map_object_component.dart';
 import 'package:querencia/game/map/depth_priority.dart';
+import 'package:querencia/game/world_time/measure_light.dart';
 import 'package:querencia/game/world_time/world_time_controller.dart';
 import 'package:querencia/game/world_time/world_time_debug_target.dart';
 import 'package:querencia/game/world_time/world_time_inputs.dart';
@@ -58,6 +59,7 @@ abstract class MapSceneGame extends FlameGame implements WorldTimeDebugTarget {
   WorldTimeController? _worldTime;
   WorldOverrides? _pendingOverrides;
   Hemisphere? _pendingHemisphere;
+  MeasureLight? _measureLight;
 
   /// What is seen of the seasons, the light and the weather; `null` if the
   /// game was made without world time or is not loaded yet.
@@ -145,6 +147,7 @@ abstract class MapSceneGame extends FlameGame implements WorldTimeDebugTarget {
     if (overrides != null) controller.setOverrides(overrides);
     final hemisphere = _pendingHemisphere;
     if (hemisphere != null) controller.setHemisphere(hemisphere);
+    controller.setMeasureLight(_measureLight);
     _worldTime = controller;
     await add(controller);
     await camera.viewport.addAll(
@@ -166,6 +169,17 @@ abstract class MapSceneGame extends FlameGame implements WorldTimeDebugTarget {
   void setHemisphere(Hemisphere hemisphere) {
     _pendingHemisphere = hemisphere;
     _worldTime?.setHemisphere(hemisphere);
+  }
+
+  /// The light of the measure in use, if any (dev, RNF-1).
+  MeasureLight? get measureLight => _measureLight;
+
+  /// Puts the light of the measure of performance, or takes it away with
+  /// `null` (dev, RNF-1, D-9). Before the map is loaded it is kept and
+  /// applied when it loads.
+  void setMeasureLight(MeasureLight? light) {
+    _measureLight = light;
+    _worldTime?.setMeasureLight(light);
   }
 
   /// In the background the world stops; when the game comes back it fades

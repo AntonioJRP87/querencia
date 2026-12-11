@@ -15,6 +15,7 @@ class MeasurementBloc extends Bloc<MeasurementEvent, MeasurementState> {
   MeasurementBloc({required this._probe, required this._logger})
     : super(const MeasurementState.idle(animals: maxAnimals)) {
     on<MeasurementSceneSelected>(_onSceneSelected);
+    on<MeasurementLightSelected>(_onLightSelected);
     on<MeasurementStarted>(_onStarted);
     on<MeasurementCancelled>(_onCancelled);
     on<MeasurementProbeChanged>(_onProbeChanged);
@@ -39,7 +40,17 @@ class MeasurementBloc extends Bloc<MeasurementEvent, MeasurementState> {
   ) {
     if (state.busy || !scenes.contains(event.animals)) return;
     if (state is MeasurementDone) _probe.cancel();
-    emit(MeasurementState.idle(animals: event.animals));
+    emit(MeasurementState.idle(animals: event.animals, light: state.light));
+  }
+
+  void _onLightSelected(
+    MeasurementLightSelected event,
+    Emitter<MeasurementState> emit,
+  ) {
+    // The measure keeps the light it began with.
+    if (state.busy) return;
+    if (state is MeasurementDone) _probe.cancel();
+    emit(MeasurementState.idle(animals: state.animals, light: event.light));
   }
 
   void _onStarted(MeasurementStarted event, Emitter<MeasurementState> emit) {
@@ -51,7 +62,7 @@ class MeasurementBloc extends Bloc<MeasurementEvent, MeasurementState> {
     Emitter<MeasurementState> emit,
   ) {
     _probe.cancel();
-    emit(MeasurementState.idle(animals: state.animals));
+    emit(MeasurementState.idle(animals: state.animals, light: state.light));
   }
 
   void _onProbeChanged(
@@ -60,10 +71,13 @@ class MeasurementBloc extends Bloc<MeasurementEvent, MeasurementState> {
   ) {
     final status = _probe.status;
     final animals = state.animals;
+    final light = state.light;
     switch (status.phase) {
       case ProbePhase.idle:
         // A scene chosen after a report is already idle.
-        if (state.busy) emit(MeasurementState.idle(animals: animals));
+        if (state.busy) {
+          emit(MeasurementState.idle(animals: animals, light: light));
+        }
       case ProbePhase.warming:
         emit(
           MeasurementState.warming(
@@ -71,6 +85,7 @@ class MeasurementBloc extends Bloc<MeasurementEvent, MeasurementState> {
             repetition: status.repetition,
             repetitions: status.repetitions,
             secondsLeft: status.secondsLeft.ceil(),
+            light: light,
           ),
         );
       case ProbePhase.capturing:
@@ -80,13 +95,16 @@ class MeasurementBloc extends Bloc<MeasurementEvent, MeasurementState> {
             repetition: status.repetition,
             repetitions: status.repetitions,
             secondsLeft: status.secondsLeft.ceil(),
+            light: light,
           ),
         );
       case ProbePhase.done:
         final report = _probe.report;
         if (report == null || state is MeasurementDone) return;
         _log(report);
-        emit(MeasurementState.done(animals: animals, report: report));
+        emit(
+          MeasurementState.done(animals: animals, report: report, light: light),
+        );
     }
   }
 
@@ -135,6 +153,7 @@ class MeasurementBloc extends Bloc<MeasurementEvent, MeasurementState> {
   }) {
     String f(double v) => v.toStringAsFixed(2);
     return 'MEASURE animals=$animals $run '
+        'light=${state.light?.name ?? 'world'} '
         'logic_mean=${f(logic.mean)} logic_p95=${f(logic.p95)} '
         'draw_mean=${f(draw.mean)} draw_p95=${f(draw.p95)} '
         'raster_mean=${f(raster.mean)} raster_p95=${f(raster.p95)} '

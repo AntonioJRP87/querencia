@@ -77,7 +77,7 @@ Estado: aprobadas (11 dic 2026).
     - `MapSceneGame` guarda el forzado y el hemisferio pedidos antes de cargar y los aplica al crear el controlador (antes se perdían).
     - Emulador Pixel_10 (dev, horizontal): botón «Depuración» en el mapa grande, sección con las líneas en 24 h, forzar tormenta e invierno y volver: el mapa sigue montado y llueve con tormenta.
 
-- [ ] **T4. `MeasureLight` en el panel de medición.** RNF-1 (preparación)
+- [x] **T4. `MeasureLight` en el panel de medición.** RNF-1 (preparación)
   - Hecho cuando:
     - `MeasurementBloc` gana `MeasureLight {off, stormNight}`.
     - `MapSceneGame.setMeasureLight(MeasureLight)` (pasó aquí desde la 009b T5) y el apoyo en `WorldTimeController` para la luz de noche a cualquier hora.
@@ -89,6 +89,13 @@ Estado: aprobadas (11 dic 2026).
       - widget del panel;
       - en el juego, `off` no deja capas y `stormNight` dibuja lluvia de tormenta y luz de noche.
     - `flutter test` y `flutter analyze` limpios.
+  - Hecha (11 dic 2026). Detalles:
+    - `MeasureLight` está en lib/game/world_time/measure_light.dart. El estado lleva `MeasureLight? light`: `null` es el mundo de la hora (el valor al abrir), porque ninguna de las dos opciones vale como estado normal. Elegir otra vez la opción en uso la quita. No se puede cambiar mientras se mide, y elegir escena o cancelar la conserva.
+    - `off`: luz blanca (la capa no dibuja) y los efectos de un día soleado (ninguno), aunque haya un clima forzado. `stormNight`: las condiciones de las 00:30 de hoy con tormenta forzada (conserva la estación forzada), con sus destellos.
+    - `MapSceneGame.setMeasureLight` guarda la luz pedida antes de cargar, como el forzado.
+    - La línea `MEASURE` del log lleva `light=off|stormNight|world` para separar la base del peor caso en la T6.
+    - Comprobado por mutación (usar la hora real en `stormNight` o dejar los efectos en `off` hacen fallar sus tests).
+    - Emulador Pixel_10 (dev, horizontal): de noche, «Sin capa» deja el mapa a pleno color y «Tormenta noche» pone tormenta con luz de noche.
 
 - [ ] **T5. Comprobación en el emulador y revisión de arte.** RF-3, RF-12, RF-14, RF-16, RF-28, RF-30 a RF-38, RF-44, RF-48
   - Hecho cuando:

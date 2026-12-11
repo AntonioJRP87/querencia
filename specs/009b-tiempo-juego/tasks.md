@@ -42,7 +42,7 @@ Estado: aprobadas (11 dic 2026).
       - un fallo se registra una sola vez y no se reintenta hasta el siguiente cambio de día.
     - 14 tests en test/game/world_time/world_time_controller_test.dart (cobertura del archivo, 42/42 líneas). Mutación comprobada: sin recalcular en `update`, fallan 9.
 
-- [ ] **T2. Controlador: pausa, fundido de vuelta y destellos.** RF-31, RF-38, RNF-2, RNF-5
+- [x] **T2. Controlador: pausa, fundido de vuelta y destellos.** RF-31, RF-38, RNF-2, RNF-5
   - Hecho cuando:
     - `pause()` detiene las condiciones, los efectos y los destellos.
     - `resume()` funde, en `light.returnFadeSeconds` (1 s real, con el `dt` del motor), de lo último que se mostró al estado de la hora vista actual. Si esa hora cae dentro de una transición, la muestra en ese punto.
@@ -53,6 +53,17 @@ Estado: aprobadas (11 dic 2026).
       - sin destellos en pausa ni fuera de la tormenta;
       - los destellos con semilla, nunca más de 3 por segundo (RNF-2).
     - `flutter test` y `flutter analyze` limpios.
+
+  - Nota (T2 hecha):
+    - API nueva del controlador:
+      - `light`: la luz que dibujarán las capas (T3), con el fundido de vuelta y el destello;
+      - `flashLit`, `paused`, `pause()` y `resume()`;
+      - un parámetro `random` opcional para los destellos.
+    - `conditions` sigue siendo la del modelo, sin destello ni fundido.
+    - El fundido solo afecta a la luz: los efectos vuelven ya con el nivel de la hora vista.
+    - Los destellos salen mientras hay algo de tormenta (`effects.flashes > 0`, también la forzada); si la tormenta se va, el destello encendido se apaga.
+    - Sin `returnFadeSeconds` en los datos (valor por defecto 0), la vuelta es inmediata.
+    - Tests con las reglas reales del disco (`test/support/real_world_time_rules.dart`): 13 tests nuevos, 27 en el archivo y cobertura de 72/72 líneas. Mutaciones comprobadas: sin el fundido o sin la pausa, fallan.
 
 - [ ] **T3. Capa de luz y velo de niebla.** RF-12, RF-15, RF-31, RF-33, RF-35, RF-37 · QUER-173, QUER-175
   - Hecho cuando:

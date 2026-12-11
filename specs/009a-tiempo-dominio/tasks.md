@@ -33,11 +33,12 @@ Aprobado de antemano: las tablas Drift GameSave, WorldPreferences y WeatherDays 
     Cada caso devuelve la incidencia con archivo y campo, y solo esa sección pasa a su valor por defecto. Un test lee el archivo real y no da ninguna incidencia.
   - Nota (T3 hecha): sin la lista de países del sur pasa a su valor por defecto la sección de estaciones (la lista está dentro de `seasons`), no la del clima. También se validan: días de inicio que existen (MM-DD; el 29 de febrero vale) y distintos entre sí; países de dos mayúsculas; amanecer antes del atardecer; ventana de cambio con «from» antes de «to»; inclinación de −60° a 60°; y relámpagos con `minSeconds` ≥ 1/3 s (RNF-2, como mucho 3 por segundo) y `maxSeconds` ≥ `minSeconds`.
 
-- [ ] **T4. `LightSample` y `DayLight`.** RF-10, RF-13
+- [x] **T4. `LightSample` y `DayLight`.** RF-10, RF-13
   - Hecho cuando:
     - hay tests de `phaseAt` y `sampleAt` en cada tramo (noche, comienzo, mitad y final del amanecer y del atardecer, día) para las 4 estaciones con las horas nuevas (mitad = hora de la tabla, transición de 60 min);
     - la interpolación es por componentes RGB y la intensidad va aparte;
     - `scaled` y `boosted` (con tope 1) tienen sus tests.
+  - Nota (T4 hecha): `LightSample` guarda r, g y b de 0 a 255 con decimales, sin redondear, para que una transición lenta cambie un poco en cada fotograma (RF-14); `LightSample.of(LightPoint)` y `LightSample.lerp` son constructores. Los tramos son semiabiertos: el amanecer va de `sunrise − h` (incluido) a `sunrise + h` (excluido), igual que el atardecer.
 
 - [ ] **T5. [DEV] Clima: `WeatherRandom`, `WeatherDay` y `WeatherCalculator`.** RF-20, RF-21, RF-22, RF-23, RNF-3, RNF-4
   - Hecho cuando:

@@ -64,6 +64,7 @@ Estado: aprobadas (11 dic 2026).
 - [ ] **T4. `MeasureLight` en el panel de medición.** RNF-1 (preparación)
   - Hecho cuando:
     - `MeasurementBloc` gana `MeasureLight {off, stormNight}`.
+    - `MapSceneGame.setMeasureLight(MeasureLight)` (pasó aquí desde la 009b T5) y el apoyo en `WorldTimeController` para la luz de noche a cualquier hora.
     - El panel muestra «Sin capa» y «Tormenta noche» y llama a `setMeasureLight`:
       - `off` quita la capa y los efectos;
       - `stormNight` fuerza tormenta y la luz de la noche de la estación actual.

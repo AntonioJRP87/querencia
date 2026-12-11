@@ -115,7 +115,7 @@ Estado: aprobadas (11 dic 2026).
       Si arte quiere ajustarlas, pasan a `world_time.json` (cambio de esquema).
     - 23 tests nuevos (62 en test/game/world_time), con cobertura de 57/57 y 45/45 líneas. Mutación comprobada: un vaivén 3 veces mayor hace fallar el test.
 
-- [ ] **T5. Capas en los mapas de prueba.** RF-3, RF-12, RF-36, RF-38
+- [x] **T5. Capas en los mapas de prueba.** RF-3, RF-12, RF-36, RF-38
   - Hecho cuando:
     - `addWorldTimeLayers(viewport, controller)` coloca las capas en el viewport con prioridades niebla −40, precipitación −30 y luz −20.
     - `MapSceneGame` recibe `worldTime`, `clock` y `effectsRandom` opcionales. Si hay setup:
@@ -130,6 +130,20 @@ Estado: aprobadas (11 dic 2026).
       - con el setup por defecto no hay efectos;
       - el segundo plano pausa y la vuelta funde.
     - `flutter test` y `flutter analyze` limpios.
+
+  - Nota (T5 hecha):
+    - `MapSceneGame` recibe un solo parámetro `worldTime: WorldTimeInputs?` (lib/game/world_time/world_time_inputs.dart) en lugar de varios sueltos. Lleva el setup, el `GameClock`, `GetDisplayedWeatherDays`, el logger y un `Random` opcional.
+    - Tras `onSceneLoaded` añade el controlador al juego y las 5 capas al viewport, creadas con `worldTimeLayers(controller, random)`:
+      - niebla −40;
+      - lluvia, tormenta y nieve −30;
+      - luz −20.
+    - `worldTime` expone el controlador (null sin tiempo del mundo).
+    - Métodos `setWorldOverrides` (no `setOverrides`, para no confundirlo con algo del juego) y `setHemisphere`; sin tiempo del mundo no hacen nada.
+    - `lifecycleStateChange`: resumed → `resume()`; cualquier otro estado → `pause()`.
+    - `MapGame` y `ControlsGame` pasan `super.worldTime`.
+    - **`setMeasureLight` pasa a la 009c T4**, junto con `MeasureLight`: aquí todavía no existe ese tipo.
+    - El controlador expone `rules`.
+    - 12 tests nuevos (74 en test/game/world_time): capas en el viewport y bajo el joystick y el botón, que siguen a la cámara, pausa y vuelta en los dos juegos, forzado y hemisferio, setup por defecto sin dibujo y tormenta en el mapa grande.
 
 - [ ] **T6. [DEV] Las pantallas de prueba cargan el tiempo del mundo.** RF-12, RF-39, RF-43 · QUER-181
   - Hecho cuando:

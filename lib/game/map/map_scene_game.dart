@@ -1,13 +1,21 @@
+import 'dart:math';
+
 import 'package:flame/cache.dart';
 import 'package:flame/components.dart';
 import 'package:flame/game.dart';
 import 'package:flame_tiled/flame_tiled.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart' show AppLifecycleState;
 import 'package:querencia/core/ui/app_colors.dart';
 import 'package:querencia/features/map/domain/entities/world_map.dart';
 import 'package:querencia/features/map/domain/services/isometric_projection.dart';
+import 'package:querencia/features/world_time/domain/entities/hemisphere.dart';
+import 'package:querencia/features/world_time/domain/entities/world_overrides.dart';
 import 'package:querencia/game/map/components/map_object_component.dart';
 import 'package:querencia/game/map/depth_priority.dart';
+import 'package:querencia/game/world_time/world_time_controller.dart';
+import 'package:querencia/game/world_time/world_time_inputs.dart';
+import 'package:querencia/game/world_time/world_time_layers.dart';
 
 /// What the games of a map have in common: the ground drawn from the file of
 /// Tiled and an image for every object of the map, with the projection that
@@ -19,6 +27,10 @@ import 'package:querencia/game/map/depth_priority.dart';
 /// it, is up to each game: [placeCamera] says where the camera is, and
 /// [onSceneLoaded] is where a game adds what is its own.
 ///
+/// With [WorldTimeInputs], it also shows the seasons, the light and the
+/// weather (spec 009): a [WorldTimeController] and its layers, under the
+/// interface. Without them the map is drawn as it is.
+///
 /// It does not read data or the time: it receives a map that is already
 /// checked. `flame_tiled` draws the tile layers only, so the objects are
 /// components of their own, which is what lets them be ordered by depth.
@@ -26,9 +38,13 @@ abstract class MapSceneGame extends FlameGame {
   /// Creates the game of [map]. The file and its images are read from the
   /// folder of the maps of the game through [bundle] (the one of the app if it
   /// is null).
-  MapSceneGame({required this.map, AssetBundle? bundle})
-    : _images = Images(prefix: _mapsFolder, bundle: bundle),
-      _bundle = bundle;
+  MapSceneGame({
+    required this.map,
+    AssetBundle? bundle,
+    WorldTimeInputs? worldTime,
+  }) : _images = Images(prefix: _mapsFolder, bundle: bundle),
+       _bundle = bundle,
+       _worldTimeInputs = worldTime;
 
   static const String _mapsFolder = 'assets/tiles/';
 
@@ -37,6 +53,12 @@ abstract class MapSceneGame extends FlameGame {
 
   final Images _images;
   final AssetBundle? _bundle;
+  final WorldTimeInputs? _worldTimeInputs;
+  WorldTimeController? _worldTime;
+
+  /// What is seen of the seasons, the light and the weather; `null` if the
+  /// game was made without world time or is not loaded yet.
+  WorldTimeController? get worldTime => _worldTime;
 
   /// Puts a point of the map on the screen, and the other way round.
   late final IsometricProjection projection;
@@ -90,6 +112,7 @@ abstract class MapSceneGame extends FlameGame {
     }
 
     await onSceneLoaded();
+    await _addWorldTime();
 
     camera.viewfinder.anchor = Anchor.center;
     placeCamera(size);
@@ -103,6 +126,43 @@ abstract class MapSceneGame extends FlameGame {
   /// pixels. It is called when the scene is loaded and every time the canvas
   /// changes.
   void placeCamera(Vector2 canvas);
+
+  Future<void> _addWorldTime() async {
+    final inputs = _worldTimeInputs;
+    if (inputs == null) return;
+    final controller = WorldTimeController(
+      setup: inputs.setup,
+      clock: inputs.clock,
+      getDisplayedWeatherDays: inputs.getDisplayedWeatherDays,
+      logger: inputs.logger,
+      random: inputs.random,
+    );
+    _worldTime = controller;
+    await add(controller);
+    await camera.viewport.addAll(
+      worldTimeLayers(controller, inputs.random ?? Random()),
+    );
+  }
+
+  /// Forces a weather or a season for what is seen (dev, RF-47).
+  void setWorldOverrides(WorldOverrides overrides) =>
+      _worldTime?.setOverrides(overrides);
+
+  /// Changes the hemisphere used for what is seen (RF-8).
+  void setHemisphere(Hemisphere hemisphere) =>
+      _worldTime?.setHemisphere(hemisphere);
+
+  /// In the background the world stops; when the game comes back it fades
+  /// to the hour seen (RF-38).
+  @override
+  void lifecycleStateChange(AppLifecycleState state) {
+    super.lifecycleStateChange(state);
+    if (state == AppLifecycleState.resumed) {
+      _worldTime?.resume();
+    } else {
+      _worldTime?.pause();
+    }
+  }
 
   @override
   void onGameResize(Vector2 size) {

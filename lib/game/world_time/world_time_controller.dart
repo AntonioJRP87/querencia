@@ -12,6 +12,7 @@ import 'package:querencia/features/world_time/domain/entities/local_date.dart';
 import 'package:querencia/features/world_time/domain/entities/weather_day.dart';
 import 'package:querencia/features/world_time/domain/entities/world_conditions.dart';
 import 'package:querencia/features/world_time/domain/entities/world_overrides.dart';
+import 'package:querencia/features/world_time/domain/entities/world_time_rules.dart';
 import 'package:querencia/features/world_time/domain/services/effect_mix.dart';
 import 'package:querencia/features/world_time/domain/services/flash_scheduler.dart';
 import 'package:querencia/features/world_time/domain/services/world_conditions_model.dart';
@@ -40,7 +41,8 @@ class WorldTimeController extends Component {
     required this._getDisplayedWeatherDays,
     required this._logger,
     Random? random,
-  }) : _model = WorldConditionsModel(setup.rules),
+  }) : rules = setup.rules,
+       _model = WorldConditionsModel(setup.rules),
        _returnFadeSeconds = setup.rules.light.returnFadeSeconds,
        _flashes = FlashScheduler(setup.rules.effects.flash, random ?? Random()),
        _mix = EffectMix(setup.rules.effects),
@@ -50,6 +52,9 @@ class WorldTimeController extends Component {
        _askedFor = setup.today.date {
     _refresh();
   }
+
+  /// The rules of the world time.
+  final WorldTimeRules rules;
 
   final GameClock _clock;
   final GetDisplayedWeatherDays _getDisplayedWeatherDays;

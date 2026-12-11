@@ -17,6 +17,7 @@ import 'package:querencia/features/map/domain/usecases/move_on_map.dart';
 import 'package:querencia/features/world_scene/domain/usecases/load_world_scene.dart';
 import 'package:querencia/game/art/art_bundle.dart';
 import 'package:querencia/game/controls/controls_game.dart';
+import 'package:querencia/game/world_time/world_time_inputs.dart';
 
 import 'controls_files_check.dart';
 import 'map_files_check.dart';
@@ -75,6 +76,7 @@ class ControlsGameHarness {
     Map<String, String> actionTexts = const {},
     ArtBundle? art,
     WorldSceneSetup? scene,
+    WorldTimeInputs? worldTime,
   }) async {
     tester.view
       ..physicalSize = size
@@ -92,6 +94,7 @@ class ControlsGameHarness {
       actionTexts: actionTexts,
       art: art,
       scene: scene,
+      worldTime: worldTime,
     );
     await tester.runAsync(() async {
       await tester.pumpWidget(GameWidget(game: game));

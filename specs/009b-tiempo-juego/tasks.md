@@ -18,7 +18,7 @@ Estado: aprobadas (11 dic 2026).
   - Para cualquier otro cambio en core/, preguntar antes.
 - **Pendiente de la 009a:** ver el final del archivo.
 
-- [ ] **T1. `WorldTimeController`: condiciones de cada fotograma y días de clima.** RF-8, RF-28, RF-29, RF-39, RF-40, RF-41, RF-42, RF-44, RF-47
+- [x] **T1. `WorldTimeController`: condiciones de cada fotograma y días de clima.** RF-8, RF-28, RF-29, RF-39, RF-40, RF-41, RF-42, RF-44, RF-47
   - Hecho cuando:
     - Existe `lib/game/world_time/world_time_controller.dart`: un `Component` que no se dibuja. Recibe `WorldTimeSetup`, `GameClock` y `GetDisplayedWeatherDays`, e importa solo del dominio.
     - En cada `update` calcula `WorldConditions` con `WorldConditionsModel.at(clock.now(), …)` y `EffectMix`, y los expone para las capas (`shown`).
@@ -33,6 +33,14 @@ Estado: aprobadas (11 dic 2026).
       - el cambio de hemisferio;
       - el fallo de los días.
     - `flutter test` y `flutter analyze` limpios.
+
+  - Nota (T1 hecha):
+    - `lib/game/world_time/world_time_controller.dart`: `WorldTimeController(setup, clock, getDisplayedWeatherDays, logger)` con `conditions`, `effects`, `hemisphere`, `overrides`, `setOverrides`, `setHemisphere` y `settled()`.
+    - Las condiciones se calculan ya en el constructor, así que las capas tienen algo antes del primer fotograma.
+    - Los días se piden cuando cambia el día de clima de la hora vista respecto del último pedido (no del recibido). Así:
+      - antes de la creación de la partida (RF-41) se piden una sola vez;
+      - un fallo se registra una sola vez y no se reintenta hasta el siguiente cambio de día.
+    - 14 tests en test/game/world_time/world_time_controller_test.dart (cobertura del archivo, 42/42 líneas). Mutación comprobada: sin recalcular en `update`, fallan 9.
 
 - [ ] **T2. Controlador: pausa, fundido de vuelta y destellos.** RF-31, RF-38, RNF-2, RNF-5
   - Hecho cuando:

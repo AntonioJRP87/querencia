@@ -10,7 +10,8 @@ Aprobado de antemano: las tablas Drift GameSave, WorldPreferences y WeatherDays 
     - `HemisphereResolver` pasa los tests de Norte o Sur fijos, de Automático con región del sur, del norte y ecuatorial, de región en minúsculas y sin región;
     - `flutter test` y `flutter analyze` limpios.
 
-- [ ] **T2. [DEV] Datos de diseño: `world_time.json`, su esquema y las entidades de reglas.** RF-2, RF-11, RF-15, RF-21, RF-35
+- [x] **T2. [DEV] Datos de diseño: `world_time.json`, su esquema y las entidades de reglas.** RF-2, RF-11, RF-15, RF-21, RF-35
+  - Nota (T2 hecha): las entidades de reglas usan Equatable, como `AnimalRules` y `HenWanderRules` de la 008a, en vez de freezed. Por eso no hizo falta build_runner. Lo mismo vale para `WeatherDay` en la T5. Los efectos por defecto no dibujan nada: la spec no fijaba su valor por defecto, y un clima válido con efectos inválidos se ve sin partículas, pero con su luz. El esquema solo comprueba tipos y rangos (el validador no admite patrones); las horas, los colores, las sumas y la nieve fuera del invierno los valida la fuente (T3).
   - Hecho cuando:
     - `assets/data/world_time.json` tiene los valores aprobados (luz de la tabla de la spec, probabilidades del GDD §5, cambio 0,3, factores, efectos, países del sur);
     - `schemas/world_time.schema.json` lo describe y un test valida el archivo real contra el esquema;

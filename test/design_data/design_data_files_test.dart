@@ -36,6 +36,7 @@ void main() {
         'action_rules',
         'animal_art',
         'world_scenes',
+        'world_time',
       ]) {
         expect(
           File('assets/data/$name.json').existsSync(),

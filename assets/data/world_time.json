@@ -1,0 +1,92 @@
+{
+  "seasons": {
+    "northStarts": {
+      "spring": "03-20",
+      "summer": "06-21",
+      "autumn": "09-23",
+      "winter": "12-21"
+    },
+    "southCountries": [
+      "AR", "AU", "BO", "BR", "BW", "CL", "FJ", "LS", "MG", "MU", "MW", "MZ", "NA",
+      "NZ", "PE", "PY", "SZ", "TO", "UY", "ZA", "ZM", "ZW", "AO", "WS", "PG", "RE"
+    ]
+  },
+  "light": {
+    "transitionMinutes": 60,
+    "seasonFadeMinutes": 10,
+    "returnFadeSeconds": 1,
+    "spring": {
+      "sunrise": "07:30",
+      "sunset": "20:30",
+      "night": { "color": "#E3EFFF", "intensity": 0.54 },
+      "dawn": { "color": "#FFEFE2", "intensity": 0.92 },
+      "day": { "color": "#FFFFFF", "intensity": 1.0 },
+      "dusk": { "color": "#FFE4E7", "intensity": 0.89 }
+    },
+    "summer": {
+      "sunrise": "06:45",
+      "sunset": "21:30",
+      "night": { "color": "#EBF2FF", "intensity": 0.56 },
+      "dawn": { "color": "#FFEEE0", "intensity": 0.94 },
+      "day": { "color": "#FFFFFF", "intensity": 1.0 },
+      "dusk": { "color": "#FFE2E5", "intensity": 0.88 }
+    },
+    "autumn": {
+      "sunrise": "08:00",
+      "sunset": "19:30",
+      "night": { "color": "#D5DFFF", "intensity": 0.55 },
+      "dawn": { "color": "#FFEFE2", "intensity": 0.92 },
+      "day": { "color": "#FFFFFF", "intensity": 1.0 },
+      "dusk": { "color": "#FFE4E7", "intensity": 0.89 }
+    },
+    "winter": {
+      "sunrise": "08:30",
+      "sunset": "18:15",
+      "night": { "color": "#CFDCFF", "intensity": 0.55 },
+      "dawn": { "color": "#FFF2E8", "intensity": 0.90 },
+      "day": { "color": "#FFFFFF", "intensity": 1.0 },
+      "dusk": { "color": "#FFE8EB", "intensity": 0.90 }
+    }
+  },
+  "weather": {
+    "fadeMinutes": 10,
+    "changeWindow": { "from": "10:00", "to": "20:00" },
+    "factors": {
+      "sunny": 1.0,
+      "cloudy": 0.85,
+      "fog": 0.85,
+      "snow": 0.9,
+      "rain": 0.75,
+      "storm": 0.65
+    },
+    "spring": {
+      "changeProbability": 0.3,
+      "probabilities": { "sunny": 0.40, "cloudy": 0.25, "rain": 0.20, "storm": 0.05, "snow": 0, "fog": 0.10 }
+    },
+    "summer": {
+      "changeProbability": 0.3,
+      "probabilities": { "sunny": 0.60, "cloudy": 0.15, "rain": 0.08, "storm": 0.12, "snow": 0, "fog": 0.05 }
+    },
+    "autumn": {
+      "changeProbability": 0.3,
+      "probabilities": { "sunny": 0.30, "cloudy": 0.25, "rain": 0.25, "storm": 0.05, "snow": 0, "fog": 0.15 }
+    },
+    "winter": {
+      "changeProbability": 0.3,
+      "probabilities": { "sunny": 0.25, "cloudy": 0.25, "rain": 0.15, "storm": 0, "snow": 0.20, "fog": 0.15 }
+    }
+  },
+  "effects": {
+    "rain": { "drops": 120, "speedDp": 900, "angleDegrees": 12, "opacity": 0.45, "color": "#BFD0DC" },
+    "storm": {
+      "drops": 260,
+      "speedDp": 1300,
+      "angleDegrees": 20,
+      "opacity": 0.55,
+      "color": "#BFD0DC",
+      "flash": { "minSeconds": 8, "maxSeconds": 25, "durationMs": 150, "boost": 0.4 }
+    },
+    "snow": { "flakes": 90, "speedDp": 60, "swayDp": 20, "opacity": 0.85, "color": "#F4F6F8" },
+    "fog": { "color": "#DCE3E8", "opacity": 0.35, "bandOpacity": 0.10, "bandSpeedDp": 6 }
+  }
+}

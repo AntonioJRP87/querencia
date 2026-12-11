@@ -1,0 +1,939 @@
+{
+  "type": "object",
+  "required": [
+    "seasons",
+    "light",
+    "weather",
+    "effects"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "seasons": {
+      "type": "object",
+      "required": [
+        "northStarts",
+        "southCountries"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "northStarts": {
+          "type": "object",
+          "required": [
+            "spring",
+            "summer",
+            "autumn",
+            "winter"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "spring": {
+              "type": "string"
+            },
+            "summer": {
+              "type": "string"
+            },
+            "autumn": {
+              "type": "string"
+            },
+            "winter": {
+              "type": "string"
+            }
+          }
+        },
+        "southCountries": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "light": {
+      "type": "object",
+      "required": [
+        "transitionMinutes",
+        "seasonFadeMinutes",
+        "returnFadeSeconds",
+        "spring",
+        "summer",
+        "autumn",
+        "winter"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "transitionMinutes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 720
+        },
+        "seasonFadeMinutes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 60
+        },
+        "returnFadeSeconds": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "spring": {
+          "type": "object",
+          "required": [
+            "sunrise",
+            "sunset",
+            "night",
+            "dawn",
+            "day",
+            "dusk"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "sunrise": {
+              "type": "string"
+            },
+            "sunset": {
+              "type": "string"
+            },
+            "night": {
+              "type": "object",
+              "required": [
+                "color",
+                "intensity"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "color": {
+                  "type": "string"
+                },
+                "intensity": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              }
+            },
+            "dawn": {
+              "type": "object",
+              "required": [
+                "color",
+                "intensity"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "color": {
+                  "type": "string"
+                },
+                "intensity": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              }
+            },
+            "day": {
+              "type": "object",
+              "required": [
+                "color",
+                "intensity"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "color": {
+                  "type": "string"
+                },
+                "intensity": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              }
+            },
+            "dusk": {
+              "type": "object",
+              "required": [
+                "color",
+                "intensity"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "color": {
+                  "type": "string"
+                },
+                "intensity": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              }
+            }
+          }
+        },
+        "summer": {
+          "type": "object",
+          "required": [
+            "sunrise",
+            "sunset",
+            "night",
+            "dawn",
+            "day",
+            "dusk"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "sunrise": {
+              "type": "string"
+            },
+            "sunset": {
+              "type": "string"
+            },
+            "night": {
+              "type": "object",
+              "required": [
+                "color",
+                "intensity"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "color": {
+                  "type": "string"
+                },
+                "intensity": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              }
+            },
+            "dawn": {
+              "type": "object",
+              "required": [
+                "color",
+                "intensity"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "color": {
+                  "type": "string"
+                },
+                "intensity": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              }
+            },
+            "day": {
+              "type": "object",
+              "required": [
+                "color",
+                "intensity"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "color": {
+                  "type": "string"
+                },
+                "intensity": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              }
+            },
+            "dusk": {
+              "type": "object",
+              "required": [
+                "color",
+                "intensity"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "color": {
+                  "type": "string"
+                },
+                "intensity": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              }
+            }
+          }
+        },
+        "autumn": {
+          "type": "object",
+          "required": [
+            "sunrise",
+            "sunset",
+            "night",
+            "dawn",
+            "day",
+            "dusk"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "sunrise": {
+              "type": "string"
+            },
+            "sunset": {
+              "type": "string"
+            },
+            "night": {
+              "type": "object",
+              "required": [
+                "color",
+                "intensity"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "color": {
+                  "type": "string"
+                },
+                "intensity": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              }
+            },
+            "dawn": {
+              "type": "object",
+              "required": [
+                "color",
+                "intensity"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "color": {
+                  "type": "string"
+                },
+                "intensity": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              }
+            },
+            "day": {
+              "type": "object",
+              "required": [
+                "color",
+                "intensity"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "color": {
+                  "type": "string"
+                },
+                "intensity": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              }
+            },
+            "dusk": {
+              "type": "object",
+              "required": [
+                "color",
+                "intensity"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "color": {
+                  "type": "string"
+                },
+                "intensity": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              }
+            }
+          }
+        },
+        "winter": {
+          "type": "object",
+          "required": [
+            "sunrise",
+            "sunset",
+            "night",
+            "dawn",
+            "day",
+            "dusk"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "sunrise": {
+              "type": "string"
+            },
+            "sunset": {
+              "type": "string"
+            },
+            "night": {
+              "type": "object",
+              "required": [
+                "color",
+                "intensity"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "color": {
+                  "type": "string"
+                },
+                "intensity": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              }
+            },
+            "dawn": {
+              "type": "object",
+              "required": [
+                "color",
+                "intensity"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "color": {
+                  "type": "string"
+                },
+                "intensity": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              }
+            },
+            "day": {
+              "type": "object",
+              "required": [
+                "color",
+                "intensity"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "color": {
+                  "type": "string"
+                },
+                "intensity": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              }
+            },
+            "dusk": {
+              "type": "object",
+              "required": [
+                "color",
+                "intensity"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "color": {
+                  "type": "string"
+                },
+                "intensity": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "weather": {
+      "type": "object",
+      "required": [
+        "fadeMinutes",
+        "changeWindow",
+        "factors",
+        "spring",
+        "summer",
+        "autumn",
+        "winter"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "fadeMinutes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 60
+        },
+        "changeWindow": {
+          "type": "object",
+          "required": [
+            "from",
+            "to"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "from": {
+              "type": "string"
+            },
+            "to": {
+              "type": "string"
+            }
+          }
+        },
+        "factors": {
+          "type": "object",
+          "required": [
+            "sunny",
+            "cloudy",
+            "rain",
+            "storm",
+            "snow",
+            "fog"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "sunny": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "cloudy": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "rain": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "storm": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "snow": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "fog": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          }
+        },
+        "spring": {
+          "type": "object",
+          "required": [
+            "changeProbability",
+            "probabilities"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "changeProbability": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "probabilities": {
+              "type": "object",
+              "required": [
+                "sunny",
+                "cloudy",
+                "rain",
+                "storm",
+                "snow",
+                "fog"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "sunny": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "cloudy": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "rain": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "storm": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "snow": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "fog": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              }
+            }
+          }
+        },
+        "summer": {
+          "type": "object",
+          "required": [
+            "changeProbability",
+            "probabilities"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "changeProbability": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "probabilities": {
+              "type": "object",
+              "required": [
+                "sunny",
+                "cloudy",
+                "rain",
+                "storm",
+                "snow",
+                "fog"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "sunny": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "cloudy": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "rain": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "storm": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "snow": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "fog": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              }
+            }
+          }
+        },
+        "autumn": {
+          "type": "object",
+          "required": [
+            "changeProbability",
+            "probabilities"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "changeProbability": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "probabilities": {
+              "type": "object",
+              "required": [
+                "sunny",
+                "cloudy",
+                "rain",
+                "storm",
+                "snow",
+                "fog"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "sunny": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "cloudy": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "rain": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "storm": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "snow": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "fog": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              }
+            }
+          }
+        },
+        "winter": {
+          "type": "object",
+          "required": [
+            "changeProbability",
+            "probabilities"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "changeProbability": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "probabilities": {
+              "type": "object",
+              "required": [
+                "sunny",
+                "cloudy",
+                "rain",
+                "storm",
+                "snow",
+                "fog"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "sunny": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "cloudy": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "rain": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "storm": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "snow": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "fog": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "effects": {
+      "type": "object",
+      "required": [
+        "rain",
+        "storm",
+        "snow",
+        "fog"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "rain": {
+          "type": "object",
+          "required": [
+            "drops",
+            "speedDp",
+            "angleDegrees",
+            "opacity",
+            "color"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "drops": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "speedDp": {
+              "type": "number",
+              "minimum": 0
+            },
+            "angleDegrees": {
+              "type": "number",
+              "minimum": -60,
+              "maximum": 60
+            },
+            "opacity": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "color": {
+              "type": "string"
+            }
+          }
+        },
+        "storm": {
+          "type": "object",
+          "required": [
+            "drops",
+            "speedDp",
+            "angleDegrees",
+            "opacity",
+            "color",
+            "flash"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "drops": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "speedDp": {
+              "type": "number",
+              "minimum": 0
+            },
+            "angleDegrees": {
+              "type": "number",
+              "minimum": -60,
+              "maximum": 60
+            },
+            "opacity": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "color": {
+              "type": "string"
+            },
+            "flash": {
+              "type": "object",
+              "required": [
+                "minSeconds",
+                "maxSeconds",
+                "durationMs",
+                "boost"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "minSeconds": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "maxSeconds": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "durationMs": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000
+                },
+                "boost": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              }
+            }
+          }
+        },
+        "snow": {
+          "type": "object",
+          "required": [
+            "flakes",
+            "speedDp",
+            "swayDp",
+            "opacity",
+            "color"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "flakes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "speedDp": {
+              "type": "number",
+              "minimum": 0
+            },
+            "swayDp": {
+              "type": "number",
+              "minimum": 0
+            },
+            "opacity": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "color": {
+              "type": "string"
+            }
+          }
+        },
+        "fog": {
+          "type": "object",
+          "required": [
+            "color",
+            "opacity",
+            "bandOpacity",
+            "bandSpeedDp"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "color": {
+              "type": "string"
+            },
+            "opacity": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "bandOpacity": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "bandSpeedDp": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -3,7 +3,7 @@ Hija de specs/Estaciones/ (spec y plan aprobados el 11 dic 2026). Los RF, RNF y 
 Rama: feat/009a-tiempo-dominio (desde develop). Jira: QUER-40, 41 y 42 a En curso al empezar; subtareas QUER-166, 167, 168, 169, 170, 171, 172, 174 y 176. Sin tocar lib/game, la presentación ni los ARB: eso es de la 009b.
 Aprobado de antemano: las tablas Drift GameSave, WorldPreferences y WeatherDays con su migración y test, los registros en core/di y la conexión con core/time. Para cualquier otro cambio en core/, preguntar antes. Sin dependencias nuevas.
 
-- [ ] **T1. Enums, `LocalDate`, `SeasonCalendar` y `HemisphereResolver`.** RF-1, RF-3, RF-5, RF-6, RNF-5
+- [x] **T1. Enums, `LocalDate`, `SeasonCalendar` y `HemisphereResolver`.** RF-1, RF-3, RF-5, RF-6, RNF-5
   - Hecho cuando:
     - existen `Season`, `Hemisphere`, `HemispherePreference`, `Weather` (con `isRain`), `LightPhase` y `LocalDate` (`dayNumber`, `previous`, `next`, `of(DateTime)`);
     - `SeasonCalendar.seasonOf` y `bounds` pasan los tests de las 8 fronteras a las 23:59 y a las 00:00 en los dos hemisferios, del 29 de febrero y de los primeros y últimos días (QUER-171);

@@ -8,6 +8,7 @@ import 'package:querencia/features/world_time/domain/entities/season.dart';
 import 'package:querencia/features/world_time/domain/entities/weather.dart';
 import 'package:querencia/features/world_time/domain/entities/world_time_defaults.dart';
 import 'package:querencia/features/world_time/domain/entities/world_time_rules.dart';
+import 'package:querencia/features/world_time/domain/entities/world_time_rules_read.dart';
 
 import '../../../support/fake_asset_bundle.dart';
 

@@ -77,13 +77,14 @@ Aprobado de antemano: las tablas Drift GameSave, WorldPreferences y WeatherDays 
   - [DEV]: `dart run drift_dev make-migrations` (o los tres comandos `schema`) y `dart run build_runner build --delete-conflicting-outputs`.
   - Nota (T7 hecha): `make-migrations` de drift_dev 2.34 funcionó (no hizo falta el plan B). Guarda los volcados en una carpeta por base de datos: el v1 se movió con `git mv` a `drift_schemas/app_database/drift_schema_v1.json` y el v2 está en `drift_schemas/app_database/drift_schema_v2.json`. Generó `lib/core/database/app_database.steps.dart` y `test/drift/app_database/` (`migration_test.dart` y `generated/`). `onUpgrade` lanza `SchemaMigrationException` si `from > to` y si no aplica `stepByStep` (`from1To2` crea las tres tablas). El test de migración rellena la plantilla con datos de sesión, idioma y tiempo dev, y comprueba que las tablas nuevas empiezan vacías. `database_opener_test` espera ahora `user_version` 2. El archivo de pasos cuenta en la cobertura global (no es `*.g.dart`).
 
-- [ ] **T8. Repositorio, región y semilla.** RF-4, RF-6, RF-9, RF-19, RF-24, RF-25, RNF-6
+- [x] **T8. Repositorio, región y semilla.** RF-4, RF-6, RF-9, RF-19, RF-24, RF-25, RNF-6
   - Hecho cuando hay tests con Drift en memoria de éxito, error (`drop table`) y vacío para:
     - la partida (leer y crear con `id = 1`);
     - la preferencia (null = Automático, valor desconocido = fallo);
     - los días resueltos (guardar, leer sin recalcular, podar más de 60 días).
 
     Además, `DeviceRegionSource` tiene tests con un locale falso (con y sin país) y `SecureSeedSource` da un entero de 32 bits. Las fechas se guardan en ms UTC como en la 001b.
+  - Nota (T8 hecha): `RegionSource` y `SeedSource` son interfaces del dominio (domain/repositories/device_sources.dart) que implementan las fuentes de datos; `WorldTimeRulesRead` pasó al dominio. `createGameSave` y `saveWeatherDay` usan `insertOrIgnore` y devuelven lo guardado: si ya había partida o día resuelto, se queda el primero (RF-19, RF-24). La poda es `pruneWeatherDaysBefore(firstKept)`; el «60 días» lo decide el caso de uso (T9). Un valor desconocido guardado (hemisferio o clima) da `StorageFailure` con log. Plan sincronizado.
 
 - [ ] **T9. Casos de uso.** RF-4, RF-7, RF-8, RF-9, RF-19, RF-23, RF-24, RF-26, RF-27, RF-39, RF-40, RF-41, RF-42, RF-43
   - Hecho cuando hay tests con mocktail y reloj falso de:

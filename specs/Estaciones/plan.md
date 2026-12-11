@@ -24,7 +24,8 @@ Skills: sdd, feature-flame y tests-flame (lib/game). feature-flutter y tests-flu
 | entities/light_phase.dart | `enum LightPhase {night, dawn, day, dusk}` | RF-10 |
 | entities/local_date.dart | `LocalDate(year, month, day)` (Equatable): `dayNumber` (días desde 1970-01-01, a partir de `DateTime.utc`), `previous`, `next`, `compareTo`, `LocalDate.of(DateTime)` con los campos locales | RF-1, 23 |
 | entities/weather_day.dart | `WeatherDay(date, season, morning, afternoon?, changeMinute?)` (Equatable): `hasChange`, `hadRain`, `weatherAtMinute(m)` | RF-20–26 |
-| entities/game_save.dart | `GameSave(seed, createdAt)` (freezed) | RF-19, 27, 41 |
+| entities/game_save.dart | `GameSave(seed, createdAt)` (Equatable) | RF-19, 27, 41 |
+| entities/world_time_rules_read.dart | `WorldTimeRulesRead(rules, issues)`: lo que da el repositorio al leer las reglas (en el dominio porque el repositorio lo devuelve) | RF-43 |
 | entities/world_time_rules.dart | `WorldTimeRules` (freezed) con `SeasonRules` (inicios en el norte y países del sur), `LightRules` (por estación: amanecer, atardecer, puntos de referencia; transición; fundidos de estación y de vuelta), `WeatherRules` (probabilidades y probabilidad de cambio por estación, ventana de cambio, fundido, factores) y `EffectRules` (lluvia, tormenta con destellos, nieve, niebla) | RF-2, 11, 15, 21, 35 |
 | entities/light_sample.dart | `LightSample(r, g, b, intensity)`: `lerp`, `scaled(factor)`, `boosted(ratio)` limitado a 1 | RF-13–15, 31 |
 | entities/weather_blend.dart | `WeatherBlend(from, to, progress)`: el clima de antes, el nuevo y el avance del fundido (de 0 a 1) | RF-16, 28 |
@@ -41,7 +42,8 @@ Skills: sdd, feature-flame y tests-flame (lib/game). feature-flutter y tests-flu
 | services/world_conditions_model.dart | `at(now, hemisphere, days, overrides)` → `WorldConditions`: une calendario, luz, fundido de estación, clima y factor | RF-3, 8, 13–18, 22, 47 |
 | services/flash_scheduler.dart | Destellos con un `Random` inyectado: `nextIntervalSeconds()` en [8, 25], duración de 150 ms, aumento de 0,4 y tope de 3 por segundo | RF-31, RNF-2 |
 | services/effect_mix.dart | Densidad, opacidad y velocidad de cada efecto según `WeatherBlend` (el saliente × (1 − p) y el entrante × p) | RF-16, 30–35 |
-| repositories/world_time_repository.dart | Interfaz: reglas, región, partida, preferencia y días resueltos | — |
+| repositories/world_time_repository.dart | Interfaz: reglas, partida, preferencia y días resueltos (guardar sin pisar un día ya resuelto y podar antes de una fecha) | RF-4, 19, 24, 25 |
+| repositories/device_sources.dart | Interfaces `RegionSource` (`regionCode()`) y `SeedSource` (`nextSeed()`), que implementan `DeviceRegionSource` y `SecureSeedSource`: así `GetHemisphere` y `EnsureGameSave` no importan `data` | RF-6, 19 |
 | usecases/load_world_time_rules.dart | Reglas ya completadas con los valores por defecto; registra las incidencias | RF-2, 11, 43 |
 | usecases/ensure_game_save.dart | Lee la partida o la crea (semilla nueva y `createdAt = clock.now()`); idempotente | RF-19 |
 | usecases/get_hemisphere.dart | Preferencia, región y lista → `HemisphereInfo(preference, effective, regionCode)`. Si falla: norte y log | RF-4–7, 9 |

@@ -1,25 +1,12 @@
 import 'package:flutter/services.dart';
 import 'package:querencia/features/design_data/data/datasources/rules_file_reader.dart';
 import 'package:querencia/features/design_data/domain/entities/design_data_failure.dart';
-import 'package:querencia/features/design_data/domain/entities/design_data_issue.dart';
 import 'package:querencia/features/world_time/domain/entities/local_date.dart';
 import 'package:querencia/features/world_time/domain/entities/season.dart';
 import 'package:querencia/features/world_time/domain/entities/weather.dart';
 import 'package:querencia/features/world_time/domain/entities/world_time_defaults.dart';
 import 'package:querencia/features/world_time/domain/entities/world_time_rules.dart';
-
-/// What was read from `world_time.json`: the rules to use and every problem
-/// found.
-class WorldTimeRulesRead {
-  /// Creates the result.
-  const WorldTimeRulesRead({required this.rules, required this.issues});
-
-  /// The rules: those of the file, with each wrong part by default.
-  final WorldTimeRules rules;
-
-  /// Everything that is wrong in the file, in the order it was found.
-  final List<DesignDataIssue> issues;
-}
+import 'package:querencia/features/world_time/domain/entities/world_time_rules_read.dart';
 
 /// Reads `world_time.json` (spec 009, RF-43).
 ///

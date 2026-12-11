@@ -119,7 +119,7 @@ No hay rutas nuevas: el menú de depuración ya tiene `/debug`.
 - `EnsureGameSave(repository, clock, seeds)`: `call(NoParams)` → `GameSave`. La crea si no existe.
 - `GetHemisphere(repository, regionSource, rules, logger)` → `HemisphereInfo(preference?, effective, regionCode)` y `SaveHemispherePreference(repository)`.
 - `GetWeatherDay(repository, clock, rules, timeRules, getHemisphere)`: `call(LocalDate)` → `ResolvedWeatherDay` o `OutOfRangeFailure` / `MissingGameSaveFailure` / `StorageFailure`. Los 60 días salen de `TimeRules.maxCatchUpDays` (spec 001b) y la estación del hemisferio de ese momento.
-- `GetDisplayedWeatherDays(getWeatherDay, repository, rules, logger)`: `call(DateTime now)` → `DisplayedWeatherDays(today, previous?)`.
+- `GetDisplayedWeatherDays(getWeatherDay, repository, rules, clock, logger)`: `call(NoParams)` → `DisplayedWeatherDays(today, previous?)`. La hora sale del mismo `GameClock` que usa `GetWeatherDay`, para que los dos estén de acuerdo en qué día es hoy.
 - `LoadWorldTimeSetup(rules, getHemisphere, repository, getDisplayedWeatherDays, clock, logger)`: `call(NoParams)` → `WorldTimeSetup`. Si algo falla, usa el valor por defecto y lo registra, nunca `Left`. Así el mapa no muestra una pantalla de error por la luz.
 
 La hora entra siempre por un `GameClock` inyectado o como parámetro `DateTime now`. Nada llama a `DateTime.now()`.

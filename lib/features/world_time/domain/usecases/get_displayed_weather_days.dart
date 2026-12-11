@@ -3,6 +3,7 @@ import 'package:fpdart/fpdart.dart';
 import 'package:querencia/core/errors/app_logger.dart';
 import 'package:querencia/core/errors/failure.dart';
 import 'package:querencia/core/errors/use_case.dart';
+import 'package:querencia/core/time/game_clock.dart';
 import 'package:querencia/features/world_time/domain/entities/weather_day.dart';
 import 'package:querencia/features/world_time/domain/entities/world_time_failures.dart';
 import 'package:querencia/features/world_time/domain/entities/world_time_rules.dart';
@@ -27,34 +28,40 @@ class DisplayedWeatherDays extends Equatable {
   List<Object?> get props => [today, previous];
 }
 
-/// The weather days to show at the hour [call] is given (spec 009, RF-24,
-/// RF-28, RF-40, RF-41): both are resolved and stored. If the hour is
+/// The weather days to show at the hour of the clock (spec 009, RF-24,
+/// RF-28, RF-39, RF-40, RF-41): both are resolved and stored. If the hour is
 /// before the creation of the game, the day of the creation, logged.
+///
+/// The hour comes from the same clock as in [GetWeatherDay], so that both
+/// agree on which day is today.
 class GetDisplayedWeatherDays
-    implements UseCase<DisplayedWeatherDays, DateTime> {
+    implements UseCase<DisplayedWeatherDays, NoParams> {
   /// Creates the use case.
   GetDisplayedWeatherDays({
     required this._getWeatherDay,
     required this._repository,
     required WorldTimeRules rules,
+    required this._clock,
     required this._logger,
   }) : _timeline = WeatherTimeline(rules.weather);
 
   final GetWeatherDay _getWeatherDay;
   final WorldTimeRepository _repository;
+  final GameClock _clock;
   final AppLogger _logger;
   final WeatherTimeline _timeline;
 
   @override
-  Future<Either<Failure, DisplayedWeatherDays>> call(DateTime params) async {
+  Future<Either<Failure, DisplayedWeatherDays>> call(NoParams params) async {
     final read = await _repository.getGameSave();
     return read.match((failure) async => left(failure), (save) async {
       if (save == null) return left(const MissingGameSaveFailure());
       final created = _timeline.weatherDateOf(save.createdAt);
-      var date = _timeline.weatherDateOf(params);
+      final now = _clock.now();
+      var date = _timeline.weatherDateOf(now);
       if (date.isBefore(created)) {
         _logger.info(
-          'The hour seen ($params) is before the creation of the game: '
+          'The hour seen ($now) is before the creation of the game: '
           'showing the weather of $created',
         );
         date = created;

@@ -72,19 +72,17 @@ class WeatherCalculator {
 
   /// The first weather, in the order of [Weather], at which the
   /// probabilities added up pass [draw]; if rounding leaves the sum below
-  /// [draw], the last weather that can happen.
+  /// [draw], the last weather that can happen. If no weather can happen
+  /// (rules that were not checked), sunny, as the default weather (RF-43).
   Weather _pick(Map<Weather, double> probabilities, double draw) {
     var sum = 0.0;
-    Weather? last;
+    var last = Weather.sunny;
     for (final kind in Weather.values) {
       final p = probabilities[kind] ?? 0;
       if (p <= 0) continue;
       sum += p;
       last = kind;
       if (draw < sum) return kind;
-    }
-    if (last == null) {
-      throw StateError('No weather can happen: $probabilities');
     }
     return last;
   }

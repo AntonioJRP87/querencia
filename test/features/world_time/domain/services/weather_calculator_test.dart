@@ -71,6 +71,22 @@ void main() {
       );
       expect(_fromDraws([0.9998, 0, 0, 0], calculator).morning, Weather.cloudy);
     });
+
+    test('if no weather can happen (rules not checked), it is sunny and does '
+        'not throw', () {
+      final calculator = WeatherCalculator(
+        _rules({
+          for (final season in Season.values)
+            season: const SeasonWeather(
+              changeProbability: 1,
+              probabilities: {Weather.rain: 0},
+            ),
+        }),
+      );
+      final day = _fromDraws([0.5, 0, 0.5, 0.5], calculator);
+      expect(day.morning, Weather.sunny);
+      expect(day.hasChange, isFalse);
+    });
   });
 
   group('the change of the afternoon (RF-21)', () {

@@ -49,14 +49,17 @@ void main() {
 
   group('GetDisplayedWeatherDays (RF-28, RF-40, RF-41)', () {
     late _MockGetWeatherDay getWeatherDay;
+    late FakeGameClock clock;
     late GetDisplayedWeatherDays displayed;
 
     setUp(() {
       getWeatherDay = _MockGetWeatherDay();
+      clock = FakeGameClock(DateTime(2027, 5, 10, 12));
       displayed = GetDisplayedWeatherDays(
         getWeatherDay: getWeatherDay,
         repository: repository,
         rules: testWorldTimeRules,
+        clock: clock,
         logger: logger,
       );
       when(() => getWeatherDay(any())).thenAnswer(
@@ -69,8 +72,21 @@ void main() {
       );
     });
 
-    Future<DisplayedWeatherDays> at(DateTime now) async =>
-        (await displayed(now)).getOrElse((failure) => fail('$failure'));
+    Future<DisplayedWeatherDays> at(DateTime now) async {
+      clock.set(now);
+      return (await displayed(const NoParams())).getOrElse(
+        (failure) => fail('$failure'),
+      );
+    }
+
+    test('the hour seen is the one of the clock, the same one that '
+        'GetWeatherDay uses', () async {
+      clock.set(DateTime(2027, 6, 2, 12));
+      final days = (await displayed(const NoParams())).getOrElse(
+        (failure) => fail('$failure'),
+      );
+      expect(days.today.date, const LocalDate(2027, 6, 2));
+    });
 
     test('gives the weather day of today and the one before', () async {
       final days = await at(DateTime(2027, 5, 10, 12));
@@ -122,7 +138,7 @@ void main() {
         () => getWeatherDay(const LocalDate(2027, 5, 10)),
       ).thenAnswer((_) async => left(storage));
       expect(
-        await displayed(DateTime(2027, 5, 10, 12)),
+        await displayed(const NoParams()),
         left<Failure, DisplayedWeatherDays>(storage),
       );
     });
@@ -131,7 +147,7 @@ void main() {
       when(
         () => repository.getGameSave(),
       ).thenAnswer((_) async => left(storage));
-      expect((await displayed(DateTime(2027, 5, 10, 12))).isLeft(), isTrue);
+      expect((await displayed(const NoParams())).isLeft(), isTrue);
     });
   });
 
@@ -182,7 +198,7 @@ void main() {
       expect(result.gameSave, save);
       expect(result.today, _day(const LocalDate(2027, 5, 10)));
       expect(result.previous, _day(const LocalDate(2027, 5, 9)));
-      verify(() => displayed(DateTime(2027, 5, 10, 12))).called(1);
+      verify(() => displayed(const NoParams())).called(1);
       expect(logger.calls, isEmpty);
     });
 

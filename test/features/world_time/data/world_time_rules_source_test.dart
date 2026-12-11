@@ -141,7 +141,8 @@ void main() {
               ? WorldTimeDefaults.seasons
               : real.seasons,
           light: section == 'light' ? WorldTimeDefaults.light : real.light,
-          weather: section == 'weather'
+          // Without the seasons there is no list of the south: sunny (RF-43).
+          weather: section == 'weather' || section == 'seasons'
               ? WorldTimeDefaults.weather
               : real.weather,
           effects: section == 'effects'
@@ -160,6 +161,30 @@ void main() {
       final result = await read(json);
       expect(paths(result), ['seasons.southCountries']);
       expect(result.rules.seasons, WorldTimeDefaults.seasons);
+    });
+
+    test('without the list of the south, the weather is always sunny '
+        '(RF-43)', () async {
+      final json = good();
+      part(json, 'seasons').remove('southCountries');
+      final result = await read(json);
+      expect(result.rules.weather, WorldTimeDefaults.weather);
+    });
+
+    test('a wrong country in the list makes the weather sunny too', () async {
+      final json = good();
+      part(json, 'seasons')['southCountries'] = ['AR', 'br'];
+      final result = await read(json);
+      expect(result.rules.weather, WorldTimeDefaults.weather);
+    });
+
+    test('a wrong start of a season keeps the weather of the data', () async {
+      final json = good();
+      final real = await read(good());
+      part(json, 'seasons.northStarts')['spring'] = '02-30';
+      final result = await read(json);
+      expect(result.rules.seasons, WorldTimeDefaults.seasons);
+      expect(result.rules.weather, real.rules.weather);
     });
 
     test('a country that is not two capital letters is an issue', () async {
@@ -189,14 +214,22 @@ void main() {
       expect(result.rules.seasons, WorldTimeDefaults.seasons);
     });
 
-    test('29 February is a day that exists', () async {
+    test('29 February is an issue: it is not there every year', () async {
       final json = good();
       part(json, 'seasons.northStarts')['spring'] = '02-29';
+      final result = await read(json);
+      expect(paths(result), ['seasons.northStarts.spring']);
+      expect(result.rules.seasons, WorldTimeDefaults.seasons);
+    });
+
+    test('28 February is a good start', () async {
+      final json = good();
+      part(json, 'seasons.northStarts')['spring'] = '02-28';
       final result = await read(json);
       expect(result.issues, isEmpty);
       expect(
         result.rules.seasons.northStarts[Season.spring],
-        const MonthDay(2, 29),
+        const MonthDay(2, 28),
       );
     });
 

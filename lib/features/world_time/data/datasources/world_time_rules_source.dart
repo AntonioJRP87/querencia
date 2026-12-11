@@ -44,17 +44,34 @@ class WorldTimeRulesSource {
         rules: WorldTimeDefaults.rules,
         issues: failure is DesignDataFailure ? failure.issues : const [],
       ),
-      (fields) => WorldTimeRulesRead(
-        rules: WorldTimeRules(
-          seasons: _part(fields, _seasons, WorldTimeDefaults.seasons),
-          light: _part(fields, _light, WorldTimeDefaults.light),
-          weather: _part(fields, _weather, WorldTimeDefaults.weather),
-          effects: _part(fields, _effects, WorldTimeDefaults.effects),
-        ),
-        issues: List.unmodifiable(fields.issues),
-      ),
+      (fields) {
+        final seasons = _part(fields, _seasons, WorldTimeDefaults.seasons);
+        final light = _part(fields, _light, WorldTimeDefaults.light);
+        final weather = _part(fields, _weather, WorldTimeDefaults.weather);
+        final effects = _part(fields, _effects, WorldTimeDefaults.effects);
+        return WorldTimeRulesRead(
+          rules: WorldTimeRules(
+            seasons: seasons,
+            light: light,
+            // Without a good list of the south the weather is sunny (RF-43).
+            weather: _southListIsWrong(fields)
+                ? WorldTimeDefaults.weather
+                : weather,
+            effects: effects,
+          ),
+          issues: List.unmodifiable(fields.issues),
+        );
+      },
     );
   }
+
+  static const _southListPath = 'seasons.southCountries';
+
+  /// Whether the list of the south is missing or wrong, also when the whole
+  /// seasons part is missing.
+  bool _southListIsWrong(RulesFields fields) => fields.issues.any(
+    (issue) => issue.path == 'seasons' || issue.path.startsWith(_southListPath),
+  );
 
   /// Reads one part with [read]; if it adds any issue, gives [byDefault].
   T _part<T>(
@@ -120,13 +137,14 @@ class WorldTimeRulesSource {
     if (match != null) {
       final month = int.parse(match.group(1)!);
       final day = int.parse(match.group(2)!);
-      // A leap year, so that 29 February exists.
-      final date = DateTime.utc(2024, month, day);
+      // A year that is not a leap year: a season cannot start on 29
+      // February, which is not there every year.
+      final date = DateTime.utc(2027, month, day);
       if (month >= 1 && month <= 12 && date.month == month && date.day == day) {
         return MonthDay(month, day);
       }
     }
-    fields.issue(key, 'must be a day that exists, as MM-DD');
+    fields.issue(key, 'must be a day of every year (not 29 February), MM-DD');
     return null;
   }
 

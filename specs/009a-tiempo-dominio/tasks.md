@@ -31,7 +31,7 @@ Aprobado de antemano: las tablas Drift GameSave, WorldPreferences y WeatherDays 
     - color u hora inválidos y factores u opacidades fuera de rango.
 
     Cada caso devuelve la incidencia con archivo y campo, y solo esa sección pasa a su valor por defecto. Un test lee el archivo real y no da ninguna incidencia.
-  - Nota (T3 hecha): sin la lista de países del sur pasa a su valor por defecto la sección de estaciones (la lista está dentro de `seasons`), no la del clima. También se validan: días de inicio que existen (MM-DD; el 29 de febrero vale) y distintos entre sí; países de dos mayúsculas; amanecer antes del atardecer; ventana de cambio con «from» antes de «to»; inclinación de −60° a 60°; y relámpagos con `minSeconds` ≥ 1/3 s (RNF-2, como mucho 3 por segundo) y `maxSeconds` ≥ `minSeconds`.
+  - Nota (T3 hecha; corregida tras el reviewer): sin la lista de países del sur (o con un país inválido, o sin la sección `seasons`) pasan a sus valores por defecto las estaciones y también el clima, que queda soleado (RF-43). También se validan: días de inicio que existen todos los años (MM-DD; el 29 de febrero NO vale como inicio de estación) y distintos entre sí; países de dos mayúsculas; amanecer antes del atardecer; ventana de cambio con «from» antes de «to»; inclinación de −60° a 60°; y relámpagos con `minSeconds` ≥ 1/3 s (RNF-2, como mucho 3 por segundo) y `maxSeconds` ≥ `minSeconds`.
 
 - [x] **T4. `LightSample` y `DayLight`.** RF-10, RF-13
   - Hecho cuando:
@@ -129,5 +129,15 @@ Aprobado de antemano: las tablas Drift GameSave, WorldPreferences y WeatherDays 
       - al reabrir, la partida no cambió;
       - la app abre igual que antes.
     - Resultados: 2733 tests; cobertura de dominio 96,5 % y global 96,2 %.
+
+- Cambios tras el reviewer (1.ª pasada, CAMBIOS PEDIDOS; decididos por el usuario el 11 dic 2026):
+  - **RF-43:** sin la lista del sur el clima pasa a soleado, como dice la spec.
+  - **Riesgos arreglados:**
+    - el 29 de febrero ya no vale como inicio de estación (`SeasonCalendar.bounds` no puede dar una fecha inexistente);
+    - si ningún clima puede salir, `WeatherCalculator` da soleado en vez de lanzar;
+    - `GetDisplayedWeatherDays` lee la hora del mismo `GameClock` que `GetWeatherDay` (`call(NoParams)`), así los dos están de acuerdo en qué día es hoy.
+  - **Riesgos que quedan para la 009b:**
+    - la poda va por la hora vista: con el reloj adelantado se borran los días resueltos;
+    - un error inesperado al cargar las reglas bloquearía `allReady` (hoy no es alcanzable).
 
 Al acabar la 009a: reviewer, PR a develop y merge. Las historias de Jira siguen En curso hasta que acabe la 009b, salvo QUER-40, que queda abierta hasta QUER-102.

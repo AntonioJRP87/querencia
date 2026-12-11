@@ -86,7 +86,7 @@ class LoadWorldTimeSetup implements UseCase<WorldTimeSetup, NoParams> {
       _logger.info('No game save for the weather: using a stand-in');
     }
 
-    final days = (await _getDisplayedWeatherDays(now)).match(
+    final days = (await _getDisplayedWeatherDays(const NoParams())).match(
       (failure) {
         _logger.info(
           'The weather days cannot be had, showing a sunny day: '

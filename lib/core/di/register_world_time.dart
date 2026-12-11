@@ -85,6 +85,7 @@ void registerWorldTime(GetIt container) {
         getWeatherDay: container<GetWeatherDay>(),
         repository: container<WorldTimeRepository>(),
         rules: container<WorldTimeRules>(),
+        clock: container<GameClock>(),
         logger: container<AppLogger>(),
       ),
     )

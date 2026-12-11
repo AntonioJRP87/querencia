@@ -57,6 +57,7 @@ class ControlsTestPage extends StatelessWidget {
           :final art,
           :final scene,
           :final hens,
+          :final worldTime,
         ) =>
           _ReadyView(
             side: side,
@@ -69,6 +70,7 @@ class ControlsTestPage extends StatelessWidget {
                   art: art,
                   scene: scene,
                   hens: hens,
+                  worldTime: worldTime,
                   onHensChanged: (count) => context
                       .read<ControlsTestBloc>()
                       .add(ControlsTestEvent.henCountChanged(count)),

@@ -19,6 +19,7 @@ import 'package:querencia/features/world_scene/domain/usecases/load_world_scene.
 import 'package:querencia/game/art/art_bundle.dart';
 import 'package:querencia/game/controls/controls_game.dart';
 import 'package:querencia/game/measure/frame_probe.dart';
+import 'package:querencia/game/world_time/world_time_inputs.dart';
 
 /// Makes the game of the controls for [setup], with the joystick on [side].
 /// Tests give their own, with the bundle of the maps that they have.
@@ -43,6 +44,7 @@ class ControlsGameView extends StatefulWidget {
     this.scene,
     this.hens = 0,
     this.onHensChanged,
+    this.worldTime,
     super.key,
   });
 
@@ -72,6 +74,10 @@ class ControlsGameView extends StatefulWidget {
   /// Called with the number of hens that the counter asked for.
   final ValueChanged<int>? onHensChanged;
 
+  /// The light and the weather of the hour, if the game shows them (spec
+  /// 009, RF-12).
+  final WorldTimeInputs? worldTime;
+
   @override
   State<ControlsGameView> createState() => _ControlsGameViewState();
 }
@@ -88,6 +94,7 @@ class _ControlsGameViewState extends State<ControlsGameView> {
         scene: widget.scene,
         devicePixelRatio: _pixelRatio,
         probe: _probe,
+        worldTime: widget.worldTime,
       );
 
   // Only where the game draws the animals (dev flavor): it measures them.

@@ -17,6 +17,7 @@ import 'package:querencia/features/map/domain/entities/world_map.dart';
 
 import '../../../support/fake_app_logger.dart';
 import '../../../support/test_action_rules.dart';
+import '../../../support/world_time_inputs_fixture.dart';
 
 class _MockLoadControlsSetup extends Mock implements LoadControlsSetup {}
 
@@ -310,6 +311,55 @@ void main() {
       expect: () => [
         const ControlsTestState.failed(DesignDataFailure(issues)),
       ],
+    );
+  });
+
+  group('with world time (spec 009, RF-12)', () {
+    late MockWorldTimeInputsLoader loadWorldTime;
+    final inputs = testWorldTimeInputs();
+
+    setUp(() => loadWorldTime = MockWorldTimeInputsLoader());
+
+    ControlsTestBloc buildWithTime() => ControlsTestBloc(
+      loadSetup: loadSetup,
+      validateTexts: validateTexts,
+      logger: logger,
+      loadWorldTime: loadWorldTime,
+    );
+
+    blocTest<ControlsTestBloc, ControlsTestState>(
+      'the ready game carries the world time',
+      setUp: () {
+        loads(right(setup));
+        when(() => loadWorldTime()).thenAnswer((_) async => inputs);
+      },
+      build: buildWithTime,
+      act: (bloc) => bloc.add(const ControlsTestOpened('mapa_grande.tmx')),
+      expect: () => [
+        ControlsTestState.ready(setup, JoystickSide.left, worldTime: inputs),
+      ],
+    );
+
+    blocTest<ControlsTestBloc, ControlsTestState>(
+      'without world time the game opens all the same',
+      setUp: () {
+        loads(right(setup));
+        when(() => loadWorldTime()).thenAnswer((_) async => null);
+      },
+      build: buildWithTime,
+      act: (bloc) => bloc.add(const ControlsTestOpened('mapa_grande.tmx')),
+      expect: () => [const ControlsTestState.ready(setup, JoystickSide.left)],
+    );
+
+    blocTest<ControlsTestBloc, ControlsTestState>(
+      'a setup that fails does not load the world time',
+      setUp: () => loads(left(const DesignDataFailure(issues))),
+      build: buildWithTime,
+      act: (bloc) => bloc.add(const ControlsTestOpened('mapa_grande.tmx')),
+      expect: () => [
+        const ControlsTestState.failed(DesignDataFailure(issues)),
+      ],
+      verify: (_) => verifyNever(() => loadWorldTime()),
     );
   });
 

@@ -91,6 +91,7 @@ class ControlsGame extends MapSceneGame {
   ControlsGame({
     required this.setup,
     super.bundle,
+    super.worldTime,
     this._moveOnMap = const MoveOnMap(),
     FindPath? findPath,
     FindActionTarget? findActionTarget,

@@ -14,6 +14,7 @@ import 'package:querencia/features/controls/presentation/bloc/controls_test_bloc
 import 'package:querencia/features/controls/presentation/l10n_action_text_catalog.dart';
 import 'package:querencia/features/map/domain/usecases/load_map.dart';
 import 'package:querencia/features/world_scene/domain/usecases/load_world_scene.dart';
+import 'package:querencia/features/world_time/presentation/world_time_inputs_loader.dart';
 
 /// Registers the big map with the controls: the sources, the repository and
 /// the use case, as lazy singletons, and the bloc of its screen, which is a
@@ -57,6 +58,7 @@ void registerControlsTest(GetIt container) {
         // The real time, not the adjustable one of the dev tools: how long the
         // art takes to load does not depend on the speed of the game.
         clock: SystemGameClock(),
+        loadWorldTime: container<WorldTimeInputsLoader>(),
       ),
     );
 }

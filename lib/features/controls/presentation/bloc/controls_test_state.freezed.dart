@@ -122,11 +122,11 @@ return failed(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( bool slow)?  loading,TResult Function( ControlsSetup setup,  JoystickSide side,  ArtBundle? art,  WorldSceneSetup? scene,  int hens)?  ready,TResult Function( Failure failure)?  failed,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( bool slow)?  loading,TResult Function( ControlsSetup setup,  JoystickSide side,  ArtBundle? art,  WorldSceneSetup? scene,  int hens,  WorldTimeInputs? worldTime)?  ready,TResult Function( Failure failure)?  failed,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case ControlsTestLoading() when loading != null:
 return loading(_that.slow);case ControlsTestReady() when ready != null:
-return ready(_that.setup,_that.side,_that.art,_that.scene,_that.hens);case ControlsTestFailed() when failed != null:
+return ready(_that.setup,_that.side,_that.art,_that.scene,_that.hens,_that.worldTime);case ControlsTestFailed() when failed != null:
 return failed(_that.failure);case _:
   return orElse();
 
@@ -145,11 +145,11 @@ return failed(_that.failure);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( bool slow)  loading,required TResult Function( ControlsSetup setup,  JoystickSide side,  ArtBundle? art,  WorldSceneSetup? scene,  int hens)  ready,required TResult Function( Failure failure)  failed,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( bool slow)  loading,required TResult Function( ControlsSetup setup,  JoystickSide side,  ArtBundle? art,  WorldSceneSetup? scene,  int hens,  WorldTimeInputs? worldTime)  ready,required TResult Function( Failure failure)  failed,}) {final _that = this;
 switch (_that) {
 case ControlsTestLoading():
 return loading(_that.slow);case ControlsTestReady():
-return ready(_that.setup,_that.side,_that.art,_that.scene,_that.hens);case ControlsTestFailed():
+return ready(_that.setup,_that.side,_that.art,_that.scene,_that.hens,_that.worldTime);case ControlsTestFailed():
 return failed(_that.failure);}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -164,11 +164,11 @@ return failed(_that.failure);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( bool slow)?  loading,TResult? Function( ControlsSetup setup,  JoystickSide side,  ArtBundle? art,  WorldSceneSetup? scene,  int hens)?  ready,TResult? Function( Failure failure)?  failed,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( bool slow)?  loading,TResult? Function( ControlsSetup setup,  JoystickSide side,  ArtBundle? art,  WorldSceneSetup? scene,  int hens,  WorldTimeInputs? worldTime)?  ready,TResult? Function( Failure failure)?  failed,}) {final _that = this;
 switch (_that) {
 case ControlsTestLoading() when loading != null:
 return loading(_that.slow);case ControlsTestReady() when ready != null:
-return ready(_that.setup,_that.side,_that.art,_that.scene,_that.hens);case ControlsTestFailed() when failed != null:
+return ready(_that.setup,_that.side,_that.art,_that.scene,_that.hens,_that.worldTime);case ControlsTestFailed() when failed != null:
 return failed(_that.failure);case _:
   return null;
 
@@ -247,7 +247,7 @@ as bool,
 
 
 class ControlsTestReady implements ControlsTestState {
-  const ControlsTestReady(this.setup, this.side, {this.art, this.scene, this.hens = 0});
+  const ControlsTestReady(this.setup, this.side, {this.art, this.scene, this.hens = 0, this.worldTime});
   
 
  final  ControlsSetup setup;
@@ -255,6 +255,7 @@ class ControlsTestReady implements ControlsTestState {
  final  ArtBundle? art;
  final  WorldSceneSetup? scene;
 @JsonKey() final  int hens;
+ final  WorldTimeInputs? worldTime;
 
 /// Create a copy of ControlsTestState
 /// with the given fields replaced by the non-null parameter values.
@@ -266,16 +267,16 @@ $ControlsTestReadyCopyWith<ControlsTestReady> get copyWith => _$ControlsTestRead
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ControlsTestReady&&(identical(other.setup, setup) || other.setup == setup)&&(identical(other.side, side) || other.side == side)&&(identical(other.art, art) || other.art == art)&&(identical(other.scene, scene) || other.scene == scene)&&(identical(other.hens, hens) || other.hens == hens));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ControlsTestReady&&(identical(other.setup, setup) || other.setup == setup)&&(identical(other.side, side) || other.side == side)&&(identical(other.art, art) || other.art == art)&&(identical(other.scene, scene) || other.scene == scene)&&(identical(other.hens, hens) || other.hens == hens)&&(identical(other.worldTime, worldTime) || other.worldTime == worldTime));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,setup,side,art,scene,hens);
+int get hashCode => Object.hash(runtimeType,setup,side,art,scene,hens,worldTime);
 
 @override
 String toString() {
-  return 'ControlsTestState.ready(setup: $setup, side: $side, art: $art, scene: $scene, hens: $hens)';
+  return 'ControlsTestState.ready(setup: $setup, side: $side, art: $art, scene: $scene, hens: $hens, worldTime: $worldTime)';
 }
 
 
@@ -286,7 +287,7 @@ abstract mixin class $ControlsTestReadyCopyWith<$Res> implements $ControlsTestSt
   factory $ControlsTestReadyCopyWith(ControlsTestReady value, $Res Function(ControlsTestReady) _then) = _$ControlsTestReadyCopyWithImpl;
 @useResult
 $Res call({
- ControlsSetup setup, JoystickSide side, ArtBundle? art, WorldSceneSetup? scene, int hens
+ ControlsSetup setup, JoystickSide side, ArtBundle? art, WorldSceneSetup? scene, int hens, WorldTimeInputs? worldTime
 });
 
 
@@ -303,14 +304,15 @@ class _$ControlsTestReadyCopyWithImpl<$Res>
 
 /// Create a copy of ControlsTestState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? setup = null,Object? side = null,Object? art = freezed,Object? scene = freezed,Object? hens = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? setup = null,Object? side = null,Object? art = freezed,Object? scene = freezed,Object? hens = null,Object? worldTime = freezed,}) {
   return _then(ControlsTestReady(
 null == setup ? _self.setup : setup // ignore: cast_nullable_to_non_nullable
 as ControlsSetup,null == side ? _self.side : side // ignore: cast_nullable_to_non_nullable
 as JoystickSide,art: freezed == art ? _self.art : art // ignore: cast_nullable_to_non_nullable
 as ArtBundle?,scene: freezed == scene ? _self.scene : scene // ignore: cast_nullable_to_non_nullable
 as WorldSceneSetup?,hens: null == hens ? _self.hens : hens // ignore: cast_nullable_to_non_nullable
-as int,
+as int,worldTime: freezed == worldTime ? _self.worldTime : worldTime // ignore: cast_nullable_to_non_nullable
+as WorldTimeInputs?,
   ));
 }
 

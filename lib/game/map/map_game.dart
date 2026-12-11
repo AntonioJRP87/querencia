@@ -23,6 +23,7 @@ class MapGame extends MapSceneGame with DragCallbacks {
   MapGame({
     required super.map,
     super.bundle,
+    super.worldTime,
     this._moveOnMap = const MoveOnMap(),
   });
 

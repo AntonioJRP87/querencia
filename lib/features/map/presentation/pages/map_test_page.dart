@@ -8,6 +8,7 @@ import 'package:querencia/features/map/domain/entities/world_map.dart';
 import 'package:querencia/features/map/presentation/bloc/map_test_bloc.dart';
 import 'package:querencia/features/map/presentation/widgets/map_error_view.dart';
 import 'package:querencia/game/map/map_game.dart';
+import 'package:querencia/game/world_time/world_time_inputs.dart';
 
 /// Builds what is shown for a valid [map]: the game, unless a test says
 /// otherwise.
@@ -39,8 +40,10 @@ class MapTestPage extends StatelessWidget {
     return BlocBuilder<MapTestBloc, MapTestState>(
       builder: (context, state) => switch (state) {
         MapTestLoading() => const _LoadingView(),
-        MapTestReady(:final map) => _ReadyView(
-          child: gameBuilder?.call(context, map) ?? _GameView(map: map),
+        MapTestReady(:final map, :final worldTime) => _ReadyView(
+          child:
+              gameBuilder?.call(context, map) ??
+              _GameView(map: map, worldTime: worldTime),
         ),
         MapTestFailed(:final failure) => MapErrorView(
           failure: failure,
@@ -101,9 +104,12 @@ class _ReadyView extends StatelessWidget {
 }
 
 class _GameView extends StatefulWidget {
-  const _GameView({required this.map});
+  const _GameView({required this.map, this.worldTime});
 
   final WorldMap map;
+
+  // The light and the weather of the hour, if they could be loaded.
+  final WorldTimeInputs? worldTime;
 
   @override
   State<_GameView> createState() => _GameViewState();
@@ -111,7 +117,10 @@ class _GameView extends StatefulWidget {
 
 class _GameViewState extends State<_GameView> {
   // Created once, so the game is not loaded again when the screen rebuilds.
-  late final MapGame _game = MapGame(map: widget.map);
+  late final MapGame _game = MapGame(
+    map: widget.map,
+    worldTime: widget.worldTime,
+  );
 
   @override
   Widget build(BuildContext context) => GameWidget(game: _game);

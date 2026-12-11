@@ -117,10 +117,10 @@ No hay rutas nuevas: el menú de depuración ya tiene `/debug`.
 ## 3. Entidades y casos de uso (resumen de contratos)
 - `LoadWorldTimeRules(repository, logger)`: `call(NoParams)` → `Right(rules)` aunque falten secciones. Cada incidencia se registra con `logger.error` y nombra el archivo y el campo.
 - `EnsureGameSave(repository, clock, seeds)`: `call(NoParams)` → `GameSave`. La crea si no existe.
-- `GetHemisphere(repository, regionSource, rules)` y `SaveHemispherePreference(repository)`.
-- `GetWeatherDay(repository, clock, calculator, calendar, rules)`: `call(LocalDate)` → `ResolvedWeatherDay` o `OutOfRangeFailure` / `StorageFailure`.
-- `GetDisplayedWeatherDays(getWeatherDay, repository, clock, logger)`: `call(DateTime now)` → `(today, previous)`.
-- `LoadWorldTimeSetup(...)`: `call(NoParams)` → `WorldTimeSetup`. Si algo falla, usa el valor por defecto y lo registra, nunca `Left`. Así el mapa no muestra una pantalla de error por la luz.
+- `GetHemisphere(repository, regionSource, rules, logger)` → `HemisphereInfo(preference?, effective, regionCode)` y `SaveHemispherePreference(repository)`.
+- `GetWeatherDay(repository, clock, rules, timeRules, getHemisphere)`: `call(LocalDate)` → `ResolvedWeatherDay` o `OutOfRangeFailure` / `MissingGameSaveFailure` / `StorageFailure`. Los 60 días salen de `TimeRules.maxCatchUpDays` (spec 001b) y la estación del hemisferio de ese momento.
+- `GetDisplayedWeatherDays(getWeatherDay, repository, rules, logger)`: `call(DateTime now)` → `DisplayedWeatherDays(today, previous?)`.
+- `LoadWorldTimeSetup(rules, getHemisphere, repository, getDisplayedWeatherDays, clock, logger)`: `call(NoParams)` → `WorldTimeSetup`. Si algo falla, usa el valor por defecto y lo registra, nunca `Left`. Así el mapa no muestra una pantalla de error por la luz.
 
 La hora entra siempre por un `GameClock` inyectado o como parámetro `DateTime now`. Nada llama a `DateTime.now()`.
 

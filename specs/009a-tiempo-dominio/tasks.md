@@ -86,7 +86,7 @@ Aprobado de antemano: las tablas Drift GameSave, WorldPreferences y WeatherDays 
     Además, `DeviceRegionSource` tiene tests con un locale falso (con y sin país) y `SecureSeedSource` da un entero de 32 bits. Las fechas se guardan en ms UTC como en la 001b.
   - Nota (T8 hecha): `RegionSource` y `SeedSource` son interfaces del dominio (domain/repositories/device_sources.dart) que implementan las fuentes de datos; `WorldTimeRulesRead` pasó al dominio. `createGameSave` y `saveWeatherDay` usan `insertOrIgnore` y devuelven lo guardado: si ya había partida o día resuelto, se queda el primero (RF-19, RF-24). La poda es `pruneWeatherDaysBefore(firstKept)`; el «60 días» lo decide el caso de uso (T9). Un valor desconocido guardado (hemisferio o clima) da `StorageFailure` con log. Plan sincronizado.
 
-- [ ] **T9. Casos de uso.** RF-4, RF-7, RF-8, RF-9, RF-19, RF-23, RF-24, RF-26, RF-27, RF-39, RF-40, RF-41, RF-42, RF-43
+- [x] **T9. Casos de uso.** RF-4, RF-7, RF-8, RF-9, RF-19, RF-23, RF-24, RF-26, RF-27, RF-39, RF-40, RF-41, RF-42, RF-43
   - Hecho cuando hay tests con mocktail y reloj falso de:
     - `LoadWorldTimeRules`, que registra cada incidencia y devuelve las reglas con sus valores por defecto;
     - `EnsureGameSave`: existe, no existe y fallo al guardar;
@@ -102,6 +102,13 @@ Aprobado de antemano: las tablas Drift GameSave, WorldPreferences y WeatherDays 
     - `LoadWorldTimeSetup`: cada fallo da su valor por defecto, nunca `Left`.
 
     Todos devuelven `Either` y nunca lanzan.
+  - Nota (T9 hecha):
+    - El rango de `GetWeatherDay` va por días de clima: «hoy» es `weatherDateOf(hora vista)` (antes de las 06:00, el día anterior es hoy y la fecha de hoy es «futuro») y la creación es `weatherDateOf(createdAt)`. Los 60 días salen de `TimeRules.maxCatchUpDays`; se conservan los 61 días de `hoy − 60` a hoy, y se poda lo anterior tras guardar un día nuevo.
+    - Si el reloj está antes de la creación, «hoy» pasa a ser el día de la creación, que se puede pedir (RF-41); los demás días siguen fuera de rango.
+    - Sin partida: `MissingGameSaveFailure`. Si `GetHemisphere` fallara, se usa el norte (nunca lanza).
+    - `GetHemisphere` devuelve `HemisphereInfo` con `preference` nula si no se pudo leer, y registra con `info` que usa el norte (el repositorio ya registró el error).
+    - `LoadWorldTimeSetup` recibe las reglas ya cargadas; sin partida usa una provisional (semilla 0, creada ahora) y sin días un día soleado de la estación vista, con log; nunca `Left`.
+    - Plan sincronizado (firmas de los casos de uso).
 
 - [ ] **T10. Arranque y registro en DI.** RF-19, RF-39
   - Hecho cuando:

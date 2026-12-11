@@ -241,6 +241,24 @@ void main() {
       expect(logger.errors, hasLength(1));
       expect(logger.errors.single.message, contains('broken'));
     });
+
+    test('an error thrown while asking keeps the days shown and is logged '
+        'once, not lost', () async {
+      when(() => getDays(any())).thenThrow(StateError('boom'));
+      final world = controller();
+      clock.set(DateTime(2027, 7, 11, 12));
+      world.update(0.016);
+      await world.settled();
+      world
+        ..update(0.016)
+        ..update(0.016);
+      await world.settled();
+
+      verify(() => getDays(any())).called(1);
+      expect(world.conditions.weatherDate, _july10);
+      expect(logger.errors, hasLength(1));
+      expect(logger.errors.single.error, isA<StateError>());
+    });
   });
 
   group('the dev tools', () {

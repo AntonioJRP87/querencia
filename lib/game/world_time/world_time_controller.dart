@@ -199,6 +199,14 @@ class WorldTimeController extends Component {
         _today = days.today;
         _previous = days.previous;
       });
+      // Nothing may escape from a call that nobody awaits: it would be lost.
+      // ignore: avoid_catches_without_on_clauses
+    } catch (error, stackTrace) {
+      _logger.error(
+        'The weather days cannot be had, the ones shown stay',
+        error: error,
+        stackTrace: stackTrace,
+      );
     } finally {
       _busy = false;
       _working--;

@@ -169,6 +169,9 @@ Estado: aprobadas (11 dic 2026).
     - `flutter test` y `flutter analyze` limpios.
   - Hecha (11 dic 2026): la fábrica pasa a `loadWorldTimeRulesOrDefaults(loadRules, logger)` en register_world_time.dart; recibe el caso de uso de forma perezosa para capturar también un fallo al crearlo, y un `Left` (que hoy no ocurre) también da las reglas por defecto. El test usa un `GetIt` propio con la misma fábrica: en el contenedor real la fábrica arranca al registrarse y no se puede cambiar el caso de uso después. Comprobado por mutación (con `on FormatException` fallan los dos tests de errores).
 
+## Revisión (11 dic 2026)
+- Reviewer APROBADO en la 1.ª pasada. Arreglada la sugerencia 1: `_loadDays` captura también un error lanzado por el caso de uso y lo registra (antes se perdía en un futuro sin esperar). Quedan como opcionales para la 009c: dos degradados por fotograma en la niebla, lluvia y nieve que se actualizan con nivel 0, test débil «go with the camera» y el texto de la interfaz de desarrollo poco legible de noche.
+
 ## Pendiente de la 009a
 - **Poda por la hora vista:** se deja como está (decisión del usuario, 11 dic 2026; RF-25 lo permite). Con el reloj de dev adelantado se borran los días resueltos, y al volver se recalculan.
 - **`allReady` bloqueado:** decidido el 11 dic 2026, capturar el error (T7).

@@ -8,8 +8,11 @@ import 'package:querencia/core/time/time_rules.dart';
 import 'package:querencia/features/session/domain/entities/session_snapshot.dart';
 import 'package:querencia/features/session/domain/usecases/open_session.dart';
 
+import '../../../../support/fake_app_logger.dart';
 import '../../../../support/fake_game_clock.dart';
 import '../../../../support/mock_session_repository.dart';
+
+class _MockEnsureGameSave extends Mock implements UseCase<Object?, NoParams> {}
 
 void main() {
   const rules = TimeRules(
@@ -162,5 +165,61 @@ void main() {
     verify(
       () => repository.saveLastPlayedAt(DateTime(2031, 7, 4, 18, 30)),
     ).called(1);
+  });
+
+  group('the game save of the world (spec 009, RF-19)', () {
+    late _MockEnsureGameSave ensureGameSave;
+    late FakeAppLogger logger;
+
+    setUpAll(() => registerFallbackValue(const NoParams()));
+
+    setUp(() {
+      ensureGameSave = _MockEnsureGameSave();
+      logger = FakeAppLogger();
+      openSession = OpenSession(
+        repository: repository,
+        clock: clock,
+        rules: rules,
+        ensureGameSave: ensureGameSave,
+        logger: logger,
+      );
+      givenSnapshot(SessionSnapshot.empty);
+    });
+
+    test('is ensured at every opening', () async {
+      when(
+        () => ensureGameSave(any()),
+      ).thenAnswer((_) async => right<Failure, Object?>(Object()));
+
+      await run();
+      await run();
+
+      verify(() => ensureGameSave(const NoParams())).called(2);
+      expect(logger.calls, isEmpty);
+    });
+
+    test('a failure is logged and the opening goes on', () async {
+      when(() => ensureGameSave(any())).thenAnswer(
+        (_) async => left<Failure, Object?>(const StorageFailure('broken')),
+      );
+
+      expect(await run(), right<Failure, CatchUp>(CatchUp.none));
+      verify(() => repository.saveLastPlayedAt(now)).called(1);
+      expect(logger.errors, hasLength(1));
+      expect(logger.errors.single.message, contains('broken'));
+    });
+
+    test('goes on even if the session cannot be read', () async {
+      when(
+        () => ensureGameSave(any()),
+      ).thenAnswer((_) async => right<Failure, Object?>(Object()));
+      when(() => repository.getSnapshot()).thenAnswer(
+        (_) async => left(const StorageFailure('no session')),
+      );
+
+      await run();
+
+      verify(() => ensureGameSave(const NoParams())).called(1);
+    });
   });
 }

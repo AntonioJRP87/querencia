@@ -18,14 +18,14 @@ void main() {
   }
 
   group('schema', () {
-    test('is version 1', () async {
-      expect(db.schemaVersion, 1);
+    test('is version 2', () async {
+      expect(db.schemaVersion, 2);
 
       final row = await db.customSelect('pragma user_version').getSingle();
-      expect(row.read<int>('user_version'), 1);
+      expect(row.read<int>('user_version'), 2);
     });
 
-    test('has the three tables', () async {
+    test('has the six tables', () async {
       final rows = await db
           .customSelect(
             "select name from sqlite_master where type = 'table' "
@@ -35,7 +35,14 @@ void main() {
 
       expect(
         {for (final row in rows) row.read<String>('name')},
-        {'session_state', 'app_preferences', 'dev_time_state'},
+        {
+          'session_state',
+          'app_preferences',
+          'dev_time_state',
+          'game_save',
+          'world_preferences',
+          'weather_days',
+        },
       );
     });
 
@@ -58,6 +65,25 @@ void main() {
         await columnsOf('dev_time_state'),
         ['id', 'speed', 'offset_millis'],
       );
+    });
+
+    test('game_save keeps the seed and the creation of the game (spec '
+        '009)', () async {
+      expect(await columnsOf('game_save'), ['id', 'seed', 'created_at']);
+    });
+
+    test('world_preferences keeps the hemisphere chosen (spec 009)', () async {
+      expect(await columnsOf('world_preferences'), ['id', 'hemisphere']);
+    });
+
+    test('weather_days keeps each resolved weather day (spec 009)', () async {
+      expect(await columnsOf('weather_days'), [
+        'day_number',
+        'season',
+        'morning',
+        'afternoon',
+        'change_minute',
+      ]);
     });
   });
 
@@ -125,6 +151,30 @@ void main() {
         throwsException,
       );
     });
+
+    test('game_save does not accept an id other than 1', () async {
+      await expectLater(
+        db
+            .into(db.gameSave)
+            .insert(
+              GameSaveCompanion.insert(
+                id: const Value(2),
+                seed: 1,
+                createdAt: 0,
+              ),
+            ),
+        throwsException,
+      );
+    });
+
+    test('world_preferences does not accept an id other than 1', () async {
+      await expectLater(
+        db
+            .into(db.worldPreferences)
+            .insert(const WorldPreferencesCompanion(id: Value(3))),
+        throwsException,
+      );
+    });
   });
 
   group('stored values', () {
@@ -153,9 +203,84 @@ void main() {
     });
   });
 
+  group('stored values of spec 009', () {
+    test('game_save keeps a seed of 32 bits and the creation', () async {
+      final created = DateTime.utc(2027, 1, 5, 9).millisecondsSinceEpoch;
+      await db
+          .into(db.gameSave)
+          .insert(
+            GameSaveCompanion.insert(
+              id: const Value(1),
+              seed: 0xFFFFFFFF,
+              createdAt: created,
+            ),
+          );
+
+      final row = await db.select(db.gameSave).getSingle();
+      expect(row.seed, 0xFFFFFFFF);
+      expect(row.createdAt, created);
+    });
+
+    test('a world_preferences row starts automatic (null)', () async {
+      await db
+          .into(db.worldPreferences)
+          .insert(const WorldPreferencesCompanion(id: Value(1)));
+
+      final row = await db.select(db.worldPreferences).getSingle();
+      expect(row.hemisphere, isNull);
+    });
+
+    test('weather_days keeps a day with and without a change, by its '
+        'number', () async {
+      await db
+          .into(db.weatherDays)
+          .insert(
+            WeatherDaysCompanion.insert(
+              dayNumber: const Value(20820),
+              season: 'spring',
+              morning: 'sunny',
+              afternoon: const Value('rain'),
+              changeMinute: const Value(840),
+            ),
+          );
+      await db
+          .into(db.weatherDays)
+          .insert(
+            WeatherDaysCompanion.insert(
+              dayNumber: const Value(20821),
+              season: 'spring',
+              morning: 'fog',
+            ),
+          );
+
+      final rows = await (db.select(
+        db.weatherDays,
+      )..orderBy([(t) => OrderingTerm.asc(t.dayNumber)])).get();
+      expect(rows.map((row) => row.dayNumber), [20820, 20821]);
+      expect(rows.first.afternoon, 'rain');
+      expect(rows.first.changeMinute, 840);
+      expect(rows.last.afternoon, isNull);
+      expect(rows.last.changeMinute, isNull);
+
+      await expectLater(
+        db
+            .into(db.weatherDays)
+            .insert(
+              WeatherDaysCompanion.insert(
+                dayNumber: const Value(20820),
+                season: 'spring',
+                morning: 'cloudy',
+              ),
+            ),
+        throwsException,
+      );
+    });
+  });
+
   group('schema dump', () {
-    test('drift_schemas/drift_schema_v1.json describes the three tables', () {
-      final file = File('drift_schemas/drift_schema_v1.json');
+    test('drift_schemas/app_database/drift_schema_v1.json describes the '
+        'three tables of version 1', () {
+      final file = File('drift_schemas/app_database/drift_schema_v1.json');
       expect(file.existsSync(), isTrue, reason: 'run drift_dev schema dump');
 
       final dump = jsonDecode(file.readAsStringSync()) as Map<String, dynamic>;
@@ -170,6 +295,37 @@ void main() {
         names,
         containsAll(['session_state', 'app_preferences', 'dev_time_state']),
       );
+    });
+
+    test('drift_schemas/app_database/drift_schema_v2.json adds the tables '
+        'of spec 009', () {
+      final file = File('drift_schemas/app_database/drift_schema_v2.json');
+      expect(
+        file.existsSync(),
+        isTrue,
+        reason: 'run dart run drift_dev make-migrations',
+      );
+
+      final dump = jsonDecode(file.readAsStringSync()) as Map<String, dynamic>;
+      final entities = (dump['entities'] as List<dynamic>)
+          .cast<Map<String, dynamic>>();
+      final names = [
+        for (final entity in entities)
+          (entity['data'] as Map<String, dynamic>)['name'] as String? ?? '',
+      ];
+
+      expect(names, [
+        'session_state',
+        'app_preferences',
+        'dev_time_state',
+        'game_save',
+        'world_preferences',
+        'weather_days',
+      ]);
+    });
+
+    test('the dump of version 1 is no longer at the old path', () {
+      expect(File('drift_schemas/drift_schema_v1.json').existsSync(), isFalse);
     });
   });
 }

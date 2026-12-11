@@ -115,21 +115,37 @@ De la cabaña al pueblo hay unos 2 minutos a pie y 1 minuto a caballo.
 ### Reloj y calendario
 
 - **Hora del juego = hora local del dispositivo.** Un día de juego dura 24 horas reales.
-- **Estaciones = calendario real.** Hemisferio norte: primavera del 20 mar al 20 jun, verano del 21 jun al 22 sep, otoño del 23 sep al 20 dic e invierno del 21 dic al 19 mar. En el hemisferio sur se invierten. Se detecta por la zona horaria y se puede cambiar en Ajustes.
-- **Amanecer y atardecer** fijos por estación (no dependen de la latitud):
+- **Estaciones = calendario real.** Hemisferio norte: primavera del 20 mar al 20 jun, verano del 21 jun al 22 sep, otoño del 23 sep al 20 dic e invierno del 21 dic al 19 mar. En el hemisferio sur se invierten. En modo Automático, el hemisferio se deduce de la región (país) configurada en el dispositivo: sur si el país está en la lista de países del hemisferio sur de los datos; norte en cualquier otro caso, también sin región. Se recalcula en cada apertura y se puede cambiar en Ajustes (Automático, Norte, Sur). Un cambio de hemisferio nunca altera el clima de un día ya resuelto.
+- **Amanecer y atardecer** fijos por estación (no dependen de la latitud). La hora de la tabla es la **mitad** de la transición de luz:
 
 | Estación | Amanece | Atardece |
 | --- | --- | --- |
-| Primavera | 07:00 | 20:00 |
-| Verano | 06:30 | 21:30 |
-| Otoño | 07:30 | 19:30 |
-| Invierno | 08:00 | 18:00 |
+| Primavera | 07:30 | 20:30 |
+| Verano | 06:45 | 21:30 |
+| Otoño | 08:00 | 19:30 |
+| Invierno | 08:30 | 18:15 |
 
-Las transiciones de luz duran 1 hora. De noche aparecen el búo y las luciérnagas, y el perro duerme en su cama.
+Las transiciones de luz duran 1 hora de reloj de juego (de 30 minutos antes a 30 minutos después de la hora de la tabla) y nunca cruzan la medianoche. La luz del mundo es el color de la fase (noche, amanecer, día, atardecer) por su intensidad y por el factor del clima; los cambios de clima y de estación funden la luz en 10 minutos de reloj de juego. De noche aparecen el búo y las luciérnagas, y el perro duerme en su cama.
 
 ### Clima
 
-Soleado, nublado, lluvia, tormenta, nieve y niebla. El juego lo decide a las 06:00 hora local con probabilidades por estación (en datos) y puede cambiar una vez a lo largo del día. La lluvia riega el huerto. La tormenta asusta a animales y perro. La nieve solo sale en invierno.
+Soleado, nublado, lluvia, tormenta, nieve y niebla.
+
+- **Día de clima:** de 06:00 a 06:00 hora local. Antes de las 06:00 sigue el clima del día anterior. Su estación es la que haya a sus 06:00. En los días de cambio de hora, empieza a las 06:00 locales (si esa hora no existe, en la primera hora válida posterior; si se repite, la primera vez), así que puede durar 23 o 25 horas.
+- **Clima de la mañana:** se decide a las 06:00 con probabilidades por estación (en datos). La nieve solo sale en días de clima de invierno. Valores iniciales, ajustables en los datos (cada fila suma 1):
+
+| Estación | Soleado | Nublado | Lluvia | Tormenta | Nieve | Niebla |
+| --- | --- | --- | --- | --- | --- | --- |
+| Primavera | 0,40 | 0,25 | 0,20 | 0,05 | 0 | 0,10 |
+| Verano | 0,60 | 0,15 | 0,08 | 0,12 | 0 | 0,05 |
+| Otoño | 0,30 | 0,25 | 0,25 | 0,05 | 0 | 0,15 |
+| Invierno | 0,25 | 0,25 | 0,15 | 0 | 0,20 | 0,15 |
+
+- **Clima de la tarde:** con una probabilidad por estación (en datos; 0,3 al inicio) el clima cambia una vez, a un minuto al azar entre las 10:00 y las 20:00, a otro clima de la estación distinto del de la mañana, elegido con sus probabilidades renormalizadas. Si no queda otro clima posible, no cambia.
+- **Siempre el mismo:** cada partida tiene una semilla propia; el clima de un día depende solo de la semilla y de la fecha, y una vez mostrado o usado (también al calcular una ausencia) queda guardado y no se recalcula nunca.
+- **Luz según el clima:** el clima multiplica la intensidad de la luz, de día y de noche: soleado 1,0; nublado 0,85; niebla 0,85; nieve 0,9; lluvia 0,75; tormenta 0,65.
+- **Tormenta:** lluvia fuerte con destellos de luz cada 8 a 25 segundos, de 150 ms y +40 % de brillo (nunca más de 3 por segundo).
+- **Consecuencias:** la lluvia (lluvia o tormenta) riega el huerto. La tormenta asusta a animales y perro.
 
 ### Pasto y heno
 

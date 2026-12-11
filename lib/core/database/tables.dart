@@ -63,3 +63,62 @@ class DevTimeState extends Table {
   @override
   List<String> get customConstraints => ['CHECK (id = 1)'];
 }
+
+/// The saved game of the world: its seed and when it was created (spec 009).
+/// A single row, written the first time the game opens.
+@DataClassName('GameSaveRow')
+class GameSave extends Table {
+  /// Always 1: there is a single row.
+  IntColumn get id => integer().withDefault(const Constant(1))();
+
+  /// Seed of the weather of the game, of 32 bits.
+  IntColumn get seed => integer()();
+
+  /// When the game was created.
+  IntColumn get createdAt => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+
+  @override
+  List<String> get customConstraints => ['CHECK (id = 1)'];
+}
+
+/// The choices about the world (spec 009). A single row.
+@DataClassName('WorldPreferencesRow')
+class WorldPreferences extends Table {
+  /// Always 1: there is a single row.
+  IntColumn get id => integer().withDefault(const Constant(1))();
+
+  /// `north` or `south`; null means automatic (by the region of the device).
+  TextColumn get hemisphere => text().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+
+  @override
+  List<String> get customConstraints => ['CHECK (id = 1)'];
+}
+
+/// The weather days already resolved (spec 009): once a day has been seen
+/// or used, its weather does not change again.
+@DataClassName('WeatherDayRow')
+class WeatherDays extends Table {
+  /// The date on which the weather day starts, as days since 1970-01-01.
+  IntColumn get dayNumber => integer()();
+
+  /// The season of the weather day (`spring`, `summer`, `autumn`, `winter`).
+  TextColumn get season => text()();
+
+  /// The weather from 06:00 (a name of the weather, such as `rain`).
+  TextColumn get morning => text()();
+
+  /// The weather of the afternoon, if the day changes.
+  TextColumn get afternoon => text().nullable()();
+
+  /// Minute of the day at which the weather changes, if it does.
+  IntColumn get changeMinute => integer().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {dayNumber};
+}

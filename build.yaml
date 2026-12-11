@@ -1,0 +1,11 @@
+# Options of drift_dev for `dart run drift_dev make-migrations`: where the
+# database is, and where its schema dumps and migration tests go.
+targets:
+  $default:
+    builders:
+      drift_dev:
+        options:
+          databases:
+            app_database: lib/core/database/app_database.dart
+          schema_dir: drift_schemas/
+          test_dir: test/drift/

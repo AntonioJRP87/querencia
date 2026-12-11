@@ -97,7 +97,7 @@ Estado: aprobadas (11 dic 2026).
     - Comprobado por mutación (usar la hora real en `stormNight` o dejar los efectos en `off` hacen fallar sus tests).
     - Emulador Pixel_10 (dev, horizontal): de noche, «Sin capa» deja el mapa a pleno color y «Tormenta noche» pone tormenta con luz de noche.
 
-- [ ] **T5. Comprobación en el emulador y revisión de arte.** RF-3, RF-12, RF-14, RF-16, RF-28, RF-30 a RF-38, RF-44, RF-48
+- [x] **T5. Comprobación en el emulador y revisión de arte.** RF-3, RF-12, RF-14, RF-16, RF-28, RF-30 a RF-38, RF-44, RF-48
   - Hecho cuando:
     - En el emulador (dev, horizontal), en el mapa grande:
       - a ×1440 se ve un día completo con transiciones suaves;
@@ -108,6 +108,16 @@ Estado: aprobadas (11 dic 2026).
     - El de 12 × 12, revisado a ojo.
     - En prod no hay ninguna herramienta nueva.
     - El usuario aprueba los colores de la luz, el velo de la niebla y los efectos, en 3 rondas como máximo. Los cambios van solo a `world_time.json`; las capturas de cada ronda se anotan aquí.
+  - Ronda 1 (11 dic 2026, emulador Pixel_10, dev, horizontal; `world_time.json` sin cambios). Comprobado:
+    - Día completo a ×1440 en el mapa grande: noche, amanecer, día y anochecer sin saltos (verde de la hierba 64 → 66 → 69 → 72… al amanecer).
+    - Forzado de día y de noche: soleado, nublado, lluvia, tormenta (con destello), nieve y niebla, y las 4 estaciones. De día las 4 estaciones se ven iguales: la luz de día es blanca en todas (cambian las horas y el tono de la noche, muy poco: verde 75-84).
+    - Hemisferio Sur: diciembre pasa a primavera, amanece 7:30 y anochece 20:30. Se volvió a Automático.
+    - Vuelta del segundo plano sin errores en el registro.
+    - Joystick, botón de acción, contador y panel de medición sin teñir. El texto dev que va sobre el mapa («Depuración», la flecha, «Lado del joystick», «Derecha») casi no se lee de noche.
+    - Mapa 12 × 12: noche, lluvia y día. La capa tiñe también el fondo crema de fuera del rombo.
+    - Prod (debug): sin menú de depuración ni botones de mapa; `world_time.json` va en el APK (lo usan las reglas).
+    - Capturas: day_01-14, night_{rain,storm,snow,fog,cloudy,sunny}, storm/f_40 (destello), day_{spring,summer,autumn,winter,rain,storm,snow,fog,cloudy}, n_{spring,summer,autumn,winter}, south_{debug,map}, bg_0-2, small_01-12 y prod2, en la carpeta t5 del scratchpad de la sesión (no versionadas).
+  - Hecha (11 dic 2026): el usuario APROBÓ en la ronda 1 los colores de la luz, el velo de la niebla y los efectos, sin cambios en `world_time.json`. Quedan sin decidir (fuera de T5): un tono propio de día por estación, la legibilidad de noche del texto dev sobre el mapa y el tinte del fondo de fuera del rombo.
 
 - [ ] **T6. Medición de RNF-1, validación y cierre.** RNF-1, todos los RF
   - Hecho cuando:

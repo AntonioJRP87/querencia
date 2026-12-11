@@ -30,7 +30,7 @@ Estado: aprobadas (11 dic 2026).
   - [DEV]: `flutter gen-l10n` tras añadir las claves.
   - Hecha (11 dic 2026; gen-l10n ejecutado con permiso del usuario). 35 claves en es y en; el botón más largo es «Tormenta noche» (14). `WorldTimeTexts` da también `preference(HemispherePreference)`. Firmas generadas: `debugHemisphereLine(effective, preference)`, `debugRegionLine(region, zone)`, `debugSeasonLine(first, last, season)`, `debugSunLine(sunrise, sunset)`, `debugWeatherChangeLine(time, weather)`, todas con `Object`.
 
-- [ ] **T2. `WorldTimeDebugBloc`.** RF-45, RF-46, RF-47, RF-48 · QUER-180
+- [x] **T2. `WorldTimeDebugBloc`.** RF-45, RF-46, RF-47, RF-48 · QUER-180
   - Hecho cuando:
     - Eventos `WorldTimeDebugOpened`, `WorldTimeDebugRefreshed`, `HemispherePreferenceSelected`, `WeatherForced` y `SeasonForced`.
       - Con sealed + Equatable, como `MeasurementBloc` y las entidades de la 009a (decisión del usuario, 11 dic 2026): sin build_runner.
@@ -46,6 +46,15 @@ Estado: aprobadas (11 dic 2026).
       - el día sin resolver se marca así.
     - El test de sabores sigue sin registrar el Bloc en prod.
     - `flutter test` y `flutter analyze` limpios.
+  - Hecha (11 dic 2026). Detalles:
+    - `info` es el `HemisphereInfo` (preferencia, efectivo y región) y la zona horaria va aparte en `timeZone` (`clock.now().timeZoneName`).
+    - `conditions` (`WorldTimeDebugConditions`): `SeasonBounds` de hoy, minutos de amanecer y atardecer y fase de la luz. Salen del calendario y del reloj, no del forzado: lo forzado se ve en los botones.
+    - `isResolved` = el día de hoy se ha podido obtener (obtenerlo lo guarda, RF-24); si falla, `todayDay` es null, `isResolved` false y el fallo va al log.
+    - Refrescar solo vuelve a pedir el día si cambia el día de clima (06:00), para no pedirlo ni registrar un fallo cada segundo.
+    - Lo forzado antes de leer la sección se conserva; volver a abrirla no lo quita (dura mientras la app está abierta).
+    - El Bloc no se crea con `Opened`: lo envía la sección (T3), cuando la base de datos ya está abierta.
+    - Test de cableado: en dev, `DebugMenuBloc` y `WorldTimeDebugBloc` están encima del router; en prod `aboveRouter` sigue siendo null.
+    - Comprobado por mutación (pedir el día en cada refresco y no quitar `failed` hacen fallar sus tests).
 
 - [ ] **T3. Sección «Tiempo del mundo» y conexión con los mapas.** RF-8, RF-45, RF-46, RF-47, RF-48, RF-49 · QUER-180
   - Hecho cuando:

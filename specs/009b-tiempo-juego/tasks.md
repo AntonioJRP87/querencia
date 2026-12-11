@@ -162,11 +162,12 @@ Estado: aprobadas (11 dic 2026).
     - `flutter test` y `flutter analyze` limpios.
   - [DEV]: los estados son freezed. Tras cambiarlos, `dart run build_runner build --delete-conflicting-outputs`.
 
-- [ ] **T7. Las reglas nunca bloquean el arranque.** RF-43
+- [x] **T7. Las reglas nunca bloquean el arranque.** RF-43
   - Hecho cuando:
     - `registerSingletonAsync<WorldTimeRules>` (core/di/register_world_time.dart) captura cualquier error inesperado al cargar las reglas, lo registra con `logger.error` y usa `WorldTimeDefaults.rules`. `allReady` termina siempre.
     - Test: con un `LoadWorldTimeRules` que lanza, el contenedor queda listo y da las reglas por defecto, con el error en el log.
     - `flutter test` y `flutter analyze` limpios.
+  - Hecha (11 dic 2026): la fábrica pasa a `loadWorldTimeRulesOrDefaults(loadRules, logger)` en register_world_time.dart; recibe el caso de uso de forma perezosa para capturar también un fallo al crearlo, y un `Left` (que hoy no ocurre) también da las reglas por defecto. El test usa un `GetIt` propio con la misma fábrica: en el contenedor real la fábrica arranca al registrarse y no se puede cambiar el caso de uso después. Comprobado por mutación (con `on FormatException` fallan los dos tests de errores).
 
 ## Pendiente de la 009a
 - **Poda por la hora vista:** se deja como está (decisión del usuario, 11 dic 2026; RF-25 lo permite). Con el reloj de dev adelantado se borran los días resueltos, y al volver se recalculan.

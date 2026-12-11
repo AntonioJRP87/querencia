@@ -18,7 +18,7 @@ Estado: aprobadas (11 dic 2026).
   - sin dependencias nuevas.
   - Para cualquier otro cambio en core/, preguntar antes.
 
-- [ ] **T1. [DEV] Textos: ARB y `WorldTimeTexts`.** RF-49
+- [x] **T1. [DEV] Textos: ARB y `WorldTimeTexts`.** RF-49
   - Hecho cuando:
     - Las claves del apartado 6 del plan existen en app_es.arb y app_en.arb, con botones de 14 caracteres como máximo.
     - `world_time_texts.dart` da el nombre de cada estación, clima, fase y hemisferio con un `switch` exhaustivo.
@@ -28,6 +28,7 @@ Estado: aprobadas (11 dic 2026).
       - ningún botón pasa de 14 caracteres.
     - `flutter test` y `flutter analyze` limpios.
   - [DEV]: `flutter gen-l10n` tras añadir las claves.
+  - Hecha (11 dic 2026; gen-l10n ejecutado con permiso del usuario). 35 claves en es y en; el botón más largo es «Tormenta noche» (14). `WorldTimeTexts` da también `preference(HemispherePreference)`. Firmas generadas: `debugHemisphereLine(effective, preference)`, `debugRegionLine(region, zone)`, `debugSeasonLine(first, last, season)`, `debugSunLine(sunrise, sunset)`, `debugWeatherChangeLine(time, weather)`, todas con `Object`.
 
 - [ ] **T2. `WorldTimeDebugBloc`.** RF-45, RF-46, RF-47, RF-48 · QUER-180
   - Hecho cuando:

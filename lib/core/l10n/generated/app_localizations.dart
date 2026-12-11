@@ -431,6 +431,216 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{animals} animales · lógica {logic} ms · dibujo {draw} ms · fotograma p95 {frame} ms'**
   String measureResult(Object animals, Object draw, Object frame, Object logic);
+
+  /// No description provided for @seasonSpring.
+  ///
+  /// In es, this message translates to:
+  /// **'Primavera'**
+  String get seasonSpring;
+
+  /// No description provided for @seasonSummer.
+  ///
+  /// In es, this message translates to:
+  /// **'Verano'**
+  String get seasonSummer;
+
+  /// No description provided for @seasonAutumn.
+  ///
+  /// In es, this message translates to:
+  /// **'Otoño'**
+  String get seasonAutumn;
+
+  /// No description provided for @seasonWinter.
+  ///
+  /// In es, this message translates to:
+  /// **'Invierno'**
+  String get seasonWinter;
+
+  /// No description provided for @weatherSunny.
+  ///
+  /// In es, this message translates to:
+  /// **'Soleado'**
+  String get weatherSunny;
+
+  /// No description provided for @weatherCloudy.
+  ///
+  /// In es, this message translates to:
+  /// **'Nublado'**
+  String get weatherCloudy;
+
+  /// No description provided for @weatherRain.
+  ///
+  /// In es, this message translates to:
+  /// **'Lluvia'**
+  String get weatherRain;
+
+  /// No description provided for @weatherStorm.
+  ///
+  /// In es, this message translates to:
+  /// **'Tormenta'**
+  String get weatherStorm;
+
+  /// No description provided for @weatherSnow.
+  ///
+  /// In es, this message translates to:
+  /// **'Nieve'**
+  String get weatherSnow;
+
+  /// No description provided for @weatherFog.
+  ///
+  /// In es, this message translates to:
+  /// **'Niebla'**
+  String get weatherFog;
+
+  /// No description provided for @lightNight.
+  ///
+  /// In es, this message translates to:
+  /// **'Noche'**
+  String get lightNight;
+
+  /// No description provided for @lightDawn.
+  ///
+  /// In es, this message translates to:
+  /// **'Amanecer'**
+  String get lightDawn;
+
+  /// No description provided for @lightDay.
+  ///
+  /// In es, this message translates to:
+  /// **'Día'**
+  String get lightDay;
+
+  /// No description provided for @lightDusk.
+  ///
+  /// In es, this message translates to:
+  /// **'Atardecer'**
+  String get lightDusk;
+
+  /// No description provided for @hemisphereAutomatic.
+  ///
+  /// In es, this message translates to:
+  /// **'Automático'**
+  String get hemisphereAutomatic;
+
+  /// No description provided for @hemisphereNorth.
+  ///
+  /// In es, this message translates to:
+  /// **'Norte'**
+  String get hemisphereNorth;
+
+  /// No description provided for @hemisphereSouth.
+  ///
+  /// In es, this message translates to:
+  /// **'Sur'**
+  String get hemisphereSouth;
+
+  /// No description provided for @debugWorldTimeTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Tiempo del mundo'**
+  String get debugWorldTimeTitle;
+
+  /// No description provided for @debugHemisphereLine.
+  ///
+  /// In es, this message translates to:
+  /// **'Hemisferio: {preference} · efectivo: {effective}'**
+  String debugHemisphereLine(Object effective, Object preference);
+
+  /// No description provided for @debugRegionLine.
+  ///
+  /// In es, this message translates to:
+  /// **'Región: {region} · zona horaria: {zone}'**
+  String debugRegionLine(Object region, Object zone);
+
+  /// No description provided for @debugSeasonLine.
+  ///
+  /// In es, this message translates to:
+  /// **'{season}: del {first} al {last}'**
+  String debugSeasonLine(Object first, Object last, Object season);
+
+  /// No description provided for @debugSunLine.
+  ///
+  /// In es, this message translates to:
+  /// **'Amanece {sunrise} · Anochece {sunset}'**
+  String debugSunLine(Object sunrise, Object sunset);
+
+  /// No description provided for @debugLightPhaseLine.
+  ///
+  /// In es, this message translates to:
+  /// **'Luz: {phase}'**
+  String debugLightPhaseLine(Object phase);
+
+  /// No description provided for @debugWeatherLine.
+  ///
+  /// In es, this message translates to:
+  /// **'Clima de la mañana: {weather}'**
+  String debugWeatherLine(Object weather);
+
+  /// No description provided for @debugWeatherChangeLine.
+  ///
+  /// In es, this message translates to:
+  /// **'A las {time} cambia a {weather}'**
+  String debugWeatherChangeLine(Object time, Object weather);
+
+  /// No description provided for @debugWeatherNoChange.
+  ///
+  /// In es, this message translates to:
+  /// **'Hoy no cambia el clima'**
+  String get debugWeatherNoChange;
+
+  /// No description provided for @debugDayResolved.
+  ///
+  /// In es, this message translates to:
+  /// **'Día resuelto'**
+  String get debugDayResolved;
+
+  /// No description provided for @debugDayNotResolved.
+  ///
+  /// In es, this message translates to:
+  /// **'Día sin resolver'**
+  String get debugDayNotResolved;
+
+  /// No description provided for @debugForceWeather.
+  ///
+  /// In es, this message translates to:
+  /// **'Forzar clima'**
+  String get debugForceWeather;
+
+  /// No description provided for @debugForceSeason.
+  ///
+  /// In es, this message translates to:
+  /// **'Forzar estación'**
+  String get debugForceSeason;
+
+  /// No description provided for @debugForceNone.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin forzar'**
+  String get debugForceNone;
+
+  /// No description provided for @debugNoRegion.
+  ///
+  /// In es, this message translates to:
+  /// **'—'**
+  String get debugNoRegion;
+
+  /// No description provided for @mapOpenDebug.
+  ///
+  /// In es, this message translates to:
+  /// **'Depuración'**
+  String get mapOpenDebug;
+
+  /// No description provided for @measureLightOff.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin capa'**
+  String get measureLightOff;
+
+  /// No description provided for @measureLightStormNight.
+  ///
+  /// In es, this message translates to:
+  /// **'Tormenta noche'**
+  String get measureLightStormNight;
 }
 
 class _AppLocalizationsDelegate

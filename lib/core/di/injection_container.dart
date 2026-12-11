@@ -5,6 +5,7 @@ import 'package:querencia/core/di/register_design_data.dart';
 import 'package:querencia/core/di/register_home_test.dart';
 import 'package:querencia/core/di/register_session.dart';
 import 'package:querencia/core/di/register_settings.dart';
+import 'package:querencia/core/di/register_world_time.dart';
 
 /// The single dependency container of the app.
 ///
@@ -14,8 +15,8 @@ final GetIt getIt = GetIt.instance;
 /// A registration function for one feature, or for debugging tools.
 typedef Registration = void Function(GetIt container);
 
-/// Registers the core, session, design data, settings and test screen
-/// dependencies and
+/// Registers the core, world time, session, design data, settings and test
+/// screen dependencies and
 /// then every [extra] registration, and waits for the ones that load
 /// asynchronously.
 ///
@@ -27,6 +28,7 @@ Future<void> configureDependencies(
   List<Registration> extra = const [],
 }) async {
   registerCore(getIt, config);
+  registerWorldTime(getIt);
   registerSession(getIt);
   registerDesignData(getIt);
   registerSettings(getIt);
@@ -34,7 +36,8 @@ Future<void> configureDependencies(
   for (final register in extra) {
     register(getIt);
   }
-  // The time rules are loaded asynchronously; wait until they are ready.
+  // The time rules and the world time rules are loaded asynchronously; wait
+  // until they are ready.
   await getIt.allReady();
 }
 

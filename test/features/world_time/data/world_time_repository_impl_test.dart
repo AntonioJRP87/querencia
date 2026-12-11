@@ -29,7 +29,7 @@ void main() {
     db = AppDatabase(NativeDatabase.memory());
     logger = FakeAppLogger();
     repository = WorldTimeRepositoryImpl(
-      database: db,
+      database: () => db,
       logger: logger,
       rulesSource: WorldTimeRulesSource(
         bundle: FakeAssetBundle({

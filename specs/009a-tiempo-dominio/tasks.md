@@ -110,7 +110,7 @@ Aprobado de antemano: las tablas Drift GameSave, WorldPreferences y WeatherDays 
     - `LoadWorldTimeSetup` recibe las reglas ya cargadas; sin partida usa una provisional (semilla 0, creada ahora) y sin días un día soleado de la estación vista, con log; nunca `Left`.
     - Plan sincronizado (firmas de los casos de uso).
 
-- [ ] **T10. Arranque y registro en DI.** RF-19, RF-39
+- [x] **T10. Arranque y registro en DI.** RF-19, RF-39
   - Hecho cuando:
     - `OpenSession` recibe `ensureGameSave` opcional y la llama en cada apertura (si falla, lo registra y la apertura sigue), con tests;
     - `register_world_time.dart` existe y está registrado desde `injection_container.dart` antes de `registerSession`;
@@ -119,5 +119,15 @@ Aprobado de antemano: las tablas Drift GameSave, WorldPreferences y WeatherDays 
     - el test que arranca la app (con `mockPlatformChannel`) crea la partida en la primera apertura y no la cambia en la segunda;
     - en el emulador (dev, horizontal) la app abre igual que antes, y una instalación previa con base de datos v1 se migra sin perder nada;
     - `flutter analyze` sin avisos, `flutter test` en verde y la cobertura de dominio ≥ 80 % y la global ≥ 60 %.
+  - Nota (T10 hecha):
+    - `OpenSession` recibe la dependencia como `UseCase<Object?, NoParams>`, para que session no importe world_time.
+    - El repositorio de world_time pide la base de datos de forma perezosa (`AppDatabase Function()`): así las reglas (`registerSingletonAsync<WorldTimeRules>`) se cargan antes de abrir la base de datos.
+    - El test de arranque (test/core/di/world_time_wiring_test.dart, en los dos sabores) usa el `StartupBloc` del contenedor real sobre una carpeta temporal, como los tests «todo junto» de dependencies_test, en lugar de `bootstrap` con `mockPlatformChannel`.
+    - Emulador Pixel_10 (dev, horizontal):
+      - la v1 (commit 97b1414) se instaló con velocidad ×60 y una sesión;
+      - al instalar la T10 encima, la base de datos pasó a la versión 2 con las tablas nuevas, sin perder la sesión ni el ×60, y con la partida creada;
+      - al reabrir, la partida no cambió;
+      - la app abre igual que antes.
+    - Resultados: 2733 tests; cobertura de dominio 96,5 % y global 96,2 %.
 
 Al acabar la 009a: reviewer, PR a develop y merge. Las historias de Jira siguen En curso hasta que acabe la 009b, salvo QUER-40, que queda abierta hasta QUER-102.

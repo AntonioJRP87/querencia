@@ -17,6 +17,7 @@ import 'package:querencia/features/session/domain/usecases/has_saved_game.dart';
 import 'package:querencia/features/session/domain/usecases/open_session.dart';
 import 'package:querencia/features/session/domain/usecases/save_last_played.dart';
 import 'package:querencia/features/session/presentation/bloc/autosave_bloc.dart';
+import 'package:querencia/features/world_time/domain/usecases/ensure_game_save.dart';
 
 /// Registers the session: the time rules, the repository, the use cases and
 /// the blocs that start the game and save it.
@@ -50,6 +51,9 @@ void registerSession(GetIt container) {
         repository: container<SessionRepository>(),
         clock: container<GameClock>(),
         rules: container<TimeRules>(),
+        // Every opening makes sure the world has its game save (spec 009).
+        ensureGameSave: container<EnsureGameSave>(),
+        logger: container<AppLogger>(),
       ),
     )
     ..registerLazySingleton<SaveLastPlayed>(

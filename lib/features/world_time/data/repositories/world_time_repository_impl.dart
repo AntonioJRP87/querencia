@@ -18,19 +18,24 @@ import 'package:querencia/features/world_time/domain/repositories/world_time_rep
 ///
 /// Dates are stored as UTC milliseconds and read back as local time, as in
 /// spec 001b. The tables of a single row are written with id 1.
+///
+/// The database is only asked for when something is stored or read, so the
+/// rules can be loaded before the database is open (the startup waits for
+/// them, as for the time rules).
 class WorldTimeRepositoryImpl implements WorldTimeRepository {
-  /// Creates the repository.
-  const WorldTimeRepositoryImpl({
-    required this._database,
+  /// Creates the repository; [database] gives the open database.
+  WorldTimeRepositoryImpl({
+    required AppDatabase Function() database,
     required this._logger,
     required this._rulesSource,
-  });
+  }) : _openDatabase = database;
 
   /// Id of the single row (SQLite ignores the default of an integer primary
   /// key when it is omitted).
   static const int _singleRow = 1;
 
-  final AppDatabase _database;
+  final AppDatabase Function() _openDatabase;
+  AppDatabase get _database => _openDatabase();
   final AppLogger _logger;
   final WorldTimeRulesSource _rulesSource;
 

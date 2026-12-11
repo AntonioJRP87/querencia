@@ -1,0 +1,2562 @@
+{
+ "_comment": "Weather of 365 days (spec 009, RNF-3, QUER-174): seed 12345, north, assets/data/world_time.json. Made by an implementation apart from the game; if the data or the generator change, this test fails on purpose.",
+ "seed": 12345,
+ "hemisphere": "north",
+ "days": [
+  {
+   "date": "2027-01-01",
+   "season": "winter",
+   "morning": "cloudy",
+   "afternoon": "fog",
+   "changeMinute": 1061
+  },
+  {
+   "date": "2027-01-02",
+   "season": "winter",
+   "morning": "cloudy",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-01-03",
+   "season": "winter",
+   "morning": "rain",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-01-04",
+   "season": "winter",
+   "morning": "cloudy",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-01-05",
+   "season": "winter",
+   "morning": "sunny",
+   "afternoon": "snow",
+   "changeMinute": 802
+  },
+  {
+   "date": "2027-01-06",
+   "season": "winter",
+   "morning": "fog",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-01-07",
+   "season": "winter",
+   "morning": "sunny",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-01-08",
+   "season": "winter",
+   "morning": "sunny",
+   "afternoon": "rain",
+   "changeMinute": 838
+  },
+  {
+   "date": "2027-01-09",
+   "season": "winter",
+   "morning": "fog",
+   "afternoon": "cloudy",
+   "changeMinute": 754
+  },
+  {
+   "date": "2027-01-10",
+   "season": "winter",
+   "morning": "cloudy",
+   "afternoon": "rain",
+   "changeMinute": 965
+  },
+  {
+   "date": "2027-01-11",
+   "season": "winter",
+   "morning": "fog",
+   "afternoon": "rain",
+   "changeMinute": 626
+  },
+  {
+   "date": "2027-01-12",
+   "season": "winter",
+   "morning": "snow",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-01-13",
+   "season": "winter",
+   "morning": "sunny",
+   "afternoon": "fog",
+   "changeMinute": 665
+  },
+  {
+   "date": "2027-01-14",
+   "season": "winter",
+   "morning": "fog",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-01-15",
+   "season": "winter",
+   "morning": "fog",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-01-16",
+   "season": "winter",
+   "morning": "sunny",
+   "afternoon": "cloudy",
+   "changeMinute": 852
+  },
+  {
+   "date": "2027-01-17",
+   "season": "winter",
+   "morning": "fog",
+   "afternoon": "rain",
+   "changeMinute": 1031
+  },
+  {
+   "date": "2027-01-18",
+   "season": "winter",
+   "morning": "rain",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-01-19",
+   "season": "winter",
+   "morning": "fog",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-01-20",
+   "season": "winter",
+   "morning": "sunny",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-01-21",
+   "season": "winter",
+   "morning": "snow",
+   "afternoon": "sunny",
+   "changeMinute": 1046
+  },
+  {
+   "date": "2027-01-22",
+   "season": "winter",
+   "morning": "snow",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-01-23",
+   "season": "winter",
+   "morning": "rain",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-01-24",
+   "season": "winter",
+   "morning": "snow",
+   "afternoon": "fog",
+   "changeMinute": 625
+  },
+  {
+   "date": "2027-01-25",
+   "season": "winter",
+   "morning": "fog",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-01-26",
+   "season": "winter",
+   "morning": "fog",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-01-27",
+   "season": "winter",
+   "morning": "snow",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-01-28",
+   "season": "winter",
+   "morning": "rain",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-01-29",
+   "season": "winter",
+   "morning": "fog",
+   "afternoon": "snow",
+   "changeMinute": 953
+  },
+  {
+   "date": "2027-01-30",
+   "season": "winter",
+   "morning": "fog",
+   "afternoon": "cloudy",
+   "changeMinute": 896
+  },
+  {
+   "date": "2027-01-31",
+   "season": "winter",
+   "morning": "fog",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-02-01",
+   "season": "winter",
+   "morning": "sunny",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-02-02",
+   "season": "winter",
+   "morning": "rain",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-02-03",
+   "season": "winter",
+   "morning": "rain",
+   "afternoon": "snow",
+   "changeMinute": 875
+  },
+  {
+   "date": "2027-02-04",
+   "season": "winter",
+   "morning": "cloudy",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-02-05",
+   "season": "winter",
+   "morning": "cloudy",
+   "afternoon": "sunny",
+   "changeMinute": 1142
+  },
+  {
+   "date": "2027-02-06",
+   "season": "winter",
+   "morning": "cloudy",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-02-07",
+   "season": "winter",
+   "morning": "cloudy",
+   "afternoon": "fog",
+   "changeMinute": 893
+  },
+  {
+   "date": "2027-02-08",
+   "season": "winter",
+   "morning": "snow",
+   "afternoon": "cloudy",
+   "changeMinute": 741
+  },
+  {
+   "date": "2027-02-09",
+   "season": "winter",
+   "morning": "fog",
+   "afternoon": "sunny",
+   "changeMinute": 713
+  },
+  {
+   "date": "2027-02-10",
+   "season": "winter",
+   "morning": "snow",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-02-11",
+   "season": "winter",
+   "morning": "rain",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-02-12",
+   "season": "winter",
+   "morning": "cloudy",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-02-13",
+   "season": "winter",
+   "morning": "sunny",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-02-14",
+   "season": "winter",
+   "morning": "snow",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-02-15",
+   "season": "winter",
+   "morning": "fog",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-02-16",
+   "season": "winter",
+   "morning": "rain",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-02-17",
+   "season": "winter",
+   "morning": "cloudy",
+   "afternoon": "fog",
+   "changeMinute": 936
+  },
+  {
+   "date": "2027-02-18",
+   "season": "winter",
+   "morning": "sunny",
+   "afternoon": "snow",
+   "changeMinute": 613
+  },
+  {
+   "date": "2027-02-19",
+   "season": "winter",
+   "morning": "snow",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-02-20",
+   "season": "winter",
+   "morning": "cloudy",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-02-21",
+   "season": "winter",
+   "morning": "rain",
+   "afternoon": "sunny",
+   "changeMinute": 1043
+  },
+  {
+   "date": "2027-02-22",
+   "season": "winter",
+   "morning": "snow",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-02-23",
+   "season": "winter",
+   "morning": "cloudy",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-02-24",
+   "season": "winter",
+   "morning": "rain",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-02-25",
+   "season": "winter",
+   "morning": "sunny",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-02-26",
+   "season": "winter",
+   "morning": "snow",
+   "afternoon": "cloudy",
+   "changeMinute": 948
+  },
+  {
+   "date": "2027-02-27",
+   "season": "winter",
+   "morning": "sunny",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-02-28",
+   "season": "winter",
+   "morning": "snow",
+   "afternoon": "cloudy",
+   "changeMinute": 727
+  },
+  {
+   "date": "2027-03-01",
+   "season": "winter",
+   "morning": "snow",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-03-02",
+   "season": "winter",
+   "morning": "cloudy",
+   "afternoon": "sunny",
+   "changeMinute": 940
+  },
+  {
+   "date": "2027-03-03",
+   "season": "winter",
+   "morning": "cloudy",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-03-04",
+   "season": "winter",
+   "morning": "cloudy",
+   "afternoon": "snow",
+   "changeMinute": 723
+  },
+  {
+   "date": "2027-03-05",
+   "season": "winter",
+   "morning": "cloudy",
+   "afternoon": "fog",
+   "changeMinute": 1141
+  },
+  {
+   "date": "2027-03-06",
+   "season": "winter",
+   "morning": "sunny",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-03-07",
+   "season": "winter",
+   "morning": "cloudy",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-03-08",
+   "season": "winter",
+   "morning": "snow",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-03-09",
+   "season": "winter",
+   "morning": "sunny",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-03-10",
+   "season": "winter",
+   "morning": "cloudy",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-03-11",
+   "season": "winter",
+   "morning": "sunny",
+   "afternoon": "cloudy",
+   "changeMinute": 749
+  },
+  {
+   "date": "2027-03-12",
+   "season": "winter",
+   "morning": "sunny",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-03-13",
+   "season": "winter",
+   "morning": "cloudy",
+   "afternoon": "rain",
+   "changeMinute": 717
+  },
+  {
+   "date": "2027-03-14",
+   "season": "winter",
+   "morning": "rain",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-03-15",
+   "season": "winter",
+   "morning": "fog",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-03-16",
+   "season": "winter",
+   "morning": "cloudy",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-03-17",
+   "season": "winter",
+   "morning": "cloudy",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-03-18",
+   "season": "winter",
+   "morning": "rain",
+   "afternoon": "sunny",
+   "changeMinute": 722
+  },
+  {
+   "date": "2027-03-19",
+   "season": "winter",
+   "morning": "cloudy",
+   "afternoon": "rain",
+   "changeMinute": 714
+  },
+  {
+   "date": "2027-03-20",
+   "season": "spring",
+   "morning": "storm",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-03-21",
+   "season": "spring",
+   "morning": "sunny",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-03-22",
+   "season": "spring",
+   "morning": "rain",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-03-23",
+   "season": "spring",
+   "morning": "cloudy",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-03-24",
+   "season": "spring",
+   "morning": "sunny",
+   "afternoon": "storm",
+   "changeMinute": 944
+  },
+  {
+   "date": "2027-03-25",
+   "season": "spring",
+   "morning": "sunny",
+   "afternoon": "rain",
+   "changeMinute": 930
+  },
+  {
+   "date": "2027-03-26",
+   "season": "spring",
+   "morning": "storm",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-03-27",
+   "season": "spring",
+   "morning": "rain",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-03-28",
+   "season": "spring",
+   "morning": "rain",
+   "afternoon": "sunny",
+   "changeMinute": 851
+  },
+  {
+   "date": "2027-03-29",
+   "season": "spring",
+   "morning": "cloudy",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-03-30",
+   "season": "spring",
+   "morning": "rain",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-03-31",
+   "season": "spring",
+   "morning": "sunny",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-04-01",
+   "season": "spring",
+   "morning": "sunny",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-04-02",
+   "season": "spring",
+   "morning": "rain",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-04-03",
+   "season": "spring",
+   "morning": "cloudy",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-04-04",
+   "season": "spring",
+   "morning": "cloudy",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-04-05",
+   "season": "spring",
+   "morning": "cloudy",
+   "afternoon": "fog",
+   "changeMinute": 1086
+  },
+  {
+   "date": "2027-04-06",
+   "season": "spring",
+   "morning": "sunny",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-04-07",
+   "season": "spring",
+   "morning": "rain",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-04-08",
+   "season": "spring",
+   "morning": "sunny",
+   "afternoon": "cloudy",
+   "changeMinute": 863
+  },
+  {
+   "date": "2027-04-09",
+   "season": "spring",
+   "morning": "sunny",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-04-10",
+   "season": "spring",
+   "morning": "sunny",
+   "afternoon": "cloudy",
+   "changeMinute": 947
+  },
+  {
+   "date": "2027-04-11",
+   "season": "spring",
+   "morning": "sunny",
+   "afternoon": "fog",
+   "changeMinute": 1026
+  },
+  {
+   "date": "2027-04-12",
+   "season": "spring",
+   "morning": "sunny",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-04-13",
+   "season": "spring",
+   "morning": "sunny",
+   "afternoon": "cloudy",
+   "changeMinute": 1123
+  },
+  {
+   "date": "2027-04-14",
+   "season": "spring",
+   "morning": "fog",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-04-15",
+   "season": "spring",
+   "morning": "storm",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-04-16",
+   "season": "spring",
+   "morning": "rain",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-04-17",
+   "season": "spring",
+   "morning": "cloudy",
+   "afternoon": "fog",
+   "changeMinute": 1053
+  },
+  {
+   "date": "2027-04-18",
+   "season": "spring",
+   "morning": "rain",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-04-19",
+   "season": "spring",
+   "morning": "sunny",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-04-20",
+   "season": "spring",
+   "morning": "cloudy",
+   "afternoon": "rain",
+   "changeMinute": 858
+  },
+  {
+   "date": "2027-04-21",
+   "season": "spring",
+   "morning": "fog",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-04-22",
+   "season": "spring",
+   "morning": "rain",
+   "afternoon": "sunny",
+   "changeMinute": 986
+  },
+  {
+   "date": "2027-04-23",
+   "season": "spring",
+   "morning": "sunny",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-04-24",
+   "season": "spring",
+   "morning": "rain",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-04-25",
+   "season": "spring",
+   "morning": "sunny",
+   "afternoon": "cloudy",
+   "changeMinute": 800
+  },
+  {
+   "date": "2027-04-26",
+   "season": "spring",
+   "morning": "sunny",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-04-27",
+   "season": "spring",
+   "morning": "rain",
+   "afternoon": "fog",
+   "changeMinute": 1172
+  },
+  {
+   "date": "2027-04-28",
+   "season": "spring",
+   "morning": "fog",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-04-29",
+   "season": "spring",
+   "morning": "cloudy",
+   "afternoon": "rain",
+   "changeMinute": 675
+  },
+  {
+   "date": "2027-04-30",
+   "season": "spring",
+   "morning": "sunny",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-05-01",
+   "season": "spring",
+   "morning": "cloudy",
+   "afternoon": "rain",
+   "changeMinute": 705
+  },
+  {
+   "date": "2027-05-02",
+   "season": "spring",
+   "morning": "cloudy",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-05-03",
+   "season": "spring",
+   "morning": "fog",
+   "afternoon": "cloudy",
+   "changeMinute": 901
+  },
+  {
+   "date": "2027-05-04",
+   "season": "spring",
+   "morning": "fog",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-05-05",
+   "season": "spring",
+   "morning": "sunny",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-05-06",
+   "season": "spring",
+   "morning": "cloudy",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-05-07",
+   "season": "spring",
+   "morning": "rain",
+   "afternoon": "cloudy",
+   "changeMinute": 1162
+  },
+  {
+   "date": "2027-05-08",
+   "season": "spring",
+   "morning": "sunny",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-05-09",
+   "season": "spring",
+   "morning": "rain",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-05-10",
+   "season": "spring",
+   "morning": "storm",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-05-11",
+   "season": "spring",
+   "morning": "rain",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-05-12",
+   "season": "spring",
+   "morning": "cloudy",
+   "afternoon": "sunny",
+   "changeMinute": 865
+  },
+  {
+   "date": "2027-05-13",
+   "season": "spring",
+   "morning": "sunny",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-05-14",
+   "season": "spring",
+   "morning": "storm",
+   "afternoon": "cloudy",
+   "changeMinute": 1180
+  },
+  {
+   "date": "2027-05-15",
+   "season": "spring",
+   "morning": "sunny",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-05-16",
+   "season": "spring",
+   "morning": "cloudy",
+   "afternoon": "rain",
+   "changeMinute": 744
+  },
+  {
+   "date": "2027-05-17",
+   "season": "spring",
+   "morning": "sunny",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-05-18",
+   "season": "spring",
+   "morning": "cloudy",
+   "afternoon": "sunny",
+   "changeMinute": 604
+  },
+  {
+   "date": "2027-05-19",
+   "season": "spring",
+   "morning": "cloudy",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-05-20",
+   "season": "spring",
+   "morning": "fog",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-05-21",
+   "season": "spring",
+   "morning": "rain",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-05-22",
+   "season": "spring",
+   "morning": "sunny",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-05-23",
+   "season": "spring",
+   "morning": "sunny",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-05-24",
+   "season": "spring",
+   "morning": "sunny",
+   "afternoon": "cloudy",
+   "changeMinute": 814
+  },
+  {
+   "date": "2027-05-25",
+   "season": "spring",
+   "morning": "cloudy",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-05-26",
+   "season": "spring",
+   "morning": "storm",
+   "afternoon": "rain",
+   "changeMinute": 1185
+  },
+  {
+   "date": "2027-05-27",
+   "season": "spring",
+   "morning": "rain",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-05-28",
+   "season": "spring",
+   "morning": "sunny",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-05-29",
+   "season": "spring",
+   "morning": "cloudy",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-05-30",
+   "season": "spring",
+   "morning": "cloudy",
+   "afternoon": "fog",
+   "changeMinute": 1029
+  },
+  {
+   "date": "2027-05-31",
+   "season": "spring",
+   "morning": "cloudy",
+   "afternoon": "storm",
+   "changeMinute": 901
+  },
+  {
+   "date": "2027-06-01",
+   "season": "spring",
+   "morning": "sunny",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-06-02",
+   "season": "spring",
+   "morning": "cloudy",
+   "afternoon": "sunny",
+   "changeMinute": 661
+  },
+  {
+   "date": "2027-06-03",
+   "season": "spring",
+   "morning": "cloudy",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-06-04",
+   "season": "spring",
+   "morning": "cloudy",
+   "afternoon": "sunny",
+   "changeMinute": 953
+  },
+  {
+   "date": "2027-06-05",
+   "season": "spring",
+   "morning": "cloudy",
+   "afternoon": "sunny",
+   "changeMinute": 1029
+  },
+  {
+   "date": "2027-06-06",
+   "season": "spring",
+   "morning": "fog",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-06-07",
+   "season": "spring",
+   "morning": "sunny",
+   "afternoon": "cloudy",
+   "changeMinute": 797
+  },
+  {
+   "date": "2027-06-08",
+   "season": "spring",
+   "morning": "rain",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-06-09",
+   "season": "spring",
+   "morning": "cloudy",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-06-10",
+   "season": "spring",
+   "morning": "cloudy",
+   "afternoon": "rain",
+   "changeMinute": 718
+  },
+  {
+   "date": "2027-06-11",
+   "season": "spring",
+   "morning": "cloudy",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-06-12",
+   "season": "spring",
+   "morning": "cloudy",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-06-13",
+   "season": "spring",
+   "morning": "storm",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-06-14",
+   "season": "spring",
+   "morning": "sunny",
+   "afternoon": "rain",
+   "changeMinute": 974
+  },
+  {
+   "date": "2027-06-15",
+   "season": "spring",
+   "morning": "rain",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-06-16",
+   "season": "spring",
+   "morning": "cloudy",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-06-17",
+   "season": "spring",
+   "morning": "cloudy",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-06-18",
+   "season": "spring",
+   "morning": "cloudy",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-06-19",
+   "season": "spring",
+   "morning": "rain",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-06-20",
+   "season": "spring",
+   "morning": "cloudy",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-06-21",
+   "season": "summer",
+   "morning": "cloudy",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-06-22",
+   "season": "summer",
+   "morning": "cloudy",
+   "afternoon": "sunny",
+   "changeMinute": 878
+  },
+  {
+   "date": "2027-06-23",
+   "season": "summer",
+   "morning": "sunny",
+   "afternoon": "cloudy",
+   "changeMinute": 1197
+  },
+  {
+   "date": "2027-06-24",
+   "season": "summer",
+   "morning": "sunny",
+   "afternoon": "fog",
+   "changeMinute": 700
+  },
+  {
+   "date": "2027-06-25",
+   "season": "summer",
+   "morning": "sunny",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-06-26",
+   "season": "summer",
+   "morning": "rain",
+   "afternoon": "cloudy",
+   "changeMinute": 1032
+  },
+  {
+   "date": "2027-06-27",
+   "season": "summer",
+   "morning": "sunny",
+   "afternoon": "cloudy",
+   "changeMinute": 978
+  },
+  {
+   "date": "2027-06-28",
+   "season": "summer",
+   "morning": "sunny",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-06-29",
+   "season": "summer",
+   "morning": "sunny",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-06-30",
+   "season": "summer",
+   "morning": "fog",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-07-01",
+   "season": "summer",
+   "morning": "cloudy",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-07-02",
+   "season": "summer",
+   "morning": "sunny",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-07-03",
+   "season": "summer",
+   "morning": "sunny",
+   "afternoon": "rain",
+   "changeMinute": 791
+  },
+  {
+   "date": "2027-07-04",
+   "season": "summer",
+   "morning": "cloudy",
+   "afternoon": "rain",
+   "changeMinute": 1130
+  },
+  {
+   "date": "2027-07-05",
+   "season": "summer",
+   "morning": "rain",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-07-06",
+   "season": "summer",
+   "morning": "sunny",
+   "afternoon": "cloudy",
+   "changeMinute": 773
+  },
+  {
+   "date": "2027-07-07",
+   "season": "summer",
+   "morning": "sunny",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-07-08",
+   "season": "summer",
+   "morning": "sunny",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-07-09",
+   "season": "summer",
+   "morning": "sunny",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-07-10",
+   "season": "summer",
+   "morning": "sunny",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-07-11",
+   "season": "summer",
+   "morning": "storm",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-07-12",
+   "season": "summer",
+   "morning": "storm",
+   "afternoon": "cloudy",
+   "changeMinute": 812
+  },
+  {
+   "date": "2027-07-13",
+   "season": "summer",
+   "morning": "fog",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-07-14",
+   "season": "summer",
+   "morning": "cloudy",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-07-15",
+   "season": "summer",
+   "morning": "sunny",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-07-16",
+   "season": "summer",
+   "morning": "sunny",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-07-17",
+   "season": "summer",
+   "morning": "fog",
+   "afternoon": "sunny",
+   "changeMinute": 1063
+  },
+  {
+   "date": "2027-07-18",
+   "season": "summer",
+   "morning": "cloudy",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-07-19",
+   "season": "summer",
+   "morning": "rain",
+   "afternoon": "sunny",
+   "changeMinute": 997
+  },
+  {
+   "date": "2027-07-20",
+   "season": "summer",
+   "morning": "sunny",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-07-21",
+   "season": "summer",
+   "morning": "rain",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-07-22",
+   "season": "summer",
+   "morning": "cloudy",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-07-23",
+   "season": "summer",
+   "morning": "rain",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-07-24",
+   "season": "summer",
+   "morning": "sunny",
+   "afternoon": "storm",
+   "changeMinute": 819
+  },
+  {
+   "date": "2027-07-25",
+   "season": "summer",
+   "morning": "cloudy",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-07-26",
+   "season": "summer",
+   "morning": "sunny",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-07-27",
+   "season": "summer",
+   "morning": "sunny",
+   "afternoon": "cloudy",
+   "changeMinute": 850
+  },
+  {
+   "date": "2027-07-28",
+   "season": "summer",
+   "morning": "storm",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-07-29",
+   "season": "summer",
+   "morning": "sunny",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-07-30",
+   "season": "summer",
+   "morning": "sunny",
+   "afternoon": "storm",
+   "changeMinute": 648
+  },
+  {
+   "date": "2027-07-31",
+   "season": "summer",
+   "morning": "sunny",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-08-01",
+   "season": "summer",
+   "morning": "sunny",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-08-02",
+   "season": "summer",
+   "morning": "sunny",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-08-03",
+   "season": "summer",
+   "morning": "cloudy",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-08-04",
+   "season": "summer",
+   "morning": "sunny",
+   "afternoon": "cloudy",
+   "changeMinute": 887
+  },
+  {
+   "date": "2027-08-05",
+   "season": "summer",
+   "morning": "sunny",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-08-06",
+   "season": "summer",
+   "morning": "cloudy",
+   "afternoon": "sunny",
+   "changeMinute": 728
+  },
+  {
+   "date": "2027-08-07",
+   "season": "summer",
+   "morning": "sunny",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-08-08",
+   "season": "summer",
+   "morning": "storm",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-08-09",
+   "season": "summer",
+   "morning": "sunny",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-08-10",
+   "season": "summer",
+   "morning": "cloudy",
+   "afternoon": "rain",
+   "changeMinute": 755
+  },
+  {
+   "date": "2027-08-11",
+   "season": "summer",
+   "morning": "sunny",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-08-12",
+   "season": "summer",
+   "morning": "cloudy",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-08-13",
+   "season": "summer",
+   "morning": "sunny",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-08-14",
+   "season": "summer",
+   "morning": "sunny",
+   "afternoon": "rain",
+   "changeMinute": 837
+  },
+  {
+   "date": "2027-08-15",
+   "season": "summer",
+   "morning": "cloudy",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-08-16",
+   "season": "summer",
+   "morning": "storm",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-08-17",
+   "season": "summer",
+   "morning": "storm",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-08-18",
+   "season": "summer",
+   "morning": "rain",
+   "afternoon": "sunny",
+   "changeMinute": 733
+  },
+  {
+   "date": "2027-08-19",
+   "season": "summer",
+   "morning": "sunny",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-08-20",
+   "season": "summer",
+   "morning": "cloudy",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-08-21",
+   "season": "summer",
+   "morning": "storm",
+   "afternoon": "sunny",
+   "changeMinute": 673
+  },
+  {
+   "date": "2027-08-22",
+   "season": "summer",
+   "morning": "sunny",
+   "afternoon": "cloudy",
+   "changeMinute": 641
+  },
+  {
+   "date": "2027-08-23",
+   "season": "summer",
+   "morning": "sunny",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-08-24",
+   "season": "summer",
+   "morning": "storm",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-08-25",
+   "season": "summer",
+   "morning": "sunny",
+   "afternoon": "fog",
+   "changeMinute": 1104
+  },
+  {
+   "date": "2027-08-26",
+   "season": "summer",
+   "morning": "sunny",
+   "afternoon": "rain",
+   "changeMinute": 962
+  },
+  {
+   "date": "2027-08-27",
+   "season": "summer",
+   "morning": "rain",
+   "afternoon": "sunny",
+   "changeMinute": 691
+  },
+  {
+   "date": "2027-08-28",
+   "season": "summer",
+   "morning": "storm",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-08-29",
+   "season": "summer",
+   "morning": "sunny",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-08-30",
+   "season": "summer",
+   "morning": "rain",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-08-31",
+   "season": "summer",
+   "morning": "sunny",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-09-01",
+   "season": "summer",
+   "morning": "rain",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-09-02",
+   "season": "summer",
+   "morning": "cloudy",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-09-03",
+   "season": "summer",
+   "morning": "cloudy",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-09-04",
+   "season": "summer",
+   "morning": "sunny",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-09-05",
+   "season": "summer",
+   "morning": "rain",
+   "afternoon": "sunny",
+   "changeMinute": 893
+  },
+  {
+   "date": "2027-09-06",
+   "season": "summer",
+   "morning": "sunny",
+   "afternoon": "cloudy",
+   "changeMinute": 602
+  },
+  {
+   "date": "2027-09-07",
+   "season": "summer",
+   "morning": "sunny",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-09-08",
+   "season": "summer",
+   "morning": "storm",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-09-09",
+   "season": "summer",
+   "morning": "cloudy",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-09-10",
+   "season": "summer",
+   "morning": "rain",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-09-11",
+   "season": "summer",
+   "morning": "sunny",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-09-12",
+   "season": "summer",
+   "morning": "sunny",
+   "afternoon": "cloudy",
+   "changeMinute": 782
+  },
+  {
+   "date": "2027-09-13",
+   "season": "summer",
+   "morning": "sunny",
+   "afternoon": "storm",
+   "changeMinute": 1082
+  },
+  {
+   "date": "2027-09-14",
+   "season": "summer",
+   "morning": "sunny",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-09-15",
+   "season": "summer",
+   "morning": "storm",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-09-16",
+   "season": "summer",
+   "morning": "sunny",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-09-17",
+   "season": "summer",
+   "morning": "cloudy",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-09-18",
+   "season": "summer",
+   "morning": "sunny",
+   "afternoon": "rain",
+   "changeMinute": 608
+  },
+  {
+   "date": "2027-09-19",
+   "season": "summer",
+   "morning": "storm",
+   "afternoon": "rain",
+   "changeMinute": 894
+  },
+  {
+   "date": "2027-09-20",
+   "season": "summer",
+   "morning": "sunny",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-09-21",
+   "season": "summer",
+   "morning": "storm",
+   "afternoon": "rain",
+   "changeMinute": 722
+  },
+  {
+   "date": "2027-09-22",
+   "season": "summer",
+   "morning": "sunny",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-09-23",
+   "season": "autumn",
+   "morning": "rain",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-09-24",
+   "season": "autumn",
+   "morning": "cloudy",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-09-25",
+   "season": "autumn",
+   "morning": "storm",
+   "afternoon": "rain",
+   "changeMinute": 763
+  },
+  {
+   "date": "2027-09-26",
+   "season": "autumn",
+   "morning": "sunny",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-09-27",
+   "season": "autumn",
+   "morning": "fog",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-09-28",
+   "season": "autumn",
+   "morning": "storm",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-09-29",
+   "season": "autumn",
+   "morning": "rain",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-09-30",
+   "season": "autumn",
+   "morning": "rain",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-10-01",
+   "season": "autumn",
+   "morning": "cloudy",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-10-02",
+   "season": "autumn",
+   "morning": "fog",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-10-03",
+   "season": "autumn",
+   "morning": "rain",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-10-04",
+   "season": "autumn",
+   "morning": "rain",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-10-05",
+   "season": "autumn",
+   "morning": "fog",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-10-06",
+   "season": "autumn",
+   "morning": "cloudy",
+   "afternoon": "sunny",
+   "changeMinute": 603
+  },
+  {
+   "date": "2027-10-07",
+   "season": "autumn",
+   "morning": "sunny",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-10-08",
+   "season": "autumn",
+   "morning": "sunny",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-10-09",
+   "season": "autumn",
+   "morning": "sunny",
+   "afternoon": "rain",
+   "changeMinute": 810
+  },
+  {
+   "date": "2027-10-10",
+   "season": "autumn",
+   "morning": "rain",
+   "afternoon": "cloudy",
+   "changeMinute": 863
+  },
+  {
+   "date": "2027-10-11",
+   "season": "autumn",
+   "morning": "sunny",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-10-12",
+   "season": "autumn",
+   "morning": "rain",
+   "afternoon": "sunny",
+   "changeMinute": 802
+  },
+  {
+   "date": "2027-10-13",
+   "season": "autumn",
+   "morning": "sunny",
+   "afternoon": "fog",
+   "changeMinute": 689
+  },
+  {
+   "date": "2027-10-14",
+   "season": "autumn",
+   "morning": "cloudy",
+   "afternoon": "sunny",
+   "changeMinute": 815
+  },
+  {
+   "date": "2027-10-15",
+   "season": "autumn",
+   "morning": "fog",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-10-16",
+   "season": "autumn",
+   "morning": "cloudy",
+   "afternoon": "sunny",
+   "changeMinute": 680
+  },
+  {
+   "date": "2027-10-17",
+   "season": "autumn",
+   "morning": "fog",
+   "afternoon": "sunny",
+   "changeMinute": 1125
+  },
+  {
+   "date": "2027-10-18",
+   "season": "autumn",
+   "morning": "sunny",
+   "afternoon": "rain",
+   "changeMinute": 1140
+  },
+  {
+   "date": "2027-10-19",
+   "season": "autumn",
+   "morning": "fog",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-10-20",
+   "season": "autumn",
+   "morning": "sunny",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-10-21",
+   "season": "autumn",
+   "morning": "sunny",
+   "afternoon": "cloudy",
+   "changeMinute": 919
+  },
+  {
+   "date": "2027-10-22",
+   "season": "autumn",
+   "morning": "sunny",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-10-23",
+   "season": "autumn",
+   "morning": "sunny",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-10-24",
+   "season": "autumn",
+   "morning": "cloudy",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-10-25",
+   "season": "autumn",
+   "morning": "sunny",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-10-26",
+   "season": "autumn",
+   "morning": "rain",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-10-27",
+   "season": "autumn",
+   "morning": "sunny",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-10-28",
+   "season": "autumn",
+   "morning": "cloudy",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-10-29",
+   "season": "autumn",
+   "morning": "cloudy",
+   "afternoon": "sunny",
+   "changeMinute": 1018
+  },
+  {
+   "date": "2027-10-30",
+   "season": "autumn",
+   "morning": "rain",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-10-31",
+   "season": "autumn",
+   "morning": "fog",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-11-01",
+   "season": "autumn",
+   "morning": "rain",
+   "afternoon": "sunny",
+   "changeMinute": 930
+  },
+  {
+   "date": "2027-11-02",
+   "season": "autumn",
+   "morning": "fog",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-11-03",
+   "season": "autumn",
+   "morning": "storm",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-11-04",
+   "season": "autumn",
+   "morning": "rain",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-11-05",
+   "season": "autumn",
+   "morning": "storm",
+   "afternoon": "cloudy",
+   "changeMinute": 1077
+  },
+  {
+   "date": "2027-11-06",
+   "season": "autumn",
+   "morning": "fog",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-11-07",
+   "season": "autumn",
+   "morning": "sunny",
+   "afternoon": "rain",
+   "changeMinute": 1164
+  },
+  {
+   "date": "2027-11-08",
+   "season": "autumn",
+   "morning": "fog",
+   "afternoon": "sunny",
+   "changeMinute": 819
+  },
+  {
+   "date": "2027-11-09",
+   "season": "autumn",
+   "morning": "rain",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-11-10",
+   "season": "autumn",
+   "morning": "sunny",
+   "afternoon": "cloudy",
+   "changeMinute": 1153
+  },
+  {
+   "date": "2027-11-11",
+   "season": "autumn",
+   "morning": "cloudy",
+   "afternoon": "sunny",
+   "changeMinute": 827
+  },
+  {
+   "date": "2027-11-12",
+   "season": "autumn",
+   "morning": "fog",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-11-13",
+   "season": "autumn",
+   "morning": "sunny",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-11-14",
+   "season": "autumn",
+   "morning": "cloudy",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-11-15",
+   "season": "autumn",
+   "morning": "sunny",
+   "afternoon": "cloudy",
+   "changeMinute": 1134
+  },
+  {
+   "date": "2027-11-16",
+   "season": "autumn",
+   "morning": "cloudy",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-11-17",
+   "season": "autumn",
+   "morning": "sunny",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-11-18",
+   "season": "autumn",
+   "morning": "cloudy",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-11-19",
+   "season": "autumn",
+   "morning": "storm",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-11-20",
+   "season": "autumn",
+   "morning": "sunny",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-11-21",
+   "season": "autumn",
+   "morning": "cloudy",
+   "afternoon": "rain",
+   "changeMinute": 1181
+  },
+  {
+   "date": "2027-11-22",
+   "season": "autumn",
+   "morning": "rain",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-11-23",
+   "season": "autumn",
+   "morning": "sunny",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-11-24",
+   "season": "autumn",
+   "morning": "rain",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-11-25",
+   "season": "autumn",
+   "morning": "storm",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-11-26",
+   "season": "autumn",
+   "morning": "cloudy",
+   "afternoon": "sunny",
+   "changeMinute": 1022
+  },
+  {
+   "date": "2027-11-27",
+   "season": "autumn",
+   "morning": "cloudy",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-11-28",
+   "season": "autumn",
+   "morning": "rain",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-11-29",
+   "season": "autumn",
+   "morning": "fog",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-11-30",
+   "season": "autumn",
+   "morning": "sunny",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-12-01",
+   "season": "autumn",
+   "morning": "cloudy",
+   "afternoon": "fog",
+   "changeMinute": 782
+  },
+  {
+   "date": "2027-12-02",
+   "season": "autumn",
+   "morning": "fog",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-12-03",
+   "season": "autumn",
+   "morning": "storm",
+   "afternoon": "rain",
+   "changeMinute": 864
+  },
+  {
+   "date": "2027-12-04",
+   "season": "autumn",
+   "morning": "fog",
+   "afternoon": "cloudy",
+   "changeMinute": 1137
+  },
+  {
+   "date": "2027-12-05",
+   "season": "autumn",
+   "morning": "rain",
+   "afternoon": "fog",
+   "changeMinute": 1184
+  },
+  {
+   "date": "2027-12-06",
+   "season": "autumn",
+   "morning": "sunny",
+   "afternoon": "fog",
+   "changeMinute": 607
+  },
+  {
+   "date": "2027-12-07",
+   "season": "autumn",
+   "morning": "sunny",
+   "afternoon": "rain",
+   "changeMinute": 931
+  },
+  {
+   "date": "2027-12-08",
+   "season": "autumn",
+   "morning": "rain",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-12-09",
+   "season": "autumn",
+   "morning": "rain",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-12-10",
+   "season": "autumn",
+   "morning": "cloudy",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-12-11",
+   "season": "autumn",
+   "morning": "rain",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-12-12",
+   "season": "autumn",
+   "morning": "rain",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-12-13",
+   "season": "autumn",
+   "morning": "cloudy",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-12-14",
+   "season": "autumn",
+   "morning": "cloudy",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-12-15",
+   "season": "autumn",
+   "morning": "rain",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-12-16",
+   "season": "autumn",
+   "morning": "cloudy",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-12-17",
+   "season": "autumn",
+   "morning": "storm",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-12-18",
+   "season": "autumn",
+   "morning": "storm",
+   "afternoon": "fog",
+   "changeMinute": 612
+  },
+  {
+   "date": "2027-12-19",
+   "season": "autumn",
+   "morning": "cloudy",
+   "afternoon": "rain",
+   "changeMinute": 899
+  },
+  {
+   "date": "2027-12-20",
+   "season": "autumn",
+   "morning": "rain",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-12-21",
+   "season": "winter",
+   "morning": "sunny",
+   "afternoon": "snow",
+   "changeMinute": 934
+  },
+  {
+   "date": "2027-12-22",
+   "season": "winter",
+   "morning": "snow",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-12-23",
+   "season": "winter",
+   "morning": "snow",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-12-24",
+   "season": "winter",
+   "morning": "sunny",
+   "afternoon": "fog",
+   "changeMinute": 1152
+  },
+  {
+   "date": "2027-12-25",
+   "season": "winter",
+   "morning": "snow",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-12-26",
+   "season": "winter",
+   "morning": "snow",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-12-27",
+   "season": "winter",
+   "morning": "sunny",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-12-28",
+   "season": "winter",
+   "morning": "fog",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-12-29",
+   "season": "winter",
+   "morning": "sunny",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-12-30",
+   "season": "winter",
+   "morning": "cloudy",
+   "afternoon": null,
+   "changeMinute": null
+  },
+  {
+   "date": "2027-12-31",
+   "season": "winter",
+   "morning": "snow",
+   "afternoon": null,
+   "changeMinute": null
+  }
+ ]
+}

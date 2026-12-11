@@ -23,7 +23,7 @@ Skills: sdd, feature-flame y tests-flame (lib/game). feature-flutter y tests-flu
 | entities/weather.dart | `enum Weather {sunny, cloudy, rain, storm, snow, fog}` con `bool get isRain` (lluvia o tormenta) | RF-20, 26 |
 | entities/light_phase.dart | `enum LightPhase {night, dawn, day, dusk}` | RF-10 |
 | entities/local_date.dart | `LocalDate(year, month, day)` (Equatable): `dayNumber` (días desde 1970-01-01, a partir de `DateTime.utc`), `previous`, `next`, `compareTo`, `LocalDate.of(DateTime)` con los campos locales | RF-1, 23 |
-| entities/weather_day.dart | `WeatherDay(date, season, morning, afternoon?, changeMinute?)` (freezed): `hasChange`, `hadRain`, `weatherAtMinute(m)` | RF-20–26 |
+| entities/weather_day.dart | `WeatherDay(date, season, morning, afternoon?, changeMinute?)` (Equatable): `hasChange`, `hadRain`, `weatherAtMinute(m)` | RF-20–26 |
 | entities/game_save.dart | `GameSave(seed, createdAt)` (freezed) | RF-19, 27, 41 |
 | entities/world_time_rules.dart | `WorldTimeRules` (freezed) con `SeasonRules` (inicios en el norte y países del sur), `LightRules` (por estación: amanecer, atardecer, puntos de referencia; transición; fundidos de estación y de vuelta), `WeatherRules` (probabilidades y probabilidad de cambio por estación, ventana de cambio, fundido, factores) y `EffectRules` (lluvia, tormenta con destellos, nieve, niebla) | RF-2, 11, 15, 21, 35 |
 | entities/light_sample.dart | `LightSample(r, g, b, intensity)`: `lerp`, `scaled(factor)`, `boosted(ratio)` limitado a 1 | RF-13–15, 31 |

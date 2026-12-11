@@ -40,14 +40,15 @@ Aprobado de antemano: las tablas Drift GameSave, WorldPreferences y WeatherDays 
     - `scaled` y `boosted` (con tope 1) tienen sus tests.
   - Nota (T4 hecha): `LightSample` guarda r, g y b de 0 a 255 con decimales, sin redondear, para que una transición lenta cambie un poco en cada fotograma (RF-14); `LightSample.of(LightPoint)` y `LightSample.lerp` son constructores. Los tramos son semiabiertos: el amanecer va de `sunrise − h` (incluido) a `sunrise + h` (excluido), igual que el atardecer.
 
-- [ ] **T5. [DEV] Clima: `WeatherRandom`, `WeatherDay` y `WeatherCalculator`.** RF-20, RF-21, RF-22, RF-23, RNF-3, RNF-4
+- [x] **T5. Clima: `WeatherRandom`, `WeatherDay` y `WeatherCalculator`.** RF-20, RF-21, RF-22, RF-23, RNF-3, RNF-4
   - Hecho cuando:
     - el generador sigue el pseudocódigo 4.1 y el cálculo el 4.2 (4 sorteos fijos por día);
     - hay tests de la mañana, del cambio con renormalización, de una estación con un solo clima (no cambia) y del minuto en [600, 1200);
     - el test de vector fijo (`test/fixtures/world_time/weather_vector.json`, 365 días, semilla 12345, norte, datos reales) pasa (QUER-174);
     - el test de distribución con 10.000 días por estación queda dentro de ±2 puntos en la mañana, la tarde, los días con cambio y las horas en franjas de 1 h (QUER-176);
     - `WeatherDay.hadRain` y `weatherAtMinute` tienen sus tests.
-  - [DEV]: build_runner (freezed de `WeatherDay`).
+  - ~~[DEV]: build_runner (freezed de `WeatherDay`).~~ Ya no hace falta: el usuario eligió Equatable el 11 dic 2026.
+  - Nota (T5 hecha): `WeatherDay` usa Equatable; su constructor exige `afternoon` y `changeMinute` juntos y tiene `finalWeather`, que el fundido de las 06:00 usará en la T6. `WeatherCalculator` expone `drawsOf` y `fromDraws` para probar los sorteos uno a uno. El minuto del cambio sale de `changeWindow` de los datos, no fijo en 600. El vector de referencia lo generó un script de Python aparte del juego (no versionado), que coincide con el cálculo de Dart en los 365 días (123 con cambio). El test de distribución usa la semilla 20271211 y los días 0-9999.
 
 - [ ] **T6. `WeatherTimeline`, `WorldConditionsModel`, `EffectMix` y `FlashScheduler`.** RF-14, RF-15, RF-16, RF-17, RF-18, RF-28, RF-29, RF-31, RF-35, RF-47, RNF-2
   - Hecho cuando hay tests de:

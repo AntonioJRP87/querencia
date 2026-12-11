@@ -1,0 +1,104 @@
+# Tareas 009a — Tiempo y calendario: dominio, datos y base de datos
+Hija de specs/Estaciones/ (spec y plan aprobados el 11 dic 2026). Los RF, RNF y decisiones (D-n) son los de la spec y el plan maestros, que no se copian aquí para que no se desincronicen. Plan: apartados 2 (Dominio, Datos, Base de datos, Sesión, DI), 3, 4.1–4.5, 6 (JSON y Drift) y 8 (tests de dominio y de datos).
+Rama: feat/009a-tiempo-dominio (desde develop). Jira: QUER-40, 41 y 42 a En curso al empezar; subtareas QUER-166, 167, 168, 169, 170, 171, 172, 174 y 176. Sin tocar lib/game, la presentación ni los ARB: eso es de la 009b.
+Aprobado de antemano: las tablas Drift GameSave, WorldPreferences y WeatherDays con su migración y test, los registros en core/di y la conexión con core/time. Para cualquier otro cambio en core/, preguntar antes. Sin dependencias nuevas.
+
+- [ ] **T1. Enums, `LocalDate`, `SeasonCalendar` y `HemisphereResolver`.** RF-1, RF-3, RF-5, RF-6, RNF-5
+  - Hecho cuando:
+    - existen `Season`, `Hemisphere`, `HemispherePreference`, `Weather` (con `isRain`), `LightPhase` y `LocalDate` (`dayNumber`, `previous`, `next`, `of(DateTime)`);
+    - `SeasonCalendar.seasonOf` y `bounds` pasan los tests de las 8 fronteras a las 23:59 y a las 00:00 en los dos hemisferios, del 29 de febrero y de los primeros y últimos días (QUER-171);
+    - `HemisphereResolver` pasa los tests de Norte o Sur fijos, de Automático con región del sur, del norte y ecuatorial, de región en minúsculas y sin región;
+    - `flutter test` y `flutter analyze` limpios.
+
+- [ ] **T2. [DEV] Datos de diseño: `world_time.json`, su esquema y las entidades de reglas.** RF-2, RF-11, RF-15, RF-21, RF-35
+  - Hecho cuando:
+    - `assets/data/world_time.json` tiene los valores aprobados (luz de la tabla de la spec, probabilidades del GDD §5, cambio 0,3, factores, efectos, países del sur);
+    - `schemas/world_time.schema.json` lo describe y un test valida el archivo real contra el esquema;
+    - `WorldTimeRules` y sus partes (`SeasonRules`, `LightRules`, `WeatherRules`, `EffectRules`) y `WorldTimeDefaults` existen, con un test de los valores por defecto: luz neutra sin transiciones, fechas del norte, siempre soleado, sin países del sur;
+    - `docs/design-data.md` nombra el archivo;
+    - el archivo NO entra en `DesignCollection` (D-6).
+  - [DEV]: `dart run build_runner build --delete-conflicting-outputs` (freezed).
+
+- [ ] **T3. `WorldTimeRulesSource`: validación por secciones con valores por defecto.** RF-43, RF-22
+  - Hecho cuando hay tests con un `AssetBundle` falso para:
+    - archivo válido;
+    - archivo ilegible o que no es JSON (todo por defecto);
+    - falta cada sección o la lista de países del sur;
+    - probabilidades que no suman 1 ±0,001 o todas a 0;
+    - nieve fuera del invierno;
+    - transiciones que cruzan la medianoche o se solapan;
+    - color u hora inválidos y factores u opacidades fuera de rango.
+
+    Cada caso devuelve la incidencia con archivo y campo, y solo esa sección pasa a su valor por defecto. Un test lee el archivo real y no da ninguna incidencia.
+
+- [ ] **T4. `LightSample` y `DayLight`.** RF-10, RF-13
+  - Hecho cuando:
+    - hay tests de `phaseAt` y `sampleAt` en cada tramo (noche, comienzo, mitad y final del amanecer y del atardecer, día) para las 4 estaciones con las horas nuevas (mitad = hora de la tabla, transición de 60 min);
+    - la interpolación es por componentes RGB y la intensidad va aparte;
+    - `scaled` y `boosted` (con tope 1) tienen sus tests.
+
+- [ ] **T5. [DEV] Clima: `WeatherRandom`, `WeatherDay` y `WeatherCalculator`.** RF-20, RF-21, RF-22, RF-23, RNF-3, RNF-4
+  - Hecho cuando:
+    - el generador sigue el pseudocódigo 4.1 y el cálculo el 4.2 (4 sorteos fijos por día);
+    - hay tests de la mañana, del cambio con renormalización, de una estación con un solo clima (no cambia) y del minuto en [600, 1200);
+    - el test de vector fijo (`test/fixtures/world_time/weather_vector.json`, 365 días, semilla 12345, norte, datos reales) pasa (QUER-174);
+    - el test de distribución con 10.000 días por estación queda dentro de ±2 puntos en la mañana, la tarde, los días con cambio y las horas en franjas de 1 h (QUER-176);
+    - `WeatherDay.hadRain` y `weatherAtMinute` tienen sus tests.
+  - [DEV]: build_runner (freezed de `WeatherDay`).
+
+- [ ] **T6. `WeatherTimeline`, `WorldConditionsModel`, `EffectMix` y `FlashScheduler`.** RF-14, RF-15, RF-16, RF-17, RF-18, RF-28, RF-29, RF-31, RF-35, RF-47, RNF-2
+  - Hecho cuando hay tests de:
+    - `weatherDateOf` y `blendAt` antes y después de las 06:00, el fundido de 06:00–06:10 y el del cambio, días de 23 y 25 h y zona horaria cambiada;
+    - el modelo, con el fundido de estación a las 00:00, el factor de clima multiplicado de día y de noche, las transiciones simultáneas multiplicadas y los forzados (`WorldOverrides`);
+    - **continuidad de RF-14** con reloj falso: una muestra por segundo durante 48 h por estación y por pareja de climas, sin que ningún componente cambie más de 1/255;
+    - `EffectMix`, con los valores de los datos al ±1 % y el fundido saliente y entrante;
+    - `FlashScheduler`, con un `Random` con semilla: intervalos en [8, 25] s, 150 ms, +40 % y nunca más de 3 por segundo.
+
+- [ ] **T7. [DEV] Drift v2: tablas nuevas y migración.** RF-4, RF-19, RF-24
+  - Hecho cuando:
+    - `GameSave`, `WorldPreferences` y `WeatherDays` están en `tables.dart`;
+    - `schemaVersion` es 2, con `stepByStep` de 1 a 2 (un archivo más nuevo que la app sigue dando `SchemaMigrationException`);
+    - `build.yaml` tiene la opción `databases`;
+    - `drift_schemas/drift_schema_v2.json` y los pasos están generados;
+    - el test de migración v1 → v2 conserva los datos de sesión y crea las tablas;
+    - `app_database_test` está actualizado (versión 2 y volcado).
+
+    Riesgo del plan: si `make-migrations` no funciona con drift_dev 2.34, se usan `schema dump`, `schema steps` y `schema generate`.
+  - [DEV]: `dart run drift_dev make-migrations` (o los tres comandos `schema`) y `dart run build_runner build --delete-conflicting-outputs`.
+
+- [ ] **T8. Repositorio, región y semilla.** RF-4, RF-6, RF-9, RF-19, RF-24, RF-25, RNF-6
+  - Hecho cuando hay tests con Drift en memoria de éxito, error (`drop table`) y vacío para:
+    - la partida (leer y crear con `id = 1`);
+    - la preferencia (null = Automático, valor desconocido = fallo);
+    - los días resueltos (guardar, leer sin recalcular, podar más de 60 días).
+
+    Además, `DeviceRegionSource` tiene tests con un locale falso (con y sin país) y `SecureSeedSource` da un entero de 32 bits. Las fechas se guardan en ms UTC como en la 001b.
+
+- [ ] **T9. Casos de uso.** RF-4, RF-7, RF-8, RF-9, RF-19, RF-23, RF-24, RF-26, RF-27, RF-39, RF-40, RF-41, RF-42, RF-43
+  - Hecho cuando hay tests con mocktail y reloj falso de:
+    - `LoadWorldTimeRules`, que registra cada incidencia y devuelve las reglas con sus valores por defecto;
+    - `EnsureGameSave`: existe, no existe y fallo al guardar;
+    - `GetHemisphere`: fallo o valor corrupto → norte con log;
+    - `SaveHemispherePreference`;
+    - `GetWeatherDay`:
+      - resuelto;
+      - sin resolver (lo guarda y lo poda);
+      - futuro, anterior a la creación o de más de 60 días → `OutOfRangeFailure` sin guardar nada;
+      - cambio de hemisferio con el día ya resuelto (no cambia);
+      - reloj adelantado hasta 2100 (solo resuelve el día pedido);
+    - `GetDisplayedWeatherDays`: hoy y ayer, antes de las 06:00, y retroceso a antes de la creación → día de creación con log;
+    - `LoadWorldTimeSetup`: cada fallo da su valor por defecto, nunca `Left`.
+
+    Todos devuelven `Either` y nunca lanzan.
+
+- [ ] **T10. Arranque y registro en DI.** RF-19, RF-39
+  - Hecho cuando:
+    - `OpenSession` recibe `ensureGameSave` opcional y la llama en cada apertura (si falla, lo registra y la apertura sigue), con tests;
+    - `register_world_time.dart` existe y está registrado desde `injection_container.dart` antes de `registerSession`;
+    - `register_session.dart` le pasa `EnsureGameSave` a `OpenSession`;
+    - un test de DI resuelve todos los registros en los dos sabores;
+    - el test que arranca la app (con `mockPlatformChannel`) crea la partida en la primera apertura y no la cambia en la segunda;
+    - en el emulador (dev, horizontal) la app abre igual que antes, y una instalación previa con base de datos v1 se migra sin perder nada;
+    - `flutter analyze` sin avisos, `flutter test` en verde y la cobertura de dominio ≥ 80 % y la global ≥ 60 %.
+
+Al acabar la 009a: reviewer, PR a develop y merge. Las historias de Jira siguen En curso hasta que acabe la 009b, salvo QUER-40, que queda abierta hasta QUER-102.

@@ -20,7 +20,7 @@ Aprobado de antemano: las tablas Drift GameSave, WorldPreferences y WeatherDays 
     - el archivo NO entra en `DesignCollection` (D-6).
   - [DEV]: `dart run build_runner build --delete-conflicting-outputs` (freezed).
 
-- [ ] **T3. `WorldTimeRulesSource`: validación por secciones con valores por defecto.** RF-43, RF-22
+- [x] **T3. `WorldTimeRulesSource`: validación por secciones con valores por defecto.** RF-43, RF-22
   - Hecho cuando hay tests con un `AssetBundle` falso para:
     - archivo válido;
     - archivo ilegible o que no es JSON (todo por defecto);
@@ -31,6 +31,7 @@ Aprobado de antemano: las tablas Drift GameSave, WorldPreferences y WeatherDays 
     - color u hora inválidos y factores u opacidades fuera de rango.
 
     Cada caso devuelve la incidencia con archivo y campo, y solo esa sección pasa a su valor por defecto. Un test lee el archivo real y no da ninguna incidencia.
+  - Nota (T3 hecha): sin la lista de países del sur pasa a su valor por defecto la sección de estaciones (la lista está dentro de `seasons`), no la del clima. También se validan: días de inicio que existen (MM-DD; el 29 de febrero vale) y distintos entre sí; países de dos mayúsculas; amanecer antes del atardecer; ventana de cambio con «from» antes de «to»; inclinación de −60° a 60°; y relámpagos con `minSeconds` ≥ 1/3 s (RNF-2, como mucho 3 por segundo) y `maxSeconds` ≥ `minSeconds`.
 
 - [ ] **T4. `LightSample` y `DayLight`.** RF-10, RF-13
   - Hecho cuando:

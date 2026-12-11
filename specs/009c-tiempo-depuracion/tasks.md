@@ -1,0 +1,97 @@
+# Tareas 009c — Tiempo y calendario: depuración, medición y cierre
+Estado: aprobadas (11 dic 2026).
+
+- **Origen:** hija de specs/Estaciones/ (spec y plan aprobados el 11 dic 2026). Los RF, los RNF y las decisiones (D-n) son los de la spec y el plan maestros; no se copian aquí para que no se desincronicen.
+- **Base:** la 009b (controlador, capas y efectos en los mapas de prueba), mergeada en develop.
+- **Apartados del plan que se implementan aquí:**
+  - 2: Presentación (Bloc y sección de depuración, botón «Depuración» en los mapas, `MeasureLight`) y `register_debug_tools`;
+  - 5: Bloc, estados y eventos;
+  - 6: ARB;
+  - 8: Bloc de depuración, widgets, manual y medición.
+- **Rama:** feat/009c-tiempo-depuracion, desde develop.
+- **Jira:**
+  - historias QUER-40, 41 y 42;
+  - subtarea QUER-180 (panel de depuración).
+  - El cierre de QUER-39, 41, 42 y 44 y el comentario en QUER-40 van en T6.
+- **Aprobado de antemano:**
+  - `core/di` (`register_debug_tools`);
+  - sin dependencias nuevas.
+  - Para cualquier otro cambio en core/, preguntar antes.
+
+- [ ] **T1. [DEV] Textos: ARB y `WorldTimeTexts`.** RF-49
+  - Hecho cuando:
+    - Las claves del apartado 6 del plan existen en app_es.arb y app_en.arb, con botones de 14 caracteres como máximo.
+    - `world_time_texts.dart` da el nombre de cada estación, clima, fase y hemisferio con un `switch` exhaustivo.
+    - Comprobada la firma generada de cada línea con varios parámetros (gen-l10n los ordena por nombre).
+    - Tests:
+      - cada valor de cada enum tiene texto en es y en;
+      - ningún botón pasa de 14 caracteres.
+    - `flutter test` y `flutter analyze` limpios.
+  - [DEV]: `flutter gen-l10n` tras añadir las claves.
+
+- [ ] **T2. `WorldTimeDebugBloc`.** RF-45, RF-46, RF-47, RF-48 · QUER-180
+  - Hecho cuando:
+    - Eventos `WorldTimeDebugOpened`, `WorldTimeDebugRefreshed`, `HemispherePreferenceSelected`, `WeatherForced` y `SeasonForced`.
+      - Con sealed + Equatable, como `MeasurementBloc` y las entidades de la 009a (decisión del usuario, 11 dic 2026): sin build_runner.
+    - Estados `WorldTimeDebugLoading` y `WorldTimeDebugReady(info, todayDay, isResolved, conditions, overrides, failed)`.
+    - El forzado vive solo en el estado: no se guarda, no resuelve días y no cambia `GetWeatherDay`.
+    - Se registra solo desde `register_debug_tools`, en el `MultiBlocProvider` de `aboveRouter` junto al `DebugMenuBloc`.
+    - Tests (bloc_test, con los Bloc creados dentro de cada test):
+      - abrir;
+      - refrescar;
+      - cada preferencia, que se guarda y cambia el hemisferio efectivo;
+      - forzar y quitar el forzado de clima y de estación;
+      - fallo al guardar con `failed`;
+      - el día sin resolver se marca así.
+    - El test de sabores sigue sin registrar el Bloc en prod.
+    - `flutter test` y `flutter analyze` limpios.
+
+- [ ] **T3. Sección «Tiempo del mundo» y conexión con los mapas.** RF-8, RF-45, RF-46, RF-47, RF-48, RF-49 · QUER-180
+  - Hecho cuando:
+    - `WorldTimeDebugSection` muestra las líneas de RF-45, con las horas de `AppFormatters.time` y «—» si no hay región. Tiene tres grupos de `DebugChoiceButton`: hemisferio, forzar clima y forzar estación.
+    - Mientras la sección está visible, envía `WorldTimeDebugRefreshed` cada segundo.
+    - `DebugMenuPage` la incluye.
+    - Los dos mapas tienen:
+      - un botón «Depuración» (solo dev) que abre `/debug` encima, con el mapa montado debajo;
+      - un `BlocListener<WorldTimeDebugBloc>` (solo si existe) que llama a `setOverrides` y `setHemisphere`.
+    - Tests de widget:
+      - textos en es y en, con formato de 24 h en español;
+      - los botones envían sus eventos;
+      - el listener aplica el forzado al juego;
+      - en prod no hay botón ni sección.
+    - `flutter test` y `flutter analyze` limpios.
+
+- [ ] **T4. `MeasureLight` en el panel de medición.** RNF-1 (preparación)
+  - Hecho cuando:
+    - `MeasurementBloc` gana `MeasureLight {off, stormNight}`.
+    - El panel muestra «Sin capa» y «Tormenta noche» y llama a `setMeasureLight`:
+      - `off` quita la capa y los efectos;
+      - `stormNight` fuerza tormenta y la luz de la noche de la estación actual.
+    - Tests:
+      - bloc_test de la selección;
+      - widget del panel;
+      - en el juego, `off` no deja capas y `stormNight` dibuja lluvia de tormenta y luz de noche.
+    - `flutter test` y `flutter analyze` limpios.
+
+- [ ] **T5. Comprobación en el emulador y revisión de arte.** RF-3, RF-12, RF-14, RF-16, RF-28, RF-30 a RF-38, RF-44, RF-48
+  - Hecho cuando:
+    - En el emulador (dev, horizontal), en el mapa grande:
+      - a ×1440 se ve un día completo con transiciones suaves;
+      - forzando, las 4 estaciones y los 4 efectos (también de noche);
+      - hemisferio Sur;
+      - la vuelta del segundo plano;
+      - el joystick, el botón de acción y los contadores sin teñir.
+    - El de 12 × 12, revisado a ojo.
+    - En prod no hay ninguna herramienta nueva.
+    - El usuario aprueba los colores de la luz, el velo de la niebla y los efectos, en 3 rondas como máximo. Los cambios van solo a `world_time.json`; las capturas de cada ronda se anotan aquí.
+
+- [ ] **T6. Medición de RNF-1, validación y cierre.** RNF-1, todos los RF
+  - Hecho cuando:
+    - El usuario mide en su móvil, en profile, con el protocolo de la spec 008: «Sin capa» (base) y «Tormenta noche». El p95 del peor caso se compara con base + 2 ms.
+    - El resultado queda en docs/medicion-prueba-vertical.md o en un informe nuevo de la 009.
+    - La validación RF por RF de la spec maestra está hecha, y la spec pasa a «implementada».
+    - Cobertura de dominio ≥ 80 % y global ≥ 60 %.
+    - Tras el reviewer y el merge:
+      - QUER-41 y 42 y las subtareas de la 009 pasan a Listo, con comentario;
+      - QUER-39 y 44 se cierran, con los RF de 001b, 001c y 009 que cubren cada criterio;
+      - QUER-40 queda abierta, con un comentario: falta QUER-102.

@@ -238,7 +238,7 @@ Mientras llegan los días nuevos se sigue con los anteriores, que como mucho tar
 ## 5. Interfaz: Bloc, estados y eventos
 
 ### WorldTimeDebugBloc (solo dev, encima del router)
-Eventos (sealed, freezed):
+Eventos (sealed, Equatable; decisión del usuario del 11 dic 2026, sin build_runner):
 - `WorldTimeDebugOpened`: carga el hemisferio, la región, la zona horaria y el día de hoy.
 - `WorldTimeDebugRefreshed`: la sección lo envía cada segundo con `Stream.periodic` mientras está visible, para la fase de luz.
 - `HemispherePreferenceSelected(pref)`.
@@ -411,7 +411,8 @@ Ningún botón pasa de 14 caracteres. gen-l10n ordena los parámetros por nombre
 ## 10. División propuesta
 Salen unas 20 tareas, así que propongo dividir la spec:
 - **009a — dominio, datos y base de datos:** entidades, servicios, generador, reglas y JSON, Drift v2, repositorio, casos de uso, OpenSession, DI de core y tests de distribución, vector y continuidad.
-- **009b — juego, depuración y medición:** controlador, capas y efectos, MapSceneGame, Bloc de dev y sección del menú, pantallas de prueba, MeasureLight, ARB, revisión de arte (máximo 3 rondas) y medición.
+- **009b — juego y capas:** controlador, capas y efectos, MapSceneGame, carga del setup en las pantallas de prueba, y que un error al cargar las reglas no bloquee el arranque.
+- **009c — depuración, medición y cierre:** ARB, Bloc de dev y sección del menú, botón «Depuración» en los mapas, MeasureLight, revisión de arte (máximo 3 rondas), medición y cierre. (La 009b se dividió en 009b y 009c el 11 dic 2026: salían 12 tareas.)
 
 ## 11. Riesgos del plan
 - **Primer cambio de esquema del proyecto:** `make-migrations` necesita build.yaml y deja archivos generados nuevos. Si drift_dev 2.34 no lo admite como se espera, se recurre a `schema dump` + `schema steps` + `schema generate` (mismo resultado, más comandos).

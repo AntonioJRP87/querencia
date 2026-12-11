@@ -1,0 +1,111 @@
+# Tareas 009b — Tiempo y calendario: juego y capas
+Estado: aprobadas (11 dic 2026).
+
+- **Origen:** hija de specs/Estaciones/ (spec y plan aprobados el 11 dic 2026). Los RF, los RNF y las decisiones (D-n) son los de la spec y el plan maestros; no se copian aquí para que no se desincronicen.
+- **Base:** la 009a, mergeada en develop (PR #36): dominio, datos, Drift v2, casos de uso, DI y `OpenSession`.
+- **Apartados del plan que se implementan aquí:**
+  - 2: Juego, Mapas que ya existen y la carga del setup en las pantallas de prueba;
+  - 4.6: el controlador;
+  - 8: juego y Bloc de las pantallas.
+- **Lo demás va en la 009c** (specs/009c-tiempo-depuracion/tasks.md): textos, menú de depuración, medición, revisión de arte y cierre.
+- **Rama:** feat/009b-tiempo-juego, desde develop.
+- **Jira:**
+  - historias QUER-40, 41 y 42, que siguen En curso;
+  - subtareas QUER-173 (capa de luz), 175 (efectos de lluvia, nieve y niebla) y 181 (conexión con el servicio de tiempo).
+- **Aprobado de antemano:**
+  - `core/di` (registros de las pantallas y de world_time);
+  - sin dependencias nuevas.
+  - Para cualquier otro cambio en core/, preguntar antes.
+- **Pendiente de la 009a:** ver el final del archivo.
+
+- [ ] **T1. `WorldTimeController`: condiciones de cada fotograma y días de clima.** RF-8, RF-28, RF-29, RF-39, RF-40, RF-41, RF-42, RF-44, RF-47
+  - Hecho cuando:
+    - Existe `lib/game/world_time/world_time_controller.dart`: un `Component` que no se dibuja. Recibe `WorldTimeSetup`, `GameClock` y `GetDisplayedWeatherDays`, e importa solo del dominio.
+    - En cada `update` calcula `WorldConditions` con `WorldConditionsModel.at(clock.now(), …)` y `EffectMix`, y los expone para las capas (`shown`).
+    - Cuando `weatherDateOf(now)` cambia (06:00, salto de días, retroceso o zona horaria), pide los días con el patrón `_busy`/`_working`/`settled()` de la skill feature-flame. Mientras llegan, sigue con los anteriores.
+    - Un fallo de los días se registra y no cambia lo que se ve.
+    - `setOverrides(WorldOverrides)` y `setHemisphere(Hemisphere)` se aplican en el fotograma siguiente, sin fundido (D-11).
+    - Tests con el reloj falso:
+      - el día de clima cambia a las 06:00 (petición y `settled()`);
+      - un salto del reloj sin fundido;
+      - un retroceso a un día ya resuelto;
+      - el forzado de clima y de estación, y quitarlo;
+      - el cambio de hemisferio;
+      - el fallo de los días.
+    - `flutter test` y `flutter analyze` limpios.
+
+- [ ] **T2. Controlador: pausa, fundido de vuelta y destellos.** RF-31, RF-38, RNF-2, RNF-5
+  - Hecho cuando:
+    - `pause()` detiene las condiciones, los efectos y los destellos.
+    - `resume()` funde, en `light.returnFadeSeconds` (1 s real, con el `dt` del motor), de lo último que se mostró al estado de la hora vista actual. Si esa hora cae dentro de una transición, la muestra en ese punto.
+    - Mientras el clima mostrado es tormenta, `FlashScheduler` (con el `Random` inyectado) avanza con `dt` y, mientras dura un destello, la luz es `boosted(boost)`.
+    - Tests:
+      - el fundido de vuelta a 0, 0,5 y 1 s;
+      - la vuelta en mitad de una transición;
+      - sin destellos en pausa ni fuera de la tormenta;
+      - los destellos con semilla, nunca más de 3 por segundo (RNF-2).
+    - `flutter test` y `flutter analyze` limpios.
+
+- [ ] **T3. Capa de luz y velo de niebla.** RF-12, RF-15, RF-31, RF-33, RF-35, RF-37 · QUER-173, QUER-175
+  - Hecho cuando:
+    - `LightLayerComponent` dibuja un rectángulo del tamaño del viewport con `BlendMode.multiply` y color `rgb × intensidad`. Lee la luz del controlador, con el destello ya aplicado.
+    - `FogEffectComponent` dibuja el velo (color y opacidad × el nivel de `EffectMix`) y dos bandas con degradado que se desplazan a `bandSpeedDp`.
+    - Los dos se ajustan al cambiar el tamaño de la pantalla.
+    - Tests:
+      - color y modo de mezcla del `Paint` con valores de los datos, con tolerancia del 1 % (RF-35);
+      - con nivel 0 la niebla no dibuja nada;
+      - el desplazamiento de las bandas con `dt`.
+    - `flutter test` y `flutter analyze` limpios.
+
+- [ ] **T4. Lluvia, tormenta y nieve.** RF-30, RF-31, RF-32, RF-34, RF-35, RF-36, RNF-5 · QUER-175
+  - Hecho cuando:
+    - `RainEffectComponent`:
+      - tiene un conjunto fijo de gotas, creado con el `Random` inyectado y reciclado al salir por abajo;
+      - dibuja con un solo `drawRawPoints(PointMode.lines)` por fotograma;
+      - en lluvia o tormenta toma su densidad, velocidad, inclinación, opacidad y color de los datos, escalados por `EffectMix`.
+    - `SnowEffectComponent` hace lo mismo con copos con vaivén (`swayDp`).
+    - Soleado y nublado no dibujan nada (RF-34).
+    - Tests:
+      - número de gotas y copos visibles, velocidad, ángulo, opacidad y color según los datos, con tolerancia del 1 %;
+      - una sola llamada de dibujo por fotograma;
+      - con nivel 0 no se dibuja;
+      - la misma semilla da las mismas posiciones.
+    - `flutter test` y `flutter analyze` limpios.
+
+- [ ] **T5. Capas en los mapas de prueba.** RF-3, RF-12, RF-36, RF-38
+  - Hecho cuando:
+    - `addWorldTimeLayers(viewport, controller)` coloca las capas en el viewport con prioridades niebla −40, precipitación −30 y luz −20.
+    - `MapSceneGame` recibe `worldTime`, `clock` y `effectsRandom` opcionales. Si hay setup:
+      - en `onSceneLoaded` añade el controlador y las capas;
+      - `lifecycleStateChange` llama a `pause()` y `resume()`;
+      - expone `setOverrides`, `setHemisphere` y `setMeasureLight`.
+    - `MapGame` y `ControlsGame` pasan los parámetros a `super`, y `ControlsGame` sigue llamando a `super.lifecycleStateChange`.
+    - Tests (tests-flame):
+      - las capas están en el viewport, con prioridad menor que el joystick y el botón de acción;
+      - acompañan a la cámara al moverla;
+      - sin setup no hay capas;
+      - con el setup por defecto no hay efectos;
+      - el segundo plano pausa y la vuelta funde.
+    - `flutter test` y `flutter analyze` limpios.
+
+- [ ] **T6. [DEV] Las pantallas de prueba cargan el tiempo del mundo.** RF-12, RF-39, RF-43 · QUER-181
+  - Hecho cuando:
+    - `ControlsTestBloc` y `MapTestBloc` cargan `LoadWorldTimeSetup` junto a lo que ya cargan, y su estado listo lleva `worldTime`. No hay estados nuevos ni pantalla de error: el caso de uso nunca falla.
+    - `ControlsGameView` y `MapTestPage` pasan `worldTime` y el `GameClock` al juego.
+    - Los registros de las pantallas en core/di inyectan `LoadWorldTimeSetup`.
+    - Tests:
+      - bloc_test de los dos Bloc con el setup;
+      - los tests de las pantallas siguen en verde.
+    - Emulador (dev, horizontal): el mapa grande y el de 12 × 12 se ven con la luz de la hora actual.
+    - `flutter test` y `flutter analyze` limpios.
+  - [DEV]: los estados son freezed. Tras cambiarlos, `dart run build_runner build --delete-conflicting-outputs`.
+
+- [ ] **T7. Las reglas nunca bloquean el arranque.** RF-43
+  - Hecho cuando:
+    - `registerSingletonAsync<WorldTimeRules>` (core/di/register_world_time.dart) captura cualquier error inesperado al cargar las reglas, lo registra con `logger.error` y usa `WorldTimeDefaults.rules`. `allReady` termina siempre.
+    - Test: con un `LoadWorldTimeRules` que lanza, el contenedor queda listo y da las reglas por defecto, con el error en el log.
+    - `flutter test` y `flutter analyze` limpios.
+
+## Pendiente de la 009a
+- **Poda por la hora vista:** se deja como está (decisión del usuario, 11 dic 2026; RF-25 lo permite). Con el reloj de dev adelantado se borran los días resueltos, y al volver se recalculan.
+- **`allReady` bloqueado:** decidido el 11 dic 2026, capturar el error (T7).

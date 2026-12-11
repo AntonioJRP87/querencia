@@ -50,13 +50,19 @@ Aprobado de antemano: las tablas Drift GameSave, WorldPreferences y WeatherDays 
   - ~~[DEV]: build_runner (freezed de `WeatherDay`).~~ Ya no hace falta: el usuario eligió Equatable el 11 dic 2026.
   - Nota (T5 hecha): `WeatherDay` usa Equatable; su constructor exige `afternoon` y `changeMinute` juntos y tiene `finalWeather`, que el fundido de las 06:00 usará en la T6. `WeatherCalculator` expone `drawsOf` y `fromDraws` para probar los sorteos uno a uno. El minuto del cambio sale de `changeWindow` de los datos, no fijo en 600. El vector de referencia lo generó un script de Python aparte del juego (no versionado), que coincide con el cálculo de Dart en los 365 días (123 con cambio). El test de distribución usa la semilla 20271211 y los días 0-9999.
 
-- [ ] **T6. `WeatherTimeline`, `WorldConditionsModel`, `EffectMix` y `FlashScheduler`.** RF-14, RF-15, RF-16, RF-17, RF-18, RF-28, RF-29, RF-31, RF-35, RF-47, RNF-2
+- [x] **T6. `WeatherTimeline`, `WorldConditionsModel`, `EffectMix` y `FlashScheduler`.** RF-14, RF-15, RF-16, RF-17, RF-18, RF-28, RF-29, RF-31, RF-35, RF-47, RNF-2
   - Hecho cuando hay tests de:
     - `weatherDateOf` y `blendAt` antes y después de las 06:00, el fundido de 06:00–06:10 y el del cambio, días de 23 y 25 h y zona horaria cambiada;
     - el modelo, con el fundido de estación a las 00:00, el factor de clima multiplicado de día y de noche, las transiciones simultáneas multiplicadas y los forzados (`WorldOverrides`);
     - **continuidad de RF-14** con reloj falso: una muestra por segundo durante 48 h por estación y por pareja de climas, sin que ningún componente cambie más de 1/255;
     - `EffectMix`, con los valores de los datos al ±1 % y el fundido saliente y entrante;
     - `FlashScheduler`, con un `Random` con semilla: intervalos en [8, 25] s, 150 ms, +40 % y nunca más de 3 por segundo.
+  - Nota (T6 hecha):
+    - `WorldConditions` lleva `blend` (`WeatherBlend`) y `weather` = el clima entrante.
+    - `EffectMix` escala por la parte de cada clima solo la cantidad de gotas o copos y la opacidad (también la de la niebla). La velocidad, la inclinación, el vaivén y el color quedan como en los datos, para que la lluvia que se va no se frene en el aire. `flashes` es la parte de tormenta.
+    - `FlashScheduler` mide el intervalo de inicio a inicio; un paso largo da como mucho un destello.
+    - RF-29 «con su transición»: una zona nueva que cae dentro de los 10 minutos del cambio muestra el fundido en ese punto (el modelo es una función de la hora); si cae después, el clima de la tarde directamente.
+    - Continuidad (RF-14): 48 h desde las 00:00 del día anterior a cada estación (incluye el fundido de estación), las 15 parejas de climas con cambios a las 06:00, a las 14:00 y en mitad del atardecer; se comprueban r·I, g·I, b·I e I. Con un fundido de clima de 1 minuto el test falla (1,06/255): comprobado a mano.
 
 - [ ] **T7. [DEV] Drift v2: tablas nuevas y migración.** RF-4, RF-19, RF-24
   - Hecho cuando:

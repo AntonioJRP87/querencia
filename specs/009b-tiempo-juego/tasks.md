@@ -86,7 +86,7 @@ Estado: aprobadas (11 dic 2026).
     - Helper nuevo `test/support/recording_canvas.dart`: un `Canvas` que registra `drawRect` y `drawRawPoints` (este último para T4).
     - 12 tests nuevos (39 en test/game/world_time), con cobertura de 14/14 y 25/25 líneas.
 
-- [ ] **T4. Lluvia, tormenta y nieve.** RF-30, RF-31, RF-32, RF-34, RF-35, RF-36, RNF-5 · QUER-175
+- [x] **T4. Lluvia, tormenta y nieve.** RF-30, RF-31, RF-32, RF-34, RF-35, RF-36, RNF-5 · QUER-175
   - Hecho cuando:
     - `RainEffectComponent`:
       - tiene un conjunto fijo de gotas, creado con el `Random` inyectado y reciclado al salir por abajo;
@@ -100,6 +100,20 @@ Estado: aprobadas (11 dic 2026).
       - con nivel 0 no se dibuja;
       - la misma semilla da las mismas posiciones.
     - `flutter test` y `flutter analyze` limpios.
+
+  - Nota (T4 hecha):
+    - `RainEffectComponent(drops:, capacity:, paused:, random:)` se instancia dos veces en T5: una para la lluvia y otra para la tormenta. Así, en el fundido de una a otra se ven las dos con su parte, cada una con un solo `drawRawPoints(PointMode.lines)`.
+    - `SnowEffectComponent(flakes:, capacity:, paused:, random:)` dibuja los copos con `PointMode.points`.
+    - `capacity` = la cantidad de los datos (el máximo); se dibujan las primeras `count` según el nivel de `EffectMix`.
+    - Las gotas también nacen a la izquierda de la vista (−tan(ángulo) × alto), para que las inclinadas cubran el lado izquierdo. Al cambiar el tamaño de la vista, las posiciones se reescalan.
+    - **Constantes de aspecto fijas en el código, sin datos (revisar en la revisión de arte de la 009c):**
+      - la longitud de la gota es lo que cae en 1/60 s;
+      - la línea de la gota mide 1 dp;
+      - el copo mide 3 dp;
+      - el vaivén es de 0,5 ciclos por segundo.
+
+      Si arte quiere ajustarlas, pasan a `world_time.json` (cambio de esquema).
+    - 23 tests nuevos (62 en test/game/world_time), con cobertura de 57/57 y 45/45 líneas. Mutación comprobada: un vaivén 3 veces mayor hace fallar el test.
 
 - [ ] **T5. Capas en los mapas de prueba.** RF-3, RF-12, RF-36, RF-38
   - Hecho cuando:

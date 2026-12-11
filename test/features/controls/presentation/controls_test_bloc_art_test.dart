@@ -30,6 +30,7 @@ import '../../../support/fake_animal_art.dart';
 import '../../../support/fake_app_logger.dart';
 import '../../../support/fake_game_clock.dart';
 import '../../../support/test_action_rules.dart';
+import '../../../support/world_time_inputs_fixture.dart';
 
 class _MockLoadControlsSetup extends Mock implements LoadControlsSetup {}
 
@@ -204,6 +205,30 @@ void main() {
           () => loadScene(const LoadWorldSceneParams(sceneId: 'mapa_grande')),
         ).called(1);
       },
+    );
+
+    blocTest<ControlsTestBloc, ControlsTestState>(
+      'the game with the art also carries the world time (spec 009, RF-12)',
+      build: () {
+        final inputs = testWorldTimeInputs();
+        final loadWorldTime = MockWorldTimeInputsLoader();
+        when(loadWorldTime.call).thenAnswer((_) async => inputs);
+        return ControlsTestBloc(
+          loadSetup: loadSetup,
+          validateTexts: validateTexts,
+          logger: logger,
+          loadArt: loadArt,
+          loadScene: loadScene,
+          loadWorldTime: loadWorldTime,
+          loadBundle: (set) => bundleLoader(set),
+        );
+      },
+      act: (bloc) => bloc.add(opened),
+      expect: () => [
+        isA<ControlsTestReady>()
+            .having((s) => s.art, 'art', bundle)
+            .having((s) => s.worldTime, 'worldTime', isNotNull),
+      ],
     );
 
     blocTest<ControlsTestBloc, ControlsTestState>(

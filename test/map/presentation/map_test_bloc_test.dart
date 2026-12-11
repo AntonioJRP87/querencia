@@ -11,6 +11,7 @@ import 'package:querencia/features/map/domain/usecases/load_map.dart';
 import 'package:querencia/features/map/presentation/bloc/map_test_bloc.dart';
 
 import '../../support/fake_app_logger.dart';
+import '../../support/world_time_inputs_fixture.dart';
 
 class _MockLoadMap extends Mock implements LoadMap {}
 
@@ -139,6 +140,60 @@ void main() {
         const MapTestState.loading(),
         const MapTestState.ready(map),
       ],
+    );
+  });
+
+  group('with world time (spec 009, RF-12)', () {
+    late MockWorldTimeInputsLoader loadWorldTime;
+    final inputs = testWorldTimeInputs();
+
+    setUp(() => loadWorldTime = MockWorldTimeInputsLoader());
+
+    blocTest<MapTestBloc, MapTestState>(
+      'the ready map carries the world time',
+      build: () {
+        when(() => loadMap(any())).thenAnswer((_) async => right(map));
+        when(() => loadWorldTime()).thenAnswer((_) async => inputs);
+        return MapTestBloc(
+          loadMap: loadMap,
+          logger: logger,
+          loadWorldTime: loadWorldTime,
+        );
+      },
+      act: (bloc) => bloc.add(const MapTestOpened('mapa_prueba.tmx')),
+      expect: () => [MapTestState.ready(map, worldTime: inputs)],
+    );
+
+    blocTest<MapTestBloc, MapTestState>(
+      'without world time the map opens all the same',
+      build: () {
+        when(() => loadMap(any())).thenAnswer((_) async => right(map));
+        when(() => loadWorldTime()).thenAnswer((_) async => null);
+        return MapTestBloc(
+          loadMap: loadMap,
+          logger: logger,
+          loadWorldTime: loadWorldTime,
+        );
+      },
+      act: (bloc) => bloc.add(const MapTestOpened('mapa_prueba.tmx')),
+      expect: () => [const MapTestState.ready(map)],
+    );
+
+    blocTest<MapTestBloc, MapTestState>(
+      'a map that fails does not load the world time',
+      build: () {
+        when(
+          () => loadMap(any()),
+        ).thenAnswer((_) async => left(const DesignDataFailure(issues)));
+        return MapTestBloc(
+          loadMap: loadMap,
+          logger: logger,
+          loadWorldTime: loadWorldTime,
+        );
+      },
+      act: (bloc) => bloc.add(const MapTestOpened('mapa_prueba.tmx')),
+      expect: () => [const MapTestState.failed(DesignDataFailure(issues))],
+      verify: (_) => verifyNever(() => loadWorldTime()),
     );
   });
 }

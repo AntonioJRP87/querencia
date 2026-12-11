@@ -145,7 +145,7 @@ Estado: aprobadas (11 dic 2026).
     - El controlador expone `rules`.
     - 12 tests nuevos (74 en test/game/world_time): capas en el viewport y bajo el joystick y el botón, que siguen a la cámara, pausa y vuelta en los dos juegos, forzado y hemisferio, setup por defecto sin dibujo y tormenta en el mapa grande.
 
-- [ ] **T6. [DEV] Las pantallas de prueba cargan el tiempo del mundo.** RF-12, RF-39, RF-43 · QUER-181
+- [x] **T6. [DEV] Las pantallas de prueba cargan el tiempo del mundo.** RF-12, RF-39, RF-43 · QUER-181
   - Hecho cuando:
     - `ControlsTestBloc` y `MapTestBloc` cargan `LoadWorldTimeSetup` junto a lo que ya cargan, y su estado listo lleva `worldTime`. No hay estados nuevos ni pantalla de error: el caso de uso nunca falla.
     - `ControlsGameView` y `MapTestPage` pasan `worldTime` y el `GameClock` al juego.
@@ -154,6 +154,11 @@ Estado: aprobadas (11 dic 2026).
       - bloc_test de los dos Bloc con el setup;
       - los tests de las pantallas siguen en verde.
     - Emulador (dev, horizontal): el mapa grande y el de 12 × 12 se ven con la luz de la hora actual.
+  - Hecha (11 dic 2026; build_runner ejecutado con permiso del usuario). Cambios respecto al texto:
+    - El estado listo lleva `WorldTimeInputs` (setup, reloj, días de clima y logger), no solo el setup: así el juego recibe todo junto. `WorldTimeInputs` pasa a Equatable.
+    - Lo construye `WorldTimeInputsLoader` (lib/features/world_time/presentation), registrado en register_world_time e inyectado en los registros de las dos pantallas. Si el caso de uso devolviera un fallo, se registra y el mapa abre sin tiempo del mundo (RF-43).
+    - Sin test de widget del paso a `MapGame`/`ControlsGame`: la vista solo pasa el valor; el juego con `worldTime` ya está probado en T5 y la vista se comprobó en el emulador.
+  - Emulador Pixel_10, horizontal: a las 13:29 la luz es neutra; a las 00:57 los dos mapas se ven de noche y la interfaz de Flutter no se oscurece. Aviso: el texto de la interfaz de desarrollo (flecha de volver, «Lado del joystick») apenas se lee sobre el mapa de noche.
     - `flutter test` y `flutter analyze` limpios.
   - [DEV]: los estados son freezed. Tras cambiarlos, `dart run build_runner build --delete-conflicting-outputs`.
 

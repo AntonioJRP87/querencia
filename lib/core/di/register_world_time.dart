@@ -18,6 +18,7 @@ import 'package:querencia/features/world_time/domain/usecases/get_weather_day.da
 import 'package:querencia/features/world_time/domain/usecases/load_world_time_rules.dart';
 import 'package:querencia/features/world_time/domain/usecases/load_world_time_setup.dart';
 import 'package:querencia/features/world_time/domain/usecases/save_hemisphere_preference.dart';
+import 'package:querencia/features/world_time/presentation/world_time_inputs_loader.dart';
 
 /// Registers the world time (spec 009): seasons, hemisphere, light and
 /// weather. In both flavors: the game save is created in prod too.
@@ -96,6 +97,14 @@ void registerWorldTime(GetIt container) {
         repository: container<WorldTimeRepository>(),
         getDisplayedWeatherDays: container<GetDisplayedWeatherDays>(),
         clock: container<GameClock>(),
+        logger: container<AppLogger>(),
+      ),
+    )
+    ..registerLazySingleton<WorldTimeInputsLoader>(
+      () => WorldTimeInputsLoader(
+        loadSetup: container<LoadWorldTimeSetup>(),
+        clock: container<GameClock>(),
+        getDisplayedWeatherDays: container<GetDisplayedWeatherDays>(),
         logger: container<AppLogger>(),
       ),
     );

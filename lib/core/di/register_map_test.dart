@@ -7,6 +7,7 @@ import 'package:querencia/features/map/data/repositories/map_repository_impl.dar
 import 'package:querencia/features/map/domain/repositories/map_repository.dart';
 import 'package:querencia/features/map/domain/usecases/load_map.dart';
 import 'package:querencia/features/map/presentation/bloc/map_test_bloc.dart';
+import 'package:querencia/features/world_time/presentation/world_time_inputs_loader.dart';
 
 /// Registers the test map: the sources, the repository and the use case, as
 /// lazy singletons, and the bloc of its screen, which is a new one each time.
@@ -30,6 +31,7 @@ void registerMapTest(GetIt container) {
       () => MapTestBloc(
         loadMap: container<LoadMap>(),
         logger: container<AppLogger>(),
+        loadWorldTime: container<WorldTimeInputsLoader>(),
       ),
     );
 }

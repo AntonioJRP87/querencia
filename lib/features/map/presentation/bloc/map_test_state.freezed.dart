@@ -122,11 +122,11 @@ return failed(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loading,TResult Function( WorldMap map)?  ready,TResult Function( Failure failure)?  failed,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loading,TResult Function( WorldMap map,  WorldTimeInputs? worldTime)?  ready,TResult Function( Failure failure)?  failed,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case MapTestLoading() when loading != null:
 return loading();case MapTestReady() when ready != null:
-return ready(_that.map);case MapTestFailed() when failed != null:
+return ready(_that.map,_that.worldTime);case MapTestFailed() when failed != null:
 return failed(_that.failure);case _:
   return orElse();
 
@@ -145,11 +145,11 @@ return failed(_that.failure);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loading,required TResult Function( WorldMap map)  ready,required TResult Function( Failure failure)  failed,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loading,required TResult Function( WorldMap map,  WorldTimeInputs? worldTime)  ready,required TResult Function( Failure failure)  failed,}) {final _that = this;
 switch (_that) {
 case MapTestLoading():
 return loading();case MapTestReady():
-return ready(_that.map);case MapTestFailed():
+return ready(_that.map,_that.worldTime);case MapTestFailed():
 return failed(_that.failure);}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -164,11 +164,11 @@ return failed(_that.failure);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loading,TResult? Function( WorldMap map)?  ready,TResult? Function( Failure failure)?  failed,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loading,TResult? Function( WorldMap map,  WorldTimeInputs? worldTime)?  ready,TResult? Function( Failure failure)?  failed,}) {final _that = this;
 switch (_that) {
 case MapTestLoading() when loading != null:
 return loading();case MapTestReady() when ready != null:
-return ready(_that.map);case MapTestFailed() when failed != null:
+return ready(_that.map,_that.worldTime);case MapTestFailed() when failed != null:
 return failed(_that.failure);case _:
   return null;
 
@@ -213,10 +213,11 @@ String toString() {
 
 
 class MapTestReady implements MapTestState {
-  const MapTestReady(this.map);
+  const MapTestReady(this.map, {this.worldTime});
   
 
  final  WorldMap map;
+ final  WorldTimeInputs? worldTime;
 
 /// Create a copy of MapTestState
 /// with the given fields replaced by the non-null parameter values.
@@ -228,16 +229,16 @@ $MapTestReadyCopyWith<MapTestReady> get copyWith => _$MapTestReadyCopyWithImpl<M
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is MapTestReady&&(identical(other.map, map) || other.map == map));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is MapTestReady&&(identical(other.map, map) || other.map == map)&&(identical(other.worldTime, worldTime) || other.worldTime == worldTime));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,map);
+int get hashCode => Object.hash(runtimeType,map,worldTime);
 
 @override
 String toString() {
-  return 'MapTestState.ready(map: $map)';
+  return 'MapTestState.ready(map: $map, worldTime: $worldTime)';
 }
 
 
@@ -248,7 +249,7 @@ abstract mixin class $MapTestReadyCopyWith<$Res> implements $MapTestStateCopyWit
   factory $MapTestReadyCopyWith(MapTestReady value, $Res Function(MapTestReady) _then) = _$MapTestReadyCopyWithImpl;
 @useResult
 $Res call({
- WorldMap map
+ WorldMap map, WorldTimeInputs? worldTime
 });
 
 
@@ -265,10 +266,11 @@ class _$MapTestReadyCopyWithImpl<$Res>
 
 /// Create a copy of MapTestState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? map = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? map = null,Object? worldTime = freezed,}) {
   return _then(MapTestReady(
 null == map ? _self.map : map // ignore: cast_nullable_to_non_nullable
-as WorldMap,
+as WorldMap,worldTime: freezed == worldTime ? _self.worldTime : worldTime // ignore: cast_nullable_to_non_nullable
+as WorldTimeInputs?,
   ));
 }
 

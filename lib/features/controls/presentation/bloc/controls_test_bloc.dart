@@ -18,6 +18,7 @@ import 'package:querencia/features/controls/presentation/bloc/controls_test_stat
 import 'package:querencia/features/design_data/domain/entities/design_data_failure.dart';
 import 'package:querencia/features/world_scene/domain/entities/world_scene.dart';
 import 'package:querencia/features/world_scene/domain/usecases/load_world_scene.dart';
+import 'package:querencia/features/world_time/presentation/world_time_inputs_loader.dart';
 import 'package:querencia/game/art/art_bundle.dart';
 import 'package:querencia/game/art/atlas_loader.dart';
 
@@ -41,7 +42,8 @@ class ControlsTestBloc extends Bloc<ControlsTestEvent, ControlsTestState> {
   /// With the use cases of the art and of the scene it also loads the art of
   /// the dog and the hen and the scene of the big map; without them the game
   /// keeps the test dog. `loadBundle` decodes the atlases of the art that was
-  /// read.
+  /// read. With `loadWorldTime` the game also shows the light and the
+  /// weather of the hour (spec 009, RF-12).
   ControlsTestBloc({
     required this._loadSetup,
     required this._validateTexts,
@@ -49,6 +51,7 @@ class ControlsTestBloc extends Bloc<ControlsTestEvent, ControlsTestState> {
     this._loadArt,
     this._loadScene,
     this._clock,
+    this._loadWorldTime,
     this.slowLoadAfter = defaultSlowLoad,
     Future<ArtBundle> Function(AnimalArtSet set)? loadBundle,
   }) : _loadBundle = loadBundle ?? ArtBundle.load,
@@ -77,6 +80,7 @@ class ControlsTestBloc extends Bloc<ControlsTestEvent, ControlsTestState> {
   final LoadAnimalArt? _loadArt;
   final LoadWorldScene? _loadScene;
   final GameClock? _clock;
+  final WorldTimeInputsLoader? _loadWorldTime;
   final Future<ArtBundle> Function(AnimalArtSet set) _loadBundle;
 
   JoystickSide _side = JoystickModel.defaultSide;
@@ -134,7 +138,8 @@ class ControlsTestBloc extends Bloc<ControlsTestEvent, ControlsTestState> {
     final loadArt = _loadArt;
     final loadScene = _loadScene;
     if (loadArt == null || loadScene == null) {
-      emit(ControlsTestState.ready(setup, _side));
+      final worldTime = await _loadWorldTime?.call();
+      emit(ControlsTestState.ready(setup, _side, worldTime: worldTime));
       return;
     }
 
@@ -159,6 +164,7 @@ class ControlsTestBloc extends Bloc<ControlsTestEvent, ControlsTestState> {
       return;
     }
     _art = bundle;
+    final worldTime = await _loadWorldTime?.call();
 
     if (started != null) {
       final took = _clock!.now().difference(started);
@@ -173,6 +179,7 @@ class ControlsTestBloc extends Bloc<ControlsTestEvent, ControlsTestState> {
         art: bundle,
         scene: sceneSetup,
         hens: sceneSetup.scene.henCount,
+        worldTime: worldTime,
       ),
     );
   }

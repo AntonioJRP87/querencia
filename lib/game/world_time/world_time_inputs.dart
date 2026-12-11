@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:equatable/equatable.dart';
 import 'package:querencia/core/errors/app_logger.dart';
 import 'package:querencia/core/time/game_clock.dart';
 import 'package:querencia/features/world_time/domain/usecases/get_displayed_weather_days.dart';
@@ -8,8 +9,9 @@ import 'package:querencia/features/world_time/domain/usecases/load_world_time_se
 /// What a map game needs to show the world time (spec 009): the setup
 /// loaded by the screen, the clock of the game, the use case that gives the
 /// weather days when the weather day changes, the logger and, for the
-/// tests, the [Random] of the effects.
-class WorldTimeInputs {
+/// tests, the [Random] of the effects. Two are equal when they hold the same
+/// things, so a screen state that carries them compares by value.
+class WorldTimeInputs extends Equatable {
   /// Creates the inputs.
   const WorldTimeInputs({
     required this.setup,
@@ -34,4 +36,13 @@ class WorldTimeInputs {
   /// The chance of the drops, the flakes and the flashes; a new one if
   /// `null`.
   final Random? random;
+
+  @override
+  List<Object?> get props => [
+    setup,
+    clock,
+    getDisplayedWeatherDays,
+    logger,
+    random,
+  ];
 }

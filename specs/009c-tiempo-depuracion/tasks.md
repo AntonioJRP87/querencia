@@ -56,7 +56,7 @@ Estado: aprobadas (11 dic 2026).
     - Test de cableado: en dev, `DebugMenuBloc` y `WorldTimeDebugBloc` están encima del router; en prod `aboveRouter` sigue siendo null.
     - Comprobado por mutación (pedir el día en cada refresco y no quitar `failed` hacen fallar sus tests).
 
-- [ ] **T3. Sección «Tiempo del mundo» y conexión con los mapas.** RF-8, RF-45, RF-46, RF-47, RF-48, RF-49 · QUER-180
+- [x] **T3. Sección «Tiempo del mundo» y conexión con los mapas.** RF-8, RF-45, RF-46, RF-47, RF-48, RF-49 · QUER-180
   - Hecho cuando:
     - `WorldTimeDebugSection` muestra las líneas de RF-45, con las horas de `AppFormatters.time` y «—» si no hay región. Tiene tres grupos de `DebugChoiceButton`: hemisferio, forzar clima y forzar estación.
     - Mientras la sección está visible, envía `WorldTimeDebugRefreshed` cada segundo.
@@ -70,6 +70,12 @@ Estado: aprobadas (11 dic 2026).
       - el listener aplica el forzado al juego;
       - en prod no hay botón ni sección.
     - `flutter test` y `flutter analyze` limpios.
+  - Hecha (11 dic 2026). Detalles:
+    - `WorldTimeDebugSection` (features/world_time/presentation/widgets) abre el Bloc al mostrarse y lo refresca con un `Timer.periodic` de 1 s que se cancela al desmontarse. Sin preferencia guardada muestra «Automático». El aviso de fallo es `errorGenericTitle`, como el resto del menú: `debugActionFailed` no existía.
+    - `WorldTimeDebugLink` (envuelve el `GameWidget` de los dos mapas) aplica al juego el forzado y el hemisferio que tiene el menú al abrir el mapa y después solo cuando cambia alguno de los dos, no en cada refresco. `WorldTimeDebugButton` va junto a la flecha de volver. Los dos solo existen si hay `WorldTimeDebugBloc` encima (dev).
+    - Interfaz `WorldTimeDebugTarget` en lib/game/world_time, que implementa `MapSceneGame`; el método es `setWorldOverrides` (como en la 009b).
+    - `MapSceneGame` guarda el forzado y el hemisferio pedidos antes de cargar y los aplica al crear el controlador (antes se perdían).
+    - Emulador Pixel_10 (dev, horizontal): botón «Depuración» en el mapa grande, sección con las líneas en 24 h, forzar tormenta e invierno y volver: el mapa sigue montado y llueve con tormenta.
 
 - [ ] **T4. `MeasureLight` en el panel de medición.** RNF-1 (preparación)
   - Hecho cuando:

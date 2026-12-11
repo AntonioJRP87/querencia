@@ -16,6 +16,7 @@ import 'package:querencia/features/controls/presentation/widgets/measurement_pan
 import 'package:querencia/features/controls/presentation/widgets/touch_surface.dart';
 import 'package:querencia/features/world_scene/domain/entities/world_scene.dart';
 import 'package:querencia/features/world_scene/domain/usecases/load_world_scene.dart';
+import 'package:querencia/features/world_time/presentation/widgets/world_time_debug_link.dart';
 import 'package:querencia/game/art/art_bundle.dart';
 import 'package:querencia/game/controls/controls_game.dart';
 import 'package:querencia/game/measure/frame_probe.dart';
@@ -152,7 +153,10 @@ class _ControlsGameViewState extends State<ControlsGameView> {
     }
     final surface = TouchSurface(
       game: _game,
-      child: GameWidget(game: _game),
+      child: WorldTimeDebugLink(
+        game: _game,
+        child: GameWidget(game: _game),
+      ),
     );
     final onHensChanged = widget.onHensChanged;
     final measurement = _measurement;

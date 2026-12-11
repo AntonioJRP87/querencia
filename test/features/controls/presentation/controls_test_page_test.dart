@@ -13,8 +13,10 @@ import 'package:querencia/features/controls/presentation/pages/controls_test_pag
 import 'package:querencia/features/controls/presentation/widgets/joystick_side_switch.dart';
 import 'package:querencia/features/design_data/domain/entities/design_data_failure.dart';
 import 'package:querencia/features/design_data/domain/entities/design_data_issue.dart';
+import 'package:querencia/features/world_time/presentation/bloc/world_time_debug_bloc.dart';
 
 import '../../../support/controls_game_harness.dart';
+import '../../../support/world_time_inputs_fixture.dart';
 
 class _MockControlsTestBloc
     extends MockBloc<ControlsTestEvent, ControlsTestState>
@@ -43,6 +45,7 @@ void main() {
     Locale locale = const Locale('es'),
     double textScale = 1,
     bool showTechnicalDetails = true,
+    bool withDebug = false,
   }) async {
     tester.view
       ..physicalSize = const Size(800, 360)
@@ -50,6 +53,8 @@ void main() {
     addTearDown(tester.view.reset);
 
     when(() => bloc.state).thenReturn(state);
+    final debugBloc = MockWorldTimeDebugBloc();
+    when(() => debugBloc.state).thenReturn(const WorldTimeDebugLoading());
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.light,
@@ -60,7 +65,12 @@ void main() {
           data: MediaQuery.of(
             context,
           ).copyWith(textScaler: TextScaler.linear(textScale)),
-          child: child!,
+          child: withDebug
+              ? BlocProvider<WorldTimeDebugBloc>.value(
+                  value: debugBloc,
+                  child: child,
+                )
+              : child!,
         ),
         home: BlocProvider<ControlsTestBloc>.value(
           value: bloc,
@@ -141,6 +151,16 @@ void main() {
       expect(find.textContaining('right'), findsOneWidget);
       expect(find.byType(BackButton), findsOneWidget);
       expect(find.byType(JoystickSideSwitch), findsOneWidget);
+    });
+
+    testWidgets('in dev it has the button to the debug menu, beside the way '
+        'back (spec 009)', (tester) async {
+      final ready = await readyState(tester);
+      await pumpPage(tester, ready, withDebug: true);
+      expect(find.text('Depuración'), findsOneWidget);
+
+      await pumpPage(tester, ready);
+      expect(find.text('Depuración'), findsNothing);
     });
 
     testWidgets('the switch sends the new side to the bloc', (tester) async {

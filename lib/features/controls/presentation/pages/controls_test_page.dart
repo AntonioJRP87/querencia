@@ -10,6 +10,7 @@ import 'package:querencia/features/controls/presentation/bloc/controls_test_bloc
 import 'package:querencia/features/controls/presentation/widgets/controls_game_view.dart';
 import 'package:querencia/features/controls/presentation/widgets/joystick_side_switch.dart';
 import 'package:querencia/features/map/presentation/widgets/map_error_view.dart';
+import 'package:querencia/features/world_time/presentation/widgets/world_time_debug_link.dart';
 
 /// Builds what is shown for a valid [setup]: the game, unless a test says
 /// otherwise.
@@ -142,7 +143,17 @@ class _ReadyView extends StatelessWidget {
           SafeZone(
             child: Stack(
               children: [
-                const Align(alignment: Alignment.topLeft, child: BackButton()),
+                const Align(
+                  alignment: Alignment.topLeft,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      BackButton(),
+                      SizedBox(width: AppSpacing.buttonGap),
+                      WorldTimeDebugButton(),
+                    ],
+                  ),
+                ),
                 Align(
                   alignment: Alignment.topRight,
                   child: JoystickSideSwitch(

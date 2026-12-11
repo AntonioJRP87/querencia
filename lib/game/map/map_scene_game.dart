@@ -14,6 +14,7 @@ import 'package:querencia/features/world_time/domain/entities/world_overrides.da
 import 'package:querencia/game/map/components/map_object_component.dart';
 import 'package:querencia/game/map/depth_priority.dart';
 import 'package:querencia/game/world_time/world_time_controller.dart';
+import 'package:querencia/game/world_time/world_time_debug_target.dart';
 import 'package:querencia/game/world_time/world_time_inputs.dart';
 import 'package:querencia/game/world_time/world_time_layers.dart';
 
@@ -34,7 +35,7 @@ import 'package:querencia/game/world_time/world_time_layers.dart';
 /// It does not read data or the time: it receives a map that is already
 /// checked. `flame_tiled` draws the tile layers only, so the objects are
 /// components of their own, which is what lets them be ordered by depth.
-abstract class MapSceneGame extends FlameGame {
+abstract class MapSceneGame extends FlameGame implements WorldTimeDebugTarget {
   /// Creates the game of [map]. The file and its images are read from the
   /// folder of the maps of the game through [bundle] (the one of the app if it
   /// is null).
@@ -55,6 +56,8 @@ abstract class MapSceneGame extends FlameGame {
   final AssetBundle? _bundle;
   final WorldTimeInputs? _worldTimeInputs;
   WorldTimeController? _worldTime;
+  WorldOverrides? _pendingOverrides;
+  Hemisphere? _pendingHemisphere;
 
   /// What is seen of the seasons, the light and the weather; `null` if the
   /// game was made without world time or is not loaded yet.
@@ -137,6 +140,11 @@ abstract class MapSceneGame extends FlameGame {
       logger: inputs.logger,
       random: inputs.random,
     );
+    // What the dev tools asked before the map was loaded.
+    final overrides = _pendingOverrides;
+    if (overrides != null) controller.setOverrides(overrides);
+    final hemisphere = _pendingHemisphere;
+    if (hemisphere != null) controller.setHemisphere(hemisphere);
     _worldTime = controller;
     await add(controller);
     await camera.viewport.addAll(
@@ -144,13 +152,21 @@ abstract class MapSceneGame extends FlameGame {
     );
   }
 
-  /// Forces a weather or a season for what is seen (dev, RF-47).
-  void setWorldOverrides(WorldOverrides overrides) =>
-      _worldTime?.setOverrides(overrides);
+  /// Forces a weather or a season for what is seen (dev, RF-47). Before the
+  /// map is loaded it is kept and applied when it loads.
+  @override
+  void setWorldOverrides(WorldOverrides overrides) {
+    _pendingOverrides = overrides;
+    _worldTime?.setOverrides(overrides);
+  }
 
-  /// Changes the hemisphere used for what is seen (RF-8).
-  void setHemisphere(Hemisphere hemisphere) =>
-      _worldTime?.setHemisphere(hemisphere);
+  /// Changes the hemisphere used for what is seen (RF-8). Before the map is
+  /// loaded it is kept and applied when it loads.
+  @override
+  void setHemisphere(Hemisphere hemisphere) {
+    _pendingHemisphere = hemisphere;
+    _worldTime?.setHemisphere(hemisphere);
+  }
 
   /// In the background the world stops; when the game comes back it fades
   /// to the hour seen (RF-38).

@@ -195,6 +195,30 @@ void main() {
       expect(game.worldTime!.hemisphere, Hemisphere.south);
       expect(game.worldTime!.effects.rain.count, rules.effects.rain.count);
     });
+
+    testWidgets('what the dev tools ask before the map is loaded is applied '
+        'when it loads (RF-8, RF-47)', (tester) async {
+      tester.view
+        ..physicalSize = const Size(800, 360)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final game =
+          MapGame(
+              map: fixture.world,
+              bundle: fixture.bundle,
+              worldTime: inputs(),
+            )
+            ..setWorldOverrides(const WorldOverrides(season: Season.winter))
+            ..setHemisphere(Hemisphere.south);
+      await tester.runAsync(() async {
+        await tester.pumpWidget(GameWidget(game: game));
+        await game.toBeLoaded();
+      });
+      await tester.pump();
+
+      expect(game.worldTime!.overrides.season, Season.winter);
+      expect(game.worldTime!.hemisphere, Hemisphere.south);
+    });
   });
 
   group('the game of the controls', () {

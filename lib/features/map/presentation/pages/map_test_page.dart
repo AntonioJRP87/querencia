@@ -7,6 +7,7 @@ import 'package:querencia/core/ui/safe_zone.dart';
 import 'package:querencia/features/map/domain/entities/world_map.dart';
 import 'package:querencia/features/map/presentation/bloc/map_test_bloc.dart';
 import 'package:querencia/features/map/presentation/widgets/map_error_view.dart';
+import 'package:querencia/features/world_time/presentation/widgets/world_time_debug_link.dart';
 import 'package:querencia/game/map/map_game.dart';
 import 'package:querencia/game/world_time/world_time_inputs.dart';
 
@@ -95,7 +96,17 @@ class _ReadyView extends StatelessWidget {
         children: [
           Positioned.fill(child: child),
           const SafeZone(
-            child: Align(alignment: Alignment.topLeft, child: BackButton()),
+            child: Align(
+              alignment: Alignment.topLeft,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  BackButton(),
+                  SizedBox(width: AppSpacing.buttonGap),
+                  WorldTimeDebugButton(),
+                ],
+              ),
+            ),
           ),
         ],
       ),
@@ -123,5 +134,8 @@ class _GameViewState extends State<_GameView> {
   );
 
   @override
-  Widget build(BuildContext context) => GameWidget(game: _game);
+  Widget build(BuildContext context) => WorldTimeDebugLink(
+    game: _game,
+    child: GameWidget(game: _game),
+  );
 }

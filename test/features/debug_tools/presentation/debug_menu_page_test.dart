@@ -11,6 +11,8 @@ import 'package:querencia/features/debug_tools/presentation/pages/debug_menu_pag
 import 'package:querencia/features/debug_tools/presentation/widgets/debug_time_controls.dart';
 import 'package:querencia/features/settings/domain/entities/app_language.dart';
 import 'package:querencia/features/settings/presentation/bloc/locale_bloc.dart';
+import 'package:querencia/features/world_time/presentation/bloc/world_time_debug_bloc.dart';
+import 'package:querencia/features/world_time/presentation/widgets/world_time_debug_section.dart';
 
 class _MockDebugMenuBloc extends MockBloc<DebugMenuEvent, DebugMenuState>
     implements DebugMenuBloc {}
@@ -18,15 +20,22 @@ class _MockDebugMenuBloc extends MockBloc<DebugMenuEvent, DebugMenuState>
 class _MockLocaleBloc extends MockBloc<LocaleEvent, LocaleState>
     implements LocaleBloc {}
 
+class _MockWorldTimeDebugBloc
+    extends MockBloc<WorldTimeDebugEvent, WorldTimeDebugState>
+    implements WorldTimeDebugBloc {}
+
 void main() {
   late _MockDebugMenuBloc bloc;
   late _MockLocaleBloc locale;
+  late _MockWorldTimeDebugBloc worldTime;
 
   setUpAll(() => registerFallbackValue(const DebugMenuEvent.daysSkipped(1)));
 
   setUp(() {
     bloc = _MockDebugMenuBloc();
     locale = _MockLocaleBloc();
+    worldTime = _MockWorldTimeDebugBloc();
+    when(() => worldTime.state).thenReturn(const WorldTimeDebugLoading());
   });
 
   Future<void> pump(
@@ -63,6 +72,7 @@ void main() {
           providers: [
             BlocProvider<DebugMenuBloc>.value(value: bloc),
             BlocProvider<LocaleBloc>.value(value: locale),
+            BlocProvider<WorldTimeDebugBloc>.value(value: worldTime),
           ],
           child: const DebugMenuPage(),
         ),
@@ -70,6 +80,14 @@ void main() {
     );
     await tester.pump();
   }
+
+  testWidgets('has the section of the world time, which opens its bloc '
+      '(spec 009, RF-45)', (tester) async {
+    await pump(tester);
+
+    expect(find.byType(WorldTimeDebugSection), findsOneWidget);
+    verify(() => worldTime.add(const WorldTimeDebugOpened())).called(1);
+  });
 
   group('the texts', () {
     testWidgets('in Spanish', (tester) async {

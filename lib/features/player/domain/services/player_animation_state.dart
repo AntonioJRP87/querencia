@@ -98,6 +98,7 @@ class PlayerAnimationState {
   double _position = 0;
   int _frame = 0;
   bool _paused = false;
+  bool _keepFacing = false;
 
   int _nextTicket = 0;
   _Asked? _pending;
@@ -174,6 +175,7 @@ class PlayerAnimationState {
         _playing = null;
         _events.add(AnimationFinished(playing.ticket, FinishReason.completed));
         _start(PlayerAnimation.idle, _facing);
+        _keepFacing = true;
       }
       _frame = _frameAt(_position, _framesOf(_animation));
       return;
@@ -183,7 +185,10 @@ class PlayerAnimationState {
         ? PlayerAnimation.walkTired
         : movement.animation;
     if (wanted != _animation) _start(wanted, movement.facing);
-    _facing = movement.facing;
+    // After an animation asked for, the player stays facing where it was
+    // asked to until it moves again.
+    if (movement.isMoving) _keepFacing = false;
+    if (!_keepFacing) _facing = movement.facing;
     _forward(elapsed, movement.playback);
     _frame = _frameAt(_position, _framesOf(_animation));
   }

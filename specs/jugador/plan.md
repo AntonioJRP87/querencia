@@ -127,7 +127,7 @@ La parte de desarrollo añade el selector, el visor, el interruptor «sin energ�
 | `services/player_animation_state.dart` | Máquina de estados pura, con el tiempo inyectado como `dt`: movimiento (RF-19 con «sin energía»), animación de una vez en curso, fin y vuelta a reposo, interrupción por movimiento y pausa. | RF-16, RF-18, RF-19, RF-26 |
 | `services/bake_layout.dart` | Para un clip: la caja unión de las capas de cada fotograma en el lienzo común, el empaquetado en estantes del atlas horneado, el desplazamiento y el pivote de cada fotograma horneado. | RF-17, RNF-1 |
 | `services/resident_clips.dart` | Qué clips son residentes (movimiento × 8 direcciones, con caminar o caminar sin energía) y cuál se pide por demanda. | RF-21 (D-1), RNF-1 |
-| `repositories/player_repository.dart` | `loadCatalog()`, `loadLookSheets(look)` y `loadClipBytes(layers, animation, direction)`. | RF-2, RF-21 |
+| `repositories/player_repository.dart` | `loadCatalog()`, `loadSheet(capa)` y `loadAtlas(capa, archivo)`, como el repositorio de animales. Qué atlas necesita cada clip lo decide el dominio (`services/layer_art_reader.dart`), que también comprueba la hoja contra el catálogo (cambio de la 010a T9). | RF-2, RF-21 |
 | `player_channel.dart` | `PlayerHandle`, una interfaz que implementa el jugador del juego: `changeLook`, `play` y `setTired`. Junto a ella, `PlayerChannel` (attach y detach), por donde los casos de uso llegan al jugador del mapa abierto. | RF-18, RF-23, RF-24 |
 | `usecases/load_player_catalog.dart` | Devuelve `Either<PlayerCatalogFailure, PlayerCatalog>`; un catálogo vacío es un Failure. | RF-2, RF-3 |
 | `usecases/load_player_look_art.dart` | Carga las hojas y los atlas residentes de un aspecto. Un fallo nombra la capa. | RF-21, RF-22 |

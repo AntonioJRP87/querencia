@@ -188,6 +188,18 @@ void main() {
       expect(state.takeEvents(), [
         AnimationFinished(ticket, FinishReason.completed),
       ]);
+
+      // Standing still, it keeps facing where it was asked to, though the
+      // movement still says the direction it had before.
+      step(5);
+      expect(state.animation, PlayerAnimation.idle);
+      expect(state.facing, AnimalFacing.w);
+
+      // Until it moves again.
+      step(1, movement: _walking());
+      expect(state.facing, AnimalFacing.e);
+      step(1);
+      expect(state.facing, AnimalFacing.ne);
     });
 
     test('moving interrupts it, and the movement goes on', () {

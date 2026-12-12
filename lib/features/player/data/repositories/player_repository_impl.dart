@@ -17,9 +17,10 @@ import 'package:querencia/features/player/domain/repositories/player_repository.
 /// app.
 ///
 /// A JSON or an atlas that cannot be read or understood is a
-/// [PlayerArtFailure] that names the layer and the path (RF-22). An error
-/// nobody expected while reading the catalog is logged and comes back as a
-/// [PlayerCatalogFailure], so nothing is thrown towards the use cases.
+/// [PlayerArtFailure] that names the layer and the path, and it is logged
+/// (RF-22). An error nobody expected while reading the catalog is logged and
+/// comes back as a [PlayerCatalogFailure], so nothing is thrown towards the
+/// use cases.
 class PlayerRepositoryImpl implements PlayerRepository {
   /// Creates the repository.
   const PlayerRepositoryImpl({
@@ -66,11 +67,11 @@ class PlayerRepositoryImpl implements PlayerRepository {
     } on Object catch (error) {
       return left(_missing(layer, PlayerArtSource.sheetPath(layer), error));
     }
-    return _parser
-        .parse(layer.modelId, text)
-        .mapLeft(
-          (failure) => PlayerArtFailure(layer, failure.detail, cause: failure),
-        );
+    return _parser.parse(layer.modelId, text).mapLeft((wrong) {
+      final failure = PlayerArtFailure(layer, wrong.detail, cause: wrong);
+      _logger.error(failure.message);
+      return failure;
+    });
   }
 
   @override

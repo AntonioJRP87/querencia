@@ -131,6 +131,7 @@ void main() {
         expect(failure.layer, body);
         expect(failure.detail, contains('not valid'));
         expect(failure.cause, isNotNull);
+        expect(logger.errors, hasLength(1));
       },
     );
   });

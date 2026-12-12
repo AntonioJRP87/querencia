@@ -49,13 +49,14 @@ Hija de specs/jugador/: la spec y el plan maestros se aprobaron el 12 dic 2026. 
     - pytest en verde con cobertura del 100 %.
   - Nota (12 dic 2026): `naming.clip_atlas_name`/`clip_atlas_image_filename`; `RenderedPaths.depth` (opcional) y `FakeRenderer(depth=función del plan)`; con `depth` en el manifiesto, una profundidad ausente es `render.missing_depth` y una que no es un número finito `render.invalid_depth`. El cuerpo vacío solo se admite en capas que pueden no verse (rasgos, pelo, herramienta; `ModelInfo.empty_body`); en el cuerpo, la ropa y cualquier otro modelo sigue siendo `trim.empty_body`. Un clip con todos sus fotogramas vacíos no tiene atlas. Con `atlas_group: clip`, el límite de atlas se aplica por clip y el error nombra la animación y la dirección. `ExportedModel.depth(...)`. 1318 tests, cobertura 100 %.
 
-- [ ] **T3. Rampa en Python.** RF-14
+- [x] **T3. Rampa en Python.** RF-14
   - Hecho cuando:
     - `ramp.py` implementa `color_at(l, colors)` con la regla de `RampSampler`;
     - coincide con los 144 casos de `test/fixtures/player/ramp_vector.json` (el mismo archivo que usa Dart);
     - cubre los extremos 0 y 1 y la luminancia fuera de rango;
     - tiñe una imagen gris premultiplicada como lo hará el shader (alfa 0 queda transparente);
     - pytest en verde con cobertura del 100 %.
+  - Nota (12 dic 2026): `sprite_export/ramp.py` con `color_at(l, colors)` (sin redondear, igual que Dart con tolerancia 1e-9 en los 144 casos) y `tint(image, colors)`. La herramienta trabaja con alfa directo: `tint` toma el gris del píxel como luminancia, que es lo que el shader obtiene con rojo / alfa de un píxel premultiplicado; redondea al entero más cercano y deja (0, 0, 0, 0) donde el alfa es 0. Una rampa de menos de 2 colores, un color fuera de 0-255 o una luminancia que no es un número dan `ramp.invalid`. Los tests leen el vector de `test/fixtures/player/` (el trabajo `sprites-tools` del CI se ejecuta siempre). 1337 tests, cobertura 100 %.
 
 - [ ] **T4. Coherencia entre capas.** RF-9
   - Hecho cuando:

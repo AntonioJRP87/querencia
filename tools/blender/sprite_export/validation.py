@@ -27,11 +27,26 @@ _TOP_FIELDS = (
     "canvas",
     "shadow",
     "animations",
+    "layer",
+    "holdout",
+    "depth",
+    "atlas_group",
 )
 _REQUIRED = ("model", "type", "blend", "source", "directions", "animations")
 _ANIMATION_FIELDS = ("name", "action", "start", "end", "loop")
 _ANIMATION_REQUIRED = ("name", "action", "start", "end")
 _SOURCE_KINDS = ("collection", "object")
+_ATLAS_GROUPS = ("model", "clip")
+_LAYER_FIELDS = ("kind", "variant", "silhouette")
+# Whether each kind of layer has a variant and a silhouette (spec 010, RF-5).
+_LAYER_KINDS = {
+    "body": (False, True),
+    "features": (False, True),
+    "outfit": (True, True),
+    "hair": (True, True),
+    "tool": (True, False),
+}
+_PLAYER_TYPE = "player"
 
 
 def load_and_validate(
@@ -118,6 +133,19 @@ def validate_manifest_data(data: Any, config: Config) -> ValidationReport:
 
     if "animations" in data:
         _check_animations(check, config, data["animations"])
+
+    kind = _check_layer(check, data) if "layer" in data else None
+    if "holdout" in data:
+        _check_holdout(check, data, kind)
+    if "depth" in data and not isinstance(data["depth"], bool):
+        check.error("manifest.invalid_field", "Debe ser true o false.", "depth")
+    if "atlas_group" in data and data["atlas_group"] not in _ATLAS_GROUPS:
+        check.error(
+            "manifest.unknown_atlas_group",
+            f"La agrupación de los atlas debe ser una de {list(_ATLAS_GROUPS)}.",
+            "atlas_group",
+            value=data["atlas_group"],
+        )
     return report
 
 
@@ -253,6 +281,81 @@ def _check_animations(check: _Check, config: Config, animations: object) -> None
             )
         if "loop" in item and not isinstance(item["loop"], bool):
             check.error("manifest.invalid_field", "Debe ser true o false.", f"{prefix}.loop")
+
+
+def _check_layer(check: _Check, data: dict) -> str | None:
+    """Check the field layer and what it asks of the rest of the manifest;
+    the kind of layer when it is a known one."""
+    layer = data["layer"]
+    if not isinstance(layer, dict):
+        check.error("manifest.invalid_field", "Debe ser un objeto {kind, variant, silhouette}.", "layer")
+        return None
+    if data.get("type") != _PLAYER_TYPE:
+        check.error(
+            "manifest.layer_not_player",
+            "Solo un modelo de tipo player puede ser una capa.",
+            "layer",
+            type=data.get("type"),
+        )
+    if data.get("shadow", True) is not False:
+        check.error(
+            "manifest.layer_shadow",
+            "Una capa del jugador no tiene sombra: debe llevar shadow false.",
+            "shadow",
+        )
+    for key in layer:
+        if key not in _LAYER_FIELDS:
+            check.error("manifest.unknown_field", "El campo no existe en una capa.", f"layer.{key}")
+    if "kind" not in layer:
+        check.error("manifest.missing_field", "Falta un campo obligatorio.", "layer.kind")
+        return None
+    kind = layer["kind"]
+    if not isinstance(kind, str) or kind not in _LAYER_KINDS:
+        check.error(
+            "manifest.unknown_layer_kind",
+            f"El tipo de capa debe ser uno de {list(_LAYER_KINDS)}.",
+            "layer.kind",
+            value=kind,
+        )
+        return None
+    for key, wanted in zip(("variant", "silhouette"), _LAYER_KINDS[kind]):
+        field = f"layer.{key}"
+        if not wanted:
+            if key in layer:
+                check.error("manifest.invalid_field", f"Una capa {kind} no tiene {key}.", field)
+        elif key not in layer:
+            check.error("manifest.missing_field", "Falta un campo obligatorio.", field)
+        elif not _is_name(layer[key]):
+            check.error("manifest.invalid_field", "Debe ser un nombre.", field)
+    return kind
+
+
+def _check_holdout(check: _Check, data: dict, kind: str | None) -> None:
+    value = data["holdout"]
+    if kind == "body":
+        check.error(
+            "manifest.holdout_on_body",
+            "El cuerpo es la capa que tapa a las demás: no puede tener holdout.",
+            "holdout",
+        )
+        return
+    source = data.get("source")
+    source_name = (
+        next(iter(source.values())) if isinstance(source, dict) and len(source) == 1 else None
+    )
+    valid = (
+        isinstance(value, list)
+        and bool(value)
+        and all(_is_name(name) for name in value)
+        and len(set(value)) == len(value)
+        and source_name not in value
+    )
+    if not valid:
+        check.error(
+            "manifest.invalid_field",
+            "Debe ser una lista de colecciones distintas, sin la del modelo.",
+            "holdout",
+        )
 
 
 # ---- helpers --------------------------------------------------------------------------------

@@ -22,7 +22,7 @@ Hija de specs/jugador/: la spec y el plan maestros se aprobaron el 12 dic 2026. 
 - Se prueba con `tests/fake_renderer.py` y `tests/painted_renderer.py`, que ganan capas, holdout simulado y profundidad. Lo que solo se ve con Blender se comprueba en el CI de la 010b2.
 - Venv local en el scratchpad con `requirements-local.txt`; la referencia es el CI (Python 3.13 y numpy 2.3.4).
 
-- [ ] **T1. Manifiesto de capa.** RF-5, RF-10, RF-13
+- [x] **T1. Manifiesto de capa.** RF-5, RF-10, RF-13
   - Hecho cuando:
     - `manifest.py` y `validation.py` aceptan:
       - `layer` (tipo `body|features|outfit|hair|tool` y variante);
@@ -36,6 +36,7 @@ Hija de specs/jugador/: la spec y el plan maestros se aprobaron el 12 dic 2026. 
       - un `atlas_group` desconocido;
     - los manifiestos de la 006-008 siguen validando sin cambios;
     - pytest en verde con cobertura del 100 %.
+  - Nota (12 dic 2026): `layer` es `{kind, variant, silhouette}` (`LayerSpec`): body y features llevan silueta y no variante; outfit y hair, las dos; tool, solo variante (es igual en las dos siluetas). Códigos nuevos: `manifest.unknown_layer_kind`, `manifest.layer_not_player`, `manifest.layer_shadow` (sin `shadow: false` explícito, porque por defecto es true), `manifest.holdout_on_body` y `manifest.unknown_atlas_group`. `holdout` es una lista no vacía de colecciones distintas que no incluye la del modelo; `holdout`, `depth` y `atlas_group` valen también sin `layer`. Los campos nuevos de `Manifest` tienen valor por defecto, así que nada de lo anterior cambia. El LEEME se actualiza en T10. 1297 tests, cobertura 100 %.
 
 - [ ] **T2. Atlas por clip, profundidad y fotogramas vacíos en la salida.** RF-5, RF-13
   - Hecho cuando:

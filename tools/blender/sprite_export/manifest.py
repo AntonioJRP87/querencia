@@ -13,6 +13,15 @@ A manifest is a JSON file with these fields:
     canvas      canvas size in pixels, one of the configured (default: 512)
     shadow      whether a shadow pass is exported (default: true)
     animations  list of {name, action, start, end, loop} (required)
+    layer       for a layer of the player (spec 010): {kind, variant,
+                silhouette}; kind is body, features, outfit, hair or tool
+                (optional)
+    holdout     collections that hide the model without being drawn, such as
+                the body for the other layers (default: none)
+    depth       whether each frame records its distance to the camera
+                (default: false)
+    atlas_group "model" packs all the frames together; "clip" packs each
+                animation and direction apart (default: "model")
 
 This module only reads and builds; ``validation`` checks the fields. A manifest
 is built from data that has already been validated.
@@ -42,6 +51,15 @@ class AnimationSpec:
 
 
 @dataclass(frozen=True)
+class LayerSpec:
+    """Which layer of the player a model is (spec 010)."""
+
+    kind: str  # body, features, outfit, hair or tool
+    variant: str | None  # the outfit, hairstyle or tool; None for body and features
+    silhouette: str | None  # None for a tool, the same for both silhouettes
+
+
+@dataclass(frozen=True)
 class Manifest:
     model: str
     model_type: str
@@ -55,6 +73,10 @@ class Manifest:
     shadow: bool
     animations: tuple[AnimationSpec, ...]
     path: Path | None
+    layer: LayerSpec | None = None
+    holdout: tuple[str, ...] = ()
+    depth: bool = False
+    atlas_group: str = "model"
 
 
 def read_manifest_data(path: Path | str) -> dict[str, Any]:
@@ -115,4 +137,18 @@ def build_manifest(
             for item in data["animations"]
         ),
         path=path,
+        layer=_layer(data.get("layer")),
+        holdout=tuple(data.get("holdout", ())),
+        depth=data.get("depth", False),
+        atlas_group=data.get("atlas_group", "model"),
+    )
+
+
+def _layer(data: Mapping[str, Any] | None) -> LayerSpec | None:
+    if data is None:
+        return None
+    return LayerSpec(
+        kind=data["kind"],
+        variant=data.get("variant"),
+        silhouette=data.get("silhouette"),
     )

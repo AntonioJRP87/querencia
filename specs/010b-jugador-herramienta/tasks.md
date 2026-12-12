@@ -58,13 +58,14 @@ Hija de specs/jugador/: la spec y el plan maestros se aprobaron el 12 dic 2026. 
     - pytest en verde con cobertura del 100 %.
   - Nota (12 dic 2026): `sprite_export/ramp.py` con `color_at(l, colors)` (sin redondear, igual que Dart con tolerancia 1e-9 en los 144 casos) y `tint(image, colors)`. La herramienta trabaja con alfa directo: `tint` toma el gris del píxel como luminancia, que es lo que el shader obtiene con rojo / alfa de un píxel premultiplicado; redondea al entero más cercano y deja (0, 0, 0, 0) donde el alfa es 0. Una rampa de menos de 2 colores, un color fuera de 0-255 o una luminancia que no es un número dan `ramp.invalid`. Los tests leen el vector de `test/fixtures/player/` (el trabajo `sprites-tools` del CI se ejecuta siempre). 1337 tests, cobertura 100 %.
 
-- [ ] **T4. Coherencia entre capas.** RF-9
+- [x] **T4. Coherencia entre capas.** RF-9
   - Hecho cuando:
     - `layers.py` compara varias capas exportadas (`ExportedModel`) por animación y dirección: número de fotogramas, duración, pivote y lienzo;
     - una herramienta solo se compara en sus animaciones;
     - cada incoherencia sale por separado y nombra la capa, la animación, la dirección y el campo;
     - hay un test por cada tipo de incoherencia;
     - pytest en verde con cobertura del 100 %.
+  - Nota (12 dic 2026): `sprite_export/layers.py` con `LayerExport(name, kind, model)`, `check_layers(layers) → list[Incoherence]` y `coherence_result(layers) → CheckResult("layer_coherence", valor = nº de incoherencias, límite 0)`. La referencia es el cuerpo; sin él, la primera capa completa; con solo herramientas, la primera. «Misma duración» = mismos fps, mismo bucle y mismo número de fotogramas. Campos: `canvas`, `fps`, `animation` (falta o sobra), `loop`, `direction`, `frames` y `pivot` (con el índice del primer fotograma distinto de cada dirección; tolerancia 1e-6; los fotogramas vacíos no se comparan). `ExportedModel` gana `fps`, `loops`, `animation_directions` e `is_empty`. 1354 tests, cobertura 100 %.
 
 - [ ] **T5. Composición neutra y comparación con la referencia.** RF-13, RF-15
   - Hecho cuando:

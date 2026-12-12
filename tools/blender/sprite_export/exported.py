@@ -47,6 +47,24 @@ class ExportedModel:
         return tuple(self._animations)
 
     @property
+    def fps(self) -> int | None:
+        """Frames per second of the animations."""
+        return self._document.get("fps")
+
+    def loops(self, animation: str) -> bool:
+        """Whether the animation is a loop."""
+        return bool(self._animations.get(animation, {}).get("loop", False))
+
+    def animation_directions(self, animation: str) -> tuple[str, ...]:
+        """The directions that the animation has, in the order of the JSON."""
+        return tuple(self._animations.get(animation, {}).get("directions", {}))
+
+    def is_empty(self, animation: str, direction: str, index: int) -> bool:
+        """Whether the body of the frame is empty (spec 010: a layer that is
+        not seen in that frame)."""
+        return bool(self._entry(animation, direction, index)["body"].get("empty", False))
+
+    @property
     def has_shadow(self) -> bool:
         return naming.SHADOW in self._document["passes"]
 

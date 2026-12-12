@@ -119,7 +119,7 @@ Estado: aprobadas (11 dic 2026).
     - Capturas: day_01-14, night_{rain,storm,snow,fog,cloudy,sunny}, storm/f_40 (destello), day_{spring,summer,autumn,winter,rain,storm,snow,fog,cloudy}, n_{spring,summer,autumn,winter}, south_{debug,map}, bg_0-2, small_01-12 y prod2, en la carpeta t5 del scratchpad de la sesión (no versionadas).
   - Hecha (11 dic 2026): el usuario APROBÓ en la ronda 1 los colores de la luz, el velo de la niebla y los efectos, sin cambios en `world_time.json`. Quedan sin decidir (fuera de T5): un tono propio de día por estación, la legibilidad de noche del texto dev sobre el mapa y el tinte del fondo de fuera del rombo.
 
-- [ ] **T6. Medición de RNF-1, validación y cierre.** RNF-1, todos los RF
+- [x] **T6. Medición de RNF-1, validación y cierre.** RNF-1, todos los RF
   - Hecho cuando:
     - El usuario mide en su móvil, en profile, con el protocolo de la spec 008: «Sin capa» (base) y «Tormenta noche». El p95 del peor caso se compara con base + 2 ms.
     - El resultado queda en docs/medicion-prueba-vertical.md o en un informe nuevo de la 009.

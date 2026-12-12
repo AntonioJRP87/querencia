@@ -5,7 +5,8 @@ import 'package:querencia/features/animal_art/domain/entities/animal_art_failure
 import 'package:querencia/features/animal_art/domain/entities/sprite_sheet.dart';
 
 /// Turns the JSON of an exported model (format `1` of the sprite export, spec
-/// 006) into a [SpriteSheet]. It only reads the body of each frame.
+/// 006) into a [SpriteSheet]. It only reads the body of each frame, and the
+/// depth and the empty frames of the layers of the player (spec 010).
 ///
 /// Anything that is not as the format says is an [AnimalArtFailure] that
 /// names the model and the field.
@@ -94,7 +95,14 @@ class SpriteSheetParser {
 
   SpriteFrame _frame(Map<String, Object?> json) {
     final name = _string(json['name'], 'frame.name');
+    final depthValue = json['depth'];
+    final depth = depthValue == null
+        ? null
+        : _number(depthValue, '$name.depth');
     final body = _object(json['body'], '$name.body');
+    if (body['empty'] == true) {
+      return SpriteFrame.empty(name: name, depth: depth);
+    }
     final rect = _object(body['rect'], '$name.body.rect');
     final offset = _object(body['offset'], '$name.body.offset');
     final pivot = _object(body['pivot_trimmed'], '$name.body.pivot_trimmed');
@@ -115,6 +123,7 @@ class SpriteSheetParser {
         _number(pivot['x'], '$name.pivot_trimmed.x'),
         _number(pivot['y'], '$name.pivot_trimmed.y'),
       ),
+      depth: depth,
     );
   }
 

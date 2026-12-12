@@ -89,6 +89,7 @@ void main() {
       runTiltThreshold: 0.5,
       walkTilesPerSecond: 1.6,
       runTilesPerSecond: 3.5,
+      walkTiredTilesPerSecond: 0.96,
       pathCellTiles: 0.5,
       stuckSeconds: 0.5,
       dogMinTiles: 2,

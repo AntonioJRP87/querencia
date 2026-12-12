@@ -171,7 +171,7 @@ El mundo sigue en tiempo real aunque el jugador no entre. Para no castigar, esta
 
 ## 6. Personaje jugador
 
-- **Personalización inicial** por capas: 2 siluetas, 6 tonos de piel, 8 peinados con 6 colores y 12 prendas de ropa. Se puede cambiar de ropa cuando se quiera.
+- **Personalización inicial** por capas: 2 siluetas, 6 tonos de piel, 8 peinados con 6 colores y 12 conjuntos de ropa (trajes completos, no prendas combinables). Se puede cambiar de conjunto cuando se quiera.
 - **Acciones básicas:** mover, hablar, recoger, cavar, sembrar, regar, cosechar, alimentar, ordeñar, esquilar, cepillar, acariciar, cocinar, comprar, vender, montar y dar regalos.
 - **8 herramientas:** azadón, regadera, pala, hoz, cubo, cepillo, tijeras de esquilar y cesta de recolección. Cada una tiene 3 niveles (básico, reforzado y maestro) que reducen el gasto de energía y amplían el área de efecto.
 - **Velocidad:** el jugador camina a 1,6 tiles/s y corre a 3,5 tiles/s (con el jugador de 2 tiles, unos 1,4 m/s y 3 m/s). El perro, cuando se ha quedado a más de 3 tiles, vuelve junto al jugador a 4 tiles/s, algo más rápido que el jugador corriendo. Con la energía agotada el jugador camina más despacio (ver Energía).
@@ -552,7 +552,7 @@ Cantidades de la 1.0. Los números de renders finales salen de multiplicar por d
 
 | Categoría | Qué hace falta | Cantidad |
 | --- | --- | --- |
-| Jugador | Modelo 3D por capas con 19 animaciones y 8 direcciones | 2 siluetas, 8 peinados (6 colores) y 12 prendas |
+| Jugador | Modelo 3D por capas con 19 animaciones y 8 direcciones | 2 siluetas, 8 peinados (6 colores) y 12 conjuntos |
 | Perro | Modelos y texturas de 6 razas con 24 animaciones y 8 direcciones | 6 razas × 3 pelajes × 3 edades (cachorro, adulto y mayor) = 54 |
 | Animales de granja | 5 especies con 10 animaciones y 8 direcciones | 5 × 3 etapas (cría, adulta y vieja) × 4 colores = 60 |
 | Vecinos | Modelo 3D y retratos | 8 modelos y 48 retratos (6 expresiones) |

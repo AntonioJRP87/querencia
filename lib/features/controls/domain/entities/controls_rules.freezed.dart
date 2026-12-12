@@ -25,7 +25,9 @@ mixin _$ControlsRules {
 /// runs.
  double get runTiltThreshold;/// Speed of the player walking.
  double get walkTilesPerSecond;/// Speed of the player running.
- double get runTilesPerSecond;/// Side of a cell of the grid where paths are searched.
+ double get runTilesPerSecond;/// Speed of the player walking without energy (spec 010, RF-4): 0.6 of
+/// walking, and never faster than it.
+ double get walkTiredTilesPerSecond;/// Side of a cell of the grid where paths are searched.
  double get pathCellTiles;/// Time without progress after which a route is given up.
  double get stuckSeconds;/// Nearest the test dog stays to the player.
  double get dogMinTiles;/// Furthest the test dog stays from the player.
@@ -42,16 +44,16 @@ $ControlsRulesCopyWith<ControlsRules> get copyWith => _$ControlsRulesCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ControlsRules&&(identical(other.joystickBaseDp, joystickBaseDp) || other.joystickBaseDp == joystickBaseDp)&&(identical(other.joystickThumbDp, joystickThumbDp) || other.joystickThumbDp == joystickThumbDp)&&(identical(other.joystickRestOpacity, joystickRestOpacity) || other.joystickRestOpacity == joystickRestOpacity)&&(identical(other.restZoneDp, restZoneDp) || other.restZoneDp == restZoneDp)&&(identical(other.holdMilliseconds, holdMilliseconds) || other.holdMilliseconds == holdMilliseconds)&&(identical(other.tapSlopDp, tapSlopDp) || other.tapSlopDp == tapSlopDp)&&(identical(other.runTiltThreshold, runTiltThreshold) || other.runTiltThreshold == runTiltThreshold)&&(identical(other.walkTilesPerSecond, walkTilesPerSecond) || other.walkTilesPerSecond == walkTilesPerSecond)&&(identical(other.runTilesPerSecond, runTilesPerSecond) || other.runTilesPerSecond == runTilesPerSecond)&&(identical(other.pathCellTiles, pathCellTiles) || other.pathCellTiles == pathCellTiles)&&(identical(other.stuckSeconds, stuckSeconds) || other.stuckSeconds == stuckSeconds)&&(identical(other.dogMinTiles, dogMinTiles) || other.dogMinTiles == dogMinTiles)&&(identical(other.dogMaxTiles, dogMaxTiles) || other.dogMaxTiles == dogMaxTiles)&&(identical(other.dogTilesPerSecond, dogTilesPerSecond) || other.dogTilesPerSecond == dogTilesPerSecond)&&(identical(other.dogRepathSeconds, dogRepathSeconds) || other.dogRepathSeconds == dogRepathSeconds));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ControlsRules&&(identical(other.joystickBaseDp, joystickBaseDp) || other.joystickBaseDp == joystickBaseDp)&&(identical(other.joystickThumbDp, joystickThumbDp) || other.joystickThumbDp == joystickThumbDp)&&(identical(other.joystickRestOpacity, joystickRestOpacity) || other.joystickRestOpacity == joystickRestOpacity)&&(identical(other.restZoneDp, restZoneDp) || other.restZoneDp == restZoneDp)&&(identical(other.holdMilliseconds, holdMilliseconds) || other.holdMilliseconds == holdMilliseconds)&&(identical(other.tapSlopDp, tapSlopDp) || other.tapSlopDp == tapSlopDp)&&(identical(other.runTiltThreshold, runTiltThreshold) || other.runTiltThreshold == runTiltThreshold)&&(identical(other.walkTilesPerSecond, walkTilesPerSecond) || other.walkTilesPerSecond == walkTilesPerSecond)&&(identical(other.runTilesPerSecond, runTilesPerSecond) || other.runTilesPerSecond == runTilesPerSecond)&&(identical(other.walkTiredTilesPerSecond, walkTiredTilesPerSecond) || other.walkTiredTilesPerSecond == walkTiredTilesPerSecond)&&(identical(other.pathCellTiles, pathCellTiles) || other.pathCellTiles == pathCellTiles)&&(identical(other.stuckSeconds, stuckSeconds) || other.stuckSeconds == stuckSeconds)&&(identical(other.dogMinTiles, dogMinTiles) || other.dogMinTiles == dogMinTiles)&&(identical(other.dogMaxTiles, dogMaxTiles) || other.dogMaxTiles == dogMaxTiles)&&(identical(other.dogTilesPerSecond, dogTilesPerSecond) || other.dogTilesPerSecond == dogTilesPerSecond)&&(identical(other.dogRepathSeconds, dogRepathSeconds) || other.dogRepathSeconds == dogRepathSeconds));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,joystickBaseDp,joystickThumbDp,joystickRestOpacity,restZoneDp,holdMilliseconds,tapSlopDp,runTiltThreshold,walkTilesPerSecond,runTilesPerSecond,pathCellTiles,stuckSeconds,dogMinTiles,dogMaxTiles,dogTilesPerSecond,dogRepathSeconds);
+int get hashCode => Object.hash(runtimeType,joystickBaseDp,joystickThumbDp,joystickRestOpacity,restZoneDp,holdMilliseconds,tapSlopDp,runTiltThreshold,walkTilesPerSecond,runTilesPerSecond,walkTiredTilesPerSecond,pathCellTiles,stuckSeconds,dogMinTiles,dogMaxTiles,dogTilesPerSecond,dogRepathSeconds);
 
 @override
 String toString() {
-  return 'ControlsRules(joystickBaseDp: $joystickBaseDp, joystickThumbDp: $joystickThumbDp, joystickRestOpacity: $joystickRestOpacity, restZoneDp: $restZoneDp, holdMilliseconds: $holdMilliseconds, tapSlopDp: $tapSlopDp, runTiltThreshold: $runTiltThreshold, walkTilesPerSecond: $walkTilesPerSecond, runTilesPerSecond: $runTilesPerSecond, pathCellTiles: $pathCellTiles, stuckSeconds: $stuckSeconds, dogMinTiles: $dogMinTiles, dogMaxTiles: $dogMaxTiles, dogTilesPerSecond: $dogTilesPerSecond, dogRepathSeconds: $dogRepathSeconds)';
+  return 'ControlsRules(joystickBaseDp: $joystickBaseDp, joystickThumbDp: $joystickThumbDp, joystickRestOpacity: $joystickRestOpacity, restZoneDp: $restZoneDp, holdMilliseconds: $holdMilliseconds, tapSlopDp: $tapSlopDp, runTiltThreshold: $runTiltThreshold, walkTilesPerSecond: $walkTilesPerSecond, runTilesPerSecond: $runTilesPerSecond, walkTiredTilesPerSecond: $walkTiredTilesPerSecond, pathCellTiles: $pathCellTiles, stuckSeconds: $stuckSeconds, dogMinTiles: $dogMinTiles, dogMaxTiles: $dogMaxTiles, dogTilesPerSecond: $dogTilesPerSecond, dogRepathSeconds: $dogRepathSeconds)';
 }
 
 
@@ -62,7 +64,7 @@ abstract mixin class $ControlsRulesCopyWith<$Res>  {
   factory $ControlsRulesCopyWith(ControlsRules value, $Res Function(ControlsRules) _then) = _$ControlsRulesCopyWithImpl;
 @useResult
 $Res call({
- double joystickBaseDp, double joystickThumbDp, double joystickRestOpacity, double restZoneDp, int holdMilliseconds, double tapSlopDp, double runTiltThreshold, double walkTilesPerSecond, double runTilesPerSecond, double pathCellTiles, double stuckSeconds, double dogMinTiles, double dogMaxTiles, double dogTilesPerSecond, double dogRepathSeconds
+ double joystickBaseDp, double joystickThumbDp, double joystickRestOpacity, double restZoneDp, int holdMilliseconds, double tapSlopDp, double runTiltThreshold, double walkTilesPerSecond, double runTilesPerSecond, double walkTiredTilesPerSecond, double pathCellTiles, double stuckSeconds, double dogMinTiles, double dogMaxTiles, double dogTilesPerSecond, double dogRepathSeconds
 });
 
 
@@ -79,7 +81,7 @@ class _$ControlsRulesCopyWithImpl<$Res>
 
 /// Create a copy of ControlsRules
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? joystickBaseDp = null,Object? joystickThumbDp = null,Object? joystickRestOpacity = null,Object? restZoneDp = null,Object? holdMilliseconds = null,Object? tapSlopDp = null,Object? runTiltThreshold = null,Object? walkTilesPerSecond = null,Object? runTilesPerSecond = null,Object? pathCellTiles = null,Object? stuckSeconds = null,Object? dogMinTiles = null,Object? dogMaxTiles = null,Object? dogTilesPerSecond = null,Object? dogRepathSeconds = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? joystickBaseDp = null,Object? joystickThumbDp = null,Object? joystickRestOpacity = null,Object? restZoneDp = null,Object? holdMilliseconds = null,Object? tapSlopDp = null,Object? runTiltThreshold = null,Object? walkTilesPerSecond = null,Object? runTilesPerSecond = null,Object? walkTiredTilesPerSecond = null,Object? pathCellTiles = null,Object? stuckSeconds = null,Object? dogMinTiles = null,Object? dogMaxTiles = null,Object? dogTilesPerSecond = null,Object? dogRepathSeconds = null,}) {
   return _then(_self.copyWith(
 joystickBaseDp: null == joystickBaseDp ? _self.joystickBaseDp : joystickBaseDp // ignore: cast_nullable_to_non_nullable
 as double,joystickThumbDp: null == joystickThumbDp ? _self.joystickThumbDp : joystickThumbDp // ignore: cast_nullable_to_non_nullable
@@ -90,6 +92,7 @@ as int,tapSlopDp: null == tapSlopDp ? _self.tapSlopDp : tapSlopDp // ignore: cas
 as double,runTiltThreshold: null == runTiltThreshold ? _self.runTiltThreshold : runTiltThreshold // ignore: cast_nullable_to_non_nullable
 as double,walkTilesPerSecond: null == walkTilesPerSecond ? _self.walkTilesPerSecond : walkTilesPerSecond // ignore: cast_nullable_to_non_nullable
 as double,runTilesPerSecond: null == runTilesPerSecond ? _self.runTilesPerSecond : runTilesPerSecond // ignore: cast_nullable_to_non_nullable
+as double,walkTiredTilesPerSecond: null == walkTiredTilesPerSecond ? _self.walkTiredTilesPerSecond : walkTiredTilesPerSecond // ignore: cast_nullable_to_non_nullable
 as double,pathCellTiles: null == pathCellTiles ? _self.pathCellTiles : pathCellTiles // ignore: cast_nullable_to_non_nullable
 as double,stuckSeconds: null == stuckSeconds ? _self.stuckSeconds : stuckSeconds // ignore: cast_nullable_to_non_nullable
 as double,dogMinTiles: null == dogMinTiles ? _self.dogMinTiles : dogMinTiles // ignore: cast_nullable_to_non_nullable
@@ -181,10 +184,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( double joystickBaseDp,  double joystickThumbDp,  double joystickRestOpacity,  double restZoneDp,  int holdMilliseconds,  double tapSlopDp,  double runTiltThreshold,  double walkTilesPerSecond,  double runTilesPerSecond,  double pathCellTiles,  double stuckSeconds,  double dogMinTiles,  double dogMaxTiles,  double dogTilesPerSecond,  double dogRepathSeconds)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( double joystickBaseDp,  double joystickThumbDp,  double joystickRestOpacity,  double restZoneDp,  int holdMilliseconds,  double tapSlopDp,  double runTiltThreshold,  double walkTilesPerSecond,  double runTilesPerSecond,  double walkTiredTilesPerSecond,  double pathCellTiles,  double stuckSeconds,  double dogMinTiles,  double dogMaxTiles,  double dogTilesPerSecond,  double dogRepathSeconds)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ControlsRules() when $default != null:
-return $default(_that.joystickBaseDp,_that.joystickThumbDp,_that.joystickRestOpacity,_that.restZoneDp,_that.holdMilliseconds,_that.tapSlopDp,_that.runTiltThreshold,_that.walkTilesPerSecond,_that.runTilesPerSecond,_that.pathCellTiles,_that.stuckSeconds,_that.dogMinTiles,_that.dogMaxTiles,_that.dogTilesPerSecond,_that.dogRepathSeconds);case _:
+return $default(_that.joystickBaseDp,_that.joystickThumbDp,_that.joystickRestOpacity,_that.restZoneDp,_that.holdMilliseconds,_that.tapSlopDp,_that.runTiltThreshold,_that.walkTilesPerSecond,_that.runTilesPerSecond,_that.walkTiredTilesPerSecond,_that.pathCellTiles,_that.stuckSeconds,_that.dogMinTiles,_that.dogMaxTiles,_that.dogTilesPerSecond,_that.dogRepathSeconds);case _:
   return orElse();
 
 }
@@ -202,10 +205,10 @@ return $default(_that.joystickBaseDp,_that.joystickThumbDp,_that.joystickRestOpa
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( double joystickBaseDp,  double joystickThumbDp,  double joystickRestOpacity,  double restZoneDp,  int holdMilliseconds,  double tapSlopDp,  double runTiltThreshold,  double walkTilesPerSecond,  double runTilesPerSecond,  double pathCellTiles,  double stuckSeconds,  double dogMinTiles,  double dogMaxTiles,  double dogTilesPerSecond,  double dogRepathSeconds)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( double joystickBaseDp,  double joystickThumbDp,  double joystickRestOpacity,  double restZoneDp,  int holdMilliseconds,  double tapSlopDp,  double runTiltThreshold,  double walkTilesPerSecond,  double runTilesPerSecond,  double walkTiredTilesPerSecond,  double pathCellTiles,  double stuckSeconds,  double dogMinTiles,  double dogMaxTiles,  double dogTilesPerSecond,  double dogRepathSeconds)  $default,) {final _that = this;
 switch (_that) {
 case _ControlsRules():
-return $default(_that.joystickBaseDp,_that.joystickThumbDp,_that.joystickRestOpacity,_that.restZoneDp,_that.holdMilliseconds,_that.tapSlopDp,_that.runTiltThreshold,_that.walkTilesPerSecond,_that.runTilesPerSecond,_that.pathCellTiles,_that.stuckSeconds,_that.dogMinTiles,_that.dogMaxTiles,_that.dogTilesPerSecond,_that.dogRepathSeconds);case _:
+return $default(_that.joystickBaseDp,_that.joystickThumbDp,_that.joystickRestOpacity,_that.restZoneDp,_that.holdMilliseconds,_that.tapSlopDp,_that.runTiltThreshold,_that.walkTilesPerSecond,_that.runTilesPerSecond,_that.walkTiredTilesPerSecond,_that.pathCellTiles,_that.stuckSeconds,_that.dogMinTiles,_that.dogMaxTiles,_that.dogTilesPerSecond,_that.dogRepathSeconds);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -222,10 +225,10 @@ return $default(_that.joystickBaseDp,_that.joystickThumbDp,_that.joystickRestOpa
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( double joystickBaseDp,  double joystickThumbDp,  double joystickRestOpacity,  double restZoneDp,  int holdMilliseconds,  double tapSlopDp,  double runTiltThreshold,  double walkTilesPerSecond,  double runTilesPerSecond,  double pathCellTiles,  double stuckSeconds,  double dogMinTiles,  double dogMaxTiles,  double dogTilesPerSecond,  double dogRepathSeconds)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( double joystickBaseDp,  double joystickThumbDp,  double joystickRestOpacity,  double restZoneDp,  int holdMilliseconds,  double tapSlopDp,  double runTiltThreshold,  double walkTilesPerSecond,  double runTilesPerSecond,  double walkTiredTilesPerSecond,  double pathCellTiles,  double stuckSeconds,  double dogMinTiles,  double dogMaxTiles,  double dogTilesPerSecond,  double dogRepathSeconds)?  $default,) {final _that = this;
 switch (_that) {
 case _ControlsRules() when $default != null:
-return $default(_that.joystickBaseDp,_that.joystickThumbDp,_that.joystickRestOpacity,_that.restZoneDp,_that.holdMilliseconds,_that.tapSlopDp,_that.runTiltThreshold,_that.walkTilesPerSecond,_that.runTilesPerSecond,_that.pathCellTiles,_that.stuckSeconds,_that.dogMinTiles,_that.dogMaxTiles,_that.dogTilesPerSecond,_that.dogRepathSeconds);case _:
+return $default(_that.joystickBaseDp,_that.joystickThumbDp,_that.joystickRestOpacity,_that.restZoneDp,_that.holdMilliseconds,_that.tapSlopDp,_that.runTiltThreshold,_that.walkTilesPerSecond,_that.runTilesPerSecond,_that.walkTiredTilesPerSecond,_that.pathCellTiles,_that.stuckSeconds,_that.dogMinTiles,_that.dogMaxTiles,_that.dogTilesPerSecond,_that.dogRepathSeconds);case _:
   return null;
 
 }
@@ -237,7 +240,7 @@ return $default(_that.joystickBaseDp,_that.joystickThumbDp,_that.joystickRestOpa
 
 
 class _ControlsRules implements ControlsRules {
-  const _ControlsRules({required this.joystickBaseDp, required this.joystickThumbDp, required this.joystickRestOpacity, required this.restZoneDp, required this.holdMilliseconds, required this.tapSlopDp, required this.runTiltThreshold, required this.walkTilesPerSecond, required this.runTilesPerSecond, required this.pathCellTiles, required this.stuckSeconds, required this.dogMinTiles, required this.dogMaxTiles, required this.dogTilesPerSecond, required this.dogRepathSeconds});
+  const _ControlsRules({required this.joystickBaseDp, required this.joystickThumbDp, required this.joystickRestOpacity, required this.restZoneDp, required this.holdMilliseconds, required this.tapSlopDp, required this.runTiltThreshold, required this.walkTilesPerSecond, required this.runTilesPerSecond, required this.walkTiredTilesPerSecond, required this.pathCellTiles, required this.stuckSeconds, required this.dogMinTiles, required this.dogMaxTiles, required this.dogTilesPerSecond, required this.dogRepathSeconds});
   
 
 /// Diameter of the base of the joystick.
@@ -260,6 +263,9 @@ class _ControlsRules implements ControlsRules {
 @override final  double walkTilesPerSecond;
 /// Speed of the player running.
 @override final  double runTilesPerSecond;
+/// Speed of the player walking without energy (spec 010, RF-4): 0.6 of
+/// walking, and never faster than it.
+@override final  double walkTiredTilesPerSecond;
 /// Side of a cell of the grid where paths are searched.
 @override final  double pathCellTiles;
 /// Time without progress after which a route is given up.
@@ -283,16 +289,16 @@ _$ControlsRulesCopyWith<_ControlsRules> get copyWith => __$ControlsRulesCopyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ControlsRules&&(identical(other.joystickBaseDp, joystickBaseDp) || other.joystickBaseDp == joystickBaseDp)&&(identical(other.joystickThumbDp, joystickThumbDp) || other.joystickThumbDp == joystickThumbDp)&&(identical(other.joystickRestOpacity, joystickRestOpacity) || other.joystickRestOpacity == joystickRestOpacity)&&(identical(other.restZoneDp, restZoneDp) || other.restZoneDp == restZoneDp)&&(identical(other.holdMilliseconds, holdMilliseconds) || other.holdMilliseconds == holdMilliseconds)&&(identical(other.tapSlopDp, tapSlopDp) || other.tapSlopDp == tapSlopDp)&&(identical(other.runTiltThreshold, runTiltThreshold) || other.runTiltThreshold == runTiltThreshold)&&(identical(other.walkTilesPerSecond, walkTilesPerSecond) || other.walkTilesPerSecond == walkTilesPerSecond)&&(identical(other.runTilesPerSecond, runTilesPerSecond) || other.runTilesPerSecond == runTilesPerSecond)&&(identical(other.pathCellTiles, pathCellTiles) || other.pathCellTiles == pathCellTiles)&&(identical(other.stuckSeconds, stuckSeconds) || other.stuckSeconds == stuckSeconds)&&(identical(other.dogMinTiles, dogMinTiles) || other.dogMinTiles == dogMinTiles)&&(identical(other.dogMaxTiles, dogMaxTiles) || other.dogMaxTiles == dogMaxTiles)&&(identical(other.dogTilesPerSecond, dogTilesPerSecond) || other.dogTilesPerSecond == dogTilesPerSecond)&&(identical(other.dogRepathSeconds, dogRepathSeconds) || other.dogRepathSeconds == dogRepathSeconds));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ControlsRules&&(identical(other.joystickBaseDp, joystickBaseDp) || other.joystickBaseDp == joystickBaseDp)&&(identical(other.joystickThumbDp, joystickThumbDp) || other.joystickThumbDp == joystickThumbDp)&&(identical(other.joystickRestOpacity, joystickRestOpacity) || other.joystickRestOpacity == joystickRestOpacity)&&(identical(other.restZoneDp, restZoneDp) || other.restZoneDp == restZoneDp)&&(identical(other.holdMilliseconds, holdMilliseconds) || other.holdMilliseconds == holdMilliseconds)&&(identical(other.tapSlopDp, tapSlopDp) || other.tapSlopDp == tapSlopDp)&&(identical(other.runTiltThreshold, runTiltThreshold) || other.runTiltThreshold == runTiltThreshold)&&(identical(other.walkTilesPerSecond, walkTilesPerSecond) || other.walkTilesPerSecond == walkTilesPerSecond)&&(identical(other.runTilesPerSecond, runTilesPerSecond) || other.runTilesPerSecond == runTilesPerSecond)&&(identical(other.walkTiredTilesPerSecond, walkTiredTilesPerSecond) || other.walkTiredTilesPerSecond == walkTiredTilesPerSecond)&&(identical(other.pathCellTiles, pathCellTiles) || other.pathCellTiles == pathCellTiles)&&(identical(other.stuckSeconds, stuckSeconds) || other.stuckSeconds == stuckSeconds)&&(identical(other.dogMinTiles, dogMinTiles) || other.dogMinTiles == dogMinTiles)&&(identical(other.dogMaxTiles, dogMaxTiles) || other.dogMaxTiles == dogMaxTiles)&&(identical(other.dogTilesPerSecond, dogTilesPerSecond) || other.dogTilesPerSecond == dogTilesPerSecond)&&(identical(other.dogRepathSeconds, dogRepathSeconds) || other.dogRepathSeconds == dogRepathSeconds));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,joystickBaseDp,joystickThumbDp,joystickRestOpacity,restZoneDp,holdMilliseconds,tapSlopDp,runTiltThreshold,walkTilesPerSecond,runTilesPerSecond,pathCellTiles,stuckSeconds,dogMinTiles,dogMaxTiles,dogTilesPerSecond,dogRepathSeconds);
+int get hashCode => Object.hash(runtimeType,joystickBaseDp,joystickThumbDp,joystickRestOpacity,restZoneDp,holdMilliseconds,tapSlopDp,runTiltThreshold,walkTilesPerSecond,runTilesPerSecond,walkTiredTilesPerSecond,pathCellTiles,stuckSeconds,dogMinTiles,dogMaxTiles,dogTilesPerSecond,dogRepathSeconds);
 
 @override
 String toString() {
-  return 'ControlsRules(joystickBaseDp: $joystickBaseDp, joystickThumbDp: $joystickThumbDp, joystickRestOpacity: $joystickRestOpacity, restZoneDp: $restZoneDp, holdMilliseconds: $holdMilliseconds, tapSlopDp: $tapSlopDp, runTiltThreshold: $runTiltThreshold, walkTilesPerSecond: $walkTilesPerSecond, runTilesPerSecond: $runTilesPerSecond, pathCellTiles: $pathCellTiles, stuckSeconds: $stuckSeconds, dogMinTiles: $dogMinTiles, dogMaxTiles: $dogMaxTiles, dogTilesPerSecond: $dogTilesPerSecond, dogRepathSeconds: $dogRepathSeconds)';
+  return 'ControlsRules(joystickBaseDp: $joystickBaseDp, joystickThumbDp: $joystickThumbDp, joystickRestOpacity: $joystickRestOpacity, restZoneDp: $restZoneDp, holdMilliseconds: $holdMilliseconds, tapSlopDp: $tapSlopDp, runTiltThreshold: $runTiltThreshold, walkTilesPerSecond: $walkTilesPerSecond, runTilesPerSecond: $runTilesPerSecond, walkTiredTilesPerSecond: $walkTiredTilesPerSecond, pathCellTiles: $pathCellTiles, stuckSeconds: $stuckSeconds, dogMinTiles: $dogMinTiles, dogMaxTiles: $dogMaxTiles, dogTilesPerSecond: $dogTilesPerSecond, dogRepathSeconds: $dogRepathSeconds)';
 }
 
 
@@ -303,7 +309,7 @@ abstract mixin class _$ControlsRulesCopyWith<$Res> implements $ControlsRulesCopy
   factory _$ControlsRulesCopyWith(_ControlsRules value, $Res Function(_ControlsRules) _then) = __$ControlsRulesCopyWithImpl;
 @override @useResult
 $Res call({
- double joystickBaseDp, double joystickThumbDp, double joystickRestOpacity, double restZoneDp, int holdMilliseconds, double tapSlopDp, double runTiltThreshold, double walkTilesPerSecond, double runTilesPerSecond, double pathCellTiles, double stuckSeconds, double dogMinTiles, double dogMaxTiles, double dogTilesPerSecond, double dogRepathSeconds
+ double joystickBaseDp, double joystickThumbDp, double joystickRestOpacity, double restZoneDp, int holdMilliseconds, double tapSlopDp, double runTiltThreshold, double walkTilesPerSecond, double runTilesPerSecond, double walkTiredTilesPerSecond, double pathCellTiles, double stuckSeconds, double dogMinTiles, double dogMaxTiles, double dogTilesPerSecond, double dogRepathSeconds
 });
 
 
@@ -320,7 +326,7 @@ class __$ControlsRulesCopyWithImpl<$Res>
 
 /// Create a copy of ControlsRules
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? joystickBaseDp = null,Object? joystickThumbDp = null,Object? joystickRestOpacity = null,Object? restZoneDp = null,Object? holdMilliseconds = null,Object? tapSlopDp = null,Object? runTiltThreshold = null,Object? walkTilesPerSecond = null,Object? runTilesPerSecond = null,Object? pathCellTiles = null,Object? stuckSeconds = null,Object? dogMinTiles = null,Object? dogMaxTiles = null,Object? dogTilesPerSecond = null,Object? dogRepathSeconds = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? joystickBaseDp = null,Object? joystickThumbDp = null,Object? joystickRestOpacity = null,Object? restZoneDp = null,Object? holdMilliseconds = null,Object? tapSlopDp = null,Object? runTiltThreshold = null,Object? walkTilesPerSecond = null,Object? runTilesPerSecond = null,Object? walkTiredTilesPerSecond = null,Object? pathCellTiles = null,Object? stuckSeconds = null,Object? dogMinTiles = null,Object? dogMaxTiles = null,Object? dogTilesPerSecond = null,Object? dogRepathSeconds = null,}) {
   return _then(_ControlsRules(
 joystickBaseDp: null == joystickBaseDp ? _self.joystickBaseDp : joystickBaseDp // ignore: cast_nullable_to_non_nullable
 as double,joystickThumbDp: null == joystickThumbDp ? _self.joystickThumbDp : joystickThumbDp // ignore: cast_nullable_to_non_nullable
@@ -331,6 +337,7 @@ as int,tapSlopDp: null == tapSlopDp ? _self.tapSlopDp : tapSlopDp // ignore: cas
 as double,runTiltThreshold: null == runTiltThreshold ? _self.runTiltThreshold : runTiltThreshold // ignore: cast_nullable_to_non_nullable
 as double,walkTilesPerSecond: null == walkTilesPerSecond ? _self.walkTilesPerSecond : walkTilesPerSecond // ignore: cast_nullable_to_non_nullable
 as double,runTilesPerSecond: null == runTilesPerSecond ? _self.runTilesPerSecond : runTilesPerSecond // ignore: cast_nullable_to_non_nullable
+as double,walkTiredTilesPerSecond: null == walkTiredTilesPerSecond ? _self.walkTiredTilesPerSecond : walkTiredTilesPerSecond // ignore: cast_nullable_to_non_nullable
 as double,pathCellTiles: null == pathCellTiles ? _self.pathCellTiles : pathCellTiles // ignore: cast_nullable_to_non_nullable
 as double,stuckSeconds: null == stuckSeconds ? _self.stuckSeconds : stuckSeconds // ignore: cast_nullable_to_non_nullable
 as double,dogMinTiles: null == dogMinTiles ? _self.dogMinTiles : dogMinTiles // ignore: cast_nullable_to_non_nullable

@@ -22,6 +22,7 @@ void main() {
     runTiltThreshold: 0.5,
     walkTilesPerSecond: 1.6,
     runTilesPerSecond: 3.5,
+    walkTiredTilesPerSecond: 0.96,
     pathCellTiles: 0.5,
     stuckSeconds: 0.5,
     dogMinTiles: 2,
@@ -43,6 +44,7 @@ void main() {
       'runTiltThreshold': 0.5,
       'walkTilesPerSecond': 1.6,
       'runTilesPerSecond': 3.5,
+      'walkTiredTilesPerSecond': 0.96,
       'pathCellTiles': 0.5,
       'stuckSeconds': 0.5,
       'dogMinTiles': 2,
@@ -153,6 +155,7 @@ void main() {
           'runTiltThreshold: is required',
           'walkTilesPerSecond: is required',
           'runTilesPerSecond: is required',
+          'walkTiredTilesPerSecond: is required',
           'pathCellTiles: is required',
           'stuckSeconds: is required',
           'dogMinTiles: is required',
@@ -188,6 +191,7 @@ void main() {
         'restZoneDp',
         'tapSlopDp',
         'walkTilesPerSecond',
+        'walkTiredTilesPerSecond',
         'pathCellTiles',
         'stuckSeconds',
         'dogMinTiles',
@@ -246,6 +250,25 @@ void main() {
         pathsOf(failure),
         ['runTilesPerSecond: must be faster than walkTilesPerSecond'],
       );
+    });
+
+    test('walking without energy that is faster than walking', () async {
+      final failure = await failureOf(
+        textWith({'walkTilesPerSecond': 1.6, 'walkTiredTilesPerSecond': 1.7}),
+      );
+
+      expect(
+        pathsOf(failure),
+        ['walkTiredTilesPerSecond: must not be faster than walkTilesPerSecond'],
+      );
+    });
+
+    test('walking without energy as fast as walking is allowed', () async {
+      final result = await sourceOf(
+        textWith({'walkTilesPerSecond': 1.6, 'walkTiredTilesPerSecond': 1.6}),
+      ).load();
+
+      expect(result.getRight().toNullable()!.walkTiredTilesPerSecond, 1.6);
     });
 
     test('a furthest distance that is not bigger than the nearest', () async {

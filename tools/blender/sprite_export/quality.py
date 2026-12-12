@@ -76,6 +76,19 @@ def pure_pixels(image: np.ndarray, thresholds: QualityConfig) -> CheckResult:
     return CheckResult("pure_pixels", count == 0, count, 0, details)
 
 
+def has_opaque_block(image: np.ndarray, thresholds: QualityConfig) -> bool:
+    """Whether some block of the grid of ``flat_block_px`` is all opaque: the
+    blocks that ``flat_blocks`` measures (spec 010, D-9)."""
+    require_rgba(image)
+    size = thresholds.flat_block_px
+    rows, columns = image.shape[0] // size, image.shape[1] // size
+    if rows == 0 or columns == 0:
+        return False
+    opaque = image[: rows * size, : columns * size, 3] >= thresholds.flat_block_alpha_min
+    blocks = opaque.reshape(rows, size, columns, size).all(axis=(1, 3))
+    return bool(blocks.any())
+
+
 def flat_blocks(image: np.ndarray, thresholds: QualityConfig) -> CheckResult:
     """No body surface is a flat fill (guide: nothing is resolved with a plain
     colour).

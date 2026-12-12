@@ -54,6 +54,7 @@ class QualityConfig:
     dog_height_tiles: tuple[float, float]
     hen_height_tiles: tuple[float, float]
     player_height_tiles: tuple[float, float]
+    player_heads: float  # the proportion of the player in heads (spec 010, RF-7: only informs)
     dog_head_ratio: tuple[float, float]
     dog_leg_ratio: tuple[float, float]
 
@@ -294,9 +295,18 @@ def _quality(node: Mapping[str, Any]) -> QualityConfig:
         dog_height_tiles=_range(node, "dog_height_tiles"),
         hen_height_tiles=_range(node, "hen_height_tiles"),
         player_height_tiles=_range(node, "player_height_tiles"),
+        player_heads=_positive(node, "player_heads"),
         dog_head_ratio=_range(node, "dog_head_ratio"),
         dog_leg_ratio=_range(node, "dog_leg_ratio"),
     )
+
+
+def _positive(node: Mapping[str, Any], key: str) -> float:
+    path = f"quality.{key}"
+    value = _number(node, path, key)
+    if value <= 0:
+        raise _invalid(path, "debe ser mayor que 0")
+    return value
 
 
 def _level(node: Mapping[str, Any], key: str) -> float:

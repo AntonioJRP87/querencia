@@ -79,7 +79,7 @@ Hija de specs/jugador/: la spec y el plan maestros se aprobaron el 12 dic 2026. 
     - pytest en verde con cobertura del 100 %.
   - Nota (12 dic 2026): `sprite_export/compose.py` con `Piece(kind, image, depth)`, `order` (mismo comparador que `LayerOrder`, con `cmp_to_key`), `compose(pieces, ramps=, shape=)` en flotante premultiplicado, `pieces_of` y `compose_layers` sobre `LayerExport`. `sprite_export/reference.py` con `compare(composed, reference, thresholds) → CheckResult("reference", valor = diferencia media)`. Decisiones de la medida: se mide donde alguna de las dos imágenes tiene alfa > 0 (si falta una capa, cuenta), sobre píxeles premultiplicados (un píxel casi transparente no pesa como uno opaco), y la diferencia de un píxel es la mayor de sus 4 canales, en niveles de 0 a 255. Umbrales nuevos en `export_config.json` (`quality.reference_mean_max` 2, `reference_far_level` 24, `reference_far_max_fraction` 0,01) y en `QualityConfig`. 1386 tests, cobertura 100 %.
 
-- [ ] **T6. Comprobaciones por capa.** RF-7, RF-8, RF-20
+- [x] **T6. Comprobaciones por capa.** RF-7, RF-8, RF-20
   - Hecho cuando:
     - `quality.py` y `vertical.py` (D-9):
       - dan bloques lisos y contorno como «no aplica» (OK, con el motivo) si la capa no tiene ningún bloque opaco de 16 px;
@@ -91,6 +91,7 @@ Hija de specs/jugador/: la spec y el plan maestros se aprobaron el 12 dic 2026. 
     - los umbrales nuevos van en `export_config.json` (`quality`) y `config.py`;
     - las comprobaciones del perro, la gallina y el jugador de prueba no cambian;
     - pytest en verde con cobertura del 100 %.
+  - Nota (12 dic 2026): `vertical.check_export(..., layer_kind=)`: con capa, los fotogramas vacíos no se miden (ni pivote) y la comprobación nueva `empty_frames` los cuenta (OK en rasgos, pelo y herramienta; límite 0 en cuerpo y ropa); bloques lisos y contorno son «no aplica» (OK, con el número de fotogramas en los detalles) en un fotograma sin bloques opacos de la rejilla (`quality.has_opaque_block`). Sin `layer_kind` todo sigue igual. `model_measure`: `player_stride_targets(controls_rules)` (walk, run y walk-tired), `player_layer_measures(points, floor)` con los marcadores `crown` (coronilla, sin pelo) y `chin` → altura y cabezas, y `player_layer_checks(measures, offset, leg_speeds, targets, config)` → `player_height` (bloquea, `player_height_tiles` [1,9, 2,1]), `player_heads` (siempre OK, solo informa), `origin_offset` y `<animación>_stride` (± 10 %; si falta una, falla). Umbral nuevo `quality.player_heads` 7. Las medidas en Blender las hace la 010b2 (T1-T2). `PaintedRenderer` gana `empty` y `depth`. 1414 tests, cobertura 100 %.
 
 - [ ] **T7. Índice del arte.** RF-3
   - Hecho cuando:

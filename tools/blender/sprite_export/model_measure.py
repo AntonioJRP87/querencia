@@ -98,6 +98,78 @@ def player_checks(measures: Mapping[str, float], offset: float, config: Config) 
     ]
 
 
+# The speeds of the game that each animation of movement of the player follows
+# (spec 010, RF-20), by the name of the rule in controls_rules.json.
+PLAYER_STRIDE_RULES = {
+    "walk": "walkTilesPerSecond",
+    "run": "runTilesPerSecond",
+    "walk-tired": "walkTiredTilesPerSecond",
+}
+
+
+def player_stride_targets(controls_rules: Mapping[str, object]) -> dict[str, float]:
+    """The speed of each animation of movement, from controls_rules.json."""
+    targets = {}
+    for animation, rule in PLAYER_STRIDE_RULES.items():
+        value = controls_rules.get(rule)
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or value <= 0:
+            raise ValueError(f"controls_rules.json no tiene una velocidad válida en {rule}.")
+        targets[animation] = float(value)
+    return targets
+
+
+def player_layer_measures(points: Mapping[str, Point], floor_z: float) -> dict[str, float]:
+    """The measures of the body layer standing (spec 010, RF-7): its height,
+    from the marker ``crown`` (the top of the head, without hair) to the
+    floor, and that height in heads (from ``crown`` to ``chin``)."""
+    crown, chin = points["crown"][2], points["chin"][2]
+    height = crown - floor_z
+    head = crown - chin
+    if height <= 0 or head <= 0:
+        raise ValueError("La coronilla debe estar por encima del suelo y de la barbilla.")
+    return {"height": height, "heads": height / head}
+
+
+def player_layer_checks(
+    measures: Mapping[str, float],
+    offset: float,
+    leg_speeds: Mapping[str, Mapping[str, float]],
+    targets: Mapping[str, float],
+    config: Config,
+) -> list[CheckResult]:
+    """The checks of the body of the player (spec 010):
+    - height of 2 tiles ± 5 % (RF-7, blocks);
+    - proportion of 7 heads (RF-7, only informs: it is always OK);
+    - the origin at the centre of its base;
+    - the stride of each animation of movement within ± 10 % of the speed of
+      the game (RF-20, blocks); a missing one fails."""
+    quality = config.quality
+    heads = measures["heads"]
+    results = [
+        ratio_in_range("player_height", measures["height"], quality.player_height_tiles),
+        CheckResult(
+            "player_heads",
+            True,
+            heads,
+            quality.player_heads,
+            (f"Mide {heads:.2f} cabezas y la guía pide {quality.player_heads:g}: solo se informa.",),
+        ),
+        _origin_check(offset, config),
+    ]
+    for animation, target in targets.items():
+        speeds = leg_speeds.get(animation)
+        if not speeds:
+            results.append(
+                CheckResult(
+                    f"{animation}_stride", False, 0, target,
+                    (f"No se ha medido la zancada de {animation}.",),
+                )
+            )
+            continue
+        results.append(stride_check(animation, speeds, target, quality.stride_speed_tolerance))
+    return results
+
+
 def hue_degrees(color: Sequence[float]) -> float:
     """The hue of an RGB colour in degrees (0 to 360). A grey has none."""
     r, g, b = color

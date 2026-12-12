@@ -38,7 +38,7 @@ Hija de specs/jugador/: la spec y el plan maestros se aprobaron el 12 dic 2026. 
     - pytest en verde con cobertura del 100 %.
   - Nota (12 dic 2026): `layer` es `{kind, variant, silhouette}` (`LayerSpec`): body y features llevan silueta y no variante; outfit y hair, las dos; tool, solo variante (es igual en las dos siluetas). Códigos nuevos: `manifest.unknown_layer_kind`, `manifest.layer_not_player`, `manifest.layer_shadow` (sin `shadow: false` explícito, porque por defecto es true), `manifest.holdout_on_body` y `manifest.unknown_atlas_group`. `holdout` es una lista no vacía de colecciones distintas que no incluye la del modelo; `holdout`, `depth` y `atlas_group` valen también sin `layer`. Los campos nuevos de `Manifest` tienen valor por defecto, así que nada de lo anterior cambia. El LEEME se actualiza en T10. 1297 tests, cobertura 100 %.
 
-- [ ] **T2. Atlas por clip, profundidad y fotogramas vacíos en la salida.** RF-5, RF-13
+- [x] **T2. Atlas por clip, profundidad y fotogramas vacíos en la salida.** RF-5, RF-13
   - Hecho cuando:
     - `naming.py` forma `<modelo>_<animación>_<dirección>_body_NN` con `atlas_group: clip`, y el límite de 99 atlas se aplica por grupo;
     - `pipeline.py` empaqueta cada clip por separado;
@@ -47,6 +47,7 @@ Hija de specs/jugador/: la spec y el plan maestros se aprobaron el 12 dic 2026. 
     - `Renderer.render` puede devolver la profundidad de cada fotograma; `FakeRenderer` la simula;
     - un modelo sin `depth` ni capas da el mismo JSON y los mismos bytes que antes (RNF-4);
     - pytest en verde con cobertura del 100 %.
+  - Nota (12 dic 2026): `naming.clip_atlas_name`/`clip_atlas_image_filename`; `RenderedPaths.depth` (opcional) y `FakeRenderer(depth=función del plan)`; con `depth` en el manifiesto, una profundidad ausente es `render.missing_depth` y una que no es un número finito `render.invalid_depth`. El cuerpo vacío solo se admite en capas que pueden no verse (rasgos, pelo, herramienta; `ModelInfo.empty_body`); en el cuerpo, la ropa y cualquier otro modelo sigue siendo `trim.empty_body`. Un clip con todos sus fotogramas vacíos no tiene atlas. Con `atlas_group: clip`, el límite de atlas se aplica por clip y el error nombra la animación y la dirección. `ExportedModel.depth(...)`. 1318 tests, cobertura 100 %.
 
 - [ ] **T3. Rampa en Python.** RF-14
   - Hecho cuando:

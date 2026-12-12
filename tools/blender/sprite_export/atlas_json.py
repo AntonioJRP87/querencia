@@ -28,6 +28,7 @@ class ModelInfo:
     directions: tuple[str, ...]
     has_shadow: bool
     pivot_canvas: tuple[float, float]
+    empty_body: bool = False  # a layer that can be hidden (spec 010): empty bodies allowed
 
 
 @dataclass(frozen=True)
@@ -66,6 +67,7 @@ class FrameRecord:
     index: int
     body: PassEntry
     shadow: PassEntry | None
+    depth: float | None = None  # distance to the camera, in tiles (spec 010)
 
 
 def build_model_json(
@@ -202,16 +204,19 @@ def _frame(
     record: FrameRecord,
 ) -> dict[str, Any]:
     name = naming.frame_name(model.model, animation, direction, index)
-    frame: dict[str, Any] = {
-        "name": name,
-        "index": index,
-        "body": _entry(record.body, atlases[naming.BODY], model.pivot_canvas, name, shadow=False),
-    }
+    frame: dict[str, Any] = {"name": name, "index": index}
+    if record.depth is not None:
+        frame["depth"] = record.depth
+    frame["body"] = _entry(
+        record.body, atlases[naming.BODY], model.pivot_canvas, name,
+        shadow=False, empty_allowed=model.empty_body,
+    )
     if model.has_shadow:
         if record.shadow is None:
             raise _invalid_entry(name, "falta la sombra")
         frame["shadow"] = _entry(
-            record.shadow, atlases[naming.SHADOW], model.pivot_canvas, name, shadow=True
+            record.shadow, atlases[naming.SHADOW], model.pivot_canvas, name,
+            shadow=True, empty_allowed=True,
         )
     elif record.shadow is not None:
         raise _invalid_entry(name, "el modelo no lleva sombra")
@@ -225,9 +230,10 @@ def _entry(
     frame: str,
     *,
     shadow: bool,
+    empty_allowed: bool,
 ) -> dict[str, Any]:
     if entry.empty:
-        if not shadow:
+        if not empty_allowed:
             raise _invalid_entry(frame, "el cuerpo no puede estar vacío")
         return {"empty": True}
     if (

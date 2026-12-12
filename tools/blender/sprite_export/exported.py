@@ -80,6 +80,11 @@ class ExportedModel:
         pivot = self._entry(animation, direction, index)["body"]["pivot_canvas"]
         return pivot["x"], pivot["y"]
 
+    def depth(self, animation: str, direction: str, index: int) -> float | None:
+        """Distance of the frame to the camera, in tiles, or None if the model
+        was exported without depth (spec 010)."""
+        return self._entry(animation, direction, index).get("depth")
+
     def body_width(self, animation: str, direction: str, index: int) -> int:
         """Width of the trimmed body in pixels."""
         return self._entry(animation, direction, index)["body"]["rect"]["w"]

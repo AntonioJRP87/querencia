@@ -1,0 +1,148 @@
+{
+  "type": "object",
+  "required": [
+    "fps",
+    "silhouettes",
+    "skinTones",
+    "hairstyles",
+    "hairColors",
+    "outfits",
+    "tools",
+    "defaultLook",
+    "animations"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "fps": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "silhouettes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "skinTones": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "ramp"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "ramp": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "hairstyles": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "hairColors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "ramp"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "ramp": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "outfits": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "tools": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "defaultLook": {
+      "type": "object",
+      "required": [
+        "silhouette",
+        "skinTone",
+        "hairstyle",
+        "hairColor",
+        "outfit"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "silhouette": {
+          "type": "string"
+        },
+        "skinTone": {
+          "type": "string"
+        },
+        "hairstyle": {
+          "type": "string"
+        },
+        "hairColor": {
+          "type": "string"
+        },
+        "outfit": {
+          "type": "string"
+        }
+      }
+    },
+    "animations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "seconds",
+          "loop",
+          "tools"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "seconds": {
+            "type": "number",
+            "minimum": 0.1
+          },
+          "loop": {
+            "type": "boolean"
+          },
+          "tools": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  }
+}

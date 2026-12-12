@@ -44,7 +44,8 @@ Hija de specs/jugador/: la spec y el plan maestros se aprobaron el 12 dic 2026. 
 
     Hay tests de la igualdad, de `fromWire` (también un nombre desconocido), de los fotogramas (1,17 s → 14) y de los nombres de modelo de las 5 capas.
 
-- [ ] **T3. Datos de diseño: `player_catalog.json` y su esquema.** RF-1, RF-2
+- [x] **T3. Datos de diseño: `player_catalog.json` y su esquema.** RF-1, RF-2
+  - Nota (T3 hecha, 12 dic 2026): los segundos van con 2 decimales (0,67, 1,33, 1,17, 0,83), así que segundos × 12 no es entero exacto: la T4 debe comprobarlo con una tolerancia de 0,06 fotogramas (el redondeo a 2 decimales). Rampas provisionales de 4 colores. El esquema solo comprueba tipos: recuentos, colores y duraciones los valida la fuente (T4). `assets/data/` ya entra en los dos sabores. No es una colección comprobada al arrancar (igual que world_time).
   - Hecho cuando:
     - `assets/data/player_catalog.json` tiene los ids y las duraciones aprobados en el plan (apartado 6), el aspecto por defecto (s1, workwear, short, tone-3, brown) y rampas provisionales de 3 a 5 colores, que se ajustan en la revisión de arte;
     - `assets/data/schemas/player_catalog.schema.json` lo describe;

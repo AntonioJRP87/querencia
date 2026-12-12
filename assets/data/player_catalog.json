@@ -1,0 +1,285 @@
+{
+  "fps": 12,
+  "silhouettes": [
+    "s1",
+    "s2"
+  ],
+  "skinTones": [
+    {
+      "id": "tone-1",
+      "ramp": [
+        "#3a2620",
+        "#9c6e5c",
+        "#e2b8a2",
+        "#fbe6da"
+      ]
+    },
+    {
+      "id": "tone-2",
+      "ramp": [
+        "#36231b",
+        "#8f6150",
+        "#d6a588",
+        "#f3d4bf"
+      ]
+    },
+    {
+      "id": "tone-3",
+      "ramp": [
+        "#2f1e16",
+        "#7d533f",
+        "#c18c6c",
+        "#e8bf9f"
+      ]
+    },
+    {
+      "id": "tone-4",
+      "ramp": [
+        "#28180f",
+        "#6a4330",
+        "#a87452",
+        "#d6a47f"
+      ]
+    },
+    {
+      "id": "tone-5",
+      "ramp": [
+        "#1d110a",
+        "#4f301f",
+        "#83553a",
+        "#b88563"
+      ]
+    },
+    {
+      "id": "tone-6",
+      "ramp": [
+        "#120a06",
+        "#36200f",
+        "#5e3b26",
+        "#8f6448"
+      ]
+    }
+  ],
+  "hairstyles": [
+    "short",
+    "buzz",
+    "bob",
+    "long",
+    "ponytail",
+    "bun",
+    "curly",
+    "braid"
+  ],
+  "hairColors": [
+    {
+      "id": "black",
+      "ramp": [
+        "#08080a",
+        "#1c1a1d",
+        "#3a3438",
+        "#6a5f63"
+      ]
+    },
+    {
+      "id": "dark-brown",
+      "ramp": [
+        "#120b07",
+        "#2e1d13",
+        "#56392a",
+        "#8a6650"
+      ]
+    },
+    {
+      "id": "brown",
+      "ramp": [
+        "#1a0f08",
+        "#4a2e1c",
+        "#7e5434",
+        "#b88a5f"
+      ]
+    },
+    {
+      "id": "red",
+      "ramp": [
+        "#220b05",
+        "#6b2410",
+        "#a8481f",
+        "#dc8a4f"
+      ]
+    },
+    {
+      "id": "blonde",
+      "ramp": [
+        "#3a2a14",
+        "#8a6a3a",
+        "#c9a868",
+        "#f0dca8"
+      ]
+    },
+    {
+      "id": "grey",
+      "ramp": [
+        "#2c2c2e",
+        "#6e6c6c",
+        "#aeacaa",
+        "#e8e6e2"
+      ]
+    }
+  ],
+  "outfits": [
+    "workwear",
+    "garden",
+    "herding",
+    "rain",
+    "winter",
+    "summer",
+    "market",
+    "festive",
+    "woodland",
+    "apron",
+    "overalls",
+    "knitwear"
+  ],
+  "tools": [
+    "hoe",
+    "spade",
+    "watering-can",
+    "sickle",
+    "bucket",
+    "shears",
+    "brush",
+    "basket"
+  ],
+  "defaultLook": {
+    "silhouette": "s1",
+    "skinTone": "tone-3",
+    "hairstyle": "short",
+    "hairColor": "brown",
+    "outfit": "workwear"
+  },
+  "animations": [
+    {
+      "id": "idle",
+      "seconds": 1,
+      "loop": true,
+      "tools": []
+    },
+    {
+      "id": "walk",
+      "seconds": 1,
+      "loop": true,
+      "tools": []
+    },
+    {
+      "id": "run",
+      "seconds": 0.67,
+      "loop": true,
+      "tools": []
+    },
+    {
+      "id": "walk-tired",
+      "seconds": 1.33,
+      "loop": true,
+      "tools": []
+    },
+    {
+      "id": "sleep",
+      "seconds": 2,
+      "loop": true,
+      "tools": []
+    },
+    {
+      "id": "dig",
+      "seconds": 1,
+      "loop": false,
+      "tools": [
+        "hoe",
+        "spade"
+      ]
+    },
+    {
+      "id": "sow",
+      "seconds": 1,
+      "loop": false,
+      "tools": []
+    },
+    {
+      "id": "water",
+      "seconds": 1.17,
+      "loop": false,
+      "tools": [
+        "watering-can"
+      ]
+    },
+    {
+      "id": "harvest",
+      "seconds": 0.83,
+      "loop": false,
+      "tools": [
+        "sickle"
+      ]
+    },
+    {
+      "id": "gather",
+      "seconds": 0.83,
+      "loop": false,
+      "tools": [
+        "basket"
+      ]
+    },
+    {
+      "id": "milk",
+      "seconds": 1.17,
+      "loop": false,
+      "tools": [
+        "bucket"
+      ]
+    },
+    {
+      "id": "shear",
+      "seconds": 1,
+      "loop": false,
+      "tools": [
+        "shears"
+      ]
+    },
+    {
+      "id": "brush",
+      "seconds": 1,
+      "loop": false,
+      "tools": [
+        "brush"
+      ]
+    },
+    {
+      "id": "pet",
+      "seconds": 1,
+      "loop": false,
+      "tools": []
+    },
+    {
+      "id": "cook",
+      "seconds": 1.17,
+      "loop": false,
+      "tools": []
+    },
+    {
+      "id": "eat",
+      "seconds": 1,
+      "loop": false,
+      "tools": []
+    },
+    {
+      "id": "talk",
+      "seconds": 0.83,
+      "loop": false,
+      "tools": []
+    },
+    {
+      "id": "celebrate",
+      "seconds": 1.17,
+      "loop": false,
+      "tools": []
+    }
+  ]
+}

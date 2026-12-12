@@ -107,7 +107,7 @@ Hija de specs/jugador/: la spec y el plan maestros se aprobaron el 12 dic 2026. 
     - un cambio de aspecto a mitad, que conserva el fotograma;
     - un salto grande de `dt` (× 1440), que termina una sola vez sin fotogramas fuera de rango.
 
-- [ ] **T9. Repositorio, `PlayerArtSource` y casos de uso de carga.** RF-2, RF-3, RF-21, RF-22
+- [x] **T9. Repositorio, `PlayerArtSource` y casos de uso de carga.** RF-2, RF-3, RF-21, RF-22
   - Hecho cuando:
     - `PlayerRepositoryImpl` y `PlayerArtSource` leen el catálogo, las hojas de las capas de un aspecto y los bytes de los atlas de unos clips;
     - `LoadPlayerCatalog` pasa los tests de éxito, error y vacío (que es un Failure);
@@ -116,6 +116,7 @@ Hija de specs/jugador/: la spec y el plan maestros se aprobaron el 12 dic 2026. 
     - si falta o no se puede leer la hoja o un atlas, el `PlayerArtFailure` nombra la capa;
     - un error inesperado del repositorio se convierte en Failure;
     - los dobles reutilizables quedan en `test/support/mock_player_repository.dart`.
+  - Nota (12 dic 2026): el repositorio expone `loadCatalog`, `loadSheet(capa)` y `loadAtlas(capa, archivo)` (como el de animales) en vez de `loadLookSheets`/`loadClipBytes` del plan: qué atlas necesita cada clip lo decide el dominio (`LayerArtReader.atlasFiles`), que además comprueba modelo, fps, fotogramas por dirección contra el catálogo y que cada fotograma esté dentro de un atlas declarado; los vacíos no piden atlas y cada atlas se lee una vez. Entidades `PlayerLayerArt`, `PlayerLookArt` (con `sheets`) y `PlayerClipArt`; `LoadPlayerClipArt` reutiliza las hojas ya leídas del aspecto. Arte en `assets/player/<modelo>.json` y `assets/player/<atlas>` (carpeta plana). 3045 tests.
 
 - [ ] **T10. `PlayerChannel`, casos de uso de petición y DI.** RF-18, RF-23, RF-24, RF-28
   - Hecho cuando:

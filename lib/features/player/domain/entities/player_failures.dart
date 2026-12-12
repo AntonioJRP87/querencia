@@ -83,3 +83,26 @@ class InvalidToolFailure extends Failure {
   @override
   List<Object?> get props => [animation, tool];
 }
+
+/// A clip of the player does not fit in one baked atlas.
+class ClipTooBigFailure extends Failure {
+  /// Creates the failure of a clip that needs [width] × [height] pixels.
+  const ClipTooBigFailure(this.width, this.height, this.maxSize)
+    : super('A clip does not fit in one atlas');
+
+  /// Width it needs.
+  final int width;
+
+  /// Height it needs.
+  final int height;
+
+  /// The biggest side of an atlas.
+  final int maxSize;
+
+  @override
+  String get message =>
+      '${super.message}: it needs $width × $height and the most is $maxSize';
+
+  @override
+  List<Object?> get props => [width, height, maxSize];
+}

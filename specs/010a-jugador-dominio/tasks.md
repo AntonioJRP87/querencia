@@ -87,7 +87,8 @@ Hija de specs/jugador/: la spec y el plan maestros se aprobaron el 12 dic 2026. 
     - `RampSampler.colorAt` pasa los extremos 0 y 1, los puntos medios de rampas de 3, 4 y 5 colores y una luminancia fuera de [0, 1] (que se recorta);
     - el vector `test/fixtures/player/ramp_vector.json` coincide en Dart con una tolerancia de 1e-9. Lo genera un script de Python aparte, no versionado, como el vector del clima; la 010b lo reutiliza.
 
-- [ ] **T7. `LayerOrder`, `BakeLayout` y `ResidentClips`.** RF-13, RF-17, RF-21, RNF-1
+- [x] **T7. `LayerOrder`, `BakeLayout` y `ResidentClips`.** RF-13, RF-17, RF-21, RNF-1
+  - Nota (T7 hecha, 12 dic 2026): `BakeLayout(maxSize, margin)` recibe el tamaño del atlas y el margen como parámetros (los dará la 010c); empaqueta en filas en el orden del clip y devuelve `Either<ClipTooBigFailure, BakedClipLayout>`; `destinationOf(frame, capa)` da dónde se dibuja cada capa. El pivote del fotograma horneado sale de la primera capa no vacía (todas comparten el del lienzo; lo comprueba el CI). Un fotograma con todas las capas vacías es un fotograma horneado vacío. `ResidentClips.clips` devuelve pares (animación, dirección). 15 tests.
   - Hecho cuando:
     - `LayerOrder.orderFor` pasa los tests de cuerpo primero, del más lejano al más cercano, empates por el rango fijo, capas vacías fuera, sin cuerpo y sin profundidad;
     - `BakeLayout` calcula la caja unión de cada fotograma en el lienzo común y un empaquetado en estantes sin solapes que respeta el margen. Hay tests con fotogramas vacíos y con un clip que no cabe en 2048 (error), y el pivote de cada fotograma horneado coincide con el del lienzo;

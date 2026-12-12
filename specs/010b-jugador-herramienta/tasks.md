@@ -67,7 +67,7 @@ Hija de specs/jugador/: la spec y el plan maestros se aprobaron el 12 dic 2026. 
     - pytest en verde con cobertura del 100 %.
   - Nota (12 dic 2026): `sprite_export/layers.py` con `LayerExport(name, kind, model)`, `check_layers(layers) → list[Incoherence]` y `coherence_result(layers) → CheckResult("layer_coherence", valor = nº de incoherencias, límite 0)`. La referencia es el cuerpo; sin él, la primera capa completa; con solo herramientas, la primera. «Misma duración» = mismos fps, mismo bucle y mismo número de fotogramas. Campos: `canvas`, `fps`, `animation` (falta o sobra), `loop`, `direction`, `frames` y `pivot` (con el índice del primer fotograma distinto de cada dirección; tolerancia 1e-6; los fotogramas vacíos no se comparan). `ExportedModel` gana `fps`, `loops`, `animation_directions` e `is_empty`. 1354 tests, cobertura 100 %.
 
-- [ ] **T5. Composición neutra y comparación con la referencia.** RF-13, RF-15
+- [x] **T5. Composición neutra y comparación con la referencia.** RF-13, RF-15
   - Hecho cuando:
     - `compose.py`:
       - devuelve cada capa de un fotograma a su sitio en el lienzo;
@@ -77,6 +77,7 @@ Hija de specs/jugador/: la spec y el plan maestros se aprobaron el 12 dic 2026. 
     - `reference.py` mide solo donde el alfa es mayor que 0 y da la diferencia media y el porcentaje de píxeles con diferencia mayor de 24/255;
     - con imágenes sintéticas: pasa; falla por la media (> 2/255); falla por el 1 %; el orden por profundidad cambia el resultado;
     - pytest en verde con cobertura del 100 %.
+  - Nota (12 dic 2026): `sprite_export/compose.py` con `Piece(kind, image, depth)`, `order` (mismo comparador que `LayerOrder`, con `cmp_to_key`), `compose(pieces, ramps=, shape=)` en flotante premultiplicado, `pieces_of` y `compose_layers` sobre `LayerExport`. `sprite_export/reference.py` con `compare(composed, reference, thresholds) → CheckResult("reference", valor = diferencia media)`. Decisiones de la medida: se mide donde alguna de las dos imágenes tiene alfa > 0 (si falta una capa, cuenta), sobre píxeles premultiplicados (un píxel casi transparente no pesa como uno opaco), y la diferencia de un píxel es la mayor de sus 4 canales, en niveles de 0 a 255. Umbrales nuevos en `export_config.json` (`quality.reference_mean_max` 2, `reference_far_level` 24, `reference_far_max_fraction` 0,01) y en `QualityConfig`. 1386 tests, cobertura 100 %.
 
 - [ ] **T6. Comprobaciones por capa.** RF-7, RF-8, RF-20
   - Hecho cuando:

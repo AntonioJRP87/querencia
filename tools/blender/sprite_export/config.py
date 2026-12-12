@@ -46,6 +46,11 @@ class QualityConfig:
     stride_speed_tolerance: float
     duration_tolerance_frames: float
     plumage_hue_degrees: float
+    # The neutral composition of the layers against the reference render
+    # (spec 010, RF-15), in levels of 0 to 255.
+    reference_mean_max: float
+    reference_far_level: int
+    reference_far_max_fraction: float
     dog_height_tiles: tuple[float, float]
     hen_height_tiles: tuple[float, float]
     player_height_tiles: tuple[float, float]
@@ -283,12 +288,24 @@ def _quality(node: Mapping[str, Any]) -> QualityConfig:
             node, "quality.duration_tolerance_frames", "duration_tolerance_frames"
         ),
         plumage_hue_degrees=hue_tolerance,
+        reference_mean_max=_level(node, "reference_mean_max"),
+        reference_far_level=whole("reference_far_level", maximum=255),
+        reference_far_max_fraction=fraction("reference_far_max_fraction"),
         dog_height_tiles=_range(node, "dog_height_tiles"),
         hen_height_tiles=_range(node, "hen_height_tiles"),
         player_height_tiles=_range(node, "player_height_tiles"),
         dog_head_ratio=_range(node, "dog_head_ratio"),
         dog_leg_ratio=_range(node, "dog_leg_ratio"),
     )
+
+
+def _level(node: Mapping[str, Any], key: str) -> float:
+    """A level of colour from 0 to 255, decimals allowed."""
+    path = f"quality.{key}"
+    value = _number(node, path, key)
+    if not 0 <= value <= 255:
+        raise _invalid(path, "debe estar entre 0 y 255")
+    return value
 
 
 def _range(node: Mapping[str, Any], key: str) -> tuple[float, float]:

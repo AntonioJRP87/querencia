@@ -95,7 +95,8 @@ Hija de specs/jugador/: la spec y el plan maestros se aprobaron el 12 dic 2026. 
     - `ResidentClips` da reposo, caminar y correr en 8 direcciones (24 clips) y cambia caminar por caminar sin energía con el interruptor;
     - un clip por demanda no es residente.
 
-- [ ] **T8. `PlayerAnimationState`.** RF-16, RF-18, RF-19, RF-26
+- [x] **T8. `PlayerAnimationState`.** RF-16, RF-18, RF-19, RF-26
+  - Nota (T8 hecha, 12 dic 2026): la elección reposo/caminar/correr NO está aquí: el juego la sigue haciendo con el `AnimationSelector` de la 008 y la pasa como `PlayerMovement(animation, playback, facing)`; el estado solo cambia caminar por caminar sin energía. API: `request(animación, facing?)` → ticket; `markReady`/`markFailed(ticket)`; `advance(dt, movement:, tired:)`; `pause`/`resume`; `takeEvents()` → `AnimationStarted`/`AnimationFinished(reason: completed|interrupted|failed)`. Una pedida en bucle (dormir, o reposo/caminar desde el visor) sigue hasta moverse. El aspecto no forma parte del estado: cambiarlo no toca el fotograma. 18 tests (pasos de 83 334 µs: 1/12 s no es un número entero de µs).
   - Hecho cuando hay tests con `dt` fijos de:
     - movimiento como en la 008, con caminar sin energía si el interruptor está activo;
     - una animación de una vez que no empieza hasta marcarla como lista, avanza, termina (`completed`) y vuelve a reposo en la misma dirección;

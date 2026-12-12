@@ -18,7 +18,7 @@ Rutas relativas a test/. «Emulador» = Pixel_10, sabor dev, en horizontal (009b
 | RF-6 | hemisphere_resolver_test.dart («automatic») y data/device_sources_test.dart | OK |
 | RF-7 | small_use_cases_test.dart y device_sources_test.dart (región leída en cada apertura) | OK |
 | RF-8 | world_conditions_model_test.dart, displayed_days_and_setup_test.dart, presentation/world_time_debug_link_test.dart y world_time_debug_bloc_test.dart; emulador: Sur pasa diciembre a primavera al momento | OK |
-| RF-9 | world_time_repository_impl_test.dart y small_use_cases_test.dart (fallo y valor inválido → norte con log) | OK |
+| RF-9 | world_time_repository_impl_test.dart y small_use_cases_test.dart (fallo y valor inválido → norte con log); world_time_debug_bloc_test.dart (la sección de dev con el hemisferio ilegible) | OK |
 | RF-10 | domain/services/day_light_test.dart | OK |
 | RF-11 | world_time_data_test.dart (horas, transiciones de 60 min y puntos de luz) y world_time_rules_source_test.dart | OK |
 | RF-12 | game/world_time/world_time_layers_test.dart y map_scene_world_time_test.dart (capas en el viewport bajo la interfaz); emulador: joystick, botón de acción, contador y panel sin teñir | OK |
@@ -58,7 +58,7 @@ Rutas relativas a test/. «Emulador» = Pixel_10, sabor dev, en horizontal (009b
 | RF-46 | world_time_debug_bloc_test.dart y world_time_debug_section_test.dart; emulador | OK |
 | RF-47 | world_time_debug_bloc_test.dart, world_time_debug_section_test.dart, world_time_debug_link_test.dart y world_conditions_model_test.dart; emulador | OK |
 | RF-48 | world_time_debug_bloc_test.dart, core/di/dev_tools_wiring_test.dart (solo dev); APK prod sin menú ni mapas (009c T5) | OK |
-| RF-49 | presentation/world_time_texts_test.dart, world_time_debug_section_test.dart (horas en es y en) y design_data/design_data_files_test.dart | OK |
+| RF-49 | presentation/world_time_texts_test.dart, world_time_debug_section_test.dart (horas en es y en) y core/l10n/arb_parity_test.dart (mismas claves en es y en) | OK |
 
 ## Requisitos no funcionales
 
@@ -93,7 +93,7 @@ Móvil del dueño del producto (Huawei SNE-LX1), APK dev en profile, mapa grande
 - Valor absoluto: ninguna escena con 30 animales baja de 16,6 ms en este móvil (solo se informa).
 - Faltó repetir tormenta y base seguidas en la misma posición: el móvil se desconectó. Se repitió al reconectarlo (abajo).
 
-### Comparación limpia (la que cuenta)
+### Comparación limpia (la que cuenta, por decisión del dueño del producto)
 
 Las 4 pasadas seguidas, alternas y sin mover la cámara (11 dic 2026, por la tarde):
 
@@ -106,5 +106,7 @@ Las 4 pasadas seguidas, alternas y sin mover la cámara (11 dic 2026, por la tar
 
 - p95 del fotograma: tormenta de noche 31,86 ms de media (6 y 8) y base 31,75 ms (7 y 9): **+0,11 ms ≤ 2 ms. RNF-1 se cumple.**
 - La media del fotograma sube unos 2 ms con la tormenta (26,6 frente a 24,5), pero el criterio es el p95.
-- Las pasadas 1 a 5 se tomaron en posiciones de cámara distintas y separadas en el tiempo: su diferencia (de +2,6 a +3,6 ms) es ruido de la escena y del móvil, no de la capa.
+- Las pasadas 1 y 2 se tomaron en la misma posición, pero no alternas y con las gallinas moviéndose: dan +3,62 ms, que no cumpliría el criterio. La pasada 3 se tomó en otra posición (+2,56 ms frente a la 2). Las 4 y 5 son de diagnóstico (luz y lluvia sin tormenta).
+- En la comparación limpia las dos bases difieren entre sí 1,45 ms (31,02 y 32,47): el +0,11 ms está dentro del ruido de este móvil, y la media del fotograma sube unos 2 ms con la tormenta.
+- Decisión (12 dic 2026): el dueño del producto da RNF-1 por cumplido con la comparación limpia de las pasadas 6 a 9, sabiendo lo anterior.
 - Valor absoluto (solo se informa): unos 32 ms de p95 con 30 animales en este móvil, que es muy antiguo; no llega a 16,6 ms ni sin capa.

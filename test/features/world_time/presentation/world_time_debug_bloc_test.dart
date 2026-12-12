@@ -161,6 +161,42 @@ void main() {
   );
 
   blocTest<WorldTimeDebugBloc, WorldTimeDebugState>(
+    'a hemisphere that cannot be read is shown as north without region, '
+    'and logged (RF-9)',
+    setUp: () => when(
+      () => getHemisphere(any()),
+    ).thenAnswer((_) async => left(const StorageFailure('unreadable'))),
+    build: build,
+    act: (bloc) => bloc.add(const WorldTimeDebugOpened()),
+    expect: () => [
+      ready(
+        info: const HemisphereInfo(
+          preference: null,
+          effective: Hemisphere.north,
+          regionCode: null,
+        ),
+      ),
+    ],
+    verify: (_) => expect(logger.errors.single.message, contains('unreadable')),
+  );
+
+  blocTest<WorldTimeDebugBloc, WorldTimeDebugState>(
+    'a hemisphere that cannot be read again after saving keeps the one shown',
+    build: build,
+    act: (bloc) async {
+      bloc.add(const WorldTimeDebugOpened());
+      await Future<void>.delayed(Duration.zero);
+      when(() => save(any())).thenAnswer((_) async => right(unit));
+      when(
+        () => getHemisphere(any()),
+      ).thenAnswer((_) async => left(const StorageFailure('unreadable')));
+      bloc.add(const HemispherePreferenceSelected(HemispherePreference.south));
+    },
+    expect: () => [ready()],
+    verify: (_) => expect(logger.errors.single.message, contains('unreadable')),
+  );
+
+  blocTest<WorldTimeDebugBloc, WorldTimeDebugState>(
     'refreshing follows the phase of the light without asking for the day '
     'again while the weather day is the same',
     build: build,

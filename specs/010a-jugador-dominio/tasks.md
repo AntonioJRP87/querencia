@@ -79,7 +79,8 @@ Hija de specs/jugador/: la spec y el plan maestros se aprobaron el 12 dic 2026. 
     - hay tests de un fotograma con profundidad, de uno vacío, de una profundidad no numérica (que es un error del modelo) y de los JSON reales del perro, la gallina y el jugador de prueba, que se leen igual que antes;
     - los tests de la 008 siguen en verde.
 
-- [ ] **T6. Capas de un clip, rampa de cada capa y `RampSampler`.** RF-5, RF-13, RF-14, RNF-5
+- [x] **T6. Capas de un clip, rampa de cada capa y `RampSampler`.** RF-5, RF-13, RF-14, RNF-5
+  - Nota (T6 hecha, 12 dic 2026): `PlayerLayers.layersFor` devuelve `Either<InvalidToolFailure, List<PlayerLayer>>` en orden fijo (cuerpo, rasgos, ropa, pelo, herramienta); `InvalidToolFailure` es nuevo en player_failures. `RampSampler.colorAt` devuelve un registro `(r, g, b)` de doubles 0-255 sin redondear. Vector de 144 casos (rampas de 3, 4 y 5 colores, extremos y fuera de rango) generado con un script de Python no versionado (scratchpad/t6/ramp_vector.py, semilla 1010); la 010b debe comprobar su `ramp.py` contra el mismo `test/fixtures/player/ramp_vector.json`. 13 tests.
   - Hecho cuando:
     - `layersFor` pasa los tests de las 18 animaciones: con y sin herramienta, cavar con azadón por defecto y con pala, una herramienta que la animación no usa (error) y las dos siluetas;
     - `TintResolver.rampFor` da la rampa de piel al cuerpo, la de pelo al pelo y `null` a rasgos, ropa y herramienta, con un test por capa (RNF-5);

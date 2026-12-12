@@ -1,5 +1,6 @@
 import 'package:querencia/core/errors/failure.dart';
 import 'package:querencia/features/design_data/domain/entities/design_data_issue.dart';
+import 'package:querencia/features/player/domain/entities/player_animation.dart';
 import 'package:querencia/features/player/domain/entities/player_layer.dart';
 
 /// The catalog of the player, or the index of its art, is not valid (RF-3).
@@ -62,4 +63,23 @@ class PlayerArtFailure extends Failure {
 class NoPlayerFailure extends Failure {
   /// Creates the failure.
   const NoPlayerFailure() : super('No map with the player is open');
+}
+
+/// A tool that the animation does not use was asked for (RF-18).
+class InvalidToolFailure extends Failure {
+  /// Creates the failure of [tool] in [animation].
+  const InvalidToolFailure(this.animation, this.tool)
+    : super('A tool that the animation does not use');
+
+  /// The animation that was asked for.
+  final PlayerAnimation animation;
+
+  /// The tool that it does not use.
+  final String tool;
+
+  @override
+  String get message => '${animation.wire} is not done with $tool';
+
+  @override
+  List<Object?> get props => [animation, tool];
 }

@@ -9,12 +9,13 @@ import 'package:querencia/features/debug_tools/presentation/widgets/debug_choice
 import 'package:querencia/features/debug_tools/presentation/widgets/debug_time_controls.dart';
 import 'package:querencia/features/settings/domain/entities/app_language.dart';
 import 'package:querencia/features/settings/presentation/bloc/locale_bloc.dart';
+import 'package:querencia/features/world_time/presentation/widgets/world_time_debug_section.dart';
 
-/// The debug menu of the dev flavor: accelerated time, a simulated absence and
-/// the language.
+/// The debug menu of the dev flavor: accelerated time, a simulated absence,
+/// the language and the world time (spec 009).
 ///
-/// It only shows the state of [DebugMenuBloc] and [LocaleBloc], which must be
-/// above it, and sends them events.
+/// It only shows the state of [DebugMenuBloc], [LocaleBloc] and
+/// `WorldTimeDebugBloc`, which must be above it, and sends them events.
 class DebugMenuPage extends StatelessWidget {
   /// Creates the screen.
   const DebugMenuPage({super.key});
@@ -73,6 +74,8 @@ class DebugMenuPage extends StatelessWidget {
                         ),
                       const SizedBox(height: AppSpacing.buttonGap),
                       const _LanguageChoice(),
+                      const SizedBox(height: AppSpacing.buttonGap),
+                      const WorldTimeDebugSection(),
                     ],
                   ),
                 ),

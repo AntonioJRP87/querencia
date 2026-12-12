@@ -12,6 +12,9 @@ import 'package:querencia/features/map/domain/entities/map_rules.dart';
 import 'package:querencia/features/map/domain/entities/world_map.dart';
 import 'package:querencia/features/map/presentation/bloc/map_test_bloc.dart';
 import 'package:querencia/features/map/presentation/pages/map_test_page.dart';
+import 'package:querencia/features/world_time/presentation/bloc/world_time_debug_bloc.dart';
+
+import '../../support/world_time_inputs_fixture.dart';
 
 class _MockMapTestBloc extends MockBloc<MapTestEvent, MapTestState>
     implements MapTestBloc {}
@@ -56,6 +59,7 @@ void main() {
     Locale locale = const Locale('es'),
     double textScale = 1,
     bool showTechnicalDetails = true,
+    bool withDebug = false,
     VoidCallback? onBack,
   }) async {
     tester.view
@@ -64,6 +68,8 @@ void main() {
     addTearDown(tester.view.reset);
 
     when(() => bloc.state).thenReturn(state);
+    final debugBloc = MockWorldTimeDebugBloc();
+    when(() => debugBloc.state).thenReturn(const WorldTimeDebugLoading());
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.light,
@@ -74,7 +80,12 @@ void main() {
           data: MediaQuery.of(
             context,
           ).copyWith(textScaler: TextScaler.linear(textScale)),
-          child: child!,
+          child: withDebug
+              ? BlocProvider<WorldTimeDebugBloc>.value(
+                  value: debugBloc,
+                  child: child,
+                )
+              : child!,
         ),
         home: BlocProvider<MapTestBloc>.value(
           value: bloc,
@@ -118,6 +129,20 @@ void main() {
       expect(find.text('GAME mapa_prueba.tmx'), findsOneWidget);
       expect(find.byType(BackButton), findsOneWidget);
       expect(find.byType(CircularProgressIndicator), findsNothing);
+    });
+
+    testWidgets('in dev it has the button to the debug menu, beside the way '
+        'back (spec 009)', (tester) async {
+      await pumpPage(tester, const MapTestState.ready(map), withDebug: true);
+      expect(find.text('Depuración'), findsOneWidget);
+      expect(find.byType(BackButton), findsOneWidget);
+    });
+
+    testWidgets('without the bloc of the menu (prod) there is no button', (
+      tester,
+    ) async {
+      await pumpPage(tester, const MapTestState.ready(map));
+      expect(find.text('Depuración'), findsNothing);
     });
 
     testWidgets('the arrow goes back', (tester) async {

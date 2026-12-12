@@ -12,6 +12,7 @@ import 'package:querencia/features/world_scene/domain/entities/hen_wander_rules.
 import 'package:querencia/features/world_scene/domain/entities/world_scene.dart';
 import 'package:querencia/features/world_scene/domain/usecases/load_world_scene.dart';
 import 'package:querencia/game/controls/controls_game.dart';
+import 'package:querencia/game/world_time/measure_light.dart';
 
 import '../../../support/controls_game_harness.dart';
 import '../../../support/fake_animal_art.dart';
@@ -398,6 +399,25 @@ void main() {
 
       // The dog and nine hens.
       expect(game.hens, hasLength(9));
+    });
+
+    testWidgets('gives the game the light of the measure that is chosen '
+        '(spec 009, RNF-1)', (tester) async {
+      final game = await pumpArt(tester, ValueNotifier(4), []);
+      expect(game.measureLight, isNull);
+
+      Future<void> choose(String text) async {
+        await tester.tap(find.text(text));
+        // The bloc takes the event outside the fake time of the test.
+        await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+        await tester.pump();
+      }
+
+      await choose('Tormenta noche');
+      expect(game.measureLight, MeasureLight.stormNight);
+
+      await choose('Tormenta noche');
+      expect(game.measureLight, isNull);
     });
 
     testWidgets('has no counter without the art', (tester) async {

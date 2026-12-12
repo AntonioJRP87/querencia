@@ -238,4 +238,123 @@ class AppLocalizationsEs extends AppLocalizations {
   ) {
     return '$animals animales · lógica $logic ms · dibujo $draw ms · fotograma p95 $frame ms';
   }
+
+  @override
+  String get seasonSpring => 'Primavera';
+
+  @override
+  String get seasonSummer => 'Verano';
+
+  @override
+  String get seasonAutumn => 'Otoño';
+
+  @override
+  String get seasonWinter => 'Invierno';
+
+  @override
+  String get weatherSunny => 'Soleado';
+
+  @override
+  String get weatherCloudy => 'Nublado';
+
+  @override
+  String get weatherRain => 'Lluvia';
+
+  @override
+  String get weatherStorm => 'Tormenta';
+
+  @override
+  String get weatherSnow => 'Nieve';
+
+  @override
+  String get weatherFog => 'Niebla';
+
+  @override
+  String get lightNight => 'Noche';
+
+  @override
+  String get lightDawn => 'Amanecer';
+
+  @override
+  String get lightDay => 'Día';
+
+  @override
+  String get lightDusk => 'Atardecer';
+
+  @override
+  String get hemisphereAutomatic => 'Automático';
+
+  @override
+  String get hemisphereNorth => 'Norte';
+
+  @override
+  String get hemisphereSouth => 'Sur';
+
+  @override
+  String get debugWorldTimeTitle => 'Tiempo del mundo';
+
+  @override
+  String debugHemisphereLine(Object effective, Object preference) {
+    return 'Hemisferio: $preference · efectivo: $effective';
+  }
+
+  @override
+  String debugRegionLine(Object region, Object zone) {
+    return 'Región: $region · zona horaria: $zone';
+  }
+
+  @override
+  String debugSeasonLine(Object first, Object last, Object season) {
+    return '$season: del $first al $last';
+  }
+
+  @override
+  String debugSunLine(Object sunrise, Object sunset) {
+    return 'Amanece $sunrise · Anochece $sunset';
+  }
+
+  @override
+  String debugLightPhaseLine(Object phase) {
+    return 'Luz: $phase';
+  }
+
+  @override
+  String debugWeatherLine(Object weather) {
+    return 'Clima de la mañana: $weather';
+  }
+
+  @override
+  String debugWeatherChangeLine(Object time, Object weather) {
+    return 'A las $time cambia a $weather';
+  }
+
+  @override
+  String get debugWeatherNoChange => 'Hoy no cambia el clima';
+
+  @override
+  String get debugDayResolved => 'Día resuelto';
+
+  @override
+  String get debugDayNotResolved => 'Día sin resolver';
+
+  @override
+  String get debugForceWeather => 'Forzar clima';
+
+  @override
+  String get debugForceSeason => 'Forzar estación';
+
+  @override
+  String get debugForceNone => 'Sin forzar';
+
+  @override
+  String get debugNoRegion => '—';
+
+  @override
+  String get mapOpenDebug => 'Depuración';
+
+  @override
+  String get measureLightOff => 'Sin capa';
+
+  @override
+  String get measureLightStormNight => 'Tormenta noche';
 }

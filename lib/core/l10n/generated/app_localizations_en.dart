@@ -238,4 +238,123 @@ class AppLocalizationsEn extends AppLocalizations {
   ) {
     return '$animals animals · logic $logic ms · draw $draw ms · frame p95 $frame ms';
   }
+
+  @override
+  String get seasonSpring => 'Spring';
+
+  @override
+  String get seasonSummer => 'Summer';
+
+  @override
+  String get seasonAutumn => 'Autumn';
+
+  @override
+  String get seasonWinter => 'Winter';
+
+  @override
+  String get weatherSunny => 'Sunny';
+
+  @override
+  String get weatherCloudy => 'Cloudy';
+
+  @override
+  String get weatherRain => 'Rain';
+
+  @override
+  String get weatherStorm => 'Storm';
+
+  @override
+  String get weatherSnow => 'Snow';
+
+  @override
+  String get weatherFog => 'Fog';
+
+  @override
+  String get lightNight => 'Night';
+
+  @override
+  String get lightDawn => 'Dawn';
+
+  @override
+  String get lightDay => 'Day';
+
+  @override
+  String get lightDusk => 'Dusk';
+
+  @override
+  String get hemisphereAutomatic => 'Automatic';
+
+  @override
+  String get hemisphereNorth => 'North';
+
+  @override
+  String get hemisphereSouth => 'South';
+
+  @override
+  String get debugWorldTimeTitle => 'World time';
+
+  @override
+  String debugHemisphereLine(Object effective, Object preference) {
+    return 'Hemisphere: $preference · in use: $effective';
+  }
+
+  @override
+  String debugRegionLine(Object region, Object zone) {
+    return 'Region: $region · time zone: $zone';
+  }
+
+  @override
+  String debugSeasonLine(Object first, Object last, Object season) {
+    return '$season: from $first to $last';
+  }
+
+  @override
+  String debugSunLine(Object sunrise, Object sunset) {
+    return 'Sunrise $sunrise · Sunset $sunset';
+  }
+
+  @override
+  String debugLightPhaseLine(Object phase) {
+    return 'Light: $phase';
+  }
+
+  @override
+  String debugWeatherLine(Object weather) {
+    return 'Morning weather: $weather';
+  }
+
+  @override
+  String debugWeatherChangeLine(Object time, Object weather) {
+    return 'At $time it changes to $weather';
+  }
+
+  @override
+  String get debugWeatherNoChange => 'The weather does not change today';
+
+  @override
+  String get debugDayResolved => 'Day resolved';
+
+  @override
+  String get debugDayNotResolved => 'Day not resolved';
+
+  @override
+  String get debugForceWeather => 'Force weather';
+
+  @override
+  String get debugForceSeason => 'Force season';
+
+  @override
+  String get debugForceNone => 'Not forced';
+
+  @override
+  String get debugNoRegion => '—';
+
+  @override
+  String get mapOpenDebug => 'Debug';
+
+  @override
+  String get measureLightOff => 'No layer';
+
+  @override
+  String get measureLightStormNight => 'Storm night';
 }

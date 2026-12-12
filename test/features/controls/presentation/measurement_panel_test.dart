@@ -7,6 +7,7 @@ import 'package:querencia/features/controls/presentation/bloc/measurement_state.
 import 'package:querencia/features/controls/presentation/widgets/measurement_panel.dart';
 import 'package:querencia/game/measure/frame_probe.dart';
 import 'package:querencia/game/measure/frame_samples.dart';
+import 'package:querencia/game/world_time/measure_light.dart';
 
 import '../../../support/fake_app_logger.dart';
 
@@ -68,6 +69,49 @@ void main() {
     await tester.pump();
 
     expect(bloc.state.animals, 10);
+  });
+
+  testWidgets('shows the two lights of the measure, none chosen (spec 009, '
+      'RNF-1)', (tester) async {
+    await pump(tester);
+
+    for (final text in ['Sin capa', 'Tormenta noche']) {
+      expect(
+        tester
+            .widget<ChoiceChip>(find.widgetWithText(ChoiceChip, text))
+            .selected,
+        isFalse,
+      );
+    }
+  });
+
+  testWidgets('in English too', (tester) async {
+    await pump(tester, locale: 'en');
+    expect(find.text('No layer'), findsOneWidget);
+    expect(find.text('Storm night'), findsOneWidget);
+  });
+
+  testWidgets('choosing a light selects it, and choosing it again takes it '
+      'away', (tester) async {
+    await pump(tester);
+
+    await tester.tap(find.text('Tormenta noche'));
+    await tester.pump();
+    expect(bloc.state.light, MeasureLight.stormNight);
+    expect(
+      tester
+          .widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Tormenta noche'))
+          .selected,
+      isTrue,
+    );
+
+    await tester.tap(find.text('Sin capa'));
+    await tester.pump();
+    expect(bloc.state.light, MeasureLight.off);
+
+    await tester.tap(find.text('Sin capa'));
+    await tester.pump();
+    expect(bloc.state.light, isNull);
   });
 
   testWidgets('measuring shows the phase and the button cancels', (

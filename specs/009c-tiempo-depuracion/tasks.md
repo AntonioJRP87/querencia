@@ -18,7 +18,7 @@ Estado: aprobadas (11 dic 2026).
   - sin dependencias nuevas.
   - Para cualquier otro cambio en core/, preguntar antes.
 
-- [ ] **T1. [DEV] Textos: ARB y `WorldTimeTexts`.** RF-49
+- [x] **T1. [DEV] Textos: ARB y `WorldTimeTexts`.** RF-49
   - Hecho cuando:
     - Las claves del apartado 6 del plan existen en app_es.arb y app_en.arb, con botones de 14 caracteres como máximo.
     - `world_time_texts.dart` da el nombre de cada estación, clima, fase y hemisferio con un `switch` exhaustivo.
@@ -28,8 +28,9 @@ Estado: aprobadas (11 dic 2026).
       - ningún botón pasa de 14 caracteres.
     - `flutter test` y `flutter analyze` limpios.
   - [DEV]: `flutter gen-l10n` tras añadir las claves.
+  - Hecha (11 dic 2026; gen-l10n ejecutado con permiso del usuario). 35 claves en es y en; el botón más largo es «Tormenta noche» (14). `WorldTimeTexts` da también `preference(HemispherePreference)`. Firmas generadas: `debugHemisphereLine(effective, preference)`, `debugRegionLine(region, zone)`, `debugSeasonLine(first, last, season)`, `debugSunLine(sunrise, sunset)`, `debugWeatherChangeLine(time, weather)`, todas con `Object`.
 
-- [ ] **T2. `WorldTimeDebugBloc`.** RF-45, RF-46, RF-47, RF-48 · QUER-180
+- [x] **T2. `WorldTimeDebugBloc`.** RF-45, RF-46, RF-47, RF-48 · QUER-180
   - Hecho cuando:
     - Eventos `WorldTimeDebugOpened`, `WorldTimeDebugRefreshed`, `HemispherePreferenceSelected`, `WeatherForced` y `SeasonForced`.
       - Con sealed + Equatable, como `MeasurementBloc` y las entidades de la 009a (decisión del usuario, 11 dic 2026): sin build_runner.
@@ -45,8 +46,17 @@ Estado: aprobadas (11 dic 2026).
       - el día sin resolver se marca así.
     - El test de sabores sigue sin registrar el Bloc en prod.
     - `flutter test` y `flutter analyze` limpios.
+  - Hecha (11 dic 2026). Detalles:
+    - `info` es el `HemisphereInfo` (preferencia, efectivo y región) y la zona horaria va aparte en `timeZone` (`clock.now().timeZoneName`).
+    - `conditions` (`WorldTimeDebugConditions`): `SeasonBounds` de hoy, minutos de amanecer y atardecer y fase de la luz. Salen del calendario y del reloj, no del forzado: lo forzado se ve en los botones.
+    - `isResolved` = el día de hoy se ha podido obtener (obtenerlo lo guarda, RF-24); si falla, `todayDay` es null, `isResolved` false y el fallo va al log.
+    - Refrescar solo vuelve a pedir el día si cambia el día de clima (06:00), para no pedirlo ni registrar un fallo cada segundo.
+    - Lo forzado antes de leer la sección se conserva; volver a abrirla no lo quita (dura mientras la app está abierta).
+    - El Bloc no se crea con `Opened`: lo envía la sección (T3), cuando la base de datos ya está abierta.
+    - Test de cableado: en dev, `DebugMenuBloc` y `WorldTimeDebugBloc` están encima del router; en prod `aboveRouter` sigue siendo null.
+    - Comprobado por mutación (pedir el día en cada refresco y no quitar `failed` hacen fallar sus tests).
 
-- [ ] **T3. Sección «Tiempo del mundo» y conexión con los mapas.** RF-8, RF-45, RF-46, RF-47, RF-48, RF-49 · QUER-180
+- [x] **T3. Sección «Tiempo del mundo» y conexión con los mapas.** RF-8, RF-45, RF-46, RF-47, RF-48, RF-49 · QUER-180
   - Hecho cuando:
     - `WorldTimeDebugSection` muestra las líneas de RF-45, con las horas de `AppFormatters.time` y «—» si no hay región. Tiene tres grupos de `DebugChoiceButton`: hemisferio, forzar clima y forzar estación.
     - Mientras la sección está visible, envía `WorldTimeDebugRefreshed` cada segundo.
@@ -60,8 +70,14 @@ Estado: aprobadas (11 dic 2026).
       - el listener aplica el forzado al juego;
       - en prod no hay botón ni sección.
     - `flutter test` y `flutter analyze` limpios.
+  - Hecha (11 dic 2026). Detalles:
+    - `WorldTimeDebugSection` (features/world_time/presentation/widgets) abre el Bloc al mostrarse y lo refresca con un `Timer.periodic` de 1 s que se cancela al desmontarse. Sin preferencia guardada muestra «Automático». El aviso de fallo es `errorGenericTitle`, como el resto del menú: `debugActionFailed` no existía.
+    - `WorldTimeDebugLink` (envuelve el `GameWidget` de los dos mapas) aplica al juego el forzado y el hemisferio que tiene el menú al abrir el mapa y después solo cuando cambia alguno de los dos, no en cada refresco. `WorldTimeDebugButton` va junto a la flecha de volver. Los dos solo existen si hay `WorldTimeDebugBloc` encima (dev).
+    - Interfaz `WorldTimeDebugTarget` en lib/game/world_time, que implementa `MapSceneGame`; el método es `setWorldOverrides` (como en la 009b).
+    - `MapSceneGame` guarda el forzado y el hemisferio pedidos antes de cargar y los aplica al crear el controlador (antes se perdían).
+    - Emulador Pixel_10 (dev, horizontal): botón «Depuración» en el mapa grande, sección con las líneas en 24 h, forzar tormenta e invierno y volver: el mapa sigue montado y llueve con tormenta.
 
-- [ ] **T4. `MeasureLight` en el panel de medición.** RNF-1 (preparación)
+- [x] **T4. `MeasureLight` en el panel de medición.** RNF-1 (preparación)
   - Hecho cuando:
     - `MeasurementBloc` gana `MeasureLight {off, stormNight}`.
     - `MapSceneGame.setMeasureLight(MeasureLight)` (pasó aquí desde la 009b T5) y el apoyo en `WorldTimeController` para la luz de noche a cualquier hora.
@@ -73,8 +89,15 @@ Estado: aprobadas (11 dic 2026).
       - widget del panel;
       - en el juego, `off` no deja capas y `stormNight` dibuja lluvia de tormenta y luz de noche.
     - `flutter test` y `flutter analyze` limpios.
+  - Hecha (11 dic 2026). Detalles:
+    - `MeasureLight` está en lib/game/world_time/measure_light.dart. El estado lleva `MeasureLight? light`: `null` es el mundo de la hora (el valor al abrir), porque ninguna de las dos opciones vale como estado normal. Elegir otra vez la opción en uso la quita. No se puede cambiar mientras se mide, y elegir escena o cancelar la conserva.
+    - `off`: luz blanca (la capa no dibuja) y los efectos de un día soleado (ninguno), aunque haya un clima forzado. `stormNight`: las condiciones de las 00:30 de hoy con tormenta forzada (conserva la estación forzada), con sus destellos.
+    - `MapSceneGame.setMeasureLight` guarda la luz pedida antes de cargar, como el forzado.
+    - La línea `MEASURE` del log lleva `light=off|stormNight|world` para separar la base del peor caso en la T6.
+    - Comprobado por mutación (usar la hora real en `stormNight` o dejar los efectos en `off` hacen fallar sus tests).
+    - Emulador Pixel_10 (dev, horizontal): de noche, «Sin capa» deja el mapa a pleno color y «Tormenta noche» pone tormenta con luz de noche.
 
-- [ ] **T5. Comprobación en el emulador y revisión de arte.** RF-3, RF-12, RF-14, RF-16, RF-28, RF-30 a RF-38, RF-44, RF-48
+- [x] **T5. Comprobación en el emulador y revisión de arte.** RF-3, RF-12, RF-14, RF-16, RF-28, RF-30 a RF-38, RF-44, RF-48
   - Hecho cuando:
     - En el emulador (dev, horizontal), en el mapa grande:
       - a ×1440 se ve un día completo con transiciones suaves;
@@ -85,6 +108,16 @@ Estado: aprobadas (11 dic 2026).
     - El de 12 × 12, revisado a ojo.
     - En prod no hay ninguna herramienta nueva.
     - El usuario aprueba los colores de la luz, el velo de la niebla y los efectos, en 3 rondas como máximo. Los cambios van solo a `world_time.json`; las capturas de cada ronda se anotan aquí.
+  - Ronda 1 (11 dic 2026, emulador Pixel_10, dev, horizontal; `world_time.json` sin cambios). Comprobado:
+    - Día completo a ×1440 en el mapa grande: noche, amanecer, día y anochecer sin saltos (verde de la hierba 64 → 66 → 69 → 72… al amanecer).
+    - Forzado de día y de noche: soleado, nublado, lluvia, tormenta (con destello), nieve y niebla, y las 4 estaciones. De día las 4 estaciones se ven iguales: la luz de día es blanca en todas (cambian las horas y el tono de la noche, muy poco: verde 75-84).
+    - Hemisferio Sur: diciembre pasa a primavera, amanece 7:30 y anochece 20:30. Se volvió a Automático.
+    - Vuelta del segundo plano sin errores en el registro.
+    - Joystick, botón de acción, contador y panel de medición sin teñir. El texto dev que va sobre el mapa («Depuración», la flecha, «Lado del joystick», «Derecha») casi no se lee de noche.
+    - Mapa 12 × 12: noche, lluvia y día. La capa tiñe también el fondo crema de fuera del rombo.
+    - Prod (debug): sin menú de depuración ni botones de mapa; `world_time.json` va en el APK (lo usan las reglas).
+    - Capturas: day_01-14, night_{rain,storm,snow,fog,cloudy,sunny}, storm/f_40 (destello), day_{spring,summer,autumn,winter,rain,storm,snow,fog,cloudy}, n_{spring,summer,autumn,winter}, south_{debug,map}, bg_0-2, small_01-12 y prod2, en la carpeta t5 del scratchpad de la sesión (no versionadas).
+  - Hecha (11 dic 2026): el usuario APROBÓ en la ronda 1 los colores de la luz, el velo de la niebla y los efectos, sin cambios en `world_time.json`. Quedan sin decidir (fuera de T5): un tono propio de día por estación, la legibilidad de noche del texto dev sobre el mapa y el tinte del fondo de fuera del rombo.
 
 - [ ] **T6. Medición de RNF-1, validación y cierre.** RNF-1, todos los RF
   - Hecho cuando:
@@ -96,3 +129,4 @@ Estado: aprobadas (11 dic 2026).
       - QUER-41 y 42 y las subtareas de la 009 pasan a Listo, con comentario;
       - QUER-39 y 44 se cierran, con los RF de 001b, 001c y 009 que cubren cada criterio;
       - QUER-40 queda abierta, con un comentario: falta QUER-102.
+  - Avance (11 dic 2026): RNF-1 medido en el móvil del usuario (SNE-LX1, profile, 30 animales): en 4 pasadas alternas sin mover la cámara, tormenta de noche 31,86 ms de p95 frente a 31,75 de la base (+0,11 ms), se cumple. Validación RF por RF en specs/Estaciones/validacion.md y spec 009 «implementada»; 2895 tests, dominio 97,2 %, global 96,5 %. Reviewer APROBADO en la 1.ª pasada (12 dic 2026); arreglados sus importantes: el usuario da RNF-1 por cumplido con la comparación alterna (decisión anotada en validacion.md), cita de RF-49 corregida (arb_parity_test) y tests del hemisferio ilegible en el Bloc de dev (2897 tests). Falta: PR, merge y Jira.

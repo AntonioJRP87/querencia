@@ -16,6 +16,7 @@ import 'package:querencia/features/controls/presentation/widgets/measurement_pan
 import 'package:querencia/features/controls/presentation/widgets/touch_surface.dart';
 import 'package:querencia/features/world_scene/domain/entities/world_scene.dart';
 import 'package:querencia/features/world_scene/domain/usecases/load_world_scene.dart';
+import 'package:querencia/features/world_time/presentation/widgets/world_time_debug_link.dart';
 import 'package:querencia/game/art/art_bundle.dart';
 import 'package:querencia/game/controls/controls_game.dart';
 import 'package:querencia/game/measure/frame_probe.dart';
@@ -152,7 +153,10 @@ class _ControlsGameViewState extends State<ControlsGameView> {
     }
     final surface = TouchSurface(
       game: _game,
-      child: GameWidget(game: _game),
+      child: WorldTimeDebugLink(
+        game: _game,
+        child: GameWidget(game: _game),
+      ),
     );
     final onHensChanged = widget.onHensChanged;
     final measurement = _measurement;
@@ -161,11 +165,20 @@ class _ControlsGameViewState extends State<ControlsGameView> {
     }
     return BlocProvider<MeasurementBloc>.value(
       value: measurement,
-      child: BlocListener<MeasurementBloc, MeasurementState>(
-        listenWhen: (before, now) =>
-            before.animals != now.animals ||
-            (!before.busy && now is MeasurementWarming),
-        listener: (_, state) => _placeScene(state),
+      child: MultiBlocListener(
+        listeners: [
+          BlocListener<MeasurementBloc, MeasurementState>(
+            listenWhen: (before, now) =>
+                before.animals != now.animals ||
+                (!before.busy && now is MeasurementWarming),
+            listener: (_, state) => _placeScene(state),
+          ),
+          // The base and the worst case of the light (spec 009, RNF-1).
+          BlocListener<MeasurementBloc, MeasurementState>(
+            listenWhen: (before, now) => before.light != now.light,
+            listener: (_, state) => _game.setMeasureLight(state.light),
+          ),
+        ],
         child: _stack(surface, measurement, onHensChanged),
       ),
     );

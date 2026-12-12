@@ -35,6 +35,11 @@ import 'package:querencia/features/session/domain/usecases/save_dev_time_state.d
 import 'package:querencia/features/session/domain/usecases/simulate_absence.dart';
 import 'package:querencia/features/session/presentation/bloc/autosave_bloc.dart';
 import 'package:querencia/features/settings/presentation/bloc/locale_bloc.dart';
+import 'package:querencia/features/world_time/domain/entities/world_time_rules.dart';
+import 'package:querencia/features/world_time/domain/usecases/get_displayed_weather_days.dart';
+import 'package:querencia/features/world_time/domain/usecases/get_hemisphere.dart';
+import 'package:querencia/features/world_time/domain/usecases/save_hemisphere_preference.dart';
+import 'package:querencia/features/world_time/presentation/bloc/world_time_debug_bloc.dart';
 
 /// Registers the debugging tools of the dev flavor. Only `main_dev` imports
 /// this file, so the prod app does not contain any of it.
@@ -43,10 +48,11 @@ import 'package:querencia/features/settings/presentation/bloc/locale_bloc.dart';
 ///   of the system clock, and every change of it is saved.
 /// - The use cases of the tools, which need the open database, are looked up
 ///   only when they are used.
-/// - The [FlavorExtensions] add the `/debug` route, the [DebugMenuBloc] above
-///   the router (one for the menu and for the test screen, so they never
-///   disagree), the controls of the test screen and a startup step that puts
-///   the accelerated time of the last session back.
+/// - The [FlavorExtensions] add the `/debug` route, the [DebugMenuBloc] and
+///   the [WorldTimeDebugBloc] above the router (one each for the menu, the
+///   test screen and the maps, so they never disagree), the controls of the
+///   test screen and a startup step that puts the accelerated time of the
+///   last session back.
 /// - The test map (`registerMapTest`) with its `/map-test` route and the
 ///   button that opens it on the test screen.
 /// - The big map with the controls (`registerControlsTest`), with its
@@ -133,16 +139,33 @@ void registerDebugTools(GetIt container) {
             ),
           ),
         ],
-        aboveRouter: (child) => BlocProvider<DebugMenuBloc>(
-          create: (context) => DebugMenuBloc(
-            clock: clock,
-            simulateAbsence: DeferredUseCase(
-              () => container<SimulateAbsence>(),
+        aboveRouter: (child) => MultiBlocProvider(
+          providers: [
+            BlocProvider<DebugMenuBloc>(
+              create: (context) => DebugMenuBloc(
+                clock: clock,
+                simulateAbsence: DeferredUseCase(
+                  () => container<SimulateAbsence>(),
+                ),
+                autosaveBloc: context.read<AutosaveBloc>(),
+                localeBloc: context.read<LocaleBloc>(),
+                logger: container<AppLogger>(),
+              ),
             ),
-            autosaveBloc: context.read<AutosaveBloc>(),
-            localeBloc: context.read<LocaleBloc>(),
-            logger: container<AppLogger>(),
-          ),
+            // One for the menu and for the maps, so what is forced in the
+            // menu is what the maps show (spec 009, RF-47). Its section reads
+            // it when it opens, once the database is open.
+            BlocProvider<WorldTimeDebugBloc>(
+              create: (context) => WorldTimeDebugBloc(
+                getHemisphere: container<GetHemisphere>(),
+                saveHemispherePreference: container<SaveHemispherePreference>(),
+                getDisplayedWeatherDays: container<GetDisplayedWeatherDays>(),
+                rules: container<WorldTimeRules>(),
+                clock: clock,
+                logger: container<AppLogger>(),
+              ),
+            ),
+          ],
           child: child,
         ),
         homeTestControls: _homeTestControls,

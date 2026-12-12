@@ -5,6 +5,7 @@ import 'package:querencia/core/ui/app_colors.dart';
 import 'package:querencia/features/controls/presentation/bloc/measurement_bloc.dart';
 import 'package:querencia/features/controls/presentation/bloc/measurement_event.dart';
 import 'package:querencia/features/controls/presentation/bloc/measurement_state.dart';
+import 'package:querencia/game/world_time/measure_light.dart';
 
 /// The panel of the dev flavor that measures the big map (spec 008, RF-24 to
 /// RF-27): the scene of 1, 10, 20 or 30 animals, the button that measures and
@@ -52,6 +53,34 @@ class MeasurementPanel extends StatelessWidget {
                                 ),
                         ),
                     ],
+                  ),
+                  // The base and the worst case of the light (spec 009,
+                  // RNF-1); choosing the one in use again takes it away.
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Wrap(
+                      spacing: 4,
+                      children: [
+                        for (final (light, label) in [
+                          (MeasureLight.off, texts.measureLightOff),
+                          (
+                            MeasureLight.stormNight,
+                            texts.measureLightStormNight,
+                          ),
+                        ])
+                          ChoiceChip(
+                            label: Text(label),
+                            selected: state.light == light,
+                            onSelected: state.busy
+                                ? null
+                                : (selected) => bloc.add(
+                                    MeasurementEvent.lightSelected(
+                                      selected ? light : null,
+                                    ),
+                                  ),
+                          ),
+                      ],
+                    ),
                   ),
                   if (_message(texts, state) case final message?)
                     Padding(

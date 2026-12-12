@@ -44,6 +44,7 @@ import 'package:querencia/features/session/presentation/bloc/autosave_bloc.dart'
 import 'package:querencia/features/settings/presentation/bloc/locale_bloc.dart';
 import 'package:querencia/features/world_scene/domain/repositories/world_scene_repository.dart';
 import 'package:querencia/features/world_scene/domain/usecases/load_world_scene.dart';
+import 'package:querencia/features/world_time/presentation/bloc/world_time_debug_bloc.dart';
 
 class _MockStartupBloc extends MockBloc<StartupEvent, StartupState>
     implements StartupBloc {}
@@ -481,6 +482,16 @@ void main() {
       expect(find.text('Velocidad del tiempo'), findsOneWidget);
       expect(find.text('×60'), findsOneWidget);
       expect(find.text('Abrir menú de depuración'), findsOneWidget);
+    });
+
+    testWidgets('gives the debug menu bloc and the bloc of the world time '
+        'above the router (spec 009, RF-45)', (tester) async {
+      await pumpApp(tester, dev: true);
+
+      final context = tester.element(find.text('Velocidad del tiempo'));
+      expect(context.read<DebugMenuBloc>(), isA<DebugMenuBloc>());
+      final worldTime = context.read<WorldTimeDebugBloc>();
+      expect(worldTime.state, const WorldTimeDebugLoading());
     });
 
     testWidgets('shows the button of the test map', (tester) async {

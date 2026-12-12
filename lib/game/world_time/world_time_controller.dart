@@ -9,6 +9,8 @@ import 'package:querencia/core/time/game_clock.dart';
 import 'package:querencia/features/world_time/domain/entities/hemisphere.dart';
 import 'package:querencia/features/world_time/domain/entities/light_sample.dart';
 import 'package:querencia/features/world_time/domain/entities/local_date.dart';
+import 'package:querencia/features/world_time/domain/entities/weather.dart';
+import 'package:querencia/features/world_time/domain/entities/weather_blend.dart';
 import 'package:querencia/features/world_time/domain/entities/weather_day.dart';
 import 'package:querencia/features/world_time/domain/entities/world_conditions.dart';
 import 'package:querencia/features/world_time/domain/entities/world_overrides.dart';
@@ -18,6 +20,7 @@ import 'package:querencia/features/world_time/domain/services/flash_scheduler.da
 import 'package:querencia/features/world_time/domain/services/world_conditions_model.dart';
 import 'package:querencia/features/world_time/domain/usecases/get_displayed_weather_days.dart';
 import 'package:querencia/features/world_time/domain/usecases/load_world_time_setup.dart';
+import 'package:querencia/game/world_time/measure_light.dart';
 
 /// Works out, every frame, what is seen of the world time: the season, the
 /// light and the weather, and the effects to draw (spec 009, plan 4.6).
@@ -66,6 +69,7 @@ class WorldTimeController extends Component {
 
   Hemisphere _hemisphere;
   WorldOverrides _overrides = WorldOverrides.none;
+  MeasureLight? _measureLight;
   WeatherDay _today;
   WeatherDay? _previous;
 
@@ -133,6 +137,16 @@ class WorldTimeController extends Component {
   // ignore: use_setters_to_change_properties
   void setHemisphere(Hemisphere hemisphere) => _hemisphere = hemisphere;
 
+  /// The light of the measure in use, if any (RNF-1, D-9).
+  MeasureLight? get measureLight => _measureLight;
+
+  /// Puts the light of the measure, or takes it away with `null`:
+  /// [MeasureLight.off] leaves no light and no effects;
+  /// [MeasureLight.stormNight] forces a storm with the light of the night of
+  /// the season of now, at any hour.
+  // ignore: use_setters_to_change_properties
+  void setMeasureLight(MeasureLight? light) => _measureLight = light;
+
   @override
   void update(double dt) {
     if (_paused) return;
@@ -154,19 +168,40 @@ class WorldTimeController extends Component {
   }
 
   void _refresh() {
+    final now = _clock.now();
+    final stormNight = _measureLight == MeasureLight.stormNight;
     _conditions = _model.at(
-      _clock.now(),
+      // Half past midnight of today is night in every season.
+      stormNight ? DateTime(now.year, now.month, now.day, 0, 30) : now,
       _hemisphere,
       today: _today,
       previous: _previous,
-      overrides: _overrides,
+      overrides: stormNight
+          ? WorldOverrides(weather: Weather.storm, season: _overrides.season)
+          : _overrides,
     );
-    _effects = _mix.at(_conditions.blend);
-    _light = _conditions.light;
+    _effects = _measureLight == MeasureLight.off
+        ? _noEffects
+        : _mix.at(_conditions.blend);
+    _light = _measureLight == MeasureLight.off ? _white : _conditions.light;
   }
+
+  /// A white light: the light layer draws nothing with it.
+  static const _white = LightSample(r: 255, g: 255, b: 255, intensity: 1);
+
+  /// The effects of a still sunny weather: none.
+  late final EffectLevels _noEffects = _mix.at(
+    const WeatherBlend.still(Weather.sunny),
+  );
 
   /// The fade back and the flashes on top of the light of the conditions.
   void _shade(double dt) {
+    if (_measureLight == MeasureLight.off) {
+      _flashes.reset();
+      _fadeFrom = null;
+      _light = _white;
+      return;
+    }
     var light = _conditions.light;
     final from = _fadeFrom;
     if (from != null) {

@@ -8,6 +8,7 @@ import 'package:querencia/core/errors/failure.dart';
 import 'package:querencia/core/errors/use_case.dart';
 import 'package:querencia/features/world_time/domain/entities/game_save.dart';
 import 'package:querencia/features/world_time/domain/entities/hemisphere.dart';
+import 'package:querencia/features/world_time/domain/entities/light_phase.dart';
 import 'package:querencia/features/world_time/domain/entities/light_sample.dart';
 import 'package:querencia/features/world_time/domain/entities/local_date.dart';
 import 'package:querencia/features/world_time/domain/entities/season.dart';
@@ -21,6 +22,7 @@ import 'package:querencia/features/world_time/domain/services/world_conditions_m
 import 'package:querencia/features/world_time/domain/usecases/get_displayed_weather_days.dart';
 import 'package:querencia/features/world_time/domain/usecases/get_hemisphere.dart';
 import 'package:querencia/features/world_time/domain/usecases/load_world_time_setup.dart';
+import 'package:querencia/game/world_time/measure_light.dart';
 import 'package:querencia/game/world_time/world_time_controller.dart';
 
 import '../../features/world_time/domain/usecases/world_time_test_rules.dart';
@@ -482,6 +484,69 @@ void main() {
       final world = controller(_setup(rules: real), Random(3))
         ..setOverrides(const WorldOverrides(weather: Weather.storm));
       expect(onsets(world, 60), isNotEmpty);
+    });
+  });
+
+  group('the light of the measure (RNF-1, D-9)', () {
+    late WorldTimeRules real;
+    setUpAll(() async => real = await readWorldTimeRules());
+
+    test('off leaves no light and no effects, even with a forced storm', () {
+      final world = controller(_setup(rules: real))
+        ..setOverrides(const WorldOverrides(weather: Weather.storm))
+        ..setMeasureLight(MeasureLight.off)
+        ..update(0.016);
+
+      expect(world.measureLight, MeasureLight.off);
+      expect(world.effects.isEmpty, isTrue);
+      expect(world.effects.flashes, 0);
+      expect(world.light.r, 255);
+      expect(world.light.g, 255);
+      expect(world.light.b, 255);
+      expect(world.light.intensity, 1);
+    });
+
+    test('stormNight is a storm with the night of the season of now, at '
+        'noon too', () {
+      final world = controller(_setup(rules: real))
+        ..setMeasureLight(MeasureLight.stormNight)
+        ..update(0.016);
+
+      expect(clock.now().hour, 12);
+      expect(world.conditions.phase, LightPhase.night);
+      expect(world.conditions.season, Season.summer);
+      expect(world.conditions.blend, const WeatherBlend.still(Weather.storm));
+      expect(world.effects.storm.count, real.effects.storm.count);
+      expect(world.effects.flashes, 1);
+      final night = WorldConditionsModel(real).at(
+        DateTime(2027, 7, 10, 0, 30),
+        Hemisphere.north,
+        today: _day(_july10, Weather.sunny),
+        previous: null,
+        overrides: const WorldOverrides(weather: Weather.storm),
+      );
+      expect(world.conditions.light, night.light);
+    });
+
+    test('stormNight keeps a forced season', () {
+      final world = controller(_setup(rules: real))
+        ..setOverrides(const WorldOverrides(season: Season.winter))
+        ..setMeasureLight(MeasureLight.stormNight)
+        ..update(0.016);
+      expect(world.conditions.season, Season.winter);
+      expect(world.conditions.phase, LightPhase.night);
+    });
+
+    test('without a light of the measure the world is the one of the hour '
+        'again', () {
+      final world = controller(_setup(rules: real))
+        ..setMeasureLight(MeasureLight.stormNight)
+        ..update(0.016)
+        ..setMeasureLight(null)
+        ..update(0.016);
+      expect(world.measureLight, isNull);
+      expect(world.conditions.phase, LightPhase.day);
+      expect(world.effects.isEmpty, isTrue);
     });
   });
 }

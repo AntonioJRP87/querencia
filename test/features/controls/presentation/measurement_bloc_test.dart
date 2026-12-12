@@ -4,6 +4,7 @@ import 'package:querencia/features/controls/presentation/bloc/measurement_bloc.d
 import 'package:querencia/features/controls/presentation/bloc/measurement_event.dart';
 import 'package:querencia/features/controls/presentation/bloc/measurement_state.dart';
 import 'package:querencia/game/measure/frame_probe.dart';
+import 'package:querencia/game/world_time/measure_light.dart';
 
 import '../../../support/fake_app_logger.dart';
 
@@ -94,6 +95,82 @@ void main() {
     );
   });
 
+  group('choosing the light (spec 009, RNF-1, D-9)', () {
+    blocTest<MeasurementBloc, MeasurementState>(
+      'the light is kept in the state, and taken away with null',
+      build: build,
+      act: (bloc) => bloc
+        ..add(const MeasurementEvent.lightSelected(MeasureLight.off))
+        ..add(const MeasurementEvent.lightSelected(MeasureLight.stormNight))
+        ..add(const MeasurementEvent.lightSelected(null)),
+      expect: () => [
+        const MeasurementState.idle(animals: 30, light: MeasureLight.off),
+        const MeasurementState.idle(
+          animals: 30,
+          light: MeasureLight.stormNight,
+        ),
+        const MeasurementState.idle(animals: 30),
+      ],
+    );
+
+    blocTest<MeasurementBloc, MeasurementState>(
+      'a new scene keeps the light',
+      build: build,
+      act: (bloc) => bloc
+        ..add(const MeasurementEvent.lightSelected(MeasureLight.stormNight))
+        ..add(const MeasurementEvent.sceneSelected(10)),
+      expect: () => [
+        const MeasurementState.idle(
+          animals: 30,
+          light: MeasureLight.stormNight,
+        ),
+        const MeasurementState.idle(
+          animals: 10,
+          light: MeasureLight.stormNight,
+        ),
+      ],
+    );
+
+    blocTest<MeasurementBloc, MeasurementState>(
+      'the measure keeps the light, which cannot be changed while it '
+      'measures',
+      build: build,
+      act: (bloc) async {
+        bloc.add(const MeasurementEvent.lightSelected(MeasureLight.off));
+        await Future<void>.delayed(Duration.zero);
+        bloc.add(const MeasurementEvent.started());
+        await Future<void>.delayed(Duration.zero);
+        bloc.add(
+          const MeasurementEvent.lightSelected(MeasureLight.stormNight),
+        );
+        await Future<void>.delayed(Duration.zero);
+        bloc.add(const MeasurementEvent.cancelled());
+      },
+      expect: () => [
+        const MeasurementState.idle(animals: 30, light: MeasureLight.off),
+        const MeasurementState.warming(
+          animals: 30,
+          repetition: 1,
+          repetitions: 2,
+          secondsLeft: 2,
+          light: MeasureLight.off,
+        ),
+        const MeasurementState.idle(animals: 30, light: MeasureLight.off),
+      ],
+    );
+
+    test('the events and the states compare by value', () {
+      expect(
+        const MeasurementEvent.lightSelected(MeasureLight.off),
+        const MeasurementEvent.lightSelected(MeasureLight.off),
+      );
+      expect(
+        const MeasurementState.idle(animals: 1, light: MeasureLight.off),
+        isNot(const MeasurementState.idle(animals: 1)),
+      );
+    });
+  });
+
   group('measuring', () {
     blocTest<MeasurementBloc, MeasurementState>(
       'it warms up first, with the time left',
@@ -176,6 +253,25 @@ void main() {
       expect(lines[0], contains('frame_p95=12.00'));
       expect(lines[1], contains('run=2/2'));
       expect(lines[2], contains('run=all'));
+      // Without a light of the measure, the world of the hour.
+      expect(lines.every((l) => l.contains('light=world')), isTrue);
+      await bloc.close();
+    });
+
+    test('the log says the light of the measure (spec 009, RNF-1)', () async {
+      final bloc = build()
+        ..add(const MeasurementEvent.lightSelected(MeasureLight.stormNight))
+        ..add(const MeasurementEvent.started());
+      await Future<void>.delayed(Duration.zero);
+      await frames(20);
+      await Future<void>.delayed(Duration.zero);
+
+      final lines = logger.calls
+          .map((c) => c.message)
+          .where((m) => m.startsWith('MEASURE'))
+          .toList();
+      expect(lines, hasLength(3));
+      expect(lines.every((l) => l.contains('light=stormNight')), isTrue);
       await bloc.close();
     });
 

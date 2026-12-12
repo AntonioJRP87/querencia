@@ -200,6 +200,19 @@ class RulesFields {
     return result;
   }
 
+  /// `true` or `false`.
+  bool? boolean(String key) {
+    if (!_has(key)) return null;
+    final value = _values[key];
+    if (value is bool) return value;
+    issue(key, 'must be true or false');
+    return null;
+  }
+
+  /// The value of [key] as it is, or `null` if there is none, without
+  /// recording any issue: to look at a value before reading it.
+  Object? peek(String key) => _values[key];
+
   /// The names of the fields that the object has.
   Iterable<String> get keys => _values.keys;
 

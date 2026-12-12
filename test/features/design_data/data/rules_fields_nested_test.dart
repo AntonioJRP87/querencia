@@ -88,4 +88,35 @@ void main() {
       expect(fields.issues, hasLength(2));
     });
   });
+
+  group('true or false', () {
+    test('is read', () async {
+      final fields = await fieldsOf('{"a": true, "b": false}');
+      expect(fields.boolean('a'), isTrue);
+      expect(fields.boolean('b'), isFalse);
+      expect(fields.hasIssues, isFalse);
+    });
+
+    test('a text, a number or a missing value is an issue', () async {
+      final fields = await fieldsOf('{"a": "yes", "b": 1}');
+      for (final key in ['a', 'b', 'c']) {
+        expect(fields.boolean(key), isNull);
+      }
+      expect(fields.issues.map((i) => '${i.path}: ${i.reason}'), [
+        'a: must be true or false',
+        'b: must be true or false',
+        'c: is required',
+      ]);
+    });
+  });
+
+  group('a value looked at', () {
+    test('is given as it is, without an issue when it is missing', () async {
+      final fields = await fieldsOf('{"a": [1], "b": null}');
+      expect(fields.peek('a'), [1]);
+      expect(fields.peek('b'), isNull);
+      expect(fields.peek('c'), isNull);
+      expect(fields.hasIssues, isFalse);
+    });
+  });
 }

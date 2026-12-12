@@ -53,7 +53,8 @@ Hija de specs/jugador/: la spec y el plan maestros se aprobaron el 12 dic 2026. 
     - `docs/design-data.md` nombra el archivo;
     - el catálogo va en los dos sabores (pubspec).
 
-- [ ] **T4. `PlayerCatalogSource`: validación completa (RF-3).** RF-2, RF-3
+- [x] **T4. `PlayerCatalogSource`: validación completa (RF-3).** RF-2, RF-3
+  - Nota (T4 hecha, 12 dic 2026): formato del índice fijado aquí: `{"fps": 12, "models": {"<modelo>": {"<animación>": {"<dirección>": <fotogramas>}}}}`; los modelos o clips de más no son error. El índice solo se comprueba si el catálogo no tiene problemas propios. «Vacío» = ninguna lista de opciones ni de animaciones con algo. Segundos × fps con tolerancia de 0,06 fotogramas; 0,6 y 1,2 s exactos están dentro del rango pero no son fotogramas enteros a 12 fps. Una animación «falta» solo si ningún elemento se llama así. `RulesFields` gana `boolean` y `peek` (con tests). 33 tests de la fuente.
   - Hecho cuando hay tests con `FakeAssetBundle` para:
     - un catálogo e índice válidos;
     - cada archivo ausente, ilegible o que no es JSON;

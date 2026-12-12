@@ -3,6 +3,7 @@ import 'package:querencia/core/config/app_config.dart';
 import 'package:querencia/core/di/register_core.dart';
 import 'package:querencia/core/di/register_design_data.dart';
 import 'package:querencia/core/di/register_home_test.dart';
+import 'package:querencia/core/di/register_player.dart';
 import 'package:querencia/core/di/register_session.dart';
 import 'package:querencia/core/di/register_settings.dart';
 import 'package:querencia/core/di/register_world_time.dart';
@@ -15,8 +16,8 @@ final GetIt getIt = GetIt.instance;
 /// A registration function for one feature, or for debugging tools.
 typedef Registration = void Function(GetIt container);
 
-/// Registers the core, world time, session, design data, settings and test
-/// screen dependencies and
+/// Registers the core, world time, session, design data, settings, test
+/// screen and player dependencies and
 /// then every [extra] registration, and waits for the ones that load
 /// asynchronously.
 ///
@@ -33,6 +34,8 @@ Future<void> configureDependencies(
   registerDesignData(getIt);
   registerSettings(getIt);
   registerHomeTest(getIt);
+  // Before the extra registrations: the controls test of dev uses it.
+  registerPlayer(getIt);
   for (final register in extra) {
     register(getIt);
   }

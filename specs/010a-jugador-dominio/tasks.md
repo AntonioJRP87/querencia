@@ -118,7 +118,7 @@ Hija de specs/jugador/: la spec y el plan maestros se aprobaron el 12 dic 2026. 
     - los dobles reutilizables quedan en `test/support/mock_player_repository.dart`.
   - Nota (12 dic 2026): el repositorio expone `loadCatalog`, `loadSheet(capa)` y `loadAtlas(capa, archivo)` (como el de animales) en vez de `loadLookSheets`/`loadClipBytes` del plan: qué atlas necesita cada clip lo decide el dominio (`LayerArtReader.atlasFiles`), que además comprueba modelo, fps, fotogramas por dirección contra el catálogo y que cada fotograma esté dentro de un atlas declarado; los vacíos no piden atlas y cada atlas se lee una vez. Entidades `PlayerLayerArt`, `PlayerLookArt` (con `sheets`) y `PlayerClipArt`; `LoadPlayerClipArt` reutiliza las hojas ya leídas del aspecto. Arte en `assets/player/<modelo>.json` y `assets/player/<atlas>` (carpeta plana). 3045 tests.
 
-- [ ] **T10. `PlayerChannel`, casos de uso de petición y DI.** RF-18, RF-23, RF-24, RF-28
+- [x] **T10. `PlayerChannel`, casos de uso de petición y DI.** RF-18, RF-23, RF-24, RF-28
   - Hecho cuando:
     - `PlayerHandle` y `PlayerChannel` (attach y detach, un solo jugador) existen;
     - `PlayPlayerAnimation` pasa los tests sin jugador (`NoPlayerFailure`), con una herramienta inválida, con la herramienta por defecto y con un ticket cuyos `started` y `finished` se completan;
@@ -127,3 +127,4 @@ Hija de specs/jugador/: la spec y el plan maestros se aprobaron el 12 dic 2026. 
     - `core/di/register_player.dart` registra en los dos sabores las fuentes, el repositorio, el canal único y los casos de uso, antes de `register_controls_test`;
     - un test de cableado en dev y en prod resuelve todo;
     - `flutter test`, `flutter analyze` y `dart format .` salen limpios, con la cobertura de dominio ≥ 80 %.
+  - Nota (12 dic 2026): `lib/features/player/domain/player_channel.dart` con `PlayerHandle` (`catalog`, `play`, `changeLook`, `setTired`), `PlayerChannel` (gana el último en engancharse; `detach` solo suelta al actual) y `PlayerAnimationTicket` (`started` = Future<bool>: false si terminó sin empezar; `finished` = Future<FinishReason>) con `PlayerAnimationTicketController` para que el actor de la 010c lo complete una sola vez. `PlayPlayerAnimation` comprueba la herramienta contra el catálogo del jugador y pasa la herramienta por defecto; `ChangePlayerLook(PlayerLook)` y `SetPlayerTired(bool)`; todos dan `NoPlayerFailure` sin jugador y `UnexpectedFailure` si el jugador lanza. `registerPlayer` va en `configureDependencies` tras `registerHomeTest` y antes de los registros extra (donde está `register_controls_test`). Test de cableado `test/core/di/player_wiring_test.dart` en dev y prod. 3069 tests; cobertura dominio 96,9 %, global 96,6 %.

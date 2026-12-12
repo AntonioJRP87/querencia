@@ -1,5 +1,5 @@
 # Plan — Spec 010: personaje jugador por capas y sus animaciones
-Estado: borrador (12 dic 2026)
+Estado: aprobado (12 dic 2026)
 
 Spec: [spec.md](spec.md), aprobada el 12 dic 2026. Jira: QUER-45 (QUER-182, 183 y 184).
 
@@ -88,7 +88,7 @@ Palancas (las mide el piloto):
 
 Con ellas se estima ≈ 6 h.
 
-### 0.5 Cambios que este plan pide a la spec
+### 0.5 Cambios que este plan pide a la spec (aplicados el 12 dic 2026)
 Se aplican con /sdd-change si se aprueba el plan, y antes de las tareas.
 
 | RF o RNF | Cambio |

@@ -118,7 +118,7 @@ Resultado visible (sabor dev): en el mapa grande el jugador es el definitivo. De
   - herramientas citadas que existen;
   - aspecto por defecto existente;
   - duraciones de las animaciones de una vez entre 0,6 y 1,2 s;
-  - arte presente para cada capa y animación que lo necesita.
+  - arte presente para cada capa y animación que lo necesita, comprobado contra el índice del arte que genera la producción (sin leer el arte de todas las capas al arrancar).
 
   Un catálogo inválido o vacío es un error de configuración que nombra el archivo, el campo y el motivo, nunca una pantalla en blanco.
 - RF-4. EL SISTEMA leerá la velocidad de «caminar sin energía» de las reglas de los controles: 0,6 × la de caminar, es decir, 0,96 tiles/s.
@@ -173,7 +173,7 @@ Resultado visible (sabor dev): en el mapa grande el jugador es el definitivo. De
 - RF-20. EL SISTEMA hará coincidir el paso de las piernas con la velocidad de cada animación de movimiento, con una tolerancia de ± 10 % (spec 007): caminar 1,6 tiles/s, correr 3,5 tiles/s y caminar sin energía 0,96 tiles/s.
 
 ### Carga y errores
-- RF-21. CUANDO se abra un mapa con el jugador, EL SISTEMA cargará en la pantalla de carga todas las animaciones del aspecto actual.
+- RF-21. CUANDO se abra un mapa con el jugador, EL SISTEMA cargará en la pantalla de carga las animaciones de movimiento del aspecto actual (reposo, correr y caminar, o caminar sin energía si está activo el interruptor) en las 8 direcciones. Las demás animaciones se cargarán al pedirlas, solo en la dirección pedida, y el caso de uso de RF-18 informará de cuándo empiezan. (Cambio del 12 dic 2026: cargar las 18 animaciones no cabe en el presupuesto de RNF-1; ver el plan.)
 - RF-22. SI falta, no se puede leer o no se puede decodificar el arte de una capa del aspecto que se abre, ENTONCES EL SISTEMA registrará el error nombrando la capa y mostrará el error del mapa (spec 008), sin cerrarse.
 - RF-23. SI falla la carga de un aspecto nuevo elegido en el selector, ENTONCES EL SISTEMA mantendrá el aspecto anterior, mostrará un aviso que no bloquea y registrará el error nombrando la capa.
 
@@ -197,7 +197,8 @@ Resultado visible (sabor dev): en el mapa grande el jugador es el definitivo. De
 
 ## Requisitos no funcionales
 - RNF-1. **Memoria.**
-  - **Presupuesto:** las texturas del jugador cargadas no superarán 64 MB. Se estiman como ancho × alto × 4 de cada atlas y caben en los 256 MB por zona de la spec 008.
+  - **Presupuesto:** las texturas del jugador cargadas no superarán 64 MB, incluida una animación pedida por demanda y lo que se esté preparando para ella. Se estiman como ancho × alto × 4 de cada atlas y caben en los 256 MB por zona de la spec 008.
+  - **Cambio de aspecto (solo dev):** mientras se prepara un aspecto nuevo convive con el anterior (RF-23). Ese pico se mide y se informa, pero no es criterio.
   - **Liberación:** tras 3 cambios de aspecto seguidos y 2 s de espera, el contador de texturas vuelve a ± 10 % del valor inicial.
 - RNF-2. **Rendimiento.**
   - **Dónde y cómo:** protocolo de la spec 008 en el móvil del dueño del producto, en modo de perfil, con pasadas alternas y sin mover la cámara (lección de la spec 009).
@@ -220,6 +221,7 @@ Resultado visible (sabor dev): en el mapa grande el jugador es el definitivo. De
 - **La ropa tapa la piel o el pelo:** lo tapado no se ve, aunque la piel y el pelo estén teñidos.
 - **Pelo canoso o rubio muy claro y piel muy clara u oscura:** la rampa aclara y oscurece, sin manchas planas y sin halo de otro color en los bordes.
 - **Cambiar de aspecto a mitad de una animación:** la animación sigue en el mismo fotograma con las capas nuevas.
+- **Pedir una animación que no está cargada:** el jugador sigue con la animación actual hasta que la nueva está lista y entonces empieza en su primer fotograma; el caso de uso avisa al empezar. Si su carga falla, se registra el error nombrando la capa y el jugador sigue como estaba.
 - **Cambiar de animación a mitad de otra:** la nueva empieza en su primer fotograma. Si el movimiento interrumpe una animación de una vez, no queda ninguna capa de herramienta en pantalla.
 - **Animaciones sin herramienta:** no se dibuja ninguna. En las que la llevan, se ve del primer fotograma al último.
 - **Cavar con pala:** el mismo gesto que con el azadón, con la pala en la mano. Qué acción la usa lo decide QUER-47.
@@ -269,9 +271,10 @@ Resultado visible (sabor dev): en el mapa grande el jugador es el definitivo. De
 - **Comprobaciones bloqueantes** del CI: altura, calidad, coherencia, referencia y zancada.
 
 ## Riesgos anotados (sin resolver)
-- **Memoria (RNF-1).** 52 capas a 1024 en 8 direcciones y 18 animaciones. Del aspecto cargado, el cuerpo, los rasgos, la ropa y el pelo tienen las 18 animaciones y las herramientas solo las suyas. El jugador de prueba de la 008 ocupaba unos 7 MiB con 3 animaciones de una sola pieza. Un aspecto con 4 capas completas y 18 animaciones podría superar los 64 MB. Si pasa, el plan debe proponer cómo reducirlo sin texturas comprimidas (que están fuera de alcance) o volver a preguntar.
+- **Memoria (RNF-1).** 52 capas a 1024 en 8 direcciones y 18 animaciones. Del aspecto cargado, el cuerpo, los rasgos, la ropa y el pelo tienen las 18 animaciones y las herramientas solo las suyas. El jugador de prueba de la 008 ocupaba unos 7 MiB con 3 animaciones de una sola pieza. Un aspecto con 4 capas completas y 18 animaciones podría superar los 64 MB. Si pasa, el plan debe proponer cómo reducirlo sin texturas comprimidas (que están fuera de alcance) o volver a preguntar. **Resuelto en el plan (12 dic 2026):** cargar las 18 animaciones no cabe. Se combinan las capas de cada clip en un atlas al cargar y solo el movimiento queda siempre cargado (RF-21 cambiado), con ≈ 44 MiB estimados; un piloto lo mide antes del catálogo.
 - **Tiempo de CI (RNF-3).** El jugador de prueba tardó 64 minutos con 3 animaciones a 1024. Hay que repartir mucho para que cada trabajo dure 60 minutos o menos, y el total del catálogo puede llevar horas.
 - **Teñido natural.** Puede que las rampas no den un pelo creíble en todos los colores. Se juzga en la revisión de arte, con un máximo de 3 rondas.
 - **Velocidad sin energía.** Si QUER-48 la cambia, hay que volver a producir «caminar sin energía» en todas las capas. El dueño del producto lo acepta.
 - **Proporción de 7 cabezas.** Está pendiente de validar con dirección. Si se confirma otra, habría que rehacer las capas.
-- **Nombres de peinados, colores de pelo, conjuntos y herramientas.** Los propone el plan y se aprueban con él.
+- **Nombres de peinados, colores de pelo, conjuntos y herramientas.** Aprobados con el plan el 12 dic 2026.
+- **Tamaño de la app y del repositorio** (añadido el 12 dic 2026). El catálogo completo serían unos 1,3 GB de PNG, y el arte del jugador va en prod (Google Play admite 200 MB en la descarga base). El arte solo se versiona tras la aprobación final; el formato de entrega se decide con las cifras del piloto del plan.

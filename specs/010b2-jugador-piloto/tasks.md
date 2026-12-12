@@ -1,0 +1,82 @@
+# Tareas 010b2 — Jugador por capas: Blender, workflow y piloto
+Estado: aprobado (12 dic 2026)
+
+Hija de specs/jugador/: la spec y el plan maestros se aprobaron el 12 dic 2026. Los RF, RNF y decisiones (D-n) son los de la maestra y no se copian aquí. Es la segunda mitad de la 010b del plan (ver specs/010b-jugador-herramienta/tasks.md) y empieza cuando la 010b esté mergeada.
+
+**Qué cubre del plan:**
+- apartado 3.1 en Blender: generador por silueta, holdout del cuerpo, profundidad por fotograma;
+- apartado 3.2: `models/player/` solo con las piezas del piloto, el workflow `sprites-export-player.yml` y `tool/sync_player_art.sh`;
+- apartado 9: piloto y puerta de decisión.
+
+**Piloto (plan, apartado 9):** silueta 1; cuerpo, rasgos, `workwear`, `short` y `hoe`; reposo, caminar, correr y cavar; 3 aspectos de referencia reducidos.
+
+**Rama:** feat/010b2-jugador-piloto (desde develop).
+
+**Jira:** QUER-45 sigue En curso (QUER-182 y QUER-183).
+
+**Límites:**
+- No toca `lib/` (010c). El arte del piloto NO se versiona (D-2): las rondas usan artefactos del CI; `sync_player_art.sh` solo se prueba en local.
+- Sin acciones ni dependencias nuevas: se usan las ya aprobadas (Blender 5.3.0, Pillow 13.0.0, actions/cache, setup-python, upload-artifact).
+- Nadie tiene Blender en local: lo que dependa de Blender se comprueba en el CI de la PR, como en la 007.
+- La revisión de arte del piloto no cuenta como ronda del catálogo (RNF-6); confirmarlo con el dueño del producto en T9.
+
+**Aviso para la puerta de decisión.** El tiempo de hornear los residentes (RF-25) necesita el horneado del juego, que es de la 010c. El informe de la 010b2 lo deja pendiente y la 010c lo mide con el arte del piloto. La decisión se toma con los dos datos y antes de la 010d.
+
+- [ ] **T1. Escena del jugador: silueta 1, cuerpo y rasgos.** RF-5, RF-6, RF-7
+  - Hecho cuando:
+    - `models/player/{layout,anatomy,materials,build}.py` construyen el .blend de la silueta 1 con las colecciones `Body` y `Features`;
+    - la piel va en gris con el rango de luminancia completo (RF-6) y los rasgos con su color final;
+    - `models/player/layers.py` lee la lista de capas de `assets/data/player_catalog.json` (única fuente de ids, duraciones y herramientas) y admite el filtro del piloto;
+    - los números puros (`layout.py`, `layers.py`) tienen tests de pytest;
+    - en el CI de la PR, `model_checks` da la altura de 2 tiles ± 5 % (RF-7).
+
+- [ ] **T2. Armazón y animaciones del piloto.** RF-5, RF-20
+  - Hecho cuando:
+    - `models/player/{rig,gait}.py` y `models/player/animations/` dan reposo, caminar, correr, caminar sin energía y cavar, con las duraciones de `player_catalog.json`;
+    - caminar sin energía se incluye aunque no sea del piloto, porque es residente y su zancada se comprueba (RF-20);
+    - en el CI, la zancada de caminar, correr y caminar sin energía cae dentro del ± 10 % y los bucles cierran.
+
+- [ ] **T3. Conjunto, peinado y herramienta del piloto.** RF-5, RF-6
+  - Hecho cuando:
+    - `models/player/outfits/workwear.py` (colección `Outfit_workwear`), `models/player/hair/short.py` (`Hair_short`, partículas de `common/fur.py`, en gris) y `models/player/tools/hoe.py` (`Tool_hoe`, emparentada a `hand_r`) existen;
+    - en el CI, las comprobaciones `same_*` confirman que la geometría, el pelo y los materiales son deterministas (RNF-4).
+
+- [ ] **T4. Render por capas: holdout y profundidad.** RF-13
+  - Hecho cuando:
+    - `blender_scene.py` y `blender_render.py` renderizan una capa con su colección visible y el cuerpo como holdout en las capas que no son el cuerpo;
+    - exportan la profundidad de cada fotograma (distancia a la cámara del centro de la caja de los objetos evaluados, en tiles);
+    - un fotograma sin píxeles sale vacío;
+    - una comprobación en `ci/scene_checks.py` lo verifica en el CI.
+
+- [ ] **T5. Workflow del jugador.** RF-11, RNF-3
+  - Hecho cuando:
+    - `.github/workflows/sprites-export-player.yml` tiene `plan`, `export-*` (matrices por tipo, timeout 60 min, `--keep-raw`), `reference`, `merge` y `review`, con las acciones ya aprobadas;
+    - `sprites-export.yml` y `sprites-export-vertical.yml` excluyen `models/player/`;
+    - los tests de workflow de pytest (como los de la 007) comprueban los trabajos, los triggers y las exclusiones;
+    - la primera ejecución en la PR exporta las 5 capas del piloto.
+
+- [ ] **T6. Referencia del piloto.** RF-15
+  - Hecho cuando:
+    - el trabajo `reference` renderiza los 3 aspectos de referencia reducidos de una pieza;
+    - `review` compara la composición neutra con la referencia y la comprobación sale en verde (media ≤ 2/255 y ≤ 1 % > 24/255);
+    - las láminas, el GIF y el índice parcial quedan como artefactos.
+
+- [ ] **T7. Sincronización del arte.** RF-28
+  - Hecho cuando:
+    - `tool/sync_player_art.sh` baja los artefactos de una ejecución a `assets/player/`, escribe el índice y anota la procedencia, como `sync_sprites.sh`;
+    - tiene tests en `test/tool/`, como los de `sync_sprites.sh`;
+    - probado en local con la ejecución del piloto, sin versionar el arte (D-2).
+
+- [ ] **T8. Mediciones del piloto.** RNF-1, RNF-3, D-2
+  - Hecho cuando se ha medido:
+    - el área por fotograma de cada capa y la memoria estimada de los residentes y del pico (RNF-1);
+    - los segundos por render de cada capa con 48 y 24 muestras, con y sin recuadro (RNF-3);
+    - los KB por fotograma en PNG, WebP sin pérdida y WebP con pérdida (q 90), y RF-15 sobre los WebP (D-2);
+    - la extrapolación al catálogo completo: horas de ejecutor, horas de reloj con 20 trabajos en paralelo y tamaño de la app.
+
+- [ ] **T9. Informe del piloto y puerta de decisión.** RNF-3, RNF-6
+  - Hecho cuando:
+    - `docs/piloto-jugador.md` recoge las mediciones de T8 con sus opciones, y el horneado (RF-25) como pendiente de la 010c;
+    - el dueño del producto ha revisado las láminas y el GIF del piloto;
+    - el informe se le presenta para decidir el formato, la escala (si no cabe en 64 MB) y cuánto CI acepta por catálogo;
+    - se anota la decisión (o que queda pendiente de la 010c) en la spec o el plan maestro con /sdd-change si cambia algo.

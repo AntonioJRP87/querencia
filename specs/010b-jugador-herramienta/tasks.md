@@ -1,0 +1,130 @@
+# Tareas 010b — Jugador por capas: lógica de la herramienta por capas
+Estado: aprobado (12 dic 2026)
+
+Hija de specs/jugador/: la spec y el plan maestros se aprobaron el 12 dic 2026. Los RF, RNF y decisiones (D-n) son los de la maestra y no se copian aquí, para que no se desincronicen.
+
+**Propuesta de división.** La 010b del plan (apartado 12) da unas 19 tareas, así que se propone dividirla en dos:
+- **010b, esta:** lógica pura de `tools/blender/sprite_export/` y los scripts de `ci/` que no necesitan Blender, con pytest y cobertura del 100 %.
+- **010b2 (specs/010b2-jugador-piloto/):** generador de Blender de la silueta 1, render por capas con holdout y profundidad, workflow, sincronización, piloto e informe de la puerta de decisión.
+
+**Qué cubre del plan:**
+- apartado 3.1, el formato de cada capa (holdout declarado, `depth` por fotograma, fotogramas vacíos, atlas por clip);
+- apartado 3.2, la tabla de `sprite_export/` y los scripts `ci/player_plan.py`, `ci/player_manifest.py`, `ci/player_merge.py` y `ci/player_review.py`;
+- del apartado 10, los tests de la herramienta.
+
+**Rama:** feat/010b-jugador-herramienta (desde develop).
+
+**Jira:** QUER-45 sigue En curso. Esta parte es sobre todo de QUER-182 y QUER-183 (producción de las capas).
+
+**Límites:**
+- No toca Blender ni el arte (010b2), ni `lib/` (010c).
+- Sin dependencias nuevas: Pillow 13.0.0 ya está aprobado para láminas y GIF en el CI.
+- Se prueba con `tests/fake_renderer.py` y `tests/painted_renderer.py`, que ganan capas, holdout simulado y profundidad. Lo que solo se ve con Blender se comprueba en el CI de la 010b2.
+- Venv local en el scratchpad con `requirements-local.txt`; la referencia es el CI (Python 3.13 y numpy 2.3.4).
+
+- [ ] **T1. Manifiesto de capa.** RF-5, RF-10, RF-13
+  - Hecho cuando:
+    - `manifest.py` y `validation.py` aceptan:
+      - `layer` (tipo `body|features|outfit|hair|tool` y variante);
+      - `holdout` (lista de colecciones);
+      - `depth` (bool);
+      - `atlas_group` (`model` por defecto, o `clip`);
+    - se rechazan, acumulando todos los errores con su código `manifest.*`:
+      - un tipo de capa desconocido;
+      - una capa de jugador con sombra (RF-10);
+      - un holdout en la capa del cuerpo;
+      - un `atlas_group` desconocido;
+    - los manifiestos de la 006-008 siguen validando sin cambios;
+    - pytest en verde con cobertura del 100 %.
+
+- [ ] **T2. Atlas por clip, profundidad y fotogramas vacíos en la salida.** RF-5, RF-13
+  - Hecho cuando:
+    - `naming.py` forma `<modelo>_<animación>_<dirección>_body_NN` con `atlas_group: clip`, y el límite de 99 atlas se aplica por grupo;
+    - `pipeline.py` empaqueta cada clip por separado;
+    - `atlas_json.py` escribe `depth` (tiles, 3 decimales) a nivel de fotograma y `"body": {"empty": true}` en un fotograma sin píxeles, igual que lo lee `SpriteSheetParser` (010a T5);
+    - `exported.py` lee los dos campos;
+    - `Renderer.render` puede devolver la profundidad de cada fotograma; `FakeRenderer` la simula;
+    - un modelo sin `depth` ni capas da el mismo JSON y los mismos bytes que antes (RNF-4);
+    - pytest en verde con cobertura del 100 %.
+
+- [ ] **T3. Rampa en Python.** RF-14
+  - Hecho cuando:
+    - `ramp.py` implementa `color_at(l, colors)` con la regla de `RampSampler`;
+    - coincide con los 144 casos de `test/fixtures/player/ramp_vector.json` (el mismo archivo que usa Dart);
+    - cubre los extremos 0 y 1 y la luminancia fuera de rango;
+    - tiñe una imagen gris premultiplicada como lo hará el shader (alfa 0 queda transparente);
+    - pytest en verde con cobertura del 100 %.
+
+- [ ] **T4. Coherencia entre capas.** RF-9
+  - Hecho cuando:
+    - `layers.py` compara varias capas exportadas (`ExportedModel`) por animación y dirección: número de fotogramas, duración, pivote y lienzo;
+    - una herramienta solo se compara en sus animaciones;
+    - cada incoherencia sale por separado y nombra la capa, la animación, la dirección y el campo;
+    - hay un test por cada tipo de incoherencia;
+    - pytest en verde con cobertura del 100 %.
+
+- [ ] **T5. Composición neutra y comparación con la referencia.** RF-13, RF-15
+  - Hecho cuando:
+    - `compose.py`:
+      - devuelve cada capa de un fotograma a su sitio en el lienzo;
+      - la ordena con la misma regla que `LayerOrder` (cuerpo primero, luego profundidad descendente, empates rasgos < ropa < pelo < herramienta, vacíos fuera);
+      - compone con «over» premultiplicado;
+      - opcionalmente tiñe cuerpo y pelo con `ramp.py` para las láminas;
+    - `reference.py` mide solo donde el alfa es mayor que 0 y da la diferencia media y el porcentaje de píxeles con diferencia mayor de 24/255;
+    - con imágenes sintéticas: pasa; falla por la media (> 2/255); falla por el 1 %; el orden por profundidad cambia el resultado;
+    - pytest en verde con cobertura del 100 %.
+
+- [ ] **T6. Comprobaciones por capa.** RF-7, RF-8, RF-20
+  - Hecho cuando:
+    - `quality.py` y `vertical.py` (D-9):
+      - dan bloques lisos y contorno como «no aplica» (OK, con el motivo) si la capa no tiene ningún bloque opaco de 16 px;
+      - admiten fotogramas vacíos solo en rasgos, pelo y herramientas, y los rechazan en el cuerpo y la ropa;
+    - `model_measure.player_layer_checks`:
+      - altura de coronilla a suela sin pelo, en reposo, dirección s y fotograma 0: 2 tiles ± 5 % (bloquea);
+      - proporción de 7 cabezas (solo informa);
+      - zancada de walk, run y walk-tired ± 10 % frente a 1,6, 3,5 y 0,96 tiles/s, leídas de `controls_rules.json`;
+    - los umbrales nuevos van en `export_config.json` (`quality`) y `config.py`;
+    - las comprobaciones del perro, la gallina y el jugador de prueba no cambian;
+    - pytest en verde con cobertura del 100 %.
+
+- [ ] **T7. Índice del arte.** RF-3
+  - Hecho cuando:
+    - `player_index.py` genera `player_art_index.json` (`{"fps": 12, "models": {modelo: {animación: {dirección: fotogramas}}}}`) a partir de los JSON de las capas de una carpeta;
+    - lo valida contra `assets/data/player_catalog.json` con las mismas reglas que `PlayerCatalogSource` (010a T4) y dice qué falta;
+    - un índice parcial (el del piloto) se genera igual, con el aviso de lo que falta;
+    - un JSON real generado por el test pasa por el lector de Dart: un test de `test/design_data/` lee un índice de ejemplo escrito por Python;
+    - pytest en verde con cobertura del 100 %.
+
+- [ ] **T8. Láminas y GIF del jugador.** RF-12
+  - Hecho cuando:
+    - `player_sheets.py` hace:
+      - la lámina de peinados × colores, la de conjuntos y la de tonos, sobre las siluetas que haya;
+      - la lámina de cada capa con todas sus animaciones en 8 direcciones;
+      - el GIF del aspecto por defecto en s y ne, con `gifs.py`;
+    - las láminas componen con `compose.py` y tiñen con `ramp.py`;
+    - con capas o variantes ausentes (piloto) se hace lo que se pueda y se dice qué falta;
+    - los tests comprueban dimensiones, número de celdas y que dos ejecuciones dan los mismos bytes;
+    - pytest en verde con cobertura del 100 %.
+
+- [ ] **T9. Plan de la matriz y manifiestos por trozo.** RF-11, RNF-3
+  - Hecho cuando:
+    - `ci/player_plan.py`:
+      - lee la lista de las capas de `player_catalog.json`;
+      - a partir de los archivos cambiados, elige las capas: `models/player/outfits/<id>.py` → `outfit-<id>-s1` y `-s2`; un cambio común (armazón, animaciones, marcha, materiales, layout, build o catálogo) → todas;
+      - reparte cada capa en trozos de animaciones de ≤ 60 min estimados (fotogramas × segundos por render de `export_config.json`);
+      - escribe la matriz en JSON, separada por tipo para no pasar de 256 trabajos por matriz;
+      - admite un filtro de capas y animaciones para el piloto;
+    - `ci/player_manifest.py` escribe el manifiesto de una capa y un trozo, con holdout del cuerpo en las demás capas, `depth`, `atlas_group: clip` y sin sombra;
+    - pytest en verde con cobertura del 100 %.
+
+- [ ] **T10. Unión de trozos y revisión.** RF-9, RF-11, RF-12, RF-15
+  - Hecho cuando:
+    - `ci/player_merge.py` une los trozos de cada capa en un JSON y sus atlas, y falla si falta un trozo o se repite una animación;
+    - `ci/player_review.py`:
+      - toma las capas cambiadas de los artefactos y las demás de `assets/player`;
+      - pasa la coherencia (T4) y la referencia (T5) de las muestras que usan alguna capa cambiada;
+      - genera láminas, GIF e índice;
+      - escribe un resumen Markdown con cada `CHECK nombre: OK|FAIL valor / límite`;
+      - sale con 1 si algo que bloquea falla, pero deja todo escrito;
+    - `LEEME.md` describe el contrato de las capas y los scripts nuevos, y `tests/test_leeme.py` sigue en verde;
+    - pytest en verde con cobertura del 100 %.

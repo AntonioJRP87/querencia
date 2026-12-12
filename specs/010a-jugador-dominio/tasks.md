@@ -31,7 +31,8 @@ Hija de specs/jugador/: la spec y el plan maestros se aprobaron el 12 dic 2026. 
   - [DEV]: `dart run build_runner build --delete-conflicting-outputs` (freezed).
   - Nota (T1 hecha, 12 dic 2026): el campo es obligatorio, sin valor por defecto en el código; los 10 tests que crean `ControlsRules` a mano llevan 0,96. Igual que caminar se acepta; más rápido, no. 2899 tests en verde.
 
-- [ ] **T2. Entidades del catálogo y del aspecto.** RF-1, RF-2, RF-5
+- [x] **T2. Entidades del catálogo y del aspecto.** RF-1, RF-2, RF-5
+  - Nota (T2 hecha, 12 dic 2026): en `lib/features/player/domain/entities`. El catálogo lleva `fps` (12) además de las listas; siluetas, peinados, conjuntos y herramientas son listas de ids, y los tonos y colores, `ColorRamp`. `PlayerCatalogFailure` reutiliza `DesignDataIssue` (archivo, campo, motivo). `PlayerArtIndex` usa `AnimalFacing` de animal_art para las direcciones. `PlayerLook.copyWith` a mano (sin freezed). 18 tests.
   - Hecho cuando existen, con Equatable y sin freezed:
     - `PlayerAnimation`: las 18 animaciones con su nombre en los datos y `fromWire`;
     - `PlayerCatalog` y `PlayerAnimationSpec`: segundos, bucle, herramientas y `frames` a 12 fps;

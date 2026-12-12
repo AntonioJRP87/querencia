@@ -21,7 +21,7 @@ Hija de specs/jugador/: la spec y el plan maestros se aprobaron el 12 dic 2026. 
 
 **Nota para la 010c.** El índice real del arte (`assets/player/player_art_index.json`) no existe hasta el piloto de la 010b, y no está completo hasta la 010d. En la 010a el índice solo se prueba con datos falsos. Con un índice incompleto, la validación de RF-3 da el catálogo por inválido: la 010c debe decidir cómo arranca el mapa con el arte del piloto antes de cablear la carga.
 
-- [ ] **T1. [DEV] Velocidad de «caminar sin energía».** RF-4
+- [x] **T1. [DEV] Velocidad de «caminar sin energía».** RF-4
   - Hecho cuando:
     - `ControlsRules` tiene `walkTiredTilesPerSecond`;
     - `controls_rules.json` lo lleva con 0,96, y el esquema y `docs/design-data.md` lo describen;
@@ -29,6 +29,7 @@ Hija de specs/jugador/: la spec y el plan maestros se aprobaron el 12 dic 2026. 
     - el test de las reglas reales leídas del disco comprueba 0,96 = 0,6 × 1,6;
     - `flutter test` y `flutter analyze` salen limpios.
   - [DEV]: `dart run build_runner build --delete-conflicting-outputs` (freezed).
+  - Nota (T1 hecha, 12 dic 2026): el campo es obligatorio, sin valor por defecto en el código; los 10 tests que crean `ControlsRules` a mano llevan 0,96. Igual que caminar se acepta; más rápido, no. 2899 tests en verde.
 
 - [ ] **T2. Entidades del catálogo y del aspecto.** RF-1, RF-2, RF-5
   - Hecho cuando existen, con Equatable y sin freezed:

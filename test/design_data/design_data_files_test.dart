@@ -93,6 +93,12 @@ void main() {
         expect(json['runTiltThreshold'], 0.5);
         expect(json['walkTilesPerSecond'], 1.6);
         expect(json['runTilesPerSecond'], 3.5);
+        // Walking without energy is 0.6 of walking (spec 010, RF-4).
+        expect(json['walkTiredTilesPerSecond'], 0.96);
+        expect(
+          json['walkTiredTilesPerSecond']! as num,
+          closeTo(0.6 * (json['walkTilesPerSecond']! as num), 1e-9),
+        );
         expect(json['dogTilesPerSecond'], 4);
         expect(json['dogMinTiles'], 2);
         expect(json['dogMaxTiles'], 3);

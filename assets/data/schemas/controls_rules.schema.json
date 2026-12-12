@@ -10,6 +10,7 @@
     "runTiltThreshold",
     "walkTilesPerSecond",
     "runTilesPerSecond",
+    "walkTiredTilesPerSecond",
     "pathCellTiles",
     "stuckSeconds",
     "dogMinTiles",
@@ -54,6 +55,10 @@
       "minimum": 0.1
     },
     "runTilesPerSecond": {
+      "type": "number",
+      "minimum": 0.1
+    },
+    "walkTiredTilesPerSecond": {
       "type": "number",
       "minimum": 0.1
     },

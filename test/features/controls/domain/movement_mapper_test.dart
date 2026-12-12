@@ -22,6 +22,7 @@ void main() {
     runTiltThreshold: 0.5,
     walkTilesPerSecond: 3,
     runTilesPerSecond: 5,
+    walkTiredTilesPerSecond: 0.96,
     pathCellTiles: 0.5,
     stuckSeconds: 0.5,
     dogMinTiles: 2,
@@ -108,6 +109,7 @@ void main() {
         controls: controls.copyWith(
           walkTilesPerSecond: 2,
           runTilesPerSecond: 7,
+          walkTiredTilesPerSecond: 0.96,
         ),
         mapRules: mapRules,
       );

@@ -41,6 +41,10 @@ abstract class ControlsRules with _$ControlsRules {
     /// Speed of the player running.
     required double runTilesPerSecond,
 
+    /// Speed of the player walking without energy (spec 010, RF-4): 0.6 of
+    /// walking, and never faster than it.
+    required double walkTiredTilesPerSecond,
+
     /// Side of a cell of the grid where paths are searched.
     required double pathCellTiles,
 

@@ -71,7 +71,8 @@ Hija de specs/jugador/: la spec y el plan maestros se aprobaron el 12 dic 2026. 
 
     Cada incidencia nombra archivo, campo y motivo. Un test lee el catálogo real y no da ninguna incidencia de catálogo.
 
-- [ ] **T5. `SpriteFrame` con profundidad y fotogramas vacíos.** RF-13, RF-22
+- [x] **T5. `SpriteFrame` con profundidad y fotogramas vacíos.** RF-13, RF-22
+  - Nota (T5 hecha, 12 dic 2026): en el JSON, `depth` va en el fotograma (junto a `name`, en tiles) y el vacío es `"body": {"empty": true}`, como la sombra vacía de la 006; la 010b debe exportarlo así. `SpriteFrame.empty` tiene atlas `''` y rectángulo 0: los animales nunca lo tienen, y el jugador (010c) no lo dibuja. 5 tests nuevos; los de la 008 siguen en verde.
   - Hecho cuando:
     - `SpriteFrame` (animal_art) acepta `depth` (opcional, en tiles) y `empty`;
     - `sprite_sheet_parser` lee los dos;

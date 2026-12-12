@@ -42,6 +42,10 @@ class PixelRect extends Equatable {
 }
 
 /// One frame of an animation, as the JSON of the export describes it.
+///
+/// The layers of the player (spec 010) add two things that the animals do
+/// not have: the [depth] of the layer in that frame, to order the layers, and
+/// [empty] frames, where the layer cannot be seen (the features from behind).
 class SpriteFrame extends Equatable {
   /// Creates the frame.
   const SpriteFrame({
@@ -50,7 +54,16 @@ class SpriteFrame extends Equatable {
     required this.rect,
     required this.offset,
     required this.pivotTrimmed,
-  });
+    this.depth,
+  }) : empty = false;
+
+  /// A frame where the layer cannot be seen: it has no pixels in any atlas.
+  const SpriteFrame.empty({required this.name, this.depth})
+    : atlas = '',
+      rect = const PixelRect(x: 0, y: 0, width: 0, height: 0),
+      offset = const PixelPoint(0, 0),
+      pivotTrimmed = const PixelPoint(0, 0),
+      empty = true;
 
   /// Name of the frame (`<model>_<animation>_<direction>_<NNN>`).
   final String name;
@@ -67,8 +80,23 @@ class SpriteFrame extends Equatable {
   /// The pivot, on the ground, in the coordinates of the trimmed frame.
   final PixelPoint pivotTrimmed;
 
+  /// How far the layer is from the camera in this frame, in tiles; `null`
+  /// when the model does not say (the animals).
+  final double? depth;
+
+  /// Whether the frame has nothing to draw.
+  final bool empty;
+
   @override
-  List<Object?> get props => [name, atlas, rect, offset, pivotTrimmed];
+  List<Object?> get props => [
+    name,
+    atlas,
+    rect,
+    offset,
+    pivotTrimmed,
+    depth,
+    empty,
+  ];
 }
 
 /// An animation: the frames of each direction.

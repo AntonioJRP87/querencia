@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:querencia/features/animal_art/data/models/sprite_sheet_parser.dart';
 import 'package:querencia/features/animal_art/domain/entities/animal_art_failure.dart';
@@ -102,5 +104,96 @@ void main() {
 
     expect(wrong.problem, AnimalArtProblem.invalidJson);
     expect(wrong.message, contains('dog_idle_s_0'));
+  });
+
+  /// The frame [index] of [animation] facing [direction] in the JSON [j].
+  Map<String, Object?> frameIn(
+    Map<String, Object?> j,
+    String animation,
+    String direction,
+    int index,
+  ) {
+    final item = (j['animations']! as List<Object?>)
+        .cast<Map<String, Object?>>()
+        .firstWhere((a) => a['name'] == animation);
+    final frames =
+        (item['directions']! as Map<String, Object?>)[direction]!
+            as List<Object?>;
+    return frames[index]! as Map<String, Object?>;
+  }
+
+  group('the layers of the player (spec 010)', () {
+    test('a frame with its depth, in tiles from the camera', () {
+      final sheet = parser
+          .parse(
+            'dog',
+            spriteSheetJson(
+              change: (j) => frameIn(j, 'walk', 'ne', 1)['depth'] = 3.25,
+            ),
+          )
+          .toNullable()!;
+
+      final frame = sheet.animations['walk']!.frames['ne']![1];
+      expect(frame.depth, 3.25);
+      expect(frame.empty, isFalse);
+      expect(frame.rect, const PixelRect(x: 10, y: 0, width: 10, height: 12));
+    });
+
+    test('a frame without depth, as the animals have, has none', () {
+      final sheet = parser.parse('dog', spriteSheetJson()).toNullable()!;
+
+      expect(sheet.animations['walk']!.frames['ne']![1].depth, isNull);
+    });
+
+    test('a frame whose body is empty is an empty frame, with its depth', () {
+      final sheet = parser
+          .parse(
+            'dog',
+            spriteSheetJson(
+              change: (j) {
+                final frame = frameIn(j, 'idle', 'n', 0);
+                frame['body'] = {'empty': true};
+                frame['depth'] = 2;
+              },
+            ),
+          )
+          .toNullable()!;
+
+      final frame = sheet.animations['idle']!.frames['n']![0];
+      expect(frame.empty, isTrue);
+      expect(frame.name, 'dog_idle_n_0');
+      expect(frame.depth, 2.0);
+      expect(sheet.animations['idle']!.frames['n']![1].empty, isFalse);
+    });
+
+    test('a depth that is not a number is invalid and names the frame', () {
+      final wrong = failure(
+        spriteSheetJson(
+          change: (j) => frameIn(j, 'walk', 's', 0)['depth'] = 'far',
+        ),
+      );
+
+      expect(wrong.problem, AnimalArtProblem.invalidJson);
+      expect(wrong.message, contains('dog_walk_s_0'));
+      expect(wrong.message, contains('depth'));
+    });
+
+    test('the real art of the dog, the hen and the test player reads as '
+        'before: no depth and no empty frame', () {
+      for (final model in ['border-collie', 'hen', 'test-player']) {
+        final text = File(
+          'assets/sprites/$model/$model.json',
+        ).readAsStringSync();
+        final sheet = parser.parse(model, text).toNullable()!;
+
+        final frames = [
+          for (final animation in sheet.animations.values)
+            for (final direction in animation.frames.values) ...direction,
+        ];
+        expect(frames, isNotEmpty, reason: model);
+        expect(frames.every((f) => f.depth == null), isTrue, reason: model);
+        expect(frames.every((f) => !f.empty), isTrue, reason: model);
+      }
+    });
   });
 }

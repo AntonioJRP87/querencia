@@ -12,7 +12,9 @@ markers and prints one line per check ("CHECK <name>: OK|FAIL <value> /
 """
 import argparse
 import importlib.util
+import json
 import sys
+from types import SimpleNamespace
 from pathlib import Path
 
 TOOL = Path(__file__).resolve().parents[1]
@@ -22,7 +24,8 @@ import bpy  # noqa: E402
 
 sys.path.insert(0, str(TOOL / "models"))
 
-from player import layout  # noqa: E402
+from common import posing  # noqa: E402
+from player import gait, layout  # noqa: E402
 from sprite_export import model_measure  # noqa: E402
 from sprite_export.config import load_config  # noqa: E402
 
@@ -84,6 +87,74 @@ def rebuilt_hashes():
     )
 
 
+def pose_points(rig):
+    """The head and the tail of every bone, in armature space."""
+    return [tuple(point) for bone in rig.pose.bones for point in (bone.head, bone.tail)]
+
+
+def stride_result(spec, quality, rig, target):
+    """The speed of each planted foot, sampled eight times per source frame
+    over two loops: with one step cycle per loop a foot is planted from the
+    start and no planting is whole in a single loop."""
+    scene = bpy.context.scene
+    legs = {name: [] for name in gait.LEGS}
+    steps = 8
+    length = spec.end + 1 - spec.start
+    for index in range(2 * length * steps + 1):
+        frame, sub = divmod(index, steps)
+        scene.frame_set(spec.start + frame % length, subframe=sub / steps)
+        for name, samples in legs.items():
+            foot = rig.pose.bones[name].tail
+            samples.append((index / steps / 24, foot.y, foot.z))
+    speeds = {}
+    for name, samples in legs.items():
+        try:
+            speeds[name] = model_measure.stance_speed(samples, quality.stance_height_tiles)
+        except ValueError as error:
+            return model_measure.CheckResult(f"{spec.name}_stride", False, 0, target, (f"{name}: {error}",))
+    return model_measure.stride_check(spec.name, speeds, target, quality.stride_speed_tolerance)
+
+
+def animation_checks(config, rig):
+    """Duration, closed loop (the loops) and the speed of the planted foot (the
+    gaits of the game) of every animation of the layout (RF-5, RF-20)."""
+    quality = config.quality
+    scene = bpy.context.scene
+    rules = json.loads((TOOL.parents[1] / "assets" / "data" / "controls_rules.json").read_text(encoding="utf-8"))
+    speeds = model_measure.player_stride_targets(rules)
+    results = []
+    for name, (start, end) in layout.ANIMATION_FRAMES.items():
+        spec = SimpleNamespace(name=name, start=start, end=end)
+        action = bpy.data.actions.get(name)
+        if action is None:
+            results.append(model_measure.CheckResult(f"{name}_action", False, 0, 1, (f"Falta la acción {name}.",)))
+            continue
+        posing.assign_action(rig, action)
+        results.append(
+            model_measure.duration_check(
+                name, end + 1 - start - (0 if layout.LOOPS[name] else 1), layout.DURATION_SECONDS[name], 24,
+                quality.duration_tolerance_frames,
+            )
+        )
+        if layout.LOOPS[name]:
+            scene.frame_set(start)
+            first = pose_points(rig)
+            scene.frame_set(end + 1)
+            results.append(
+                model_measure.loop_closed_check(name, first, pose_points(rig), config.in_place_tolerance_tiles)
+            )
+        else:  # it plays once: it ends where it started, at rest
+            scene.frame_set(start)
+            first = pose_points(rig)
+            scene.frame_set(end)
+            results.append(
+                model_measure.loop_closed_check(name, first, pose_points(rig), config.in_place_tolerance_tiles)
+            )
+        if name in speeds:
+            results.append(stride_result(spec, quality, rig, speeds[name]))
+    return results
+
+
 def main():
     args = arguments()
     config = load_config(TOOL / "export_config.json")
@@ -116,6 +187,12 @@ def main():
         model_measure.geometry_hash(points),
         model_measure.signature_hash(materials_signature()),
     )
+
+    rig = bpy.data.objects.get(layout.RIG_NAME)
+    if rig is None:
+        results.append(model_measure.CheckResult("rig", False, 0, 1, (f"Falta el armazón {layout.RIG_NAME}.",)))
+    else:
+        results.extend(animation_checks(config, rig))
 
     failures = []
     for r in results:

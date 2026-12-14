@@ -12,7 +12,7 @@ The body is the skin and goes in greys (RF-6): the game tints it with the ramp
 of the skin tone, so its tones must cover the range of luminances. The
 features (eyes and mouth) have their final colour.
 """
-from common.parts import centre, cylinder, ellipsoid
+from common.parts import BoneSpec, centre, cylinder, ellipsoid
 
 SILHOUETTE = "s1"
 RIG_NAME = "PlayerRig"
@@ -76,3 +76,65 @@ _FEATURE_NAMES = {part.name for part in _FEATURES}
 BODY_PARTS = [part for part in _ALL if part.name not in _FEATURE_NAMES]
 FEATURE_PARTS = [part for part in _ALL if part.name in _FEATURE_NAMES]
 PARTS = BODY_PARTS + FEATURE_PARTS
+
+
+# ---- skeleton and animations (T2) --------------------------------------------------------
+
+# Source frames at 24 fps, from the catalog (assets/data/player_catalog.json): a loop lasts
+# seconds x 24 frames; an animation that plays once, one frame more (its last frame is its
+# last pose). Only the animations the pilot and the legs of the game need are here; the
+# others come with the catalog.
+ANIMATION_FRAMES = {
+    "idle": (1, 24),
+    "walk": (1, 24),
+    "run": (1, 16),
+    "walk-tired": (1, 32),
+    "dig": (1, 25),
+}
+DURATION_SECONDS = {"idle": 1.0, "walk": 1.0, "run": 0.67, "walk-tired": 1.33, "dig": 1.0}
+LOOPS = {"idle": True, "walk": True, "run": True, "walk-tired": True, "dig": False}
+
+
+def _bones() -> list[BoneSpec]:
+    """The body and the head are horizontal bones that point to +Y (the player
+    looks at -Y), so that a positive turn about X leans forward. Each leg and
+    each arm is a vertical bone from the hip or the shoulder to the sole or the
+    wrist: it swings from there, rigid. The hands are child bones of the arms
+    (the tools go to ``hand_r``)."""
+    part = {p.name: p for p in PARTS}
+    pelvis, neck = part["Pelvis"], part["Neck"]
+    waist = (0.0, 0.0, pelvis.center[2])
+    base = (0.0, 0.0, neck.center[2] - neck.size[2])
+    bones = [
+        BoneSpec("root", (0.0, 0.0, 0.0), (0.0, 0.0, 0.1), None, ()),
+        BoneSpec("body", waist, (0.0, 0.2, waist[2]), "root", ("Pelvis", "Torso")),
+        BoneSpec("head", base, (0.0, 0.1, base[2]), "body", ("Neck", "Head", "EyeL", "EyeR", "Mouth")),
+    ]
+    for side, suffix in (("l", "L"), ("r", "R")):
+        top = part[f"UpperArm{suffix}"]
+        hand = part[f"Hand{suffix}"]
+        x = top.center[0]
+        wrist = hand.center[2] + hand.size[2]
+        bones.append(
+            BoneSpec(
+                f"arm_{side}", (x, 0.0, top.center[2] + top.size[2]), (x, 0.0, wrist), "body",
+                (f"UpperArm{suffix}", f"Forearm{suffix}"),
+            )
+        )
+        bones.append(
+            BoneSpec(f"hand_{side}", (x, 0.0, wrist), (x, 0.0, hand.center[2] - hand.size[2]), f"arm_{side}", (f"Hand{suffix}",))
+        )
+    for side, suffix in (("l", "L"), ("r", "R")):
+        thigh = part[f"Thigh{suffix}"]
+        x = thigh.center[0]
+        bones.append(
+            BoneSpec(
+                f"leg_{side}", (x, 0.0, thigh.center[2] + thigh.size[2]), (x, 0.0, 0.0), "root",
+                (f"Thigh{suffix}", f"Shin{suffix}", f"Foot{suffix}"),
+            )
+        )
+    return bones
+
+
+BONES = _bones()
+MARKER_BONES = {"Crown": "head", "Chin": "head"}

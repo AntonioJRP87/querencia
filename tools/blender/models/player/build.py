@@ -23,9 +23,10 @@ for folder in (MODELS, TOOL):  # the model scripts and the pure modules of the e
         sys.path.insert(0, folder)
 
 from common import markers  # noqa: E402
-from player import anatomy, layout  # noqa: E402
+from player import anatomy, animations, layout, rig  # noqa: E402
 
 SOURCE_FPS = 24
+RULES = os.path.join(os.path.dirname(os.path.dirname(TOOL)), "assets", "data", "controls_rules.json")
 
 
 def build_model(scene):
@@ -34,11 +35,17 @@ def build_model(scene):
     scene.render.fps = SOURCE_FPS
     body = bpy.data.collections.new(layout.BODY_COLLECTION)
     scene.collection.children.link(body)
-    anatomy.build_body(body)
-    markers.make_markers(body, layout.MARKERS)
+    parts = anatomy.build_body(body)
+    points = markers.make_markers(body, layout.MARKERS)
     features = bpy.data.collections.new(layout.FEATURES_COLLECTION)
     scene.collection.children.link(features)
-    anatomy.build_features(features)
+    parts = list(parts) + list(anatomy.build_features(features))
+    armature = rig.make_armature(body)
+    rig.skin_parts(armature, parts)
+    rig.attach_markers(armature, points)
+    animations.build_actions(armature, RULES)
+    scene.frame_start, scene.frame_end = 1, 48
+    scene.frame_set(1)
     bpy.context.view_layer.update()
     return body
 

@@ -224,3 +224,12 @@ def test_a_missing_stride_fails_with_its_animation(config):
 
 def test_an_origin_away_from_the_centre_fails(config):
     assert not layer_checks(config, offset=0.5)["origin_offset"].ok
+
+
+@pytest.mark.parametrize("layer", [HAIR, FEATURES, TOOL])
+def test_a_layer_that_is_seen_in_no_frame_fails(tmp_path, config, layer):
+    """What a wrong holdout leaves: a layer that can be hidden, hidden always."""
+    path, out = export_layer(tmp_path, config, layer, PaintedRenderer(empty=lambda plan: True))
+    results = check(path, out, config, layer["kind"])
+    assert not results["empty_frames"].ok
+    assert "no se ve en ninguno" in results["empty_frames"].details[0]

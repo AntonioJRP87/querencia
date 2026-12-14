@@ -87,6 +87,7 @@ def check_export(
     per_check: dict[str, list[tuple[str, CheckResult]]] = {}
     not_applicable: dict[str, int] = {}
     empty: list[str] = []
+    total = 0
     jumps: list[tuple[str, CheckResult]] = []
     for animation in model.animations:
         for direction in model.directions:
@@ -94,6 +95,7 @@ def check_export(
             for index in range(model.frame_count(animation, direction)):
                 image = model.frame(animation, direction, index)
                 frames.append(image)
+                total += 1
                 label = naming.frame_name(model.name, animation, direction, index)
                 if layer_kind is not None and model.is_empty(animation, direction, index):
                     empty.append(label)
@@ -120,7 +122,7 @@ def check_export(
         results.append(result)
     results.append(_worst("loop_jump", jumps))
     if layer_kind is not None:
-        results.append(_empty_frames(layer_kind, empty))
+        results.append(_empty_frames(layer_kind, empty, total))
     return results
 
 
@@ -133,9 +135,19 @@ def _with_not_applicable(result: CheckResult, frames: int, config: Config) -> Ch
     return CheckResult(result.name, result.ok, result.value, result.limit, result.details + (note,))
 
 
-def _empty_frames(layer_kind: str, empty: Sequence[str]) -> CheckResult:
-    """Empty frames are allowed only in the layers that may not be seen."""
+def _empty_frames(layer_kind: str, empty: Sequence[str], total: int) -> CheckResult:
+    """Empty frames are allowed only in the layers that may not be seen, and
+    even those must be seen in some frame: a layer with all its frames empty
+    is what a wrong holdout leaves."""
     if layer_kind in HIDEABLE_LAYERS:
+        if total and len(empty) == total:
+            return CheckResult(
+                "empty_frames",
+                False,
+                len(empty),
+                total - 1,
+                (f"La capa {layer_kind} tiene vacíos sus {total} fotogramas: no se ve en ninguno.",),
+            )
         return CheckResult("empty_frames", True, len(empty), len(empty))
     details = (
         (f"La capa {layer_kind} no puede tener fotogramas vacíos y tiene {len(empty)}; "

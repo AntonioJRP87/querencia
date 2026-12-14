@@ -121,7 +121,7 @@ def composed_reference(layers, **kwargs):
 
 def test_a_composition_equal_to_the_reference_passes(catalog, thresholds):
     results, notes = review.check_samples(
-        LOOK, {"reference-0": composed_reference(LOOK, directions=("s",))}, [SAMPLE], catalog, thresholds, set(LOOK), []
+        LOOK, {"reference-0": composed_reference(LOOK)}, [SAMPLE], catalog, thresholds, set(LOOK), []
     )
     assert [(r.name, r.ok, r.value) for r in results] == [("reference[reference-0]", True, 0.0)]
     assert notes == []
@@ -129,7 +129,7 @@ def test_a_composition_equal_to_the_reference_passes(catalog, thresholds):
 
 def test_a_composition_that_differs_from_the_reference_fails_with_where(catalog, thresholds):
     other = dict(LOOK, **{"player-outfit-workwear-s1": FakeLayer((20, 200, 60), (10, 25, 40, 45))})
-    reference = composed_reference(other, directions=("s",))
+    reference = composed_reference(other)
     results, _ = review.check_samples(LOOK, {"reference-0": reference}, [SAMPLE], catalog, thresholds, set(LOOK), [])
     (result,) = results
     assert not result.ok and result.value > thresholds.reference_mean_max
@@ -139,15 +139,35 @@ def test_a_composition_that_differs_from_the_reference_fails_with_where(catalog,
 
 def test_a_frame_a_layer_lacks_is_a_failure_not_a_crash(catalog, thresholds):
     short = dict(LOOK, **{"player-hair-short-s1": FakeLayer((90, 90, 90), (12, 5, 38, 12), frames=1)})
-    reference = composed_reference(LOOK, directions=("s",), frames=2)
+    reference = composed_reference(LOOK, frames=2)
     results, _ = review.check_samples(short, {"reference-0": reference}, [SAMPLE], catalog, thresholds, set(LOOK), [])
     assert not results[0].ok and "idle/s/1: no hay ese fotograma" in results[0].details
 
 
-def test_only_the_animations_and_directions_of_the_reference_are_measured(catalog, thresholds):
-    reference = composed_reference(LOOK, animations=("idle", "juggle"), directions=("s", "up"))
+def test_the_animations_the_reference_has_and_the_body_lacks_are_ignored(catalog, thresholds):
+    reference = composed_reference(LOOK, animations=("idle", "juggle"), directions=("s", "ne", "up"))
     results, _ = review.check_samples(LOOK, {"reference-0": reference}, [SAMPLE], catalog, thresholds, set(LOOK), [])
     assert results[0].ok
+
+
+@pytest.mark.parametrize("directions", [("s",), ("ne",), ()])
+def test_a_reference_without_s_or_ne_fails(catalog, thresholds, directions):
+    reference = composed_reference(LOOK, directions=directions)
+    results, _ = review.check_samples(LOOK, {"reference-0": reference}, [SAMPLE], catalog, thresholds, set(LOOK), [])
+    assert not results[0].ok
+    assert any("falta en el render de referencia" in text for text in results[0].details)
+
+
+def test_a_reference_without_the_animations_of_the_body_fails(catalog, thresholds):
+    reference = composed_reference(LOOK, animations=())
+    results, _ = review.check_samples(LOOK, {"reference-0": reference}, [SAMPLE], catalog, thresholds, set(LOOK), [])
+    assert not results[0].ok and results[0].value == 0.0
+
+
+def test_a_reference_with_no_frames_fails_because_nothing_was_measured(catalog, thresholds):
+    reference = composed_reference(LOOK, frames=0)
+    results, _ = review.check_samples(LOOK, {"reference-0": reference}, [SAMPLE], catalog, thresholds, set(LOOK), [])
+    assert not results[0].ok and "no se ha medido ningún fotograma" in results[0].details
 
 
 def test_a_sample_that_uses_no_changed_layer_is_not_measured(catalog, thresholds):
@@ -160,7 +180,7 @@ def test_a_sample_that_uses_no_changed_layer_is_not_measured(catalog, thresholds
 def test_a_changed_tool_makes_the_samples_that_use_it_be_measured(catalog, thresholds):
     layers = dict(LOOK, **{"player-tool-hoe": FakeLayer((240, 240, 0), (30, 30, 36, 40), animations=("dig",))})
     results, _ = review.check_samples(
-        layers, {"reference-0": composed_reference(LOOK, directions=("s",))}, [SAMPLE], catalog, thresholds,
+        layers, {"reference-0": composed_reference(LOOK)}, [SAMPLE], catalog, thresholds,
         {"player-tool-hoe"}, ["hoe"],
     )
     assert len(results) == 1
@@ -298,15 +318,25 @@ def test_the_command_needs_out_and_a_good_catalog(tmp_path):
 
 
 def test_the_tool_of_the_animation_is_part_of_the_composition(catalog, thresholds):
-    tool = FakeLayer((240, 240, 0), (30, 30, 36, 40), animations=("dig",), directions=("s",))
-    layers = {name: FakeLayer(l.color, l.box, animations=("idle", "dig"), directions=("s",)) for name, l in LOOK.items()}
+    tool = FakeLayer((240, 240, 0), (30, 30, 36, 40), animations=("dig",))
+    layers = {name: FakeLayer(l.color, l.box, animations=("idle", "dig")) for name, l in LOOK.items()}
     layers["player-tool-hoe"] = tool
     stack = [LayerExport(m, k, layers[m]) for k, m in review.base_models(SAMPLE) + [("tool", "player-tool-hoe")]]
-    image = compose.compose_layers(stack, "dig", "s", 0)
-    reference = FakeLayer((0, 0, 0), (0, 0, 0, 0), animations=("dig",), directions=("s",))
-    reference.frame = lambda *a, **k: image
+    with_tool = compose.compose_layers(stack, "dig", "s", 0)
+    plain = compose.compose_layers(stack[:-1], "idle", "s", 0)
+    reference = FakeLayer((0, 0, 0), (0, 0, 0, 0), animations=("idle", "dig"))
+    reference.frame = lambda animation, *a, **k: with_tool if animation == "dig" else plain
     results, _ = review.check_samples(layers, {"reference-0": reference}, [SAMPLE], catalog, thresholds, {"player-tool-hoe"}, ["hoe"])
     assert results[0].ok and results[0].value == 0.0
     without = {k: v for k, v in layers.items() if k != "player-tool-hoe"}
     results, _ = review.check_samples(without, {"reference-0": reference}, [SAMPLE], catalog, thresholds, set(without), [])
     assert not results[0].ok  # the tool is missing from the composition
+
+
+def test_what_the_body_does_not_have_is_not_asked_of_the_reference(catalog, thresholds):
+    """An animation outside the catalog and a direction the body lacks."""
+    body = FakeLayer((128, 128, 128), (10, 10, 40, 50), animations=("idle", "juggle"), directions=("s",))
+    layers = dict(LOOK, **{"player-body-s1": body})
+    reference = composed_reference(layers, directions=("s",))
+    results, _ = review.check_samples(layers, {"reference-0": reference}, [SAMPLE], catalog, thresholds, set(layers), [])
+    assert results[0].ok and results[0].value == 0.0

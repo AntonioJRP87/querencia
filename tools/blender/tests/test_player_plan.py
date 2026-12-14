@@ -75,6 +75,9 @@ def test_a_tool_piece_touches_only_that_tool(catalog):
         "assets/data/player_catalog.json",
         "assets/data/controls_rules.json",
         ".github/workflows/sprites-export-player.yml",
+        "tools/blender/escena_plantilla.blend",
+        "tools/blender/requirements-ci.txt",
+        "tools/blender/ci/player_manifest.py",
     ],
 )
 def test_a_common_change_touches_every_layer(catalog, path):
@@ -101,12 +104,12 @@ def test_a_change_that_does_not_render_the_player_touches_nothing(catalog, path)
     assert found.layers == []
 
 
-def test_a_piece_the_catalog_does_not_have_is_a_warning(catalog):
-    found = plan.layers_for_changes([f"{PLAYER}outfits/spacesuit.py", f"{PLAYER}tools/axe.py"], catalog)
-    assert found.layers == []
+def test_a_piece_the_catalog_does_not_have_counts_as_common_with_a_warning(catalog):
+    found = plan.layers_for_changes([f"{PLAYER}outfits/_helpers.py", f"{PLAYER}tools/axe.py"], catalog)
+    assert len(found.layers) == 52
     assert found.warnings == [
-        f"{PLAYER}outfits/spacesuit.py: no es un conjunto del catálogo",
-        f"{PLAYER}tools/axe.py: no es una herramienta del catálogo",
+        f"{PLAYER}outfits/_helpers.py: no es un conjunto del catálogo; se exportan todas las capas",
+        f"{PLAYER}tools/axe.py: no es una herramienta del catálogo; se exportan todas las capas",
     ]
 
 
@@ -311,7 +314,7 @@ def test_the_command_prints_warnings_and_goes_to_stdout_without_out(tmp_path, ca
     code = plan.main(["--catalog", str(CATALOG), "--config", str(CONFIG_PATH), "--changed-files", str(changed)])
     printed = capsys.readouterr().out
     assert code == 0
-    assert '"empty": true' in printed and "no es una herramienta del catálogo" in printed
+    assert '"empty": false' in printed and "no es una herramienta del catálogo" in printed
 
 
 def test_the_command_with_a_wrong_option_is_a_usage_error():

@@ -140,7 +140,11 @@ def check_samples(layers, references, samples, catalog, thresholds, changed, too
 def _measure(sample, wanted, layers, ref, catalog, thresholds) -> CheckResult:
     worst, details, ok = 0.0, [], True
     tool_of = {spec.name: (spec.tools[0] if spec.tools else None) for spec in catalog.animations}
-    for animation in ref.animations:
+    body = layers[wanted[0][1]]
+    measured = 0
+    # Every animation of the body, in s and ne, must be in the reference: a
+    # broken or cut reference must not let the comparison pass.
+    for animation in body.animations:
         if animation not in tool_of:
             continue
         members = list(wanted)
@@ -148,7 +152,11 @@ def _measure(sample, wanted, layers, ref, catalog, thresholds) -> CheckResult:
             members.append(("tool", f"player-tool-{tool_of[animation]}"))
         stack = [layer_checks.LayerExport(model, kind, layers[model]) for kind, model in members]
         for direction in player_sheets.GIF_DIRECTIONS:
+            if direction not in body.animation_directions(animation):
+                continue
             if direction not in ref.animation_directions(animation):
+                ok = False
+                details.append(f"{animation}/{direction}: falta en el render de referencia")
                 continue
             for index in range(ref.frame_count(animation, direction)):
                 where = f"{animation}/{direction}/{index}"
@@ -159,10 +167,14 @@ def _measure(sample, wanted, layers, ref, catalog, thresholds) -> CheckResult:
                     ok = False
                     details.append(f"{where}: {error.message}")
                     continue
+                measured += 1
                 worst = max(worst, result.value)
                 if not result.ok:
                     ok = False
                     details += [f"{where}: {text}" for text in result.details]
+    if measured == 0 and ok:
+        ok = False
+        details.append("no se ha medido ningún fotograma")
     return CheckResult(f"reference[{sample.name}]", ok, worst, thresholds.reference_mean_max, tuple(details[:MAX_DETAILS]))
 
 

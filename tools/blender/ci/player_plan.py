@@ -36,6 +36,9 @@ _PIECES = {"outfits": "outfit", "hair": "hair", "tools": "tool"}
 _COMMON_FILES = (
     "tools/blender/export_sprites.py",
     "tools/blender/export_config.json",
+    "tools/blender/escena_plantilla.blend",
+    "tools/blender/requirements-ci.txt",
+    "tools/blender/ci/player_manifest.py",
     "assets/data/player_catalog.json",
     "assets/data/controls_rules.json",
     ".github/workflows/sprites-export-player.yml",
@@ -239,9 +242,12 @@ def _piece_layers(piece, path, catalog, every, chosen, warnings) -> None:
     known = {"outfit": catalog.outfits, "hair": catalog.hairstyles, "tool": catalog.tools}[kind]
     if variant not in known:
         what = {"outfit": "un conjunto", "hair": "un peinado", "tool": "una herramienta"}[kind]
-        message = f"{path}: no es {what} del catálogo"
+        # A file that is not the piece of a variant of the catalog (a helper
+        # the pieces share) can change any layer: it counts as common.
+        message = f"{path}: no es {what} del catálogo; se exportan todas las capas"
         if message not in warnings:
             warnings.append(message)
+        chosen.update(every)
         return
     chosen.update(layer for layer in every if layer.startswith(f"{kind}-{variant}-") or layer == f"{kind}-{variant}")
 

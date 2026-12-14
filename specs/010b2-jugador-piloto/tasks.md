@@ -38,10 +38,11 @@ Hija de specs/jugador/: la spec y el plan maestros se aprobaron el 12 dic 2026. 
     - en el CI, la zancada de caminar, correr y caminar sin energía cae dentro del ± 10 % y los bucles cierran.
   - Nota (14 dic 2026): hecho en local (1665 tests pytest); las comprobaciones de Blender se ven en el job `scene` de la PR #41. `models/player/{rig,gait}.py` y `animations/__init__.py` (un solo módulo: las animaciones comparten la función de claves): huesos `root`, `body`, `head`, `arm_l/r`, `hand_l/r` (hijos de los brazos; la herramienta irá a `hand_r`) y `leg_l/r`, armazón `PlayerRig` en la colección `Body`; marcadores `Crown` y `Chin` al hueso `head`. Fotogramas de origen del catálogo: reposo 1-24, caminar 1-24, correr 1-16, caminar sin energía 1-32 (1,33 s) y cavar 1-25 (una vez: un fotograma más; empieza y acaba en reposo). Zancada resuelta desde `controls_rules.json` (1,6, 3,5 y 0,96 tiles/s); `ci/player_checks.py` mide duración, cierre (los bucles contra el fotograma siguiente al último; cavar contra su último) y zancada de los tres andares muestreando dos bucles.
 
-- [ ] **T3. Conjunto, peinado y herramienta del piloto.** RF-5, RF-6
+- [x] **T3. Conjunto, peinado y herramienta del piloto.** RF-5, RF-6
   - Hecho cuando:
     - `models/player/outfits/workwear.py` (colección `Outfit_workwear`), `models/player/hair/short.py` (`Hair_short`, partículas de `common/fur.py`, en gris) y `models/player/tools/hoe.py` (`Tool_hoe`, emparentada a `hand_r`) existen;
     - en el CI, las comprobaciones `same_*` confirman que la geometría, el pelo y los materiales son deterministas (RNF-4).
+  - Nota (14 dic 2026): hecho (1671 tests pytest; job `scene` en verde: `layers` 5/5, `same_geometry`, `same_fur` y `same_materials` OK). Los números van en `layout.py` (conjunto: camisa, pantalón y botas como las piezas del cuerpo algo más gruesas, 1,4 cm, en su color final; peinado: casquete `Scalp` con 2400 hebras en grises, semilla 1301; azada: mango y hoja) y los módulos de Blender en `outfits/workwear.py`, `hair/short.py` y `tools/hoe.py`. La azada sigue el hueso `hand_r` con pesos rígidos (como el resto de piezas), no con un parentesco de hueso. `ci/player_checks.py` ahora huellea las cinco colecciones y añade `layers` y `same_fur`.
 
 - [ ] **T4. Render por capas: holdout y profundidad.** RF-13
   - Hecho cuando:

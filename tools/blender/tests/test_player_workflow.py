@@ -178,3 +178,12 @@ def test_the_layer_workflow_is_a_workflow_call_with_the_chunk_as_inputs():
     assert "workflow_call:" in head and "workflow_dispatch" not in head
     for name in ("name", "layer", "sample", "scene_args", "animations", "timeout"):
         assert f"      {name}:" in head
+
+
+def test_the_timing_workflow_is_a_measurement_apart_from_the_player_workflow():
+    text = (WORKFLOWS / "sprites-export-player-timing.yml").read_text(encoding="utf-8")
+    assert "ci/timing_player.py" in text and "workflow_dispatch:" in text
+    # Its own files only: a change of the script must not render the whole pilot.
+    assert "ci/player_" not in text.split("\njobs:\n")[0]
+    assert "tools/blender/ci/timing_player.py" not in TEXT  # not a trigger of the player workflow
+    assert "$LOG_DIR/timing-" in text and "GITHUB_STEP_SUMMARY" in text

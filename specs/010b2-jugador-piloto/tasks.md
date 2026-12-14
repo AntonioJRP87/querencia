@@ -67,12 +67,13 @@ Hija de specs/jugador/: la spec y el plan maestros se aprobaron el 12 dic 2026. 
     - las láminas, el GIF y el índice parcial quedan como artefactos.
 
   - Nota (14 dic 2026): hecho; ejecución 49306898011 de la PR #41 en verde. `reference[reference-0]` OK: media 1,424/255 frente al límite de 2 (composición neutra por profundidad frente al render de una pieza). Solo se renderiza el aspecto por defecto (s1, short, workwear): reference-1 y reference-2 necesitan capas fuera del piloto (festive, braid) y salen como nota, no como error; el piloto mide 1 aspecto y no 3. Nuevo: campo `only_directions` del manifiesto (referencias solo en s y ne), `ci/player_reference.py` (plan y manifiesto), `ci/player_reference_scene.py` (Blender: colección Reference, azada visible solo en `dig` con un driver), job `export-reference`, `merge` junta las referencias (`player-reference`) y `review --references`. Una referencia lleva una sola herramienta (las animaciones con otra se omiten con aviso). 1710 tests pytest.
-- [ ] **T7. Sincronización del arte.** RF-28
+- [x] **T7. Sincronización del arte.** RF-28
   - Hecho cuando:
     - `tool/sync_player_art.sh` baja los artefactos de una ejecución a `assets/player/`, escribe el índice y anota la procedencia, como `sync_sprites.sh`;
     - tiene tests en `test/tool/`, como los de `sync_sprites.sh`;
     - probado en local con la ejecución del piloto, sin versionar el arte (D-2).
 
+  - Nota (14 dic 2026): hecho. `tool/sync_player_art.sh [--run id] [--dest carpeta]` baja `player-art` (JSON y atlas planos) y `player-review` (índice `player_art_index.json`) de la última ejecución con éxito de `sprites-export-player.yml` en develop (o de `--run`), sustituye los `*.json` y `*.png` del destino y escribe PROVENANCE.md (ejecución, commit, fecha, Blender, velocidades andar/cansado/correr, nº de capas). Nada cambia si falla una descarga o falta JSON, atlas o índice. 11 tests en `test/tool/sync_player_art_test.dart` (gh simulado, como `sync_sprites.sh`). Probado con la ejecución 49306898011 del piloto en una carpeta temporal: 5 capas, 170 archivos, 26 MB, Blender 5.3.0, velocidades 1,6/0,96/3,5. `assets/player/` NO se ha creado ni versionado (D-2): la ruta por defecto no está en `.gitignore`, así que quien la ejecute sin `--dest` debe no añadirla a git.
 - [ ] **T8. Mediciones del piloto.** RNF-1, RNF-3, D-2
   - Hecho cuando se ha medido:
     - el área por fotograma de cada capa y la memoria estimada de los residentes y del pico (RNF-1);

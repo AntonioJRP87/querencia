@@ -247,14 +247,14 @@ def main():
         return None
 
     def prepare_layer():
-        info = scene.prepare(dataclasses.replace(layered, canvas=128))
+        info = scene.prepare(layered)
         assert not info.errors, [e.format() for e in info.errors]
         scene.set_direction("s", layered.front)
         scene.apply_frame(layered.animations[0], 1)
         return info
 
     def alpha_pixels():
-        """Render the layer in a small canvas and count the pixels that are not transparent."""
+        """Render the layer (the canvas of the template: a smaller one frames fewer tiles) and count the pixels that are not transparent."""
         render = scene.scene
         render.render.engine = "CYCLES"
         render.cycles.device = "CPU"
@@ -302,7 +302,7 @@ def main():
         assert not info.errors
         tag = bpy.data.objects["TagCube"]
         tag.location = (3.0, 3.0, 3.0)  # a layer that is nowhere near the base must not fail the origin
-        info = scene.prepare(dataclasses.replace(layered, canvas=128))
+        info = scene.prepare(layered)
         assert not info.errors, [e.format() for e in info.errors]
         return "the origin is measured on the holdout"
 

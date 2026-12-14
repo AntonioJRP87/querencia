@@ -50,6 +50,7 @@
     "outline_interior_alpha_min": 250,
     "outline_luminance_ratio": 0.7,
     "outline_max_fraction": 0.1,
+    "layer_outline_max_fraction": 0.15,
     "loop_jump_ratio": 1.5,
     "loop_jump_floor": 0.5,
     "stance_height_tiles": 0.02,

@@ -40,6 +40,9 @@ class QualityConfig:
     outline_interior_alpha_min: int
     outline_luminance_ratio: float
     outline_max_fraction: float
+    # The same limit for the layers of the player (spec 010b2, T5): the dark edge of the
+    # cloth against its surroundings is larger than the fur's.
+    layer_outline_max_fraction: float
     loop_jump_ratio: float
     loop_jump_floor: float
     stance_height_tiles: float
@@ -281,6 +284,7 @@ def _quality(node: Mapping[str, Any]) -> QualityConfig:
         outline_interior_alpha_min=whole("outline_interior_alpha_min", maximum=255),
         outline_luminance_ratio=fraction("outline_luminance_ratio", exclusive_min=True),
         outline_max_fraction=fraction("outline_max_fraction"),
+        layer_outline_max_fraction=fraction("layer_outline_max_fraction"),
         loop_jump_ratio=loop_ratio,
         loop_jump_floor=_number(node, "quality.loop_jump_floor", "loop_jump_floor"),
         stance_height_tiles=_number(node, "quality.stance_height_tiles", "stance_height_tiles"),

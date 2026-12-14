@@ -52,6 +52,7 @@ dev_dependencies:
   bloc_test: ^10.0.1
   build_runner: ^2.15.1
   drift_dev: 2.34.0
+  flutter_launcher_icons: ^0.14.4
   flutter_test:
     sdk: flutter
   freezed: 3.2.5
@@ -123,3 +124,12 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/icon/querencia_icon_1024_ios.png"
+  remove_alpha_ios: true
+  adaptive_icon_background: "assets/icon/android/ic_launcher_background.png"
+  adaptive_icon_foreground: "assets/icon/android/ic_launcher_foreground.png"
+  adaptive_icon_monochrome: "assets/icon/android/ic_launcher_monochrome.png"

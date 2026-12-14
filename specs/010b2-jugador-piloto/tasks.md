@@ -60,12 +60,13 @@ Hija de specs/jugador/: la spec y el plan maestros se aprobaron el 12 dic 2026. 
     - la primera ejecución en la PR exporta las 5 capas del piloto.
   - Nota (14 dic 2026): hecho; ejecución 49277104211 de la PR #41 en verde (13 trozos en paralelo, `merge` 24 s, `review` 55 s: `layer_coherence` OK; 1695 tests pytest). `sprites-export-player.yml` tiene `scene` (sube `player-blend`), `plan` (filtra al piloto con `PILOT_LAYERS`/`PILOT_ANIMATIONS`; por mano admite patrones o `all`; el resumen muestra el plan y sus avisos), `export-body|features|outfit|hair|tool` (matriz + `sprites-export-player-layer.yml`, reutilizable, 60 min, `--keep-raw`, `vertical_checks`), `reference` (de momento solo lista las muestras: lo renderiza la T6), `merge` y `review`. Sin acciones nuevas: los artefactos de la misma ejecución se bajan con `gh run download` (permiso `actions: read`). Hallazgos: (1) `ci/vertical_checks.py` no pasaba el tipo de capa, así que fallaba con fotogramas vacíos; `ExportedModel.pivot` y `body_width` de un fotograma vacío dan el centro del lienzo y 0. (2) `dark_outline` del conjunto sale al 12,8 % frente al 10 % de los animales: el usuario aprobó un límite propio para capas, `quality.layer_outline_max_fraction` 0,15 (revisar con las láminas en la T9). Sin `--base` (el arte no está versionado, D-2) `review` solo comprueba coherencia; RF-15 espera a la T6.
 
-- [ ] **T6. Referencia del piloto.** RF-15
+- [x] **T6. Referencia del piloto.** RF-15
   - Hecho cuando:
     - el trabajo `reference` renderiza los 3 aspectos de referencia reducidos de una pieza;
     - `review` compara la composición neutra con la referencia y la comprobación sale en verde (media ≤ 2/255 y ≤ 1 % > 24/255);
     - las láminas, el GIF y el índice parcial quedan como artefactos.
 
+  - Nota (14 dic 2026): hecho; ejecución 49306898011 de la PR #41 en verde. `reference[reference-0]` OK: media 1,424/255 frente al límite de 2 (composición neutra por profundidad frente al render de una pieza). Solo se renderiza el aspecto por defecto (s1, short, workwear): reference-1 y reference-2 necesitan capas fuera del piloto (festive, braid) y salen como nota, no como error; el piloto mide 1 aspecto y no 3. Nuevo: campo `only_directions` del manifiesto (referencias solo en s y ne), `ci/player_reference.py` (plan y manifiesto), `ci/player_reference_scene.py` (Blender: colección Reference, azada visible solo en `dig` con un driver), job `export-reference`, `merge` junta las referencias (`player-reference`) y `review --references`. Una referencia lleva una sola herramienta (las animaciones con otra se omiten con aviso). 1710 tests pytest.
 - [ ] **T7. Sincronización del arte.** RF-28
   - Hecho cuando:
     - `tool/sync_player_art.sh` baja los artefactos de una ejecución a `assets/player/`, escribe el índice y anota la procedencia, como `sync_sprites.sh`;

@@ -102,7 +102,7 @@ Hija de specs/jugador/: la spec y el plan maestros se aprobaron el 12 dic 2026. 
     - pytest en verde con cobertura del 100 %.
   - Nota (12 dic 2026): `sprite_export/player_index.py`: `parse_catalog`/`load_catalog` (mismas reglas que `PlayerCatalogSource`: cuentas del GDD, ids sin repetir, 18 animaciones, segundos × fps entero con tolerancia 0,06, una vez = 0,6-1,2 s, herramientas del catálogo; todos los problemas juntos con su campo), `required_layers` (52 capas; una herramienta solo con sus animaciones), `collect_documents(carpeta)` (recorre los JSON de modelo; modelo repetido = error), `build_index` → `IndexResult(index, problems, warnings)` (parcial = se escribe igual con «falta la capa…», «falta idle en la dirección se», «tiene 7 fotogramas y el catálogo dice 8»; capas o animaciones ajenas = aviso), `dumps`, `summary` y `python -m sprite_export.player_index --exports --catalog --out [--strict]` (strict: parcial = código 1). Ejemplo completo en `test/fixtures/player/player_art_index.json` (133 KB), que un test de pytest obliga a ser igual a lo que escribe la herramienta y que `test/design_data/player_art_index_sample_test.dart` pasa por `PlayerCatalogSource`. 1467 tests, cobertura 100 %.
 
-- [ ] **T8. Láminas y GIF del jugador.** RF-12
+- [x] **T8. Láminas y GIF del jugador.** RF-12
   - Hecho cuando:
     - `player_sheets.py` hace:
       - la lámina de peinados × colores, la de conjuntos y la de tonos, sobre las siluetas que haya;
@@ -112,6 +112,7 @@ Hija de specs/jugador/: la spec y el plan maestros se aprobaron el 12 dic 2026. 
     - con capas o variantes ausentes (piloto) se hace lo que se pueda y se dice qué falta;
     - los tests comprueban dimensiones, número de celdas y que dos ejecuciones dan los mismos bytes;
     - pytest en verde con cobertura del 100 %.
+  - Nota (14 dic 2026): `sprite_export/player_sheets.py`: `read_options(catálogo)` (rampas y aspecto por defecto), `review(capas por modelo, catálogo, opciones)` → `Review(images, gifs, missing)` y `write_review(review, carpeta)`. Láminas `hairstyles_sheet.png` (8 peinados × 6 colores × siluetas, con el conjunto 1), `outfits_sheet.png` (12 conjuntos × siluetas, peinado 1), `skin_tones_sheet.png` (6 tonos × siluetas) y `<modelo>_sheet.png` por capa (animaciones × 8 direcciones); GIF `player_default_<animación>_<s|ne>.gif` del aspecto por defecto (con su herramienta en las animaciones que la usan). Celdas de 320 × 400 px recortadas alrededor del pivote (el lienzo de 1024 las haría enormes; cada capa se recorta antes de componer). Con capas o direcciones ausentes se hace lo que se pueda y `missing` lo dice (ordenado, sin repetir). Dos ejecuciones dan los mismos bytes. Los tests usan capas falsas con la interfaz de `ExportedModel`; la suite de `player_sheets` tarda ~70 s.
 
 - [ ] **T9. Plan de la matriz y manifiestos por trozo.** RF-11, RNF-3
   - Hecho cuando:

@@ -20,11 +20,15 @@ _REQUIRED = ("model", "canvas", "directions", "passes", "animations")
 
 
 class ExportedModel:
-    """A model exported by the tool, read from its output folder."""
+    """A model exported by the tool, read from its output folder.
 
-    def __init__(self, out_dir: Path | str) -> None:
+    ``json_name`` reads a folder that holds several models (``assets/player``,
+    the merged layers of the player): the JSON is named, not found in the
+    registry."""
+
+    def __init__(self, out_dir: Path | str, *, json_name: str | None = None) -> None:
         self.out = Path(out_dir)
-        self._document = _read_document(self.out)
+        self._document = _read_document(self.out, json_name)
         self._atlases: dict[str, np.ndarray] = {}
         self._animations = {a["name"]: a for a in self._document["animations"]}
 
@@ -166,9 +170,13 @@ class ExportedModel:
         return self._atlases[name]
 
 
-def _read_document(out: Path) -> dict:
-    """The JSON of the model: the only .json the registry of the export lists."""
-    candidates = [name for name in read_registry(out) if "/" not in name and name.endswith(".json")]
+def _read_document(out: Path, json_name: str | None = None) -> dict:
+    """The JSON of the model: the one named or the only .json the registry of
+    the export lists."""
+    if json_name is not None:
+        candidates = [json_name]
+    else:
+        candidates = [name for name in read_registry(out) if "/" not in name and name.endswith(".json")]
     if len(candidates) != 1:
         raise ExportError(
             "exported.no_json",

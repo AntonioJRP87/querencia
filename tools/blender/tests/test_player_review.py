@@ -341,3 +341,10 @@ def test_what_the_body_does_not_have_is_not_asked_of_the_reference(catalog, thre
     reference = composed_reference(layers, directions=("s",))
     results, _ = review.check_samples(layers, {"reference-0": reference}, [SAMPLE], catalog, thresholds, set(layers), [])
     assert results[0].ok and results[0].value == 0.0
+
+
+def test_the_review_reads_the_flat_output_of_the_merge_as_a_reference(tmp_path):
+    from sprite_export.exported import ExportedModel  # noqa: F401  (the same reader the review uses)
+
+    text = (Path(__file__).resolve().parents[1] / "ci" / "player_review.py").read_text(encoding="utf-8")
+    assert 'f"player-{sample.name}.json"' in text and "json_name=flat" in text

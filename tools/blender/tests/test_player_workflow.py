@@ -78,7 +78,7 @@ def _jobs(text):
 def test_the_workflow_has_every_job_of_the_plan():
     assert list(_jobs(TEXT)) == [
         "scene", "plan", "export-body", "export-features", "export-outfit", "export-hair", "export-tool",
-        "reference", "merge", "review",
+        "export-reference", "merge", "review",
     ]
     assert list(_jobs(LAYER)) == ["export-layer"]
 
@@ -125,7 +125,7 @@ def test_a_chunk_exports_with_the_manifest_of_the_plan_and_keeps_the_renders():
     assert "--keep-raw" in block and "export_sprites.py" in block
     assert "ci/vertical_checks.py" in block
     assert "-n player-blend" in block  # the scene of the `scene` job, read without a new action
-    assert "name: chunk-${{ inputs.name }}" in block
+    assert "chunk' }}-${{ inputs.name }}" in block and "'ref'" in block
     assert re.search(r"timeout-minutes:\s*\${{ inputs.timeout }}", block)
     assert int(re.search(r"default:\s*(\d+)", LAYER.split("timeout:")[1]).group(1)) == 60
     assert block.count("if: always()") >= 3  # logs, output and renders even after a failure
@@ -139,7 +139,7 @@ def test_the_scene_job_hands_the_scene_to_the_export_jobs():
 def test_the_merge_joins_the_chunks_of_this_run_and_keeps_going_over_skipped_kinds():
     merge = job("merge")
     assert "ci/player_merge.py" in merge and "--plan" in merge and "--chunks" in merge
-    assert "needs: [plan, export-body, export-features, export-outfit, export-hair, export-tool]" in merge
+    assert "needs: [plan, export-body, export-features, export-outfit, export-hair, export-tool, export-reference]" in merge
     assert "!cancelled()" in merge and "!contains(needs.*.result, 'failure')" in merge
     assert "gh run download" in merge and "chunk-*" in merge
     assert "name: player-art" in merge
@@ -147,16 +147,24 @@ def test_the_merge_joins_the_chunks_of_this_run_and_keeps_going_over_skipped_kin
 
 def test_the_review_checks_the_layers_and_is_uploaded_after_a_failure():
     review = job("review")
-    assert "needs: [plan, reference, merge]" in review
+    assert "needs: [plan, merge]" in review
     assert "ci/player_review.py" in review and "--changed" in review and "--base" in review
     assert "summary.md" in review and "GITHUB_STEP_SUMMARY" in review
     assert "status=$?" in review and 'exit "$status"' in review
     assert "if: always()" in review and "name: player-review" in review
 
 
-def test_the_reference_job_lists_the_looks_of_the_references():
-    reference = job("reference")
-    assert "--print-samples" in reference
+def test_the_reference_renders_are_planned_exported_merged_and_given_to_the_review():
+    plan, export, merge, review = job("plan"), job("export-reference"), job("merge"), job("review")
+    assert "ci/player_reference.py plan" in plan and "reference: ${{ steps.plan.outputs.reference }}" in plan
+    assert "reference_plan.json" in plan
+    assert "needs.plan.outputs.reference != ''" in export and "sample: ${{ matrix.sample }}" in export
+    assert "scene_args: ${{ matrix.scene_args }}" in export
+    assert "'ref-*'" in merge and "reference_plan.json" in merge and "name: player-reference" in merge
+    assert "-n player-reference" in review and "--references" in review
+    assert "sample" in LAYER and "ci/player_reference_scene.py" in LAYER
+    assert "ci/player_reference.py manifest" in LAYER
+    assert "if: inputs.sample == ''" in LAYER  # the quality checks of a layer do not apply to a reference
 
 
 def test_only_the_jobs_that_read_the_artifacts_of_the_run_may_read_actions():
@@ -168,5 +176,5 @@ def test_only_the_jobs_that_read_the_artifacts_of_the_run_may_read_actions():
 def test_the_layer_workflow_is_a_workflow_call_with_the_chunk_as_inputs():
     head = LAYER.split("\njobs:\n")[0]
     assert "workflow_call:" in head and "workflow_dispatch" not in head
-    for name in ("name", "layer", "animations", "timeout"):
+    for name in ("name", "layer", "sample", "scene_args", "animations", "timeout"):
         assert f"      {name}:" in head

@@ -215,9 +215,12 @@ def review(args, emit) -> int:
     references = {}
     if args.references and Path(args.references).is_dir():
         for sample in samples:
-            folder = Path(args.references) / sample.name
-            if folder.is_dir():
-                references[sample.name] = ExportedModel(folder)
+            root = Path(args.references)
+            flat = f"player-{sample.name}.json"  # the output of player_merge.py
+            if (root / flat).is_file():
+                references[sample.name] = ExportedModel(root, json_name=flat)
+            elif (root / sample.name).is_dir():
+                references[sample.name] = ExportedModel(root / sample.name)
     tools = [spec.tools[0] for spec in catalog.animations if spec.tools]
     results = [check_coherence(layers, changed, catalog)]
     sample_results, notes = check_samples(layers, references, samples, catalog, config.quality, changed, tools)

@@ -12,13 +12,23 @@ on:
         required: true
         type: string
       layer:
-        description: Short id of the layer (for example outfit-workwear-s1).
+        description: Short id of the layer (for example outfit-workwear-s1); the sample for a reference.
         required: true
         type: string
       animations:
         description: The chunk, animations separated by commas.
         required: true
         type: string
+      sample:
+        description: Name of a reference look (reference-0), instead of a layer; empty for a layer.
+        required: false
+        type: string
+        default: ''
+      scene_args:
+        description: Arguments of ci/player_reference_scene.py (only with sample).
+        required: false
+        type: string
+        default: ''
       timeout:
         description: Minutes the whole job may run.
         required: false
@@ -89,7 +99,23 @@ jobs:
         run: |
           gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" -n player-blend -D models/generated
 
+      # The reference renders of RF-15: the look in one piece (all its layers in one
+      # collection), two directions, no depth and no holdout.
+      - name: Scene of the reference look
+        if: inputs.sample != ''
+        run: |
+          mkdir -p "$LOG_DIR"
+          "$BLENDER_DIR/blender" -b --factory-startup --python-exit-code 1 \
+            --python ci/player_reference_scene.py -- ${{ inputs.scene_args }} 2>&1 | tee "$LOG_DIR/reference_scene.log"
+
+      - name: Manifest of the reference chunk
+        if: inputs.sample != ''
+        run: |
+          python ci/player_reference.py manifest --catalog "$CATALOG" --sample "${{ inputs.sample }}" \
+            --animations "${{ inputs.animations }}" --out models/player-chunk.json | tee "$LOG_DIR/manifest.log"
+
       - name: Manifest of the chunk
+        if: inputs.sample == ''
         run: |
           mkdir -p "$LOG_DIR"
           python ci/player_manifest.py --catalog "$CATALOG" --layer "${{ inputs.layer }}" \
@@ -109,6 +135,7 @@ jobs:
           echo "- ${{ inputs.name }} exported in $(( $(date +%s) - start )) s" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Quality checks of the chunk
+        if: inputs.sample == ''
         run: |
           mkdir -p "$REVIEW_DIR"
           status=0
@@ -122,7 +149,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: chunk-${{ inputs.name }}
+          name: ${{ inputs.sample != '' && 'ref' || 'chunk' }}-${{ inputs.name }}
           path: layer-ci/out/
           include-hidden-files: true
           retention-days: 7

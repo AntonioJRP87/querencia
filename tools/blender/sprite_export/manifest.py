@@ -22,6 +22,9 @@ A manifest is a JSON file with these fields:
                 (default: false)
     atlas_group "model" packs all the frames together; "clip" packs each
                 animation and direction apart (default: "model")
+    only_directions
+                a subset of the directions to render, for the reference renders
+                of the player, which are compared in two of them (default: all)
 
 This module only reads and builds; ``validation`` checks the fields. A manifest
 is built from data that has already been validated.
@@ -77,6 +80,7 @@ class Manifest:
     holdout: tuple[str, ...] = ()
     depth: bool = False
     atlas_group: str = "model"
+    only_directions: tuple[str, ...] = ()
 
 
 def read_manifest_data(path: Path | str) -> dict[str, Any]:
@@ -141,6 +145,7 @@ def build_manifest(
         holdout=tuple(data.get("holdout", ())),
         depth=data.get("depth", False),
         atlas_group=data.get("atlas_group", "model"),
+        only_directions=tuple(data.get("only_directions", ())),
     )
 
 

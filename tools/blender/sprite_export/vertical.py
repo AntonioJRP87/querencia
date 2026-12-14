@@ -47,6 +47,8 @@ def expectations(manifest_path: Path | str, config: Config, source_fps: float) -
     if manifest is None:
         raise ValueError("; ".join(f"{e.code}: {e.message}" for e in report.errors))
     directions = config.directions_for_type(manifest.model_type)
+    if manifest.only_directions:
+        directions = tuple(name for name in directions if name in manifest.only_directions)
     names = set()
     for animation in manifest.animations:
         count = timing.frame_count(animation.start, animation.end, source_fps, config.fps)

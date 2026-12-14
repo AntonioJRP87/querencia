@@ -125,13 +125,18 @@ def animation_minutes(spec: player_index.AnimationSpec, directions: int, config:
     return spec.frames * directions * config.seconds_per_render / 60
 
 
-def split_layer(layer: player_index.RequiredLayer, config: PlanConfig, warnings: list[str] | None = None):
+def split_layer(
+    layer: player_index.RequiredLayer,
+    config: PlanConfig,
+    warnings: list[str] | None = None,
+    directions: int = DIRECTIONS,
+):
     """The animations of a layer in chunks that fit the budget of a job, in the
     order of the catalog. An animation that alone does not fit is its own chunk."""
     chunks: list[list[player_index.AnimationSpec]] = []
     used = 0.0
     for spec in layer.animations:
-        cost = animation_minutes(spec, DIRECTIONS, config)
+        cost = animation_minutes(spec, directions, config)
         if cost > config.budget and warnings is not None:
             warnings.append(
                 f"{layer.model}: {spec.name} no cabe en un trabajo ({cost:.0f} min de {config.budget:.0f}) "

@@ -332,3 +332,38 @@ def test_the_quality_script_reads_the_kind_of_the_layer_and_skips_its_empty_fram
     assert "CHECK empty_frames: OK 36 / 36" in printed
     assert "CHECK pivot_center" in printed
     assert "Traceback" not in printed
+
+
+# ---- a subset of the directions (the reference renders) ------------------------------------------
+
+
+def test_a_manifest_can_render_only_some_directions_and_keeps_the_order_of_the_type(tmp_path, layer_data, config):
+    layer_data["only_directions"] = ["ne", "s"]
+    layer_data.pop("holdout")
+    layer_data["layer"] = {"kind": "body", "silhouette": "s1"}
+    export(tmp_path, layer_data, config)
+    doc = document(tmp_path, "player-hair-short-s1")
+    assert doc["directions"] == ["s", "ne"]
+    for animation in doc["animations"]:
+        assert list(animation["directions"]) == ["s", "ne"]
+    model = ExportedModel(tmp_path / "out")
+    assert model.animation_directions("idle") == ("s", "ne")
+
+
+@pytest.mark.parametrize("value", [[], ["x"], ["s", "s"], "s", [1]])
+def test_the_subset_of_directions_must_be_a_list_of_known_distinct_directions(tmp_path, layer_data, config, value):
+    from sprite_export.pipeline import ValidationFailed
+
+    layer_data["only_directions"] = value
+    with pytest.raises(ValidationFailed) as raised:
+        export(tmp_path, layer_data, config)
+    assert [e.context.get("field") for e in raised.value.report.errors] == ["only_directions"]
+
+
+def test_the_expectations_of_a_subset_name_only_its_frames(tmp_path, layer_data, config):
+    from sprite_export import vertical
+
+    layer_data["only_directions"] = ["s"]
+    path = write_manifest(tmp_path, layer_data)
+    expected = vertical.expectations(path, config, 24.0)
+    assert expected.names and all("_s_" in name for name in expected.names)

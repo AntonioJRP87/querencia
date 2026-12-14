@@ -31,6 +31,7 @@ _TOP_FIELDS = (
     "holdout",
     "depth",
     "atlas_group",
+    "only_directions",
 )
 _REQUIRED = ("model", "type", "blend", "source", "directions", "animations")
 _ANIMATION_FIELDS = ("name", "action", "start", "end", "loop")
@@ -203,6 +204,30 @@ def _check_directions(check: _Check, config: Config, data: dict, type_is_valid: 
             directions.directions_for_count(config, value)
     except ExportError as error:
         check.existing(error, field="directions")
+        return
+    if "only_directions" in data:
+        _check_only_directions(check, config, data, type_is_valid)
+
+
+def _check_only_directions(check: _Check, config: Config, data: dict, type_is_valid: bool) -> None:
+    value = data["only_directions"]
+    names = (
+        directions.resolve_directions(config, data["type"], data["directions"])
+        if type_is_valid
+        else directions.directions_for_count(config, data["directions"])
+    )
+    valid = (
+        isinstance(value, list)
+        and bool(value)
+        and all(isinstance(item, str) and item in names for item in value)
+        and len(set(value)) == len(value)
+    )
+    if not valid:
+        check.error(
+            "manifest.invalid_field",
+            f"Debe ser una lista no vacía de direcciones distintas entre {', '.join(names)}.",
+            "only_directions",
+        )
 
 
 def _check_animations(check: _Check, config: Config, animations: object) -> None:

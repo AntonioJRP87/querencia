@@ -9,6 +9,7 @@ the review sheets, the GIFs and the summary even when a check fails, and exits
 with 1 if any failed.
 """
 import argparse
+import json
 import sys
 from pathlib import Path
 
@@ -34,7 +35,10 @@ def main(argv=None):
         config = load_config(Path(args.config))
         expected = vertical.expectations(args.manifest, config, args.source_fps)
         model = ExportedModel(args.out)
-        results = vertical.check_export(model, config, expected)
+        layer = json.loads(Path(args.manifest).read_text(encoding="utf-8")).get("layer")
+        # A layer of the player (spec 010): empty frames are measured apart, not as frames.
+        kind = layer.get("kind") if isinstance(layer, dict) else None
+        results = vertical.check_export(model, config, expected, layer_kind=kind)
     except ValueError as error:
         print(f"CHECK manifest: FAIL {error}")
         return 1

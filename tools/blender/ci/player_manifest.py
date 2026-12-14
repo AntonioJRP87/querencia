@@ -4,12 +4,13 @@
     python ci/player_manifest.py --catalog assets/data/player_catalog.json \
         --layer outfit-garden-s1 --animations idle,walk --out manifest.json
 
-Every layer is a collection of the same ``.blend``, named like its model, and
+There is one ``.blend`` per silhouette (``generated/player-s1.blend``; a tool,
+which has no silhouette, is in the first one). Every layer is a collection of
+it (``Body``, ``Features``, ``Outfit_<id>``, ``Hair_<id>``, ``Tool_<id>``) and
 all share the rig ``PlayerRig``. Conventions (the Blender scene follows them):
 
-- the layers other than the body hold out the body of their silhouette (a tool,
-  which has no silhouette, the body of the first one): what the body hides is
-  not in their frames;
+- the layers other than the body hold out the collection ``Body``: what the
+  body hides is not in their frames;
 - every frame records its depth, and the atlases are packed per clip;
 - there is no shadow pass (the game draws it);
 - the source rate is 24 fps: a loop lasts ``seconds x 24`` frames of the
@@ -28,7 +29,7 @@ from sprite_export import player_index  # noqa: E402
 from sprite_export.errors import ExitCode, ExportError  # noqa: E402
 
 SOURCE_FPS = 24
-BLEND = "generated/player.blend"
+BLEND = "generated/player-{silhouette}.blend"
 ARMATURE = "PlayerRig"
 CANVAS = 1024
 _VARIANT = ("outfit", "hair", "tool")
@@ -67,11 +68,12 @@ def build_manifest_data(catalog: player_index.Catalog, layer_name: str, animatio
         spec["variant"] = "-".join(parts[1:-1]) if layer.kind != "tool" else "-".join(parts[1:])
     if layer.kind in _SILHOUETTE:
         spec["silhouette"] = parts[-1]
+    silhouette = spec.get("silhouette", catalog.silhouettes[0])
     data = {
         "model": layer.model,
         "type": "player",
-        "blend": BLEND,
-        "source": {"collection": layer.model},
+        "blend": BLEND.format(silhouette=silhouette),
+        "source": {"collection": player_index.collection_name(layer.model)},
         "armature": ARMATURE,
         "front": "-Y",
         "directions": 8,
@@ -83,7 +85,7 @@ def build_manifest_data(catalog: player_index.Catalog, layer_name: str, animatio
         "animations": [_animation(item) for item in chosen],
     }
     if layer.kind != "body":
-        data["holdout"] = [f"player-body-{spec.get('silhouette', catalog.silhouettes[0])}"]
+        data["holdout"] = [player_index.collection_name(f"player-body-{silhouette}")]
     return data
 
 

@@ -39,7 +39,8 @@ def export_chunk(base: Path, layer: str, animations: list[str], name: str):
         item["end"] = 3
     folder = base / "manifests"
     (folder / "generated").mkdir(parents=True, exist_ok=True)
-    (folder / "generated" / "player.blend").write_bytes(b"b")
+    for blend in ("player-s1.blend", "player-s2.blend"):
+        (folder / "generated" / blend).write_bytes(b"b")
     path = folder / f"{name}.json"
     path.write_text(json.dumps(data), encoding="utf-8")
     out = base / "chunks" / name

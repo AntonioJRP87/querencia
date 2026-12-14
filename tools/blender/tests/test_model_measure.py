@@ -267,3 +267,22 @@ def test_the_plumage_hue_check_fails_with_the_worst_colour(config):
 def test_the_plumage_hue_check_needs_colours(config):
     with pytest.raises(ValueError, match="colores"):
         mm.plumage_hue_check([], (0.28, 0.10, 0.04), config)
+
+
+def test_a_grey_skin_with_the_whole_range_passes():
+    result = mm.grey_check([(0.9, 0.9, 0.9), (0.03, 0.03, 0.03), (0.5, 0.5, 0.5)], 0.8)
+    assert result.ok and result.value == pytest.approx(0.87)
+
+
+def test_a_skin_that_is_not_grey_fails():
+    result = mm.grey_check([(0.9, 0.9, 0.9), (0.03, 0.03, 0.2)], 0.8)
+    assert not result.ok and "no son grises" in result.details[0]
+
+
+def test_a_skin_with_a_short_range_fails():
+    result = mm.grey_check([(0.6, 0.6, 0.6), (0.3, 0.3, 0.3)], 0.8)
+    assert not result.ok and "luminancia" in result.details[0]
+
+
+def test_a_skin_without_tones_fails():
+    assert not mm.grey_check([], 0.8).ok

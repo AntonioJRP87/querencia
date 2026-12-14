@@ -253,6 +253,16 @@ def layer_id(model: str) -> str:
     return model.removeprefix("player-")
 
 
+def collection_name(model: str) -> str:
+    """The collection of a layer in the ``.blend`` of its silhouette: the kind
+    with a capital and the variant, without the silhouette (``Body``,
+    ``Features``, ``Outfit_workwear``, ``Hair_short``, ``Tool_hoe``)."""
+    parts = layer_id(model).split("-")
+    kind = parts[0]
+    variant = parts[1:] if kind == "tool" else parts[1:-1]
+    return "_".join([kind.capitalize(), *variant])
+
+
 def find_layer(catalog: Catalog, wanted: str) -> RequiredLayer | None:
     """The layer of the catalog with that short id or model name, if any."""
     for layer in required_layers(catalog):

@@ -218,7 +218,8 @@ def export_layer(base: Path, layer: str, folder: Path, end: int = 4, animation: 
     data["animations"][0]["end"] = end
     work = base / "work" / f"{layer}-{end}-{flat}"
     (work / "generated").mkdir(parents=True, exist_ok=True)
-    (work / "generated" / "player.blend").write_bytes(b"b")
+    for blend in ("player-s1.blend", "player-s2.blend"):
+        (work / "generated" / blend).write_bytes(b"b")
     path = work / "m.json"
     path.write_text(json.dumps(data), encoding="utf-8")
     out = folder if not flat else work / "out"

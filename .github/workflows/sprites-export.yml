@@ -15,6 +15,7 @@ on:
       - '!tools/blender/models/hen.json'
       - '!tools/blender/models/test_player/**'
       - '!tools/blender/models/test-player.json'
+      - '!tools/blender/models/player/**'
       - '.github/workflows/sprites-export.yml'
   push:
     branches: [develop, main]
@@ -26,6 +27,7 @@ on:
       - '!tools/blender/models/hen.json'
       - '!tools/blender/models/test_player/**'
       - '!tools/blender/models/test-player.json'
+      - '!tools/blender/models/player/**'
       - '.github/workflows/sprites-export.yml'
   workflow_dispatch:
 

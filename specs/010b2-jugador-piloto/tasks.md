@@ -22,13 +22,14 @@ Hija de specs/jugador/: la spec y el plan maestros se aprobaron el 12 dic 2026. 
 
 **Aviso para la puerta de decisión.** El tiempo de hornear los residentes (RF-25) necesita el horneado del juego, que es de la 010c. El informe de la 010b2 lo deja pendiente y la 010c lo mide con el arte del piloto. La decisión se toma con los dos datos y antes de la 010d.
 
-- [ ] **T1. Escena del jugador: silueta 1, cuerpo y rasgos.** RF-5, RF-6, RF-7
+- [x] **T1. Escena del jugador: silueta 1, cuerpo y rasgos.** RF-5, RF-6, RF-7
   - Hecho cuando:
     - `models/player/{layout,anatomy,materials,build}.py` construyen el .blend de la silueta 1 con las colecciones `Body` y `Features`;
     - la piel va en gris con el rango de luminancia completo (RF-6) y los rasgos con su color final;
     - `models/player/layers.py` lee la lista de capas de `assets/data/player_catalog.json` (única fuente de ids, duraciones y herramientas) y admite el filtro del piloto;
     - los números puros (`layout.py`, `layers.py`) tienen tests de pytest;
     - en el CI de la PR, `model_checks` da la altura de 2 tiles ± 5 % (RF-7).
+  - Nota (14 dic 2026): hecho en local; las comprobaciones de Blender se ven en el CI de la PR (job `scene` de `sprites-export-player.yml`, que las siguientes tareas ampliarán). Cambio respecto a la 010b T9: hay **un `.blend` por silueta** (`generated/player-s1.blend`; la herramienta va en el de s1) y las colecciones se llaman `Body`, `Features`, `Outfit_<id>`, `Hair_<id>`, `Tool_<id>` (sin silueta; `player_index.collection_name`), con holdout `Body`; `ci/player_manifest.py`, sus tests y el LEEME se han ajustado. `models/player/{layout,layers,materials,anatomy,build}.py`: cuerpo desnudo de 16 piezas en grises (`SKIN_LIGHT` 0,9 y `SKIN_DARK` 0,03, rango ≥ 0,8), rasgos (ojos y boca) en su color, marcadores `Crown` (coronilla, 2,0 tiles) y `Chin` (cabeza = 1/7), `layers.py` con el piloto (`PILOT_LAYERS`, `PILOT_ANIMATIONS`). `model_checks.py` es de un modelo con manifiesto estático, así que las del jugador son `ci/player_checks.py`: `player_height` (2 ± 5 %), `player_heads` (informa), `origin_offset`, `skin_grey` (nueva en `model_measure.grey_check`), `features`, `same_geometry` y `same_materials`. `sprites-export.yml` excluye `models/player/`.
 
 - [ ] **T2. Armazón y animaciones del piloto.** RF-5, RF-20
   - Hecho cuando:

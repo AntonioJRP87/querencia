@@ -44,12 +44,13 @@ Hija de specs/jugador/: la spec y el plan maestros se aprobaron el 12 dic 2026. 
     - en el CI, las comprobaciones `same_*` confirman que la geometría, el pelo y los materiales son deterministas (RNF-4).
   - Nota (14 dic 2026): hecho (1671 tests pytest; job `scene` en verde: `layers` 5/5, `same_geometry`, `same_fur` y `same_materials` OK). Los números van en `layout.py` (conjunto: camisa, pantalón y botas como las piezas del cuerpo algo más gruesas, 1,4 cm, en su color final; peinado: casquete `Scalp` con 2400 hebras en grises, semilla 1301; azada: mango y hoja) y los módulos de Blender en `outfits/workwear.py`, `hair/short.py` y `tools/hoe.py`. La azada sigue el hueso `hand_r` con pesos rígidos (como el resto de piezas), no con un parentesco de hueso. `ci/player_checks.py` ahora huellea las cinco colecciones y añade `layers` y `same_fur`.
 
-- [ ] **T4. Render por capas: holdout y profundidad.** RF-13
+- [x] **T4. Render por capas: holdout y profundidad.** RF-13
   - Hecho cuando:
     - `blender_scene.py` y `blender_render.py` renderizan una capa con su colección visible y el cuerpo como holdout en las capas que no son el cuerpo;
     - exportan la profundidad de cada fotograma (distancia a la cámara del centro de la caja de los objetos evaluados, en tiles);
     - un fotograma sin píxeles sale vacío;
     - una comprobación en `ci/scene_checks.py` lo verifica en el CI.
+  - Nota (14 dic 2026): hecho (1673 tests pytest; `sprites-export` en verde con 5 comprobaciones nuevas en `scene_checks.py`: `holdout-flags`, `holdout-hides-the-layer` —dentro del cuerpo 0 px, fuera 1863 px, sin holdout 12054 px—, `layer-origin-is-the-body-base`, `depth-along-the-camera` —acercar la capa un tile resta exactamente 1,000— y `holdout-missing`). `ModelScene` añade al modelo las colecciones de `holdout` del manifiesto (mismo `libraries.load`, así el armazón se comparte), las marca con `layer_collection.holdout`, mide el origen sobre el holdout (una capa no está centrada en su base) y `depth()` da la distancia a la cámara, a lo largo de su eje, del centro de la caja de los objetos de la capa sola; `BlenderRenderer.render` la entrega en `RenderedPaths.depth` si el manifiesto pide `depth`. Errores nuevos: `scene.holdout_missing` y `scene.holdout_needs_collection`. Un fotograma sin píxeles sale con el cuerpo vacío (lo recoge el pipeline de la 010b T2). Trampa: con lienzo 128 la cámara abarca 4 veces menos tiles (mismos píxeles por tile): la primera prueba pasaba en vacío; la comprobación usa el lienzo de la plantilla.
 
 - [ ] **T5. Workflow del jugador.** RF-11, RNF-3
   - Hecho cuando:

@@ -248,6 +248,19 @@ def required_layers(catalog: Catalog) -> list[RequiredLayer]:
     return layers
 
 
+def layer_id(model: str) -> str:
+    """The short id of a layer: its model without the ``player-`` prefix."""
+    return model.removeprefix("player-")
+
+
+def find_layer(catalog: Catalog, wanted: str) -> RequiredLayer | None:
+    """The layer of the catalog with that short id or model name, if any."""
+    for layer in required_layers(catalog):
+        if wanted in (layer.model, layer_id(layer.model)):
+            return layer
+    return None
+
+
 # ---- the exported layers -------------------------------------------------
 
 

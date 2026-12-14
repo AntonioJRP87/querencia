@@ -65,5 +65,11 @@
     "player_heads": 7,
     "dog_head_ratio": [0.30, 0.40],
     "dog_leg_ratio": [0.50, 0.60]
+  },
+  "player_plan": {
+    "seconds_per_render": 12,
+    "job_minutes": 60,
+    "setup_minutes": 10,
+    "max_jobs_per_matrix": 256
   }
 }

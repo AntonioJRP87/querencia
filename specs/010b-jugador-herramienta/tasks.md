@@ -114,7 +114,7 @@ Hija de specs/jugador/: la spec y el plan maestros se aprobaron el 12 dic 2026. 
     - pytest en verde con cobertura del 100 %.
   - Nota (14 dic 2026): `sprite_export/player_sheets.py`: `read_options(catálogo)` (rampas y aspecto por defecto), `review(capas por modelo, catálogo, opciones)` → `Review(images, gifs, missing)` y `write_review(review, carpeta)`. Láminas `hairstyles_sheet.png` (8 peinados × 6 colores × siluetas, con el conjunto 1), `outfits_sheet.png` (12 conjuntos × siluetas, peinado 1), `skin_tones_sheet.png` (6 tonos × siluetas) y `<modelo>_sheet.png` por capa (animaciones × 8 direcciones); GIF `player_default_<animación>_<s|ne>.gif` del aspecto por defecto (con su herramienta en las animaciones que la usan). Celdas de 320 × 400 px recortadas alrededor del pivote (el lienzo de 1024 las haría enormes; cada capa se recorta antes de componer). Con capas o direcciones ausentes se hace lo que se pueda y `missing` lo dice (ordenado, sin repetir). Dos ejecuciones dan los mismos bytes. Los tests usan capas falsas con la interfaz de `ExportedModel`; la suite de `player_sheets` tarda ~70 s.
 
-- [ ] **T9. Plan de la matriz y manifiestos por trozo.** RF-11, RNF-3
+- [x] **T9. Plan de la matriz y manifiestos por trozo.** RF-11, RNF-3
   - Hecho cuando:
     - `ci/player_plan.py`:
       - lee la lista de las capas de `player_catalog.json`;
@@ -124,6 +124,7 @@ Hija de specs/jugador/: la spec y el plan maestros se aprobaron el 12 dic 2026. 
       - admite un filtro de capas y animaciones para el piloto;
     - `ci/player_manifest.py` escribe el manifiesto de una capa y un trozo, con holdout del cuerpo en las demás capas, `depth`, `atlas_group: clip` y sin sombra;
     - pytest en verde con cobertura del 100 %.
+  - Nota (14 dic 2026): `ci/player_plan.py` (`layers_for_changes`, `split_layer`, `filter_layers`, `build_plan`, `PlanConfig`; CLI `--catalog --config (--changed-files | --all) [--layers patrones] [--animations] [--out]`) escribe `{layers, matrices{tipo:{include:[{layer, model, kind, chunk, chunks, animations (lista con comas), name, minutes}]}}, jobs, estimated_minutes, empty, warnings}`; un cambio en `models/player/{outfits,hair,tools}/<id>.py` toca solo sus capas, uno común (`models/player/*`, `models/common`, `sprite_export` salvo comprobación/láminas/revisión, `blender_*`, `export_sprites.py`, config, catálogo, `controls_rules.json`, el workflow) todas; trozos con presupuesto `job_minutes - setup_minutes` (50); una animación que no cabe va sola con aviso; más de `max_jobs_per_matrix` por tipo es error. Bloque nuevo `player_plan` en `export_config.json` (12 s por render, 60 min, 10 min de arranque, 256 trabajos; la 010b2 lo ajustará con el piloto; no lo lee `config.py`, lo valida el plan). `ci/player_manifest.py` (`build_manifest_data`, CLI `--catalog --layer --animations --out`): colección = nombre del modelo en `generated/player.blend`, armazón `PlayerRig`, lienzo 1024, sin sombra, `depth`, `atlas_group: clip`, holdout del cuerpo de su silueta (la herramienta, el de s1), origen a 24 fps (bucle 1…s×24; una vez 1…s×24+1). La 010b2 construye la escena con esas convenciones. `player_index.layer_id` y `find_layer`. Todos los manifiestos de las 52 capas pasan `validate_manifest_data`.
 
 - [ ] **T10. Unión de trozos y revisión.** RF-9, RF-11, RF-12, RF-15
   - Hecho cuando:

@@ -1,6 +1,6 @@
 # Piloto del jugador por capas (spec 010, 010b2)
 
-Informe para decidir antes de producir el catálogo (puerta del plan, apartado 9). Estado: **a la espera de la revisión del arte y de tres decisiones** (sección 5). Cifras completas y método: `specs/010b2-jugador-piloto/mediciones.md`. Medido el 14 dic 2026.
+Informe para decidir antes de producir el catálogo (puerta del plan, apartado 9). Estado: **decidido el 14 dic 2026** (sección 5). Cifras completas y método: `specs/010b2-jugador-piloto/mediciones.md`. Medido el 14 dic 2026.
 
 ## 1. Qué es el piloto
 
@@ -48,6 +48,8 @@ Renderizar el recuadro ahorra el 83-97 % por capa y da la misma imagen (diferenc
 3. **CI por catálogo:** aceptar ≈ 13 h de reloj por exportación completa, o pedir antes el render por recuadro (≈ 2 h).
 
 La escala (sprites a 1,5× en lugar de 2×) no hace falta: la memoria cabe.
+
+**Decisión (14 dic 2026):** (1) el arte del piloto vale como base; (2) formato WebP sin pérdida ahora y reparto en paquetes de activos más adelante, como otra spec; (3) se implementa el render por recuadro antes de producir el catálogo. Pendiente de confirmar: que esta revisión no cuenta como ronda del catálogo.
 
 ## 6. Qué mirar en el arte
 

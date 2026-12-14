@@ -1,11 +1,16 @@
 """The workflow of the player (spec 010b2): read as text, since the job only
-runs on GitHub. T1 has the job of the scene; the next tasks add the rest."""
+runs on GitHub. T1 has the job of the scene; T5 the plan, the export by layer, the
+reference, the merge and the review."""
+import json
 import re
 from pathlib import Path
+
+import pytest
 
 REPO = Path(__file__).resolve().parents[3]
 WORKFLOWS = REPO / ".github" / "workflows"
 TEXT = (WORKFLOWS / "sprites-export-player.yml").read_text(encoding="utf-8")
+LAYER = (WORKFLOWS / "sprites-export-player-layer.yml").read_text(encoding="utf-8")
 BLENDER_SHA256 = "dacb8264197a3f7fda6001285a5a506fc97ee943881261c2c3bd63c882f22e05"
 
 
@@ -21,11 +26,12 @@ def test_blender_is_pinned_by_version_and_checksum():
 def test_every_action_is_pinned_by_commit_and_none_is_new():
     model = (WORKFLOWS / "sprites-export-model.yml").read_text(encoding="utf-8")
     known = set(re.findall(r"uses:\s*(\S+@[0-9a-f]{40})", model))
-    used = re.findall(r"uses:\s*(\S+)", TEXT)
-    assert used
-    for action in used:
-        assert re.fullmatch(r".+@[0-9a-f]{40}", action), action
-        assert action in known, action
+    for text in (TEXT, LAYER):
+        used = [u for u in re.findall(r"uses:\s*(\S+)", text) if not u.startswith("./")]
+        assert used
+        for action in used:
+            assert re.fullmatch(r".+@[0-9a-f]{40}", action), action
+            assert action in known, action
 
 
 def test_the_scene_job_builds_and_checks_the_player_with_a_timeout():
@@ -43,6 +49,7 @@ def test_it_runs_for_what_the_player_depends_on_and_by_hand():
                      "ci/player_*", "assets/data/player_catalog.json", "assets/data/controls_rules.json"):
             assert path in block, (kind, path)
         assert "sprites-export-player.yml" in block
+        assert "sprites-export-player-layer.yml" in block
 
 
 def test_it_is_not_a_requirement_of_the_protected_branches():
@@ -55,3 +62,111 @@ def test_the_other_workflows_do_not_render_the_player_models():
     assert text.count("'!tools/blender/models/player/**'") == 2  # pull_request and push
     vertical = (WORKFLOWS / "sprites-export-vertical.yml").read_text(encoding="utf-8")
     assert "models/player/" not in vertical
+
+
+def job(name, text=TEXT):
+    """The text of a job of a workflow."""
+    return _jobs(text)[name]
+
+
+def _jobs(text):
+    body = text.split("\njobs:\n", 1)[1]
+    parts = re.split(r"(?m)^  ([a-z][a-z-]*):\n", body)
+    return {parts[i]: parts[i + 1] for i in range(1, len(parts), 2)}
+
+
+def test_the_workflow_has_every_job_of_the_plan():
+    assert list(_jobs(TEXT)) == [
+        "scene", "plan", "export-body", "export-features", "export-outfit", "export-hair", "export-tool",
+        "reference", "merge", "review",
+    ]
+    assert list(_jobs(LAYER)) == ["export-layer"]
+
+
+def test_the_plan_job_builds_the_matrices_and_shows_the_warnings():
+    plan = job("plan")
+    assert "ci/player_plan.py" in plan and "--changed-files" in plan and "--all" in plan
+    assert "fetch-depth: 0" in plan
+    for kind in ("body", "features", "outfit", "hair", "tool"):
+        assert f"{kind}: ${{{{ steps.plan.outputs.{kind} }}}}" in plan
+    assert "plan.log" in plan and "GITHUB_STEP_SUMMARY" in plan  # the warnings of the plan are in the summary
+    assert "empty=" in plan
+    assert "name: player-plan" in plan
+
+
+def test_the_pilot_filter_is_the_one_of_the_layers_module():
+    import importlib
+    import sys
+
+    from conftest import TOOL_DIR
+
+    sys.path.insert(0, str(TOOL_DIR / "models"))
+    layers = importlib.import_module("player.layers")
+    assert re.search(r"PILOT_LAYERS:\s*(\S+)", TEXT).group(1).split(",") == list(layers.PILOT_LAYERS)
+    assert re.search(r"PILOT_ANIMATIONS:\s*(\S+)", TEXT).group(1).split(",") == list(layers.PILOT_ANIMATIONS)
+    assert "INPUT_LAYERS:-$PILOT_LAYERS" in job("plan") and "INPUT_ANIMATIONS:-$PILOT_ANIMATIONS" in job("plan")
+
+
+@pytest.mark.parametrize("kind", ["body", "features", "outfit", "hair", "tool"])
+def test_each_kind_exports_its_matrix_with_the_reusable_workflow(kind):
+    block = job(f"export-{kind}")
+    assert "needs: [scene, plan]" in block
+    assert f"if: needs.plan.outputs.{kind} != ''" in block  # a kind without jobs is skipped
+    assert f"fromJSON(needs.plan.outputs.{kind})" in block and "fail-fast: false" in block
+    assert "uses: ./.github/workflows/sprites-export-player-layer.yml" in block
+    assert "timeout: 60" in block
+    for field in ("name", "layer", "animations"):
+        assert f"{field}: ${{{{ matrix.{field} }}}}" in block
+
+
+def test_a_chunk_exports_with_the_manifest_of_the_plan_and_keeps_the_renders():
+    block = job("export-layer", LAYER)
+    assert "ci/player_manifest.py" in block and "--layer" in block and "--animations" in block
+    assert "--keep-raw" in block and "export_sprites.py" in block
+    assert "ci/vertical_checks.py" in block
+    assert "-n player-blend" in block  # the scene of the `scene` job, read without a new action
+    assert "name: chunk-${{ inputs.name }}" in block
+    assert re.search(r"timeout-minutes:\s*\${{ inputs.timeout }}", block)
+    assert int(re.search(r"default:\s*(\d+)", LAYER.split("timeout:")[1]).group(1)) == 60
+    assert block.count("if: always()") >= 3  # logs, output and renders even after a failure
+
+
+def test_the_scene_job_hands_the_scene_to_the_export_jobs():
+    scene = job("scene")
+    assert "name: player-blend" in scene and "tools/blender/models/generated/" in scene
+
+
+def test_the_merge_joins_the_chunks_of_this_run_and_keeps_going_over_skipped_kinds():
+    merge = job("merge")
+    assert "ci/player_merge.py" in merge and "--plan" in merge and "--chunks" in merge
+    assert "needs: [plan, export-body, export-features, export-outfit, export-hair, export-tool]" in merge
+    assert "!cancelled()" in merge and "!contains(needs.*.result, 'failure')" in merge
+    assert "gh run download" in merge and "chunk-*" in merge
+    assert "name: player-art" in merge
+
+
+def test_the_review_checks_the_layers_and_is_uploaded_after_a_failure():
+    review = job("review")
+    assert "needs: [plan, reference, merge]" in review
+    assert "ci/player_review.py" in review and "--changed" in review and "--base" in review
+    assert "summary.md" in review and "GITHUB_STEP_SUMMARY" in review
+    assert "status=$?" in review and 'exit "$status"' in review
+    assert "if: always()" in review and "name: player-review" in review
+
+
+def test_the_reference_job_lists_the_looks_of_the_references():
+    reference = job("reference")
+    assert "--print-samples" in reference
+
+
+def test_only_the_jobs_that_read_the_artifacts_of_the_run_may_read_actions():
+    assert "permissions:\n  contents: read\n  actions: read" in TEXT
+    assert "permissions:\n  contents: read\n  actions: read" in LAYER
+    assert "contents: write" not in TEXT + LAYER
+
+
+def test_the_layer_workflow_is_a_workflow_call_with_the_chunk_as_inputs():
+    head = LAYER.split("\njobs:\n")[0]
+    assert "workflow_call:" in head and "workflow_dispatch" not in head
+    for name in ("name", "layer", "animations", "timeout"):
+        assert f"      {name}:" in head

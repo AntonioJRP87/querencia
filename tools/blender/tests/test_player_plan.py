@@ -75,6 +75,7 @@ def test_a_tool_piece_touches_only_that_tool(catalog):
         "assets/data/player_catalog.json",
         "assets/data/controls_rules.json",
         ".github/workflows/sprites-export-player.yml",
+        ".github/workflows/sprites-export-player-layer.yml",
         "tools/blender/escena_plantilla.blend",
         "tools/blender/requirements-ci.txt",
         "tools/blender/ci/player_manifest.py",

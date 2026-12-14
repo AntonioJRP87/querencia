@@ -42,6 +42,7 @@ _COMMON_FILES = (
     "assets/data/player_catalog.json",
     "assets/data/controls_rules.json",
     ".github/workflows/sprites-export-player.yml",
+    ".github/workflows/sprites-export-player-layer.yml",
 )
 _COMMON_FOLDERS = (_PLAYER, "tools/blender/models/common/", "tools/blender/sprite_export/")
 # Modules of the tool that do not change a render: the checks, the sheets and

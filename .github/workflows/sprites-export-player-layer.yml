@@ -1,0 +1,149 @@
+name: Sprites export of a layer of the player
+
+# Reusable workflow (spec 010b2): exports one chunk of animations of one layer of the
+# player with Blender. The scene (generated/player-<silhouette>.blend) comes from the
+# `scene` job of the caller as the artifact `player-blend`. The result is uploaded as
+# `chunk-<name>`; the `merge` job joins the chunks of each layer.
+on:
+  workflow_call:
+    inputs:
+      name:
+        description: Name of the job of the plan (for example outfit-workwear-s1-1).
+        required: true
+        type: string
+      layer:
+        description: Short id of the layer (for example outfit-workwear-s1).
+        required: true
+        type: string
+      animations:
+        description: The chunk, animations separated by commas.
+        required: true
+        type: string
+      timeout:
+        description: Minutes the whole job may run.
+        required: false
+        type: number
+        default: 60
+
+permissions:
+  contents: read
+  actions: read
+
+env:
+  BLENDER_URL: https://download.blender.org/release/Blender5.3/blender-5.3.0-linux-x64.tar.xz
+  # Checksum of the official tarball (download.blender.org/release/Blender5.3/blender-5.3.0.sha256).
+  BLENDER_SHA256: dacb8264197a3f7fda6001285a5a506fc97ee943881261c2c3bd63c882f22e05
+
+jobs:
+  export-layer:
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ inputs.timeout }}
+    defaults:
+      run:
+        shell: bash
+        working-directory: tools/blender
+    env:
+      BLENDER_DIR: ${{ github.workspace }}/.blender
+      LOG_DIR: ${{ github.workspace }}/layer-ci/logs
+      OUT_DIR: ${{ github.workspace }}/layer-ci/out
+      RAW_DIR: ${{ github.workspace }}/layer-ci/raw
+      REVIEW_DIR: ${{ github.workspace }}/layer-ci/review
+      CATALOG: ${{ github.workspace }}/assets/data/player_catalog.json
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: tools/blender/requirements-ci.txt
+
+      - name: Install Python dependencies
+        run: pip install -r requirements-ci.txt
+
+      - name: Restore Blender
+        id: blender-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .blender
+          key: blender-5.3.0-linux-x64-${{ env.BLENDER_SHA256 }}
+
+      - name: Download and verify Blender
+        if: steps.blender-cache.outputs.cache-hit != 'true'
+        run: |
+          curl -fL --retry 3 --retry-delay 5 -o "$RUNNER_TEMP/blender.tar.xz" "$BLENDER_URL"
+          echo "$BLENDER_SHA256  $RUNNER_TEMP/blender.tar.xz" | sha256sum -c -
+          mkdir -p "$BLENDER_DIR"
+          tar -xf "$RUNNER_TEMP/blender.tar.xz" -C "$BLENDER_DIR" --strip-components=1
+          rm "$RUNNER_TEMP/blender.tar.xz"
+
+      - name: Install the system libraries Blender links against
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libxkbcommon0 libsm6
+
+      # Without a new action: the artifact of the `scene` job of this run.
+      - name: Download the scene of the player
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" -n player-blend -D models/generated
+
+      - name: Manifest of the chunk
+        run: |
+          mkdir -p "$LOG_DIR"
+          python ci/player_manifest.py --catalog "$CATALOG" --layer "${{ inputs.layer }}" \
+            --animations "${{ inputs.animations }}" --out models/player-chunk.json | tee "$LOG_DIR/manifest.log"
+
+      # Folders without a leading dot: upload-artifact skips hidden paths.
+      - name: Export the chunk
+        env:
+          PYTHONUNBUFFERED: '1'
+          QUERENCIA_RENDER_TIMING: '1'
+        run: |
+          start=$(date +%s)
+          mkdir -p "$OUT_DIR" "$RAW_DIR"
+          "$BLENDER_DIR/blender" -b escena_plantilla.blend --python-exit-code 1 \
+            --python export_sprites.py -- --manifest models/player-chunk.json \
+            --out "$OUT_DIR" --keep-raw "$RAW_DIR" 2>&1 | tee "$LOG_DIR/export.log"
+          echo "- ${{ inputs.name }} exported in $(( $(date +%s) - start )) s" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Quality checks of the chunk
+        run: |
+          mkdir -p "$REVIEW_DIR"
+          status=0
+          python ci/vertical_checks.py --manifest models/player-chunk.json --out "$OUT_DIR" \
+            --artifacts "$REVIEW_DIR" --summary "$REVIEW_DIR/summary.md" \
+            2>&1 | tee "$LOG_DIR/vertical_checks.log" || status=$?
+          test -f "$REVIEW_DIR/summary.md" && cat "$REVIEW_DIR/summary.md" >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
+
+      - name: Upload the exported chunk
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: chunk-${{ inputs.name }}
+          path: layer-ci/out/
+          include-hidden-files: true
+          retention-days: 7
+          if-no-files-found: ignore
+
+      - name: Upload the logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: logs-${{ inputs.name }}
+          path: |
+            layer-ci/logs/
+            layer-ci/review/
+          retention-days: 7
+          if-no-files-found: ignore
+
+      - name: Upload the untrimmed renders
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: raw-${{ inputs.name }}
+          path: layer-ci/raw/
+          retention-days: 2
+          if-no-files-found: ignore

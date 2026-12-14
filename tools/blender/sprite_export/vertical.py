@@ -16,6 +16,7 @@ from .quality import (
     dark_outline,
     edge_margin,
     flat_blocks,
+    has_opaque_block,
     loop_check,
     pure_pixels,
 )
@@ -25,6 +26,9 @@ _PER_FRAME = (edge_margin, pure_pixels)
 _FIRST_FRAME = (flat_blocks, dark_outline)  # plan 007, section 1: first frame of each animation
 _PIVOT_TOLERANCE = 0.01
 _LOWER_IS_WORSE = {"edge_margin"}
+# Layers of the player that may not be seen in a frame (spec 010, D-9).
+HIDEABLE_LAYERS = ("features", "hair", "tool")
+_NOT_APPLICABLE = ("flat_blocks", "dark_outline")
 _MIB = 1024 * 1024
 
 
@@ -53,8 +57,21 @@ def expectations(manifest_path: Path | str, config: Config, source_fps: float) -
     return Expectations(frozenset(names), loops)
 
 
-def check_export(model: ExportedModel, config: Config, expected: Expectations) -> list[CheckResult]:
-    """Every check over every frame; each result is the worst one found."""
+def check_export(
+    model: ExportedModel,
+    config: Config,
+    expected: Expectations,
+    *,
+    layer_kind: str | None = None,
+) -> list[CheckResult]:
+    """Every check over every frame; each result is the worst one found.
+
+    For a layer of the player (``layer_kind``, spec 010, D-9):
+    - empty frames are not measured; they are allowed only in the features,
+      the hair and the tools, and the check ``empty_frames`` says how many;
+    - flat blocks and outline are "not applicable" (OK) in a frame without
+      any opaque block to measure, such as the eyes or a thin tool.
+    """
     present = set(model.frame_names())
     missing = sorted(expected.names - present)
     extra = sorted(present - expected.names)
@@ -68,6 +85,9 @@ def check_export(model: ExportedModel, config: Config, expected: Expectations) -
     ]
 
     per_check: dict[str, list[tuple[str, CheckResult]]] = {}
+    not_applicable: dict[str, int] = {}
+    empty: list[str] = []
+    total = 0
     jumps: list[tuple[str, CheckResult]] = []
     for animation in model.animations:
         for direction in model.directions:
@@ -75,8 +95,19 @@ def check_export(model: ExportedModel, config: Config, expected: Expectations) -
             for index in range(model.frame_count(animation, direction)):
                 image = model.frame(animation, direction, index)
                 frames.append(image)
+                total += 1
                 label = naming.frame_name(model.name, animation, direction, index)
+                if layer_kind is not None and model.is_empty(animation, direction, index):
+                    empty.append(label)
+                    continue
                 for check in _PER_FRAME + (_FIRST_FRAME if index == 0 else ()):
+                    if (
+                        layer_kind is not None
+                        and check.__name__ in _NOT_APPLICABLE
+                        and not has_opaque_block(image, config.quality)
+                    ):
+                        not_applicable[check.__name__] = not_applicable.get(check.__name__, 0) + 1
+                        continue
                     result = _measure(check, image, config)
                     per_check.setdefault(result.name, []).append((label, result))
                 per_check.setdefault("pivot_center", []).append(
@@ -85,9 +116,46 @@ def check_export(model: ExportedModel, config: Config, expected: Expectations) -
             if expected.loops.get(animation, False) and frames:
                 jumps.append((f"{animation}/{direction}", loop_check(frames, config.quality)))
     for name in ("edge_margin", "pure_pixels", "flat_blocks", "dark_outline", "pivot_center"):
-        results.append(_worst(name, per_check.get(name, [])))
+        result = _worst(name, per_check.get(name, []))
+        if name in not_applicable:
+            result = _with_not_applicable(result, not_applicable[name], config)
+        results.append(result)
     results.append(_worst("loop_jump", jumps))
+    if layer_kind is not None:
+        results.append(_empty_frames(layer_kind, empty, total))
     return results
+
+
+def _with_not_applicable(result: CheckResult, frames: int, config: Config) -> CheckResult:
+    size = config.quality.flat_block_px
+    note = (
+        f"no aplica en {frames} fotograma(s): la capa no tiene ningún bloque opaco de "
+        f"{size} × {size} px que medir"
+    )
+    return CheckResult(result.name, result.ok, result.value, result.limit, result.details + (note,))
+
+
+def _empty_frames(layer_kind: str, empty: Sequence[str], total: int) -> CheckResult:
+    """Empty frames are allowed only in the layers that may not be seen, and
+    even those must be seen in some frame: a layer with all its frames empty
+    is what a wrong holdout leaves."""
+    if layer_kind in HIDEABLE_LAYERS:
+        if total and len(empty) == total:
+            return CheckResult(
+                "empty_frames",
+                False,
+                len(empty),
+                total - 1,
+                (f"La capa {layer_kind} tiene vacíos sus {total} fotogramas: no se ve en ninguno.",),
+            )
+        return CheckResult("empty_frames", True, len(empty), len(empty))
+    details = (
+        (f"La capa {layer_kind} no puede tener fotogramas vacíos y tiene {len(empty)}; "
+         f"el primero es {empty[0]}.",)
+        if empty
+        else ()
+    )
+    return CheckResult("empty_frames", not empty, len(empty), 0, details)
 
 
 def _measure(check, image, config) -> CheckResult:

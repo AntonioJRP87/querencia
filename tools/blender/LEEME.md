@@ -254,6 +254,39 @@ Para ver el resultado: en GitHub, Actions → «Sprites export» → la ejecuci�
 
 Se descargan desde la propia página de la ejecución o con `gh run download <id> -n sprites-export-output`. (Las carpetas ocultas no se suben: el registro `.querencia_export` no va en el artefacto.) Un workflow solo se puede lanzar a mano desde la rama por defecto; una rama se prueba con su PR.
 
+## El jugador por capas (spec 010)
+
+El jugador no se exporta como un modelo, sino como **52 capas** que el juego dibuja una sobre otra (`assets/data/player_catalog.json` es la única fuente de ids, duraciones y herramientas):
+
+| Tipo | Capas | Se tiñe | Notas |
+|---|---|---|---|
+| `body` | 2 (una por silueta, `s1` y `s2`) | con el tono de piel | siempre se dibuja la primera |
+| `features` | 2 | no | ojos y boca |
+| `outfit` | 12 × 2 siluetas | no | |
+| `hair` | 8 × 2 siluetas | con el color de pelo | con las cejas |
+| `tool` | 8 | no | la misma para las dos siluetas; solo tiene las animaciones que la usan |
+
+Contrato de cada capa (lo escribe `ci/player_manifest.py`; la escena de Blender lo sigue):
+
+- el modelo se llama `player-<tipo>[-<variante>][-<silueta>]` (por ejemplo `player-outfit-garden-s2`) y es una colección del mismo `generated/player.blend`, con el armazón común `PlayerRig`;
+- lienzo de 1024 px, 8 direcciones, 12 fps, **sin sombra** y con `depth`: cada fotograma anota su distancia a la cámara, en tiles, y el juego ordena las capas con ella;
+- las capas que no son el cuerpo tienen como `holdout` el cuerpo de su silueta (la herramienta, el de `s1`): lo que el cuerpo tapa no está en la capa. El cuerpo, el teñido y el pelo se exportan en grises;
+- los atlas van por clip (`atlas_group: clip`: `<modelo>_<animación>_<dirección>_body_NN`);
+- un fotograma puede estar vacío (`"body": {"empty": true}`) solo en `features`, `hair` y `tool`;
+- a 24 fps de origen, un bucle va de `1` a `segundos × 24` y una animación de una vez de `1` a `segundos × 24 + 1`.
+
+Scripts (Python normal, sin Blender; `python <script> -h` explica sus opciones):
+
+| Script | Qué hace |
+|---|---|
+| `ci/player_plan.py` | de los archivos cambiados saca las capas y las reparte en trozos de animaciones de unos 50 min de render (bloque `player_plan` de `export_config.json`); escribe una matriz por tipo. `--layers` y `--animations` filtran (piloto). |
+| `ci/player_manifest.py` | escribe el manifiesto de una capa y un trozo. |
+| `ci/player_merge.py` | une los trozos de cada capa en `<modelo>.json` y sus atlas, todo en una carpeta (el formato de `assets/player`); falla si falta un trozo o se repite una animación. |
+| `ci/player_review.py` | coherencia entre capas (RF-9), composición contra el render de referencia (RF-15: diferencia media ≤ 2/255 y ≤ 1 % de píxeles a más de 24/255) de las 3 muestras que usan alguna capa cambiada, láminas y GIF (RF-12), índice del arte y `summary.md`. Imprime `CHECK <nombre>: OK\|FAIL <valor> / <límite>` y sale con 1 si algo falla, pero lo deja todo escrito. |
+| `sprite_export/player_index.py` | `python -m sprite_export.player_index --exports … --catalog … --out …` escribe `player_art_index.json` y dice qué falta. |
+
+Las muestras de referencia son el aspecto por defecto y dos más sorteados con una semilla fija (`python ci/player_review.py --catalog assets/data/player_catalog.json --print-samples`); el trabajo que las renderiza deja cada una en `reference-<n>/`. El color de piel y de pelo no cuentan: la comparación es neutra, en grises.
+
 ## Tests
 
 Los módulos puros (todos menos `blender_*.py`) se prueban con pytest, sin Blender, en el trabajo `sprites-tools` de `ci.yml`, con una cobertura mínima del 80 %:
@@ -263,7 +296,7 @@ pip install -r requirements-ci.txt
 pytest --cov=sprite_export --cov-report=term-missing --cov-fail-under=80
 ```
 
-Desde `tools/blender/`. `requirements-ci.txt` fija numpy 2.3.4, la versión que trae Blender 5.3; `requirements-local.txt` es solo para un Python local más nuevo. Los módulos con `bpy` (`blender_scene.py`, `blender_render.py`) y los scripts de `ci/` solo se ejecutan dentro de Blender, en el trabajo `sprites-export`.
+Desde `tools/blender/`. `requirements-ci.txt` fija numpy 2.3.4, la versión que trae Blender 5.3; `requirements-local.txt` es solo para un Python local más nuevo. Los módulos con `bpy` (`blender_scene.py`, `blender_render.py`) y los scripts de `ci/` salvo los `player_*` solo se ejecutan dentro de Blender, en el trabajo `sprites-export`.
 
 ## Coste de render
 

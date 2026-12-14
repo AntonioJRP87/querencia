@@ -6,6 +6,9 @@ compound name, so a name can always be split back.
 
     frame:  <model>_<animation>_<direction>_<NNN>     cow_walk_sw_000
     atlas:  <model>_<pass>_<NN>                       cow_body_00
+    atlas of a clip (atlas_group "clip", spec 010):
+            <model>_<animation>_<direction>_<pass>_<NN>
+                                                      player-body-s1_walk_ne_body_00
     json:   <model>                                   cow.json
 """
 from __future__ import annotations
@@ -67,6 +70,16 @@ def check_frame_count(count: int, config: Config, animation: str) -> ExportError
 
 def atlas_name(model: str, pass_name: str, number: int) -> str:
     """Name (without extension) of one atlas of a pass."""
+    return f"{model}_{_pass_part(pass_name, number)}"
+
+
+def clip_atlas_name(model: str, animation: str, direction: str, pass_name: str, number: int) -> str:
+    """Name (without extension) of one atlas of a clip, when each animation and
+    direction is packed apart (spec 010)."""
+    return f"{model}_{animation}_{direction}_{_pass_part(pass_name, number)}"
+
+
+def _pass_part(pass_name: str, number: int) -> str:
     if pass_name not in PASSES:
         raise ExportError(
             "naming.unknown_pass",
@@ -79,7 +92,13 @@ def atlas_name(model: str, pass_name: str, number: int) -> str:
             f"El número de atlas debe estar entre 0 y {_MAX_ATLAS_NUMBER}.",
             number=number,
         )
-    return f"{model}_{pass_name}_{number:02d}"
+    return f"{pass_name}_{number:02d}"
+
+
+def clip_atlas_image_filename(
+    model: str, animation: str, direction: str, pass_name: str, number: int
+) -> str:
+    return f"{clip_atlas_name(model, animation, direction, pass_name, number)}.png"
 
 
 def check_atlas_count(count: int, config: Config, pass_name: str) -> ExportError | None:

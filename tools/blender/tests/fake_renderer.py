@@ -11,15 +11,20 @@ class FakeRenderer:
     """Draws a different rectangle per frame. ``modes`` maps a frame name to a
     problem: "empty_body", "border_body", "wide_body", "noisy_body", "empty_shadow",
     "border_shadow". ``interrupt_at`` raises KeyboardInterrupt on that render
-    number (1-based)."""
+    number (1-based). ``depth``, a function of the plan, gives the depth of
+    each frame (none by default)."""
 
-    def __init__(self, source_fps=24.0, modes=None, interrupt_at=None, errors=(), warnings=(), body_size=40):
+    def __init__(
+        self, source_fps=24.0, modes=None, interrupt_at=None, errors=(), warnings=(), body_size=40,
+        depth=None,
+    ):
         self.source_fps = source_fps
         self.modes = modes or {}
         self.interrupt_at = interrupt_at
         self.errors = tuple(errors)
         self.warnings = tuple(warnings)
         self.body_size = body_size
+        self.depth = depth
         self.rendered = []
         self.prepared = 0
 
@@ -66,4 +71,5 @@ class FakeRenderer:
                     shadow[canvas - 1, 5] = (0, 0, 0, 200)
             shadow_path = raw_dir / f"{plan.name}_shadow.png"
             write_png(shadow_path, shadow)
-        return RenderedPaths(body_path, shadow_path)
+        depth = self.depth(plan) if self.depth is not None else None
+        return RenderedPaths(body_path, shadow_path, depth)

@@ -27,6 +27,7 @@ SECTIONS = [
     "Carpeta de salida",
     "Códigos de salida",
     "Cómo se ejecuta en el CI",
+    "El jugador por capas",
     "Tests",
     "Coste de render",
 ]
@@ -125,3 +126,21 @@ def test_the_noise_settings_are_documented_with_their_figures():
 def test_the_body_alpha_floor_is_documented():
     assert "0,05" in LEEME
     assert "alfa del cuerpo" in LEEME
+
+
+def test_the_player_layers_and_scripts_are_documented():
+    import importlib.util
+    import json
+
+    catalog = json.loads((REPO / "assets" / "data" / "player_catalog.json").read_text(encoding="utf-8"))
+    assert "**52 capas**" in LEEME
+    assert 2 + 2 + 12 * 2 + 8 * 2 + 8 == 52
+    assert len(catalog["outfits"]) == 12 and len(catalog["hairstyles"]) == 8 and len(catalog["tools"]) == 8
+    for script in ("player_plan", "player_manifest", "player_merge", "player_review"):
+        assert (TOOL / "ci" / f"{script}.py").is_file() and f"ci/{script}.py" in LEEME, script
+    assert "sprite_export.player_index" in LEEME
+    manifest = importlib.util.spec_from_file_location("player_manifest", TOOL / "ci" / "player_manifest.py")
+    module = importlib.util.module_from_spec(manifest)
+    manifest.loader.exec_module(module)
+    assert f"{module.CANVAS} px" in LEEME and module.ARMATURE in LEEME and module.BLEND in LEEME
+    assert f"{module.SOURCE_FPS} fps de origen" in LEEME

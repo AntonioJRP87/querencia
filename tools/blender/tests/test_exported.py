@@ -186,3 +186,20 @@ def test_the_names_of_all_the_frames_are_listed(export_dir):
     assert "critter_idle_sw_000" in names
     assert "critter_walk_se_002" in names
     assert len(names) == 4 * (6 + 3)
+
+
+def test_a_folder_with_several_models_is_read_by_the_name_of_the_json(tmp_path, config, manifest_data):
+    import shutil
+
+    out, _ = make_export(tmp_path / "one", config, manifest_data) if (tmp_path / "one").mkdir() is None else (None, None)
+    flat = tmp_path / "flat"
+    flat.mkdir()
+    for item in out.iterdir():
+        if not item.name.startswith("."):
+            shutil.copy(item, flat / item.name)
+    model = ExportedModel(flat, json_name="critter.json")
+    assert model.name == "critter"
+    assert model.frame("idle", model.directions[0], 0).shape[2] == 4
+    with pytest.raises(ExportError) as error:
+        ExportedModel(flat)
+    assert error.value.code in ("exported.no_json", "output.registry_invalid")

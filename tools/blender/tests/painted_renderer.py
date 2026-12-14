@@ -14,10 +14,14 @@ class PaintedRenderer:
     "jerk" (a ramp: the end is far from the start) or "still" (no change)."""
 
     def __init__(self, loop="smooth", source_fps=24.0, size=(120, 80), flat=False,
-                 outline=None, flat_after_first=False):
+                 outline=None, flat_after_first=False, empty=None, depth=None):
         """``flat``: a plain body; ``outline``: grey level of the edge ring
         (None = the colour of the body); ``flat_after_first``: only the first
-        frame of each animation is textured."""
+        frame of each animation is textured; ``empty``: a function of the plan,
+        true for the frames that are not seen (spec 010); ``depth``: a function
+        of the plan that gives the depth of each frame."""
+        self.empty = empty
+        self.depth = depth
         self.flat = flat
         self.outline = outline
         self.flat_after_first = flat_after_first
@@ -55,6 +59,9 @@ class PaintedRenderer:
         ring[y0 : y0 + height, x0 : x0 + width] = False
         body[ring, :3] = int(base) + 8 if self.outline is None else self.outline
         body[ring, 3] = 128
+        if self.empty is not None and self.empty(plan):
+            body[...] = 0
         path = Path(raw_dir) / f"{plan.name}_body.png"
         write_png(path, body)
-        return RenderedPaths(path, None)
+        depth = self.depth(plan) if self.depth is not None else None
+        return RenderedPaths(path, None, depth)

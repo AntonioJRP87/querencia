@@ -27,6 +27,10 @@ QUALITY_VALUES = [
     ("stride_speed_tolerance", 0.1),
     ("duration_tolerance_frames", 1),
     ("plumage_hue_degrees", 8),
+    ("reference_mean_max", 2),
+    ("reference_far_level", 24),
+    ("reference_far_max_fraction", 0.01),
+    ("player_heads", 7),
 ]
 
 
@@ -90,6 +94,11 @@ INVALID = [
     ("duration_tolerance_frames", -1, "negative duration tolerance"),
     ("plumage_hue_degrees", -1, "negative hue tolerance"),
     ("plumage_hue_degrees", 200, "hue tolerance above half a turn"),
+    ("reference_mean_max", -1, "negative mean difference"),
+    ("reference_mean_max", 256, "mean difference above 255"),
+    ("reference_far_level", 256, "far level above 255"),
+    ("reference_far_max_fraction", 1.5, "far fraction above 1"),
+    ("player_heads", 0, "no heads"),
 ]
 
 

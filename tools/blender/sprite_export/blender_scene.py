@@ -5,7 +5,9 @@ Blender in the ``sprites-export`` CI job.
 The template scene (``escena_plantilla.blend``) is already open: its camera,
 light and shadow floor are never touched, except for the canvas size. The
 model is appended as a copy from the artist's file, which is only read, never
-saved. The turn of each direction is applied to an empty parent at the world
+saved. A layer of the player (spec 010) also appends its holdout collections
+(the body): they hide the layer without being drawn, and its depth is measured
+on the objects of the layer alone. The turn of each direction is applied to an empty parent at the world
 origin; the model itself is not modified. The pure rules (table of turns,
 sampling of frames, tolerances) live in ``directions``, ``timing`` and
 ``config``.
@@ -39,8 +41,10 @@ class ModelScene:
         self._template_resolution = self.scene.render.resolution_x
         self._template_ortho = self.camera.data.ortho_scale
         self.canvas = self._template_resolution
-        self._object_names: list[str] = []
-        self._collection_name: str | None = None
+        self._object_names: list[str] = []  # the model and its holdout collections
+        self._source_names: list[str] = []  # the objects of the model alone
+        self._holdout_names: list[str] = []  # the objects of the holdout collections
+        self._collection_names: list[str] = []
         self._action_names: list[str] = []
         self._yaw_name: str | None = None
         self._animated_name: str | None = None
@@ -93,6 +97,31 @@ class ModelScene:
     def model_objects(self) -> list:
         return [bpy.data.objects[name] for name in self._object_names if name in bpy.data.objects]
 
+    def depth(self) -> float:
+        """The distance to the camera of the centre of the box of the objects of
+        the model alone (not of its holdout), in tiles, along the view axis of
+        the camera. It is what orders the layers of the player: the nearer one is
+        drawn last."""
+        bpy.context.view_layer.update()
+        depsgraph = bpy.context.evaluated_depsgraph_get()
+        low = high = None
+        for name in self._source_names:
+            obj = bpy.data.objects.get(name)
+            if obj is None or obj.type != "MESH":
+                continue
+            evaluated = obj.evaluated_get(depsgraph)
+            for corner in evaluated.bound_box:
+                point = evaluated.matrix_world @ Vector(corner)
+                if low is None:
+                    low, high = point.copy(), point.copy()
+                else:
+                    low = Vector(min(a, b) for a, b in zip(low, point))
+                    high = Vector(max(a, b) for a, b in zip(high, point))
+        if low is None:
+            raise ExportError("scene.no_geometry", "La capa no tiene geometría: no se puede medir su profundidad.")
+        centre = (low + high) / 2
+        return -(self.camera.matrix_world.inverted() @ centre).z
+
     def close(self) -> None:
         """Remove everything this object added to the scene."""
         for name in self._object_names + ([self._yaw_name] if self._yaw_name else []):
@@ -101,15 +130,17 @@ class ModelScene:
                 if obj.animation_data is not None:
                     obj.animation_data.action = None
                 bpy.data.objects.remove(obj, do_unlink=True)
-        if self._collection_name and self._collection_name in bpy.data.collections:
-            bpy.data.collections.remove(bpy.data.collections[self._collection_name])
+        for name in self._collection_names:
+            if name in bpy.data.collections:
+                bpy.data.collections.remove(bpy.data.collections[name])
         for name in self._action_names:
             action = bpy.data.actions.get(name)
             if action is not None:
                 bpy.data.actions.remove(action)
         bpy.data.orphans_purge(do_local_ids=True, do_linked_ids=True, do_recursive=True)
         self._object_names, self._action_names = [], []
-        self._collection_name = self._yaw_name = self._animated_name = None
+        self._source_names, self._holdout_names, self._collection_names = [], [], []
+        self._yaw_name = self._animated_name = None
         self.scene.frame_set(self.scene.frame_start)
 
     # ---- reading the artist's file ------------------------------------------------------
@@ -140,10 +171,12 @@ class ModelScene:
         """Append the model; False when its source is not in the file."""
         wanted_actions = list(dict.fromkeys(a.action for a in manifest.animations))
         with bpy.data.libraries.load(str(manifest.blend), link=False) as (source, target):
+            holdout = list(manifest.holdout) if manifest.source_kind == "collection" else []
             if manifest.source_kind == "collection":
                 found = manifest.source_name in source.collections
+                missing_holdout = [n for n in holdout if n not in source.collections]
                 if found:
-                    target.collections = [manifest.source_name]
+                    target.collections = [manifest.source_name] + [n for n in holdout if n in source.collections]
             else:
                 found = manifest.source_name in source.objects
                 if found:
@@ -152,6 +185,24 @@ class ModelScene:
                     target.objects = list(source.objects)
             target.actions = [name for name in wanted_actions if name in source.actions]
             missing = [name for name in wanted_actions if name not in source.actions]
+        if manifest.holdout and manifest.source_kind != "collection":
+            errors.append(
+                ExportError(
+                    "scene.holdout_needs_collection",
+                    "Un holdout solo se admite si el modelo es una colección.",
+                    model=manifest.model,
+                    field="holdout",
+                )
+            )
+        for name in missing_holdout if manifest.source_kind == "collection" else []:
+            errors.append(
+                ExportError(
+                    "scene.holdout_missing",
+                    f"El archivo no tiene la colección de holdout «{name}».",
+                    model=manifest.model,
+                    field="holdout",
+                )
+            )
         self._action_names = [a.name for a in target.actions if a is not None]
         if not found:
             errors.append(
@@ -177,20 +228,31 @@ class ModelScene:
                         )
                     )
 
-        objects = self._link_model(manifest, target)
+        objects, holdout_objects = self._link_model(manifest, target)
         objects = self._ignore_cameras_and_lights(objects, warnings)
+        holdout_objects = self._ignore_cameras_and_lights(holdout_objects, [])
+        self._source_names = [o.name for o in objects]
+        self._holdout_names = [o.name for o in holdout_objects]
+        objects = objects + holdout_objects
         self._object_names = [o.name for o in objects]
         self._add_yaw_parent(objects)
         animated = self._find_animated(manifest, objects, errors)
         self._animated_name = animated.name if animated is not None else None
         return True
 
-    def _link_model(self, manifest: Manifest, target) -> list:
+    def _link_model(self, manifest: Manifest, target) -> tuple[list, list]:
+        """Link the model and its holdout collections into the scene; returns
+        the objects of the model and those of the holdout."""
         if manifest.source_kind == "collection":
-            collection = target.collections[0]
-            self._collection_name = collection.name
-            self.scene.collection.children.link(collection)
-            return list(collection.all_objects)
+            collection, *holdouts = target.collections
+            holdout_objects = []
+            for item in (collection, *holdouts):
+                self._collection_names.append(item.name)
+                self.scene.collection.children.link(item)
+            for item in holdouts:
+                _layer_collection(self.scene.view_layers[0].layer_collection, item.name).holdout = True
+                holdout_objects.extend(o for o in item.all_objects if o not in collection.all_objects.values())
+            return list(collection.all_objects), holdout_objects
         root = next(o for o in target.objects if o is not None and o.name == manifest.source_name)
         keep = {root.name} | {o.name for o in root.children_recursive}
         objects = []
@@ -202,7 +264,7 @@ class ModelScene:
                 objects.append(obj)
             else:
                 bpy.data.objects.remove(obj)
-        return objects
+        return objects, []
 
     def _ignore_cameras_and_lights(self, objects: list, warnings: list[str]) -> list:
         """Remove the cameras and lights of the model; returns the rest."""
@@ -258,7 +320,7 @@ class ModelScene:
     def _check_origin(self, manifest: Manifest, errors: list[ExportError]) -> None:
         """The origin must be the centre of the base: the bounding box at rest
         is centred on X and Y and rests on Z = 0 (RF-3)."""
-        low, high = self._rest_bounds()
+        low, high = self._rest_bounds(self._holdout_names or None)
         if low is None:
             errors.append(
                 ExportError("scene.no_geometry", "El modelo no tiene geometría.", model=manifest.model)
@@ -280,8 +342,10 @@ class ModelScene:
                 )
             )
 
-    def _rest_bounds(self):
-        """The bounding box of the meshes in rest pose, in world space."""
+    def _rest_bounds(self, names=None):
+        """The bounding box of the meshes (those of ``names``, by default all
+        the model's) in rest pose, in world space. A layer over a holdout is
+        centred on the base of the body, not on its own box."""
         armatures = [o for o in self.model_objects() if o.type == "ARMATURE"]
         saved = [(a, a.data.pose_position) for a in armatures]
         for armature, _ in saved:
@@ -290,7 +354,7 @@ class ModelScene:
         depsgraph = bpy.context.evaluated_depsgraph_get()
         low = high = None
         for obj in self.model_objects():
-            if obj.type != "MESH":
+            if obj.type != "MESH" or (names is not None and obj.name not in names):
                 continue
             evaluated = obj.evaluated_get(depsgraph)
             for corner in evaluated.bound_box:
@@ -363,6 +427,17 @@ class ModelScene:
 
     def _action_for(self, animation: AnimationSpec) -> str:
         return animation.action
+
+
+def _layer_collection(layer, name):
+    """The layer collection (the one of the view layer) of the collection ``name``."""
+    if layer.name == name:
+        return layer
+    for child in layer.children:
+        found = _layer_collection(child, name)
+        if found is not None:
+            return found
+    return None
 
 
 def _assign_action(obj, action) -> None:

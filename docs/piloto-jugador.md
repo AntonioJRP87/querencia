@@ -28,7 +28,7 @@ Una sola silueta (s1) con cuerpo, rasgos, el conjunto `workwear`, el peinado `sh
 |---|---|---|---|
 | PNG | ≈ 1,03 GiB | OK | Lo más simple; no cabe en 200 MB |
 | WebP sin pérdida | ≈ 0,73 GiB | OK (mismos píxeles) | −31 % sin tocar la calidad; sigue sin caber |
-| WebP con pérdida (q90) | ≈ 0,21 GiB | FALLA (2,94) | Cabe casi justo; exige relajar RF-15 o juzgar a ojo |
+| WebP con pérdida (q90) | ≈ 0,21 GiB | FALLA (2,94) | Tampoco cabe (≈ 226 MB y el resto de la app); exige además relajar RF-15 o juzgar a ojo |
 | Reparto en paquetes de activos | — | — | Otra spec, con trabajo nativo en Android e iOS |
 
 **Coste de render (RNF-3)**

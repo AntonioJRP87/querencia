@@ -299,7 +299,7 @@ jobs:
       timeout: 60
 
   merge:
-    needs: [plan, export-body, export-features, export-outfit, export-hair, export-tool, export-reference]
+    needs: [scene, plan, export-body, export-features, export-outfit, export-hair, export-tool, export-reference]
     # Even if a kind has no jobs (skipped), but not after a failed or cancelled export.
     if: ${{ !cancelled() && needs.plan.outputs.empty == 'false' && !contains(needs.*.result, 'failure') }}
     runs-on: ubuntu-latest

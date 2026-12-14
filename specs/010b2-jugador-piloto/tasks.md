@@ -62,7 +62,7 @@ Hija de specs/jugador/: la spec y el plan maestros se aprobaron el 12 dic 2026. 
 
 - [x] **T6. Referencia del piloto.** RF-15
   - Hecho cuando:
-    - el trabajo `reference` renderiza los 3 aspectos de referencia reducidos de una pieza;
+    - el trabajo `reference` renderiza los aspectos de referencia reducidos de una pieza que el piloto puede construir (1: el aspecto por defecto; los otros dos necesitan capas que solo existen en la 010d y se comprueban allí);
     - `review` compara la composición neutra con la referencia y la comprobación sale en verde (media ≤ 2/255 y ≤ 1 % > 24/255);
     - las láminas, el GIF y el índice parcial quedan como artefactos.
 
@@ -88,4 +88,4 @@ Hija de specs/jugador/: la spec y el plan maestros se aprobaron el 12 dic 2026. 
     - el dueño del producto ha revisado las láminas y el GIF del piloto;
     - el informe se le presenta para decidir el formato, la escala (si no cabe en 64 MB) y cuánto CI acepta por catálogo;
     - se anota la decisión (o que queda pendiente de la 010c) en la spec o el plan maestro con /sdd-change si cambia algo.
-  - Nota (14 dic 2026): hecho. `docs/piloto-jugador.md` recoge las mediciones y las opciones; el horneado (RF-25) queda para la 010c. El dueño del producto vio los GIF del aspecto por defecto y decidió: arte del piloto válido; WebP sin pérdida como formato (reparto en paquetes de activos en otra spec, más adelante); render por recuadro antes de producir el catálogo. La decisión está en el plan maestro (`specs/jugador/plan.md`, antes de D-2), sin cambiar la spec: ningún RF cambia. Pendiente de confirmar con él: que la revisión del piloto no cuenta como ronda del catálogo. Pendiente para 010d: tarea del render por recuadro y paso a WebP en la herramienta (`player_merge` y `sync_player_art.sh`) y en `PlayerArtSource`.
+  - Nota (14 dic 2026): hecho. `docs/piloto-jugador.md` recoge las mediciones y las opciones; el horneado (RF-25) queda para la 010c. El dueño del producto vio los GIF del aspecto por defecto y decidió: arte del piloto válido; WebP sin pérdida como formato (reparto en paquetes de activos en otra spec, más adelante); render por recuadro antes de producir el catálogo. La decisión está en el plan maestro (`specs/jugador/plan.md`, antes de D-2), sin cambiar la spec: ningún RF cambia. **Punto abierto:** confirmar con él que la revisión del piloto no cuenta como ronda del catálogo (RNF-6); se pregunta de nuevo al empezar la 010d. Pendiente para 010d: tarea del render por recuadro y paso a WebP en la herramienta (`player_merge` y `sync_player_art.sh`) y en `PlayerArtSource`.

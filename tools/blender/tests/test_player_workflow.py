@@ -26,7 +26,8 @@ def test_blender_is_pinned_by_version_and_checksum():
 def test_every_action_is_pinned_by_commit_and_none_is_new():
     model = (WORKFLOWS / "sprites-export-model.yml").read_text(encoding="utf-8")
     known = set(re.findall(r"uses:\s*(\S+@[0-9a-f]{40})", model))
-    for text in (TEXT, LAYER):
+    timing = (WORKFLOWS / "sprites-export-player-timing.yml").read_text(encoding="utf-8")
+    for text in (TEXT, LAYER, timing):
         used = [u for u in re.findall(r"uses:\s*(\S+)", text) if not u.startswith("./")]
         assert used
         for action in used:
@@ -139,7 +140,7 @@ def test_the_scene_job_hands_the_scene_to_the_export_jobs():
 def test_the_merge_joins_the_chunks_of_this_run_and_keeps_going_over_skipped_kinds():
     merge = job("merge")
     assert "ci/player_merge.py" in merge and "--plan" in merge and "--chunks" in merge
-    assert "needs: [plan, export-body, export-features, export-outfit, export-hair, export-tool, export-reference]" in merge
+    assert "needs: [scene, plan, export-body, export-features, export-outfit, export-hair, export-tool, export-reference]" in merge
     assert "!cancelled()" in merge and "!contains(needs.*.result, 'failure')" in merge
     assert "gh run download" in merge and "chunk-*" in merge
     assert "name: player-art" in merge

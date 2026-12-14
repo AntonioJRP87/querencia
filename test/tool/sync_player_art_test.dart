@@ -138,6 +138,7 @@ void main() {
 
     expect(result.exitCode, 1);
     expect('${result.stderr}', contains('no layer JSON'));
+    expect(Directory(dest).existsSync(), isFalse);
   });
 
   test('says so if there is no successful run', () {

@@ -94,7 +94,7 @@ Tamaño de la app (ropa `workwear` como patrón de todas las ropas, pelo `short`
 | WebP sin pérdida | ≈ 0,73 GiB |
 | WebP q90 | ≈ 0,21 GiB (no pasa RF-15) |
 
-Google Play admite 200 MB de descarga base: ningún formato cabe salvo q90 con margen escaso; el resto exige reparto por paquetes de activos (otra spec) o menos arte en prod.
+Google Play admite 200 MB de descarga base: ningún formato cabe (q90 son ≈ 226 MB, más el resto de la app); todos exigen reparto por paquetes de activos (otra spec) o menos arte en prod.
 
 ## 6. Qué decide el dueño del producto (T9)
 

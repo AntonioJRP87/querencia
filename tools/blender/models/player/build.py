@@ -24,6 +24,9 @@ for folder in (MODELS, TOOL):  # the model scripts and the pure modules of the e
 
 from common import markers  # noqa: E402
 from player import anatomy, animations, layout, rig  # noqa: E402
+from player.hair import short  # noqa: E402
+from player.outfits import workwear  # noqa: E402
+from player.tools import hoe  # noqa: E402
 
 SOURCE_FPS = 24
 RULES = os.path.join(os.path.dirname(os.path.dirname(TOOL)), "assets", "data", "controls_rules.json")
@@ -43,6 +46,9 @@ def build_model(scene):
     armature = rig.make_armature(body)
     rig.skin_parts(armature, parts)
     rig.attach_markers(armature, points)
+    workwear.build(scene, armature)
+    short.build(scene, armature)
+    hoe.build(scene, armature)
     animations.build_actions(armature, RULES)
     scene.frame_start, scene.frame_end = 1, 48
     scene.frame_set(1)

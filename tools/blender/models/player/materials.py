@@ -37,3 +37,29 @@ def feature(name, color):
         patch_contrast=PATCH_CONTRAST,
         bump=RELIEF,
     )
+
+
+def cloth(name, color):
+    """The material of an outfit or a tool, in its final colour and its alternative."""
+    return materials.make_fur_material(
+        name,
+        color,
+        layout.CLOTH_ALT[color],
+        grain_scale=GRAIN_SCALE,
+        grain_strength=GRAIN_STRENGTH,
+        patch_contrast=PATCH_CONTRAST,
+        bump=RELIEF,
+    )
+
+
+def hair(name):
+    """The material of the scalp and of the strands: greys, tinted in the game."""
+    return materials.make_fur_material(
+        name,
+        layout.HAIR_LIGHT,
+        layout.HAIR_DARK,
+        grain_scale=GRAIN_SCALE,
+        grain_strength=GRAIN_STRENGTH,
+        patch_contrast=PATCH_CONTRAST,
+        bump=RELIEF,
+    )

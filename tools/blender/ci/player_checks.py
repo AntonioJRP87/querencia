@@ -74,17 +74,66 @@ def skin_tones(objects):
     return tones
 
 
+LAYER_COLLECTIONS = (
+    layout.BODY_COLLECTION,
+    layout.FEATURES_COLLECTION,
+    layout.OUTFIT_COLLECTION,
+    layout.HAIR_COLLECTION,
+    layout.TOOL_COLLECTION,
+)
+
+
+def layer_points():
+    """The geometry of every layer, in world space, by object name."""
+    found = {}
+    for name in LAYER_COLLECTIONS:
+        found.update(world_points(collection_objects(name)))
+    return found
+
+
+def fur_signature():
+    """The hair of every part: seed, strands, children and length."""
+    found = {}
+    for obj in bpy.data.objects:
+        for system in getattr(obj, "particle_systems", []):
+            settings = system.settings
+            found[obj.name] = [
+                system.seed, settings.count, settings.rendered_child_count, settings.hair_length,
+                *settings.object_align_factor,
+            ]
+    return found
+
+
+def fingerprints():
+    """The fingerprints (geometry, hair and materials) of the open scene."""
+    return (
+        model_measure.geometry_hash(layer_points()),
+        model_measure.signature_hash(fur_signature()),
+        model_measure.signature_hash(materials_signature()),
+    )
+
+
 def rebuilt_hashes():
-    """The fingerprints (geometry and materials) of a fresh generation."""
+    """The fingerprints of a fresh generation."""
     bpy.ops.wm.read_factory_settings(use_empty=True)
     spec = importlib.util.spec_from_file_location("player_build", TOOL / "models" / "player" / "build.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    body = module.build_model(bpy.context.scene)
-    return (
-        model_measure.geometry_hash(world_points(list(body.all_objects))),
-        model_measure.signature_hash(materials_signature()),
-    )
+    module.build_model(bpy.context.scene)
+    return fingerprints()
+
+
+def layers_check():
+    """Every layer of the pilot has its collection with objects, and the hair
+    has its strands."""
+    missing = [n for n in LAYER_COLLECTIONS if bpy.data.collections.get(n) is None or not bpy.data.collections[n].all_objects]
+    strands = sum(system.settings.count for obj in bpy.data.objects for system in obj.particle_systems)
+    expected = sum(spec.count for spec in layout.HAIR_FUR)
+    ok = not missing and strands == expected
+    details = ()
+    if not ok:
+        details = (f"Faltan o están vacías las colecciones {missing}; hebras {strands} de {expected}.",)
+    return model_measure.CheckResult("layers", ok, len(LAYER_COLLECTIONS) - len(missing), len(LAYER_COLLECTIONS), details)
 
 
 def pose_points(rig):
@@ -183,10 +232,8 @@ def main():
             () if sorted(features) == expected else (f"Los rasgos son {sorted(features)} y se esperaba {expected}.",),
         )
     )
-    stored = (
-        model_measure.geometry_hash(points),
-        model_measure.signature_hash(materials_signature()),
-    )
+    results.append(layers_check())
+    stored = fingerprints()
 
     rig = bpy.data.objects.get(layout.RIG_NAME)
     if rig is None:
@@ -202,7 +249,7 @@ def main():
         if not r.ok:
             failures.append(r.name)
     again = rebuilt_hashes()
-    for name, before, after in zip(("same_geometry", "same_materials"), stored, again):
+    for name, before, after in zip(("same_geometry", "same_fur", "same_materials"), stored, again):
         print(f"CHECK {name}: {'OK' if before == after else 'FAIL'} two generations")
         if before != after:
             failures.append(name)

@@ -12,7 +12,9 @@ The body is the skin and goes in greys (RF-6): the game tints it with the ramp
 of the skin tone, so its tones must cover the range of luminances. The
 features (eyes and mouth) have their final colour.
 """
-from common.parts import BoneSpec, centre, cylinder, ellipsoid
+from dataclasses import replace
+
+from common.parts import BoneSpec, FurSpec, Part, centre, cylinder, ellipsoid
 
 SILHOUETTE = "s1"
 RIG_NAME = "PlayerRig"
@@ -138,3 +140,92 @@ def _bones() -> list[BoneSpec]:
 
 BONES = _bones()
 MARKER_BONES = {"Crown": "head", "Chin": "head"}
+
+
+# ---- the pilot layers over the body (T3) ---------------------------------------------------
+
+# The raw coordinates of the body shifted by ``centre``: the layers are written over the raw
+# body and moved by the same amount, so that they fit it.
+SHIFT = tuple(a - b for a, b in zip(_ALL[0].center, _BODY[0].center))
+_RAW_BODY = {part.name: part for part in _BODY}
+
+
+def _moved(part: Part) -> Part:
+    return replace(part, center=tuple(round(c + d, 9) for c, d in zip(part.center, SHIFT)))
+
+
+def _over(body_part: str, name: str, color, margin: float, lift: float = 0.0) -> Part:
+    """A piece of cloth that wraps a part of the body, ``margin`` tiles thicker
+    (``lift`` raises it, so that a sole does not go under the floor)."""
+    raw = _RAW_BODY[body_part]
+    center = (raw.center[0], raw.center[1], raw.center[2] + lift)
+    return _moved(Part(name, raw.kind, center, tuple(s + margin for s in raw.size), color))
+
+
+# The outfits and the tool keep their final colour (linear values, never pure black or white);
+# the game does not tint them. The skin and the hair are the grey layers.
+SHIRT = (0.10, 0.22, 0.45)
+TROUSERS = (0.14, 0.12, 0.10)
+BOOT = (0.07, 0.04, 0.025)
+WOOD = (0.22, 0.11, 0.045)
+IRON = (0.30, 0.31, 0.33)
+CLOTH_ALT = {
+    SHIRT: (0.07, 0.16, 0.36),
+    TROUSERS: (0.10, 0.085, 0.07),
+    BOOT: (0.045, 0.025, 0.015),
+    WOOD: (0.15, 0.07, 0.03),
+    IRON: (0.20, 0.21, 0.23),
+}
+
+OUTFIT_COLLECTION = "Outfit_workwear"
+HAIR_COLLECTION = "Hair_short"
+TOOL_COLLECTION = "Tool_hoe"
+CLOTH_MARGIN = 0.014
+
+# Work clothes: shirt with short sleeves, trousers and boots.
+OUTFIT_PARTS = [
+    _over("Torso", "ShirtTorso", SHIRT, CLOTH_MARGIN),
+    _over("UpperArmL", "ShirtSleeveL", SHIRT, CLOTH_MARGIN),
+    _over("UpperArmR", "ShirtSleeveR", SHIRT, CLOTH_MARGIN),
+    _over("Pelvis", "TrousersPelvis", TROUSERS, CLOTH_MARGIN),
+    _over("ThighL", "TrousersThighL", TROUSERS, CLOTH_MARGIN),
+    _over("ThighR", "TrousersThighR", TROUSERS, CLOTH_MARGIN),
+    _over("ShinL", "TrousersShinL", TROUSERS, CLOTH_MARGIN),
+    _over("ShinR", "TrousersShinR", TROUSERS, CLOTH_MARGIN),
+    _over("FootL", "BootL", BOOT, CLOTH_MARGIN, CLOTH_MARGIN),
+    _over("FootR", "BootR", BOOT, CLOTH_MARGIN, CLOTH_MARGIN),
+]
+OUTFIT_BONES = {
+    "body": ("ShirtTorso", "TrousersPelvis"),
+    "arm_l": ("ShirtSleeveL",),
+    "arm_r": ("ShirtSleeveR",),
+    "leg_l": ("TrousersThighL", "TrousersShinL", "BootL"),
+    "leg_r": ("TrousersThighR", "TrousersShinR", "BootR"),
+}
+
+# Short hair: a cap over the top and the back of the skull where the strands grow. In greys,
+# like the skin: the game tints it with the ramp of the hair colour.
+HAIR_LIGHT = (0.85, 0.85, 0.85)
+HAIR_DARK = (0.10, 0.10, 0.10)
+_SKULL = _RAW_BODY["Head"]
+HAIR_PARTS = [
+    _moved(
+        ellipsoid(
+            "Scalp",
+            (_SKULL.center[0], _SKULL.center[1] + 0.012, _SKULL.center[2] + 0.02),
+            (_SKULL.size[0] + 0.008, _SKULL.size[1] + 0.008, _SKULL.size[2] - 0.005),
+            HAIR_LIGHT,
+        )
+    )
+]
+HAIR_FUR = [FurSpec("Scalp", 2400, 3, 0.045, (0.0, 0.3, 0.0), 1301)]
+HAIR_BONES = {"head": ("Scalp",)}
+
+# A hoe held in the right hand, the handle upright through the fist and the blade at its foot,
+# turned to the front (-Y).
+_HAND = _RAW_BODY["HandR"]
+HOE_PARTS = [
+    _moved(cylinder("HoeHandle", (_HAND.center[0], _HAND.center[1], _HAND.center[2] - 0.05), 0.017, 1.10, WOOD)),
+    _moved(ellipsoid("HoeBlade", (_HAND.center[0], _HAND.center[1] - 0.07, _HAND.center[2] - 0.60), (0.055, 0.075, 0.012), IRON)),
+]
+TOOL_BONES = {"hand_r": ("HoeHandle", "HoeBlade")}

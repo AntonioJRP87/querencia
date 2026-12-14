@@ -129,3 +129,69 @@ def test_the_pilot_asks_only_for_what_the_catalog_has():
     names = {a.name for a in catalog.animations}
     assert set(layers.PILOT_ANIMATIONS) <= names
     assert set(layers.PILOT_LAYERS) <= {player_index.layer_id(l.model) for l in layers.all_layers(catalog)}
+
+
+# ---- the layers over the body (T3) ----------------------------------------------------------
+
+def _extremes(parts):
+    return extremes(parts)
+
+
+def test_the_outfit_wraps_the_body_without_going_under_the_floor():
+    low, high = _extremes(layout.OUTFIT_PARTS)
+    assert low[2] >= -1e-9
+    body_low, body_high = _extremes(layout.BODY_PARTS)
+    assert high[2] <= body_high[2]
+    assert all(abs(a - b) < 0.1 for a, b in zip(low[:2], body_low[:2]))
+
+
+def test_every_outfit_piece_is_thicker_than_the_body_part_it_covers():
+    body = {p.name: p for p in layout.BODY_PARTS}
+    cover = {"ShirtTorso": "Torso", "ShirtSleeveL": "UpperArmL", "TrousersPelvis": "Pelvis", "BootR": "FootR"}
+    pieces = {p.name: p for p in layout.OUTFIT_PARTS}
+    for piece, part in cover.items():
+        assert all(a > b for a, b in zip(pieces[piece].size, body[part].size))
+
+
+def test_the_layers_keep_their_final_colours_and_the_hair_is_grey():
+    for part in layout.OUTFIT_PARTS + layout.HOE_PARTS:
+        assert part.color in layout.CLOTH_ALT
+        assert all(0.0 < c < 1.0 for c in part.color + layout.CLOTH_ALT[part.color])
+    for tone in (layout.HAIR_LIGHT, layout.HAIR_DARK):
+        assert max(tone) - min(tone) == 0
+    assert layout.HAIR_LIGHT[0] - layout.HAIR_DARK[0] >= layout.GREY_RANGE_MIN - 0.1
+
+
+def test_every_part_of_a_layer_follows_exactly_one_bone():
+    bones = {b.name for b in layout.BONES}
+    for parts, groups in (
+        (layout.OUTFIT_PARTS, layout.OUTFIT_BONES),
+        (layout.HAIR_PARTS, layout.HAIR_BONES),
+        (layout.HOE_PARTS, layout.TOOL_BONES),
+    ):
+        assert set(groups) <= bones
+        held = [name for names in groups.values() for name in names]
+        assert sorted(held) == sorted(p.name for p in parts)
+
+
+def test_the_hair_covers_the_skull_and_has_a_fixed_seed_of_its_own():
+    head = next(p for p in layout.BODY_PARTS if p.name == "Head")
+    scalp = layout.HAIR_PARTS[0]
+    assert scalp.size[0] > head.size[0] and scalp.size[1] > head.size[1]
+    assert scalp.high[2] > head.high[2] - 0.01
+    spec = layout.HAIR_FUR[0]
+    assert spec.part == scalp.name and spec.count > 0 and spec.seed == 1301
+    from conftest import TOOL_DIR as tool
+    for other in ("border_collie", "hen"):
+        text = (tool / "models" / other / ("layout.py" if other == "border_collie" else "feathers.py")).read_text()
+        assert "1301" not in text
+
+
+def test_the_hoe_is_in_the_right_hand_with_the_blade_at_its_foot():
+    hand = next(p for p in layout.BODY_PARTS if p.name == "HandR")
+    handle, blade = layout.HOE_PARTS
+    assert handle.low[0] < hand.center[0] < handle.high[0]
+    assert handle.low[2] < hand.center[2] < handle.high[2]
+    assert blade.center[2] < hand.center[2] - 0.4
+    assert blade.center[1] < handle.center[1]  # towards the front, -Y
+    assert layout.TOOL_BONES == {"hand_r": ("HoeHandle", "HoeBlade")}

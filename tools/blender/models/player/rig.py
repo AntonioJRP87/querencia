@@ -18,3 +18,11 @@ def skin_parts(rig, objects, bones=None):
 def attach_markers(rig, markers, marker_bones=None, positions=None):
     """Parent each marker to its bone without moving it."""
     shared.attach_markers(rig, markers, marker_bones or layout.MARKER_BONES, positions or layout.MARKERS)
+
+
+def skin_layer(rig, objects, groups):
+    """Make the parts of a layer follow the bones of ``groups`` ({bone: part names})."""
+    from common.parts import BoneSpec
+
+    zero = (0.0, 0.0, 0.0)
+    shared.skin_parts(rig, objects, [BoneSpec(bone, zero, zero, None, tuple(names)) for bone, names in groups.items()])

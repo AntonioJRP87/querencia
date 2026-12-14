@@ -93,13 +93,14 @@ Hija de specs/jugador/: la spec y el plan maestros se aprobaron el 12 dic 2026. 
     - pytest en verde con cobertura del 100 %.
   - Nota (12 dic 2026): `vertical.check_export(..., layer_kind=)`: con capa, los fotogramas vacíos no se miden (ni pivote) y la comprobación nueva `empty_frames` los cuenta (OK en rasgos, pelo y herramienta; límite 0 en cuerpo y ropa); bloques lisos y contorno son «no aplica» (OK, con el número de fotogramas en los detalles) en un fotograma sin bloques opacos de la rejilla (`quality.has_opaque_block`). Sin `layer_kind` todo sigue igual. `model_measure`: `player_stride_targets(controls_rules)` (walk, run y walk-tired), `player_layer_measures(points, floor)` con los marcadores `crown` (coronilla, sin pelo) y `chin` → altura y cabezas, y `player_layer_checks(measures, offset, leg_speeds, targets, config)` → `player_height` (bloquea, `player_height_tiles` [1,9, 2,1]), `player_heads` (siempre OK, solo informa), `origin_offset` y `<animación>_stride` (± 10 %; si falta una, falla). Umbral nuevo `quality.player_heads` 7. Las medidas en Blender las hace la 010b2 (T1-T2). `PaintedRenderer` gana `empty` y `depth`. 1414 tests, cobertura 100 %.
 
-- [ ] **T7. Índice del arte.** RF-3
+- [x] **T7. Índice del arte.** RF-3
   - Hecho cuando:
     - `player_index.py` genera `player_art_index.json` (`{"fps": 12, "models": {modelo: {animación: {dirección: fotogramas}}}}`) a partir de los JSON de las capas de una carpeta;
     - lo valida contra `assets/data/player_catalog.json` con las mismas reglas que `PlayerCatalogSource` (010a T4) y dice qué falta;
     - un índice parcial (el del piloto) se genera igual, con el aviso de lo que falta;
     - un JSON real generado por el test pasa por el lector de Dart: un test de `test/design_data/` lee un índice de ejemplo escrito por Python;
     - pytest en verde con cobertura del 100 %.
+  - Nota (12 dic 2026): `sprite_export/player_index.py`: `parse_catalog`/`load_catalog` (mismas reglas que `PlayerCatalogSource`: cuentas del GDD, ids sin repetir, 18 animaciones, segundos × fps entero con tolerancia 0,06, una vez = 0,6-1,2 s, herramientas del catálogo; todos los problemas juntos con su campo), `required_layers` (52 capas; una herramienta solo con sus animaciones), `collect_documents(carpeta)` (recorre los JSON de modelo; modelo repetido = error), `build_index` → `IndexResult(index, problems, warnings)` (parcial = se escribe igual con «falta la capa…», «falta idle en la dirección se», «tiene 7 fotogramas y el catálogo dice 8»; capas o animaciones ajenas = aviso), `dumps`, `summary` y `python -m sprite_export.player_index --exports --catalog --out [--strict]` (strict: parcial = código 1). Ejemplo completo en `test/fixtures/player/player_art_index.json` (133 KB), que un test de pytest obliga a ser igual a lo que escribe la herramienta y que `test/design_data/player_art_index_sample_test.dart` pasa por `PlayerCatalogSource`. 1467 tests, cobertura 100 %.
 
 - [ ] **T8. Láminas y GIF del jugador.** RF-12
   - Hecho cuando:

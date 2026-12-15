@@ -21,6 +21,10 @@ PILOT_LAYERS = (
 )
 PILOT_ANIMATIONS = ("idle", "walk", "run", "walk-tired", "dig")
 
+# What the workflow exports by default while the catalog is produced (spec 010e): the body and
+# the features of both silhouettes, with every animation of the catalog (the workflow says "all").
+DEFAULT_LAYERS = ("body-s1", "body-s2", "features-s1", "features-s2")
+
 
 def load(path=CATALOG):
     """The catalog of the player, checked."""

@@ -104,9 +104,10 @@ def test_the_pilot_filter_is_the_one_of_the_layers_module():
 
     sys.path.insert(0, str(TOOL_DIR / "models"))
     layers = importlib.import_module("player.layers")
-    assert re.search(r"PILOT_LAYERS:\s*(\S+)", TEXT).group(1).split(",") == list(layers.PILOT_LAYERS)
-    assert re.search(r"PILOT_ANIMATIONS:\s*(\S+)", TEXT).group(1).split(",") == list(layers.PILOT_ANIMATIONS)
-    assert "INPUT_LAYERS:-$PILOT_LAYERS" in job("plan") and "INPUT_ANIMATIONS:-$PILOT_ANIMATIONS" in job("plan")
+    assert re.search(r"DEFAULT_LAYERS:\s*(\S+)", TEXT).group(1).split(",") == list(layers.DEFAULT_LAYERS)
+    assert re.search(r"DEFAULT_ANIMATIONS:\s*(\S+)", TEXT).group(1) == "all"
+    assert "INPUT_LAYERS:-$DEFAULT_LAYERS" in job("plan") and "INPUT_ANIMATIONS:-$DEFAULT_ANIMATIONS" in job("plan")
+    assert 'test "$animations" = all ||' in job("plan")
 
 
 @pytest.mark.parametrize("kind", ["body", "features", "outfit", "hair", "tool"])

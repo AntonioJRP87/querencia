@@ -6,9 +6,9 @@ name: Sprites export - player
 # sprites-export-player-layer.yml); `export-reference` renders the
 # looks of the references (RF-15); `merge` joins the chunks of each layer in the way the game reads
 # them; `review` checks the layers and writes the sheets, the GIF and the index.
-# Until the catalog is produced (spec 010d) the plan is filtered to the pilot: the five
-# layers and the five animations in PILOT_LAYERS and PILOT_ANIMATIONS; by hand it takes
-# other patterns, or everything. It only runs for what the player depends on, and by hand.
+# Until the catalog is produced (spec 010e-g) the plan is filtered to the layers in
+# DEFAULT_LAYERS (body and features of both silhouettes) with every animation; by hand it takes
+# other patterns or animations. It only runs for what the player depends on, and by hand.
 # It is not a requirement of the protected branches.
 on:
   pull_request:
@@ -61,8 +61,8 @@ permissions:
   actions: read
 
 env:
-  PILOT_LAYERS: body-s1,features-s1,outfit-workwear-s1,hair-short-s1,tool-hoe,body-s2,features-s2
-  PILOT_ANIMATIONS: idle,walk,run,walk-tired,dig
+  DEFAULT_LAYERS: body-s1,body-s2,features-s1,features-s2
+  DEFAULT_ANIMATIONS: all
   BLENDER_URL: https://download.blender.org/release/Blender5.3/blender-5.3.0-linux-x64.tar.xz
   # Checksum of the official tarball (download.blender.org/release/Blender5.3/blender-5.3.0.sha256).
   BLENDER_SHA256: dacb8264197a3f7fda6001285a5a506fc97ee943881261c2c3bd63c882f22e05
@@ -186,8 +186,8 @@ jobs:
           INPUT_LAYERS: ${{ github.event.inputs.layers }}
           INPUT_ANIMATIONS: ${{ github.event.inputs.animations }}
         run: |
-          layers="${INPUT_LAYERS:-$PILOT_LAYERS}"
-          animations="${INPUT_ANIMATIONS:-$PILOT_ANIMATIONS}"
+          layers="${INPUT_LAYERS:-$DEFAULT_LAYERS}"
+          animations="${INPUT_ANIMATIONS:-$DEFAULT_ANIMATIONS}"
           args=(--catalog ../../assets/data/player_catalog.json --config export_config.json --out "$RUNNER_TEMP/plan.json")
           args+=(--layers "$layers")
           test "$animations" = all || args+=(--animations "$animations")

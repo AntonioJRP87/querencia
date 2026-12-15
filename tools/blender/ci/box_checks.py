@@ -45,7 +45,7 @@ CASES = [
 DIRECTIONS = ("s", "ne", "w")
 # The border render against the full render, with the real settings of the export
 # (denoise and samples of the configuration): frames, mean and worst difference.
-BORDER_CASES = [("body-s1", "walk", "ne"), ("hair-short-s1", "run", "s"), ("tool-hoe", "dig", "w")]
+BORDER_CASES = [("body-s1", "walk", "e"), ("body-s1", "walk", "ne"), ("hair-short-s1", "run", "s"), ("tool-hoe", "dig", "w")]
 BORDER_MEAN_MAX = 0.08  # levels of 0 to 255, over the whole canvas and the four channels
 BORDER_SPEEDUP_MIN = 0.5  # the border render must take at most half the time
 
@@ -68,6 +68,15 @@ def load_manifest(catalog, layer, animations, folder, config, *, render_box):
     return manifest
 
 
+def _pure_pixels(image, config):
+    """Pixels of the body that are pure black or white (the quality check)."""
+    import numpy as np
+
+    body = image[:, :, 3] >= config.quality.pure_pixel_alpha_min
+    rgb = image[:, :, :3]
+    return int((body & (np.all(rgb == 0, axis=2) | np.all(rgb == 255, axis=2))).sum())
+
+
 def border_checks(config, catalog):
     """Render some frames in full and by box and compare them."""
     import numpy as np
@@ -86,7 +95,7 @@ def border_checks(config, catalog):
                     if info.errors:
                         raise SystemExit("; ".join(e.format() for e in info.errors))
                     animation = manifest.animations[0]
-                    source_frame = (animation.start + animation.end) // 2
+                    source_frame = animation.start if direction == "e" else (animation.start + animation.end) // 2
                     plan = FramePlan(animation, direction, 0, source_frame, f"{layer}_{render_box}")
                     started = time.monotonic()
                     paths = renderer.render(plan, manifest, folder)
@@ -95,12 +104,13 @@ def border_checks(config, catalog):
                 diff = np.abs(full.astype(np.int16) - boxed.astype(np.int16))
                 mean, worst = float(diff.mean()), int(diff.max())
                 ratio = box_time / full_time
+                pure = {key: _pure_pixels(value[1], config) for key, value in results.items()}
                 ok = mean <= BORDER_MEAN_MAX and ratio <= BORDER_SPEEDUP_MIN
                 if not ok:
                     failures.append(label)
                 print(
                     f"CHECK {label}: {'OK' if ok else 'FAIL'} mean {mean:.4f} / {BORDER_MEAN_MAX} "
-                    f"(worst {worst}/255), time {box_time:.1f} s of {full_time:.1f} s = {ratio:.0%} / {BORDER_SPEEDUP_MIN:.0%}"
+                    f"(worst {worst}/255), pure pixels {pure[False]} full / {pure[True]} box, time {box_time:.1f} s of {full_time:.1f} s = {ratio:.0%} / {BORDER_SPEEDUP_MIN:.0%}"
                 )
             except Exception as error:  # noqa: BLE001 - any failure is a failed check
                 failures.append(label)

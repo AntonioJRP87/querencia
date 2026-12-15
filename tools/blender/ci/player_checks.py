@@ -188,7 +188,7 @@ def animation_checks(config, rig):
         posing.assign_action(rig, action)
         results.append(
             model_measure.duration_check(
-                name, end + 1 - start - (0 if layout.LOOPS[name] else 1), layout.DURATION_SECONDS[name], 24,
+                name, end + 1 - start, layout.DURATION_SECONDS[name], 24,
                 quality.duration_tolerance_frames,
             )
         )

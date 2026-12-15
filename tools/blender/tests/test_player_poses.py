@@ -155,7 +155,7 @@ def test_the_layout_has_the_18_animations_of_the_catalog_with_their_frames():
     catalog = _catalog()
     assert set(layout.ANIMATION_FRAMES) == set(catalog) and len(catalog) == 18
     for name, spec in catalog.items():
-        expected = round(spec["seconds"] * 24) + (0 if spec["loop"] else 1)
+        expected = round(spec["seconds"] * 24)
         assert layout.ANIMATION_FRAMES[name] == (1, expected), name
         assert layout.LOOPS[name] == spec["loop"] and layout.DURATION_SECONDS[name] == spec["seconds"]
 
@@ -183,3 +183,11 @@ def test_the_root_never_travels_except_to_lie_down_and_a_jump_lifts_the_body_and
     legs = poses.leg_targets("celebrate", 0.45)
     assert legs["leg_l"] == legs["leg_r"] == (0.0, pytest.approx(jump), 0.0)
     assert poses.leg_targets("sow", 0.5) == {"leg_l": (0.0, 0.0, 0.0), "leg_r": (0.0, 0.0, 0.0)}
+
+
+def test_every_animation_gives_the_frames_the_catalog_says_once_exported():
+    from sprite_export import timing
+
+    for name, spec in _catalog().items():
+        start, end = layout.ANIMATION_FRAMES[name]
+        assert timing.frame_count(start, end, 24, 12) == round(spec["seconds"] * 12), name

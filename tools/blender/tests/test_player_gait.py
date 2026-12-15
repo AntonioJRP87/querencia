@@ -36,7 +36,7 @@ def test_the_frames_follow_the_catalog():
     catalog = {a["id"]: a for a in json.loads(CATALOG.read_text())["animations"]}
     for name, (start, end) in layout.ANIMATION_FRAMES.items():
         spec = catalog[name]
-        expected = round(spec["seconds"] * 24) + (0 if spec["loop"] else 1)
+        expected = round(spec["seconds"] * 24)
         assert (start, end) == (1, expected), name
         assert layout.LOOPS[name] == spec["loop"]
         assert layout.DURATION_SECONDS[name] == spec["seconds"]

@@ -145,27 +145,29 @@ def body_of(silhouette: str) -> PlayerBody:
 # ---- skeleton and animations (T2) --------------------------------------------------------
 
 # Source frames at 24 fps, from the catalog (assets/data/player_catalog.json): a loop lasts
-# seconds x 24 frames; an animation that plays once, one frame more (its last frame is its
-# last pose). The five movements are in gait.py and the 13 gestures in poses.py.
+# seconds x 24 frames, loops and animations that play once alike: the last frame of one that
+# plays once is its last pose (rest) and the exporter spreads its frames from the first to the
+# last, so the game gets seconds x fps frames (RF-3 of the catalog). The five movements are in
+# gait.py and the 13 gestures in poses.py.
 ANIMATION_FRAMES = {
     "idle": (1, 24),
     "walk": (1, 24),
     "run": (1, 16),
     "walk-tired": (1, 32),
     "sleep": (1, 48),
-    "dig": (1, 25),
-    "sow": (1, 25),
-    "water": (1, 29),
-    "harvest": (1, 21),
-    "gather": (1, 21),
-    "milk": (1, 29),
-    "shear": (1, 25),
-    "brush": (1, 25),
-    "pet": (1, 25),
-    "cook": (1, 29),
-    "eat": (1, 25),
-    "talk": (1, 21),
-    "celebrate": (1, 29),
+    "dig": (1, 24),
+    "sow": (1, 24),
+    "water": (1, 28),
+    "harvest": (1, 20),
+    "gather": (1, 20),
+    "milk": (1, 28),
+    "shear": (1, 24),
+    "brush": (1, 24),
+    "pet": (1, 24),
+    "cook": (1, 28),
+    "eat": (1, 24),
+    "talk": (1, 20),
+    "celebrate": (1, 28),
 }
 DURATION_SECONDS = {
     "idle": 1,

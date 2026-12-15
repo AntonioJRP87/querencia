@@ -21,7 +21,18 @@ Ejecución 49510067045 de `sprites-export-player.yml` (commit 65b6397, 15 dic 20
 - RF-15: `reference[reference-0]` OK con media 1,536/255 (límite 2); con el render completo de las capas daba 1,424. La subida (0,11) es el ruido del quitaruido en el recuadro: sigue dentro del límite, pero deja menos margen; vigilarlo cuando haya más capas.
 - `layer_coherence` OK (0). Las notas del informe son las del piloto (faltan las capas que aún no existen) y no bloquean.
 - Cuello de botella ahora: la referencia (34 min, un trabajo por aspecto). No usa recuadro; si el catálogo la hace más larga, se puede renderizar por recuadro también o repartir por animación.
-- Pendiente de ver con el WebP (T5): esta ejecución aún exportó PNG (27 MB de atlas, 163 archivos); el tamaño con WebP y la media de RF-15 se anotarán en la primera ejecución de la PR con T5.
+
+## WebP sin pérdida (T5)
+
+Ejecución 49521524978 (commit 17517ba), el mismo piloto:
+
+| | PNG (49510067045) | WebP sin pérdida |
+|---|---|---|
+| Atlas (163 archivos) | 27 MB (27 432 KB) | 18 MB (18 208 KB) |
+| Diferencia | | −33,6 % |
+| `reference[reference-0]` | 1,536 | 1,529 (límite 2) |
+
+El job `review` lee los `.webp` unidos y `layer_coherence` sigue en 0. El tamaño estimado del catálogo en PNG (≈ 1,03 GiB) pasa a ≈ 0,68 GiB con este ahorro.
 
 ## Riesgos anotados por el reviewer
 

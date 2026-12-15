@@ -43,7 +43,7 @@ Hija de specs/jugador/ (spec y plan aprobados el 12 dic 2026). Los RF, RNF y D-n
     - `ci/player_merge.py` escribe los atlas en WebP sin pérdida (Pillow 13.0.0) y el índice lo refleja;
     - un test comprueba que decodificar el WebP da píxeles idénticos al PNG (incluido RGB bajo alfa 0 que la herramienta no usa);
     - RF-15 de la referencia sigue con la misma media.
-  - Nota (15 dic 2026): hecho en local (1758 tests pytest; sin subir aún para no cancelar la ejecución de T4 en el CI). `sprite_export/webp_io.py` (encode_lossless con `exact` y método 6, read_webp; Pillow ya estaba aprobado en requirements-ci.txt), `player_merge.merge(..., atlas_format="webp")` y `--format png|webp`; `ExportedModel` lee el archivo que dice el JSON (png o webp), así que la revisión y la referencia no cambian. El test compara cada fotograma de la unión en PNG y en WebP: idénticos. RF-15 se confirma con el CI de la PR (misma media que con PNG).
+  - Nota (15 dic 2026): hecho en local (1758 tests pytest; sin subir aún para no cancelar la ejecución de T4 en el CI). `sprite_export/webp_io.py` (encode_lossless con `exact` y método 6, read_webp; Pillow ya estaba aprobado en requirements-ci.txt), `player_merge.merge(..., atlas_format="webp")` y `--format png|webp`; `ExportedModel` lee el archivo que dice el JSON (png o webp), así que la revisión y la referencia no cambian. El test compara cada fotograma de la unión en PNG y en WebP: idénticos. RF-15 confirmado en el CI de la PR (ejecución 49521524978): media 1,529 con WebP frente a 1,536 con PNG; atlas del piloto 27 MB → 18 MB (−33,6 %); ver mediciones.md.
 
 - [x] **T6. Sincronización y lector WebP.** RNF-4
   - Hecho cuando:

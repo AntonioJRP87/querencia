@@ -527,3 +527,16 @@ def test_the_model_ranges_are_read_from_the_configuration(config):
     assert quality.ratio_in_range("dog_head_ratio", 0.35, q.dog_head_ratio).ok
     assert quality.ratio_in_range("dog_leg_ratio", 0.55, q.dog_leg_ratio).ok
     assert not quality.ratio_in_range("dog_head_ratio", 0.25, q.dog_head_ratio).ok
+
+
+def test_pure_pixels_up_to_the_allowed_number_pass(config):
+    import dataclasses
+
+    image = paint(blank(), 8, 8, 20, 20)
+    image[10, 10] = (0, 0, 0, 255)
+    image[11, 10] = (255, 255, 255, 255)
+    loose = dataclasses.replace(config.quality, pure_pixels_max=2)
+    result = quality.pure_pixels(image, loose)
+    assert result.ok and result.value == 2 and result.limit == 2 and not result.details
+    tight = dataclasses.replace(config.quality, pure_pixels_max=1)
+    assert not quality.pure_pixels(image, tight).ok

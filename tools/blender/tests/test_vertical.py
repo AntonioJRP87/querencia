@@ -254,3 +254,18 @@ def test_a_layer_of_the_player_has_its_own_limit_for_the_dark_edge(good, config)
     layer = {r.name: r for r in vertical.check_export(model, strict, expected, layer_kind="outfit")}
     assert plain["dark_outline"].limit == 0.0
     assert layer["dark_outline"].limit == 1.0 and layer["dark_outline"].ok
+
+
+def test_a_layer_of_the_player_allows_a_few_pure_pixels(good, config):
+    import dataclasses
+
+    manifest_path, out = good
+    model = ExportedModel(out)
+    expected = vertical.expectations(manifest_path, config, 24.0)
+    loose = dataclasses.replace(
+        config, quality=dataclasses.replace(config.quality, pure_pixels_max=0, layer_pure_pixels_max=7)
+    )
+    plain = {r.name: r for r in vertical.check_export(model, loose, expected)}
+    layer = {r.name: r for r in vertical.check_export(model, loose, expected, layer_kind="outfit")}
+    assert plain["pure_pixels"].limit == 0
+    assert layer["pure_pixels"].limit == 7

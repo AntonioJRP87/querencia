@@ -189,3 +189,10 @@ def test_the_timing_workflow_is_a_measurement_apart_from_the_player_workflow():
     assert "ci/player_" not in text.split("\njobs:\n")[0]
     assert "tools/blender/ci/timing_player.py" not in TEXT  # not a trigger of the player workflow
     assert "$LOG_DIR/timing-" in text and "GITHUB_STEP_SUMMARY" in text
+
+
+def test_the_summary_of_the_plan_job_shows_the_plan_with_its_warnings():
+    block = TEXT[TEXT.index("python ci/player_plan.py"):]
+    block = block[: block.index("echo \"empty=")]
+    assert 'tee "$RUNNER_TEMP/plan.log"' in block
+    assert 'cat "$RUNNER_TEMP/plan.log"' in block and "GITHUB_STEP_SUMMARY" in block

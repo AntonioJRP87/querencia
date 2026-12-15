@@ -25,11 +25,13 @@ Hija de specs/jugador/ (spec y plan aprobados el 12 dic 2026). Los RF, RNF y D-n
     - el tiempo por render baja al menos un 80 % en el CI.
   - Nota (15 dic 2026): hecho (1734 tests pytest; CI de la PR verde, ejecución 49500315557). Campo opcional `render_box` del manifiesto (lo pone `ci/player_manifest.py`; sin él, render completo como antes: perro, gallina y jugador de prueba no cambian). `BlenderRenderer._render_body` usa render por borde sin recortar el archivo (`use_border`, `use_crop_to_border` falso) y solo para el cuerpo. Medido en el CI con los ajustes reales: diferencia media 0,0011-0,0069/255 (límite 0,08; peor píxel 36) y tiempo 19 % (cuerpo), 8 % (pelo) y 9 % (azada) del completo, es decir, un ahorro del 81-92 %. Las cajas miden de media el 7,9 % del lienzo (máx. 14,2 %); el margen de 64 px bastó para el pelo (desborde 0 px en 18 fotogramas). Para T3: seconds_per_render con recuadro ≈ 1-2,2 s (cuerpo, ropa), 1 s (pelo, azada).
 
-- [ ] **T3. Plan de trozos con recuadro.** RNF-3
+- [x] **T3. Plan de trozos con recuadro.** RNF-3
   - Hecho cuando:
     - `player_plan` usa los segundos medidos con recuadro (`seconds_per_render`) y recalcula los trozos ≤ 50 min;
     - el resumen del workflow muestra los avisos del plan («se exportan todas las capas»);
     - tests de `ci/player_plan.py` actualizados y matriz ≤ `max_jobs_per_matrix`.
+  - Nota (15 dic 2026): hecho (1744 tests pytest). Medido en el CI con recuadro (ejecución 49500816494): trabajos de 2,8 a 9,2 min con ~2-3 min de preparación, es decir 1-2,2 s por render todo incluido; `seconds_per_render` 12 → 3 y `setup_minutes` 10 → 5 (margen para el ejecutor lento). Catálogo completo: 52 capas, 96 trabajos, ≈ 76 h de ejecutor (antes ≈ 267 h). El resumen del trabajo `plan` ya mostraba `plan.log` con los avisos; ahora lo comprueba un test. Cambio de límite aprobado por el usuario (15 dic 2026): las capas del jugador admiten hasta 5 píxeles puros por fotograma (`quality.layer_pure_pixels_max`; el quitaruido del render por recuadro deja 1 en `body-s1 walk e` y falló `export-body 1/3`); perro y gallina siguen en 0 (`quality.pure_pixels_max`).
+
 - [ ] **T4. Piloto con recuadro en el CI.** RF-15, RNF-3
   - Hecho cuando:
     - el workflow completo del jugador pasa en el CI con recuadro: `reference[reference-0]` OK, coherencia OK;

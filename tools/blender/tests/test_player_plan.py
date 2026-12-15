@@ -361,7 +361,7 @@ def test_a_tool_is_the_same_for_both_silhouettes_and_is_in_the_first_blend(catal
 
 def test_a_once_animation_has_one_frame_more_than_its_seconds_at_the_source_rate(catalog):
     data = manifest.build_manifest_data(catalog, "tool-hoe", ["dig"])
-    assert data["animations"] == [{"name": "dig", "action": "dig", "start": 1, "end": 25, "loop": False}]
+    assert data["animations"] == [{"name": "dig", "action": "dig", "start": 1, "end": 24, "loop": False}]
 
 
 def test_the_manifest_of_every_chunk_is_valid(catalog):
@@ -461,5 +461,15 @@ def test_the_manifest_of_a_body_exports_the_18_animations_with_their_ranges(cata
     assert [a["name"] for a in data["animations"]] == names and len(names) == 18
     by_name = {a["name"]: a for a in data["animations"]}
     assert by_name["sleep"] == {"name": "sleep", "action": "sleep", "start": 1, "end": 48, "loop": True}
-    assert by_name["celebrate"] == {"name": "celebrate", "action": "celebrate", "start": 1, "end": 29, "loop": False}
-    assert by_name["talk"]["end"] == 21 and by_name["water"]["end"] == 29
+    assert by_name["celebrate"] == {"name": "celebrate", "action": "celebrate", "start": 1, "end": 28, "loop": False}
+    assert by_name["talk"]["end"] == 20 and by_name["water"]["end"] == 28
+
+
+def test_the_manifest_ranges_give_the_frames_of_the_catalog_and_the_actions_of_the_layout(catalog):
+    from sprite_export import timing
+
+    names = [a["id"] for a in json.loads(CATALOG.read_text())["animations"]]
+    data = manifest.build_manifest_data(catalog, "body-s1", names)
+    seconds = {a["id"]: a["seconds"] for a in json.loads(CATALOG.read_text())["animations"]}
+    for item in data["animations"]:
+        assert timing.frame_count(item["start"], item["end"], 24, 12) == round(seconds[item["name"]] * 12), item["name"]

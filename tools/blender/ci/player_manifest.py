@@ -14,9 +14,10 @@ all share the rig ``PlayerRig``. Conventions (the Blender scene follows them):
 - only the box that holds the layer is rendered (a border render), and every
   frame records its depth, and the atlases are packed per clip;
 - there is no shadow pass (the game draws it);
-- the source rate is 24 fps: a loop lasts ``seconds x 24`` frames of the
-  action (``1`` to that); an animation played once goes from ``1`` to
-  ``seconds x 24 + 1``, so that its last frame is its last pose.
+- the source rate is 24 fps: an animation lasts ``seconds x 24`` frames of the
+  action (``1`` to that). One that plays once has its last pose on the last
+  frame and the exporter spreads its frames from the first to the last, so that
+  the game gets ``seconds x fps`` frames, as the catalog says.
 """
 import argparse
 import json
@@ -92,7 +93,7 @@ def build_manifest_data(catalog: player_index.Catalog, layer_name: str, animatio
 
 
 def _animation(spec: player_index.AnimationSpec) -> dict:
-    end = round(spec.seconds * SOURCE_FPS) + (0 if spec.loop else 1)
+    end = round(spec.seconds * SOURCE_FPS)
     return {"name": spec.name, "action": spec.name, "start": 1, "end": end, "loop": spec.loop}
 
 

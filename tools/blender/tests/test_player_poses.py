@@ -1,5 +1,6 @@
 """The 13 gestures of the player as pure numbers (spec 010e, T3; RF-5)."""
 import importlib
+import importlib.util
 import json
 import math
 import sys
@@ -191,3 +192,13 @@ def test_every_animation_gives_the_frames_the_catalog_says_once_exported():
     for name, spec in _catalog().items():
         start, end = layout.ANIMATION_FRAMES[name]
         assert timing.frame_count(start, end, 24, 12) == round(spec["seconds"] * 12), name
+
+
+def test_the_manifest_ranges_are_the_ones_of_the_layout_the_actions_are_keyed_for():
+    spec = importlib.util.spec_from_file_location("player_manifest_for_layout", TOOL_DIR / "ci" / "player_manifest.py")
+    manifest = importlib.util.module_from_spec(spec)
+    sys.path.insert(0, str(TOOL_DIR))
+    spec.loader.exec_module(manifest)
+    for name, item in _catalog().items():
+        expected = round(item["seconds"] * manifest.SOURCE_FPS)
+        assert layout.ANIMATION_FRAMES[name] == (1, expected), name

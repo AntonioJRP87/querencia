@@ -22,7 +22,8 @@ from .errors import ExitCode, ExportError
 from .manifest import Manifest
 from .naming import raw_filename, BODY, SHADOW
 from .pipeline import FramePlan, RenderedPaths, SceneInfo
-from .render_box import RenderBox
+from . import png_io
+from .render_box import RenderBox, clipped_sides
 
 GROUND_NAME = "SueloSombra"
 
@@ -90,6 +91,18 @@ class BlenderRenderer:
             self._write(path)
         finally:
             render.use_border = False
+        # Nothing in the pipeline would notice a drawing cut by the box (the hair
+        # and the feathers are only covered by the margin): fail instead of
+        # exporting a frame with a straight edge.
+        sides = clipped_sides(png_io.read_png(path), box, self.config.body_alpha_floor)
+        if sides:
+            raise ExportError(
+                "render.box_clipped",
+                f"El dibujo llega al borde ({', '.join(sides)}) del recuadro de render de {path.name}: "
+                f"sube render.box_margin_px (hoy {self.config.render_box_margin_px}).",
+                exit_code=ExitCode.RENDER,
+                file=str(path),
+            )
 
     def _render_shadow(self, path: Path) -> None:
         objects = self.model.model_objects()

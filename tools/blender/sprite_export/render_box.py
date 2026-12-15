@@ -16,7 +16,10 @@ import math
 from dataclasses import dataclass
 from typing import Iterable
 
+import numpy as np
+
 from .errors import ExportError
+from .png_io import require_rgba
 
 
 @dataclass(frozen=True)
@@ -63,6 +66,32 @@ class RenderBox:
             return 0
         x0, y0, x1, y1 = alpha_box
         return max(0, self.x0 - x0, self.y0 - y0, x1 - self.x1, y1 - self.y1)
+
+
+def clipped_sides(image: np.ndarray, box: RenderBox, alpha_floor: float) -> tuple[str, ...]:
+    """The sides of ``box`` that cut the drawing: painted pixels (alpha at or above
+    ``alpha_floor``, 0 to 1) on the outer row or column of the box, where the box
+    is not the edge of the canvas. A border render leaves what is outside the box
+    transparent, so a drawing that reaches the edge of the box was clipped."""
+    require_rgba(image)
+    if box.empty:
+        return ()
+    limit = alpha_floor * 255.0
+    alpha = image[:, :, 3].astype(np.float64)
+
+    def painted(rows: slice, columns: slice) -> bool:
+        return bool((alpha[rows, columns] >= max(limit, 1.0)).any())
+
+    found = []
+    if box.y0 > 0 and painted(slice(box.y0, box.y0 + 1), slice(box.x0, box.x1)):
+        found.append("top")
+    if box.y1 < box.canvas and painted(slice(box.y1 - 1, box.y1), slice(box.x0, box.x1)):
+        found.append("bottom")
+    if box.x0 > 0 and painted(slice(box.y0, box.y1), slice(box.x0, box.x0 + 1)):
+        found.append("left")
+    if box.x1 < box.canvas and painted(slice(box.y0, box.y1), slice(box.x1 - 1, box.x1)):
+        found.append("right")
+    return tuple(found)
 
 
 def box_from_points(points: Iterable[tuple[float, float]], *, canvas: int, margin: int) -> RenderBox:

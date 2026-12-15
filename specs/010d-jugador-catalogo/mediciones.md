@@ -22,3 +22,8 @@ Ejecución 49510067045 de `sprites-export-player.yml` (commit 65b6397, 15 dic 20
 - `layer_coherence` OK (0). Las notas del informe son las del piloto (faltan las capas que aún no existen) y no bloquean.
 - Cuello de botella ahora: la referencia (34 min, un trabajo por aspecto). No usa recuadro; si el catálogo la hace más larga, se puede renderizar por recuadro también o repartir por animación.
 - Pendiente de ver con el WebP (T5): esta ejecución aún exportó PNG (27 MB de atlas, 163 archivos); el tamaño con WebP y la media de RF-15 se anotarán en la primera ejecución de la PR con T5.
+
+## Riesgos anotados por el reviewer
+
+- Si el dibujo toca el borde del recuadro, el render sale cortado en recto: ahora `BlenderRenderer` lo detecta (`render.box_clipped`, alfa ≥ 0,05 en el perímetro del recuadro que no es el borde del lienzo) y falla en vez de exportar. Antes de producir la 010f/010g hay que pasar `ci/box_checks.py` con peinados largos y ropa suelta (hoy solo prueba cuerpo, ropa de trabajo, pelo corto y azada); si se corta, subir `render.box_margin_px`.
+- `box_checks.py` falla si el recuadro tarda más del 50 % del completo (hoy 8-19 %): es un criterio de tiempo en un ejecutor compartido; si parpadea, subir el límite, no quitarlo.

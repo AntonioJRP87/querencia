@@ -81,3 +81,51 @@ def test_the_spill_is_how_far_the_drawing_leaves_the_box():
 def test_the_box_area_fraction():
     assert RenderBox(0, 0, 32, 32, 64).area_fraction == 0.25
     assert RenderBox(0, 0, 0, 0, 64).area_fraction == 0
+
+
+# ---- a drawing cut by the box -------------------------------------------------
+
+
+def painted(canvas=64):
+    import numpy as np
+
+    return np.zeros((canvas, canvas, 4), dtype=np.uint8)
+
+
+def test_a_drawing_inside_the_box_is_not_cut():
+    image = painted()
+    image[20:30, 20:30, 3] = 255
+    assert render_box.clipped_sides(image, RenderBox(10, 10, 40, 40, 64), 0.05) == ()
+
+
+@pytest.mark.parametrize(
+    "paint,side",
+    [((10, 11, 20, 30), "top"), ((39, 40, 20, 30), "bottom"), ((20, 30, 10, 11), "left"), ((20, 30, 39, 40), "right")],
+)
+def test_a_drawing_on_the_edge_of_the_box_is_cut_on_that_side(paint, side):
+    image = painted()
+    y0, y1, x0, x1 = paint
+    image[y0:y1, x0:x1, 3] = 255
+    assert render_box.clipped_sides(image, RenderBox(10, 10, 40, 40, 64), 0.05) == (side,)
+
+
+def test_the_edge_of_the_canvas_is_not_a_cut():
+    image = painted()
+    image[0:5, 0:30, 3] = 255
+    assert render_box.clipped_sides(image, RenderBox(0, 0, 40, 40, 64), 0.05) == ()
+
+
+def test_alpha_noise_under_the_floor_is_not_a_cut():
+    image = painted()
+    image[10, 10:40, 3] = 5  # 5/255 is under a floor of 0.05
+    assert render_box.clipped_sides(image, RenderBox(10, 10, 40, 40, 64), 0.05) == ()
+
+
+def test_a_floor_of_zero_counts_any_painted_pixel():
+    image = painted()
+    image[10, 20, 3] = 1
+    assert render_box.clipped_sides(image, RenderBox(10, 10, 40, 40, 64), 0.0) == ("top",)
+
+
+def test_an_empty_box_cuts_nothing():
+    assert render_box.clipped_sides(painted(), RenderBox(0, 0, 0, 0, 64), 0.05) == ()

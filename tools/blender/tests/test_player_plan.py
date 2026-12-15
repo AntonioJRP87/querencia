@@ -447,3 +447,9 @@ def test_the_whole_catalog_fits_in_jobs_with_the_measured_times(catalog):
         for job in matrix["include"]:
             assert job["minutes"] + config.setup_minutes <= config.job_minutes
     assert result["estimated_minutes"] / 60 < 120  # hours of runner for the whole catalog
+
+
+def test_a_change_in_the_box_or_the_webp_code_does_not_render_every_layer(catalog):
+    for name in ("render_box", "webp_io"):
+        found = plan.layers_for_changes([f"tools/blender/sprite_export/{name}.py"], catalog)
+        assert found.layers == [], name

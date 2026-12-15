@@ -7,7 +7,8 @@
 #
 # The export tool never writes in the art folder by itself: this script is run
 # by a person and what it changes goes in with a PR. While the art is a pilot
-# (spec 010b2, D-2) it is NOT committed: assets/player/ stays out of git.
+# (spec 010b2, D-2) it is NOT committed: assets/player/ holds only its empty
+# index and a note (spec 010d) until the user approves the art.
 #
 #   tool/sync_player_art.sh [--run <id>] [--dest <folder>]
 #

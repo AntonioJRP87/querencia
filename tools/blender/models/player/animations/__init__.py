@@ -22,11 +22,10 @@ def key_span(name):
 def targets(name, u, gaits):
     """The trunk (root, body, head), the legs and the arms of animation ``name``
     at ``u``: the movements come from gait.py and the gestures from poses.py.
-    A gesture keeps the feet where they rest (the legs are rigid)."""
+    A gesture keeps the feet where they rest, but in a jump (the legs are rigid)."""
     still = {"location": gait.ZERO, "rotation": gait.ZERO}
     if name in poses.GESTURES:
-        legs = {leg: gait.ZERO for leg in gait.LEGS}
-        return poses.trunk_pose(name, u), legs, poses.arm_targets(name, u)
+        return poses.trunk_pose(name, u), poses.leg_targets(name, u), poses.arm_targets(name, u)
     trunk = {"root": still, **gait.pose(name, u, gaits)}
     return trunk, gait.leg_targets(name, u, gaits), gait.arm_targets(name, u, gaits)
 

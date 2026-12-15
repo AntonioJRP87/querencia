@@ -1,5 +1,5 @@
 # Tareas 010e — Jugador por capas: cuerpo, rasgos y las 18 animaciones
-Estado: borrador (15 dic 2026)
+Estado: aprobado (15 dic 2026)
 
 Hija de specs/jugador/ (spec y plan aprobados el 12 dic 2026; orden cambiado el 15 dic: 010d → **010e** → 010f → 010g → 010c). Los RF, RNF y D-n son los de la maestra y no se copian aquí. Es la primera fase con arte real del catálogo.
 

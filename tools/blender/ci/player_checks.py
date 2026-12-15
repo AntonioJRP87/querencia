@@ -32,8 +32,12 @@ from sprite_export.config import load_config  # noqa: E402
 
 def arguments():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--blend", default=str(TOOL / "models" / "generated" / layout.BLEND_NAME))
-    return parser.parse_args(sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else [])
+    parser.add_argument("--silhouette", default=layout.SILHOUETTE, choices=sorted(layout.SILHOUETTES))
+    parser.add_argument("--blend", help="default: the generated .blend of the silhouette")
+    args = parser.parse_args(sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else [])
+    if args.blend is None:
+        args.blend = str(TOOL / "models" / "generated" / layout.blend_name(args.silhouette))
+    return args
 
 
 def collection_objects(name):
@@ -74,19 +78,21 @@ def skin_tones(objects):
     return tones
 
 
-LAYER_COLLECTIONS = (
-    layout.BODY_COLLECTION,
-    layout.FEATURES_COLLECTION,
-    layout.OUTFIT_COLLECTION,
-    layout.HAIR_COLLECTION,
-    layout.TOOL_COLLECTION,
-)
+SILHOUETTE = layout.SILHOUETTE  # the one this run checks (main sets it)
+
+
+def layer_collections():
+    """The layers of the silhouette: only silhouette 1 has the pilot layers."""
+    names = [layout.BODY_COLLECTION, layout.FEATURES_COLLECTION]
+    if SILHOUETTE == layout.SILHOUETTE:
+        names += [layout.OUTFIT_COLLECTION, layout.HAIR_COLLECTION, layout.TOOL_COLLECTION]
+    return tuple(names)
 
 
 def layer_points():
     """The geometry of every layer, in world space, by object name."""
     found = {}
-    for name in LAYER_COLLECTIONS:
+    for name in layer_collections():
         found.update(world_points(collection_objects(name)))
     return found
 
@@ -119,21 +125,22 @@ def rebuilt_hashes():
     spec = importlib.util.spec_from_file_location("player_build", TOOL / "models" / "player" / "build.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    module.build_model(bpy.context.scene)
+    module.build_model(bpy.context.scene, SILHOUETTE)
     return fingerprints()
 
 
 def layers_check():
     """Every layer of the pilot has its collection with objects, and the hair
     has its strands."""
-    missing = [n for n in LAYER_COLLECTIONS if bpy.data.collections.get(n) is None or not bpy.data.collections[n].all_objects]
+    names = layer_collections()
+    missing = [n for n in names if bpy.data.collections.get(n) is None or not bpy.data.collections[n].all_objects]
     strands = sum(system.settings.count for obj in bpy.data.objects for system in obj.particle_systems)
-    expected = sum(spec.count for spec in layout.HAIR_FUR)
+    expected = sum(spec.count for spec in layout.HAIR_FUR) if SILHOUETTE == layout.SILHOUETTE else 0
     ok = not missing and strands == expected
     details = ()
     if not ok:
         details = (f"Faltan o están vacías las colecciones {missing}; hebras {strands} de {expected}.",)
-    return model_measure.CheckResult("layers", ok, len(LAYER_COLLECTIONS) - len(missing), len(LAYER_COLLECTIONS), details)
+    return model_measure.CheckResult("layers", ok, len(names) - len(missing), len(names), details)
 
 
 def pose_points(rig):
@@ -205,7 +212,10 @@ def animation_checks(config, rig):
 
 
 def main():
+    global SILHOUETTE
     args = arguments()
+    SILHOUETTE = args.silhouette
+    shape = layout.body_of(SILHOUETTE)
     config = load_config(TOOL / "export_config.json")
     bpy.ops.wm.open_mainfile(filepath=args.blend)
     bpy.context.scene.frame_set(1)
@@ -217,7 +227,7 @@ def main():
     low = tuple(min(p[axis] for p in meshes) for axis in range(3))
     high = tuple(max(p[axis] for p in meshes) for axis in range(3))
     markers = {}
-    for name in layout.MARKERS:
+    for name in shape.markers:
         assert name in points, f"Falta el marcador {name}."
         markers[name.lower()] = points[name][0]
 
@@ -225,7 +235,7 @@ def main():
     results = model_measure.player_layer_checks(measures, model_measure.origin_offset(low, high), {}, {}, config)
     results.append(model_measure.grey_check(skin_tones(body), layout.GREY_RANGE_MIN))
     features = [obj.name for obj in collection_objects(layout.FEATURES_COLLECTION)]
-    expected = sorted(part.name for part in layout.FEATURE_PARTS)
+    expected = sorted(part.name for part in shape.feature_parts)
     results.append(
         model_measure.CheckResult(
             "features", sorted(features) == expected, len(features), len(expected),

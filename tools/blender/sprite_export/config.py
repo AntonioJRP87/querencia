@@ -31,6 +31,8 @@ class QualityConfig:
 
     edge_margin_px: int
     pure_pixel_alpha_min: int
+    pure_pixels_max: int  # pure black or white pixels allowed in a frame
+    layer_pure_pixels_max: int  # the same for a layer of the player (border render; spec 010d)
     flat_block_px: int
     flat_block_alpha_min: int
     flat_block_std_min: float
@@ -87,6 +89,7 @@ class Config:
     body_alpha_floor: float
     render_denoise: bool
     render_sample_clamp: float
+    render_box_margin_px: int  # margin of the box of a border render (spec 010, RNF-3)
     quality: QualityConfig
 
     def directions_for_type(self, model_type: str) -> tuple[str, ...]:
@@ -184,6 +187,7 @@ def parse_config(data: Mapping[str, Any]) -> Config:
         body_alpha_floor=_alpha_floor(render, "body_alpha_floor"),
         render_denoise=_boolean(render, "render.denoise", "denoise"),
         render_sample_clamp=_number(render, "render.sample_clamp", "sample_clamp"),
+        render_box_margin_px=_integer(render, "render.box_margin_px", "box_margin_px", minimum=0),
         quality=_quality(_section(data, "quality")),
     )
 
@@ -275,6 +279,8 @@ def _quality(node: Mapping[str, Any]) -> QualityConfig:
     return QualityConfig(
         edge_margin_px=whole("edge_margin_px"),
         pure_pixel_alpha_min=whole("pure_pixel_alpha_min", maximum=255),
+        pure_pixels_max=whole("pure_pixels_max"),
+        layer_pure_pixels_max=whole("layer_pure_pixels_max"),
         flat_block_px=whole("flat_block_px", minimum=1),
         flat_block_alpha_min=whole("flat_block_alpha_min", maximum=255),
         flat_block_std_min=_number(node, "quality.flat_block_std_min", "flat_block_std_min"),

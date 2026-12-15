@@ -71,11 +71,17 @@ def check_export(
     For a layer of the player (``layer_kind``, spec 010, D-9):
     - empty frames are not measured; they are allowed only in the features,
       the hair and the tools, and the check ``empty_frames`` says how many;
+    - the pure black or white pixels allowed are those of ``layer_pure_pixels_max``
+      (the denoiser of a border render leaves the odd one in a dark crease);
     - flat blocks and outline are "not applicable" (OK) in a frame without
       any opaque block to measure, such as the eyes or a thin tool.
     """
     if layer_kind is not None:  # the cloth of the layers has its own limit for the dark edge
-        quality = replace(config.quality, outline_max_fraction=config.quality.layer_outline_max_fraction)
+        quality = replace(
+            config.quality,
+            outline_max_fraction=config.quality.layer_outline_max_fraction,
+            pure_pixels_max=config.quality.layer_pure_pixels_max,
+        )
         config = replace(config, quality=quality)
     present = set(model.frame_names())
     missing = sorted(expected.names - present)

@@ -218,3 +218,23 @@ def test_the_pivot_of_an_empty_frame_is_the_centre_of_the_canvas(tmp_path):
     assert model.is_empty("idle", "s", 0)
     assert model.pivot("idle", "s", 0) == (512.0, 512.0)
     assert model.body_width("idle", "s", 0) == 0
+
+
+def test_an_atlas_in_webp_is_read_from_the_file_named_in_the_json(tmp_path, config, manifest_data):
+    from sprite_export import webp_io
+
+    out, _ = make_export(tmp_path, config, manifest_data)
+    before = ExportedModel(out)
+    expected = before.frame("idle", before.directions[0], 0)
+    document = json.loads((out / "critter.json").read_text(encoding="utf-8"))
+    for content in document["passes"].values():
+        for atlas in content["atlases"]:
+            png = out / atlas["file"]
+            webp = out / f"{atlas['name']}.webp"
+            webp.write_bytes(webp_io.encode_lossless(read_png(png)))
+            png.unlink()
+            atlas["file"] = webp.name
+    (out / "critter.json").write_text(json.dumps(document), encoding="utf-8")
+    model = ExportedModel(out, json_name="critter.json")
+    assert np.array_equal(model.frame("idle", model.directions[0], 0), expected)
+    assert all(a["file"].endswith(".webp") and a["bytes"] > 0 for a in model.atlases)

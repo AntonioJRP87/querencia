@@ -123,6 +123,12 @@ jobs:
             --python ci/player_checks.py -- 2>&1 | tee "$LOG_DIR/player_checks.log"
           { echo '```'; grep "^CHECK " "$LOG_DIR/player_checks.log"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Box of the frames against a full render
+        run: |
+          "$BLENDER_DIR/blender" -b escena_plantilla.blend --python-exit-code 1 \
+            --python ci/box_checks.py -- 2>&1 | tee "$LOG_DIR/box_checks.log"
+          { echo '```'; grep "^CHECK " "$LOG_DIR/box_checks.log"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Upload the logs and the generated scene
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

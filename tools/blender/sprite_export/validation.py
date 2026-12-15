@@ -30,6 +30,7 @@ _TOP_FIELDS = (
     "layer",
     "holdout",
     "depth",
+    "render_box",
     "atlas_group",
     "only_directions",
 )
@@ -140,6 +141,8 @@ def validate_manifest_data(data: Any, config: Config) -> ValidationReport:
         _check_holdout(check, data, kind)
     if "depth" in data and not isinstance(data["depth"], bool):
         check.error("manifest.invalid_field", "Debe ser true o false.", "depth")
+    if "render_box" in data and not isinstance(data["render_box"], bool):
+        check.error("manifest.invalid_field", "Debe ser true o false.", "render_box")
     if "atlas_group" in data and data["atlas_group"] not in _ATLAS_GROUPS:
         check.error(
             "manifest.unknown_atlas_group",

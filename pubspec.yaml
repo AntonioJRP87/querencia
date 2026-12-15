@@ -71,6 +71,8 @@ flutter:
   assets:
     - assets/data/
     - assets/data/schemas/
+    # Layered art of the player (spec 010): in every flavor.
+    - assets/player/
     # Maps of the game: only the dev flavor has the test map.
     - path: assets/tiles/
       flavors:

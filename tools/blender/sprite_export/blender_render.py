@@ -22,6 +22,8 @@ from .errors import ExitCode, ExportError
 from .manifest import Manifest
 from .naming import raw_filename, BODY, SHADOW
 from .pipeline import FramePlan, RenderedPaths, SceneInfo
+from . import png_io
+from .render_box import RenderBox, clipped_sides
 
 GROUND_NAME = "SueloSombra"
 
@@ -52,8 +54,9 @@ class BlenderRenderer:
         self.model.set_direction(plan.direction, manifest.front)
         self.model.apply_frame(plan.animation, plan.source_frame)
         body = Path(raw_dir) / raw_filename(plan.name, BODY)
+        box = self.model.render_box() if manifest.render_box else None
         started = time.monotonic()
-        self._render_body(body)
+        self._render_body(body, box)
         body_seconds = time.monotonic() - started
         shadow = None
         shadow_seconds = 0.0
@@ -69,12 +72,37 @@ class BlenderRenderer:
 
     # ---- passes ----------------------------------------------------------------------
 
-    def _render_body(self, path: Path) -> None:
+    def _render_body(self, path: Path, box: RenderBox | None = None) -> None:
         self._ground.hide_render = True
         for obj in self.model.model_objects():
             obj.visible_camera = True
         self.scene.cycles.samples = self.config.render_samples_body
-        self._write(path)
+        if box is None or box.empty:
+            self._write(path)
+            return
+        # A border render without cropping: the file keeps the size of the canvas
+        # and what is outside the box stays transparent, so the pivot and the
+        # trimming are the same as for a full render (spec 010d, RNF-3).
+        render = self.scene.render
+        render.use_border = True
+        render.use_crop_to_border = False
+        render.border_min_x, render.border_min_y, render.border_max_x, render.border_max_y = box.border_fractions()
+        try:
+            self._write(path)
+        finally:
+            render.use_border = False
+        # Nothing in the pipeline would notice a drawing cut by the box (the hair
+        # and the feathers are only covered by the margin): fail instead of
+        # exporting a frame with a straight edge.
+        sides = clipped_sides(png_io.read_png(path), box, self.config.body_alpha_floor)
+        if sides:
+            raise ExportError(
+                "render.box_clipped",
+                f"El dibujo llega al borde ({', '.join(sides)}) del recuadro de render de {path.name}: "
+                f"sube render.box_margin_px (hoy {self.config.render_box_margin_px}).",
+                exit_code=ExitCode.RENDER,
+                file=str(path),
+            )
 
     def _render_shadow(self, path: Path) -> None:
         objects = self.model.model_objects()

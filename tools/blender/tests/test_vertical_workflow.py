@@ -103,8 +103,10 @@ def test_the_prod_build_fails_if_the_package_carries_the_test_art():
     # Spec 008, RF-21: the art of the vertical slice is only for the dev flavor.
     ci = (WORKFLOWS / "ci.yml").read_text(encoding="utf-8")
     android = ci.split("  build-android:")[1].split("\n  build-ios:")[0]
-    step = android.split("Check that the prod app has no test art")[1]
+    step = android.split("Check that the prod app has the player art and no test art")[1]
     assert "if: matrix.flavor == 'prod'" in step.split("run:")[0]
     assert "flutter_assets/assets/sprites/" in step
     assert "flutter_assets/assets/data/" in step  # the list is not empty by mistake
     assert step.index("flutter_assets/assets/data/") < step.index("flutter_assets/assets/sprites/")
+    # The layered art of the player (spec 010d) must be in the prod app.
+    assert "flutter_assets/assets/player/player_art_index.json" in step

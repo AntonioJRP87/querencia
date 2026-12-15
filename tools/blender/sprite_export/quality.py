@@ -68,12 +68,12 @@ def pure_pixels(image: np.ndarray, thresholds: QualityConfig) -> CheckResult:
     pure = body & (np.all(rgb == 0, axis=2) | np.all(rgb == 255, axis=2))
     count = int(pure.sum())
     details: tuple[str, ...] = ()
-    if count:
+    if count > thresholds.pure_pixels_max:
         first_y, first_x = np.argwhere(pure)[0]
         details = (
             f"{count} píxeles del cuerpo son negro o blanco puro; el primero, en ({first_x}, {first_y}).",
         )
-    return CheckResult("pure_pixels", count == 0, count, 0, details)
+    return CheckResult("pure_pixels", count <= thresholds.pure_pixels_max, count, thresholds.pure_pixels_max, details)
 
 
 def has_opaque_block(image: np.ndarray, thresholds: QualityConfig) -> bool:

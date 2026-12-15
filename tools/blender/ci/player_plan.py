@@ -49,7 +49,7 @@ _COMMON_FOLDERS = (_PLAYER, "tools/blender/models/common/", "tools/blender/sprit
 # the review.
 _NOT_RENDER = (
     "compose", "exported", "gifs", "layers", "model_measure", "player_index", "player_sheets",
-    "quality", "ramp", "reference", "review", "sheet", "vertical", "verify",
+    "quality", "ramp", "reference", "render_box", "review", "sheet", "vertical", "verify", "webp_io",
 )
 
 

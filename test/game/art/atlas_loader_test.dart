@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -116,5 +117,28 @@ void main() {
 
   test('asking for an atlas that was not loaded is a state error', () {
     expect(() => loader.image('nope.png'), throwsStateError);
+  });
+
+  testWidgets('decodes a lossless WebP atlas like a PNG one (spec 010d)', (
+    tester,
+  ) async {
+    final webp = File(
+      'test/fixtures/player/atlas_4x2.webp',
+    ).readAsBytesSync();
+
+    await tester.runAsync(
+      () => loader.load({'player-body-s1_idle_s_body_00.webp': webp}),
+    );
+
+    final image = loader.image('player-body-s1_idle_s_body_00.webp');
+    expect((image.width, image.height), (4, 2));
+    expect(loader.bytes, 4 * 2 * 4);
+    final data = (await tester.runAsync(image.toByteData))!;
+    // Left half gold and opaque, right half transparent.
+    expect(
+      [data.getUint8(0), data.getUint8(1), data.getUint8(2), data.getUint8(3)],
+      [0xD9, 0xB2, 0x4A, 255],
+    );
+    expect(data.getUint8(3 * 4 + 3), 0);
   });
 }

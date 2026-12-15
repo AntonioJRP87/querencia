@@ -603,7 +603,12 @@ Nada del catálogo completo se produce antes.
 La spec es demasiado grande para unas 10 tareas.
 - **010a: catálogo, dominio y datos (Dart).** JSON, esquema, entidades, servicios, casos de uso, índice, `controls_rules` ([DEV] build_runner) y `SpriteFrame` con `depth` y `empty`.
 - **010b: herramienta por capas y piloto (Python, Blender y CI).** Manifiesto, grupos, holdout, profundidad, coherencia, composición, referencia, rampa, láminas, plan, merge y workflow. Incluye el piloto y su informe, que llevan a la **puerta de decisión**.
-- **010c: juego y herramientas dev.** Shader (pubspec), tinter, horneado, caché, `PlayerActor`, canal, cambios en `ControlsGame`, Bloc y hoja, ARB ([DEV] gen-l10n), chip de medición y comprobación de prod. Se prueba con el arte del piloto.
-- **010d: producción del catálogo.** 2 siluetas, 18 animaciones, 12 conjuntos, 8 peinados, 8 herramientas y rampas; rondas de revisión; mediciones finales (RNF-1, RNF-2, RF-25); validación y cierre. Probablemente se divida en 010d (cuerpo y animaciones) y 010e (ropa, pelo y herramientas).
+- **010d: la herramienta lista para el catálogo.** Render por recuadro, WebP sin pérdida en la unión de capas, la sincronización y el lector del juego, plan de trozos con los tiempos medidos y nueva medición con el piloto. Sin arte nuevo.
+- **010e: cuerpo, rasgos y animaciones.** Silueta 2 y las 18 animaciones en las 2 siluetas; rondas de revisión de arte.
+- **010f: los 12 conjuntos.** Rondas de revisión de arte.
+- **010g: los 8 peinados y las 8 herramientas, rampas y cierre del catálogo.** Los 2 aspectos de referencia que faltan (RF-15), mediciones finales de tamaño y tiempo (RNF-3), versionado del arte en `assets/player` (con la entrada en `pubspec.yaml` y la comprobación de prod en `ci.yml`) y aprobación final de arte (RNF-6, máximo 3 rondas entre 010e, 010f y 010g).
+- **010c: juego y herramientas dev.** Shader (pubspec), tinter, horneado, caché, `PlayerActor`, canal, cambios en `ControlsGame`, Bloc y hoja, ARB ([DEV] gen-l10n), chip de medición y comprobación de prod. Se hace **con el arte final** y mide RF-25, RNF-1 y RNF-2 (mediciones finales del juego); la validación del catálogo (RF-3) es estricta, sin modo piloto.
 
-Orden: 010a → 010b (piloto) → puerta → 010c (puede empezar con el arte del piloto) → 010d.
+**Cambio de orden (15 dic 2026, decisión del dueño del producto):** la 010c ya no se hace con el arte del piloto. Se produce primero el catálogo completo y después se integra en el juego. Motivo: con el arte del piloto el catálogo sería inválido (RF-3 exige todo el arte) y habría que versionar arte provisional o abrir una excepción en la validación.
+
+Orden: 010a → 010b (piloto) → puerta → 010d → 010e → 010f → 010g → 010c.

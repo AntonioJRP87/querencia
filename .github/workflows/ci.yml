@@ -114,7 +114,7 @@ jobs:
         run: flutter build apk --flavor ${{ matrix.flavor }} -t lib/main_${{ matrix.flavor }}.dart
 
       # The art of the vertical slice (spec 008) is only for the dev flavor.
-      - name: Check that the prod app has no test art
+      - name: Check that the prod app has the player art and no test art
         if: matrix.flavor == 'prod'
         run: |
           apk=$(ls build/app/outputs/flutter-apk/*prod*.apk | head -n 1)
@@ -123,6 +123,8 @@ jobs:
           # Here-strings, not pipes: grep -q closing the pipe early would give
           # SIGPIPE (141) with pipefail on a long list.
           grep -q 'flutter_assets/assets/data/' <<< "$files" || { echo "::error::no design data in $apk"; exit 1; }
+          # The layered art of the player (spec 010) must be in the prod app too.
+          grep -q 'flutter_assets/assets/player/player_art_index.json' <<< "$files" || { echo "::error::no art index of the player in $apk"; exit 1; }
           if grep -q 'flutter_assets/assets/sprites/' <<< "$files"; then
             echo "::error::the prod app carries the test art (assets/sprites)"
             exit 1

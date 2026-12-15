@@ -20,6 +20,9 @@ A manifest is a JSON file with these fields:
                 the body for the other layers (default: none)
     depth       whether each frame records its distance to the camera
                 (default: false)
+    render_box  whether to render only the box that holds the model (a border
+                render; spec 010d), for the layers of the player, whose canvas is
+                mostly empty (default: false, the whole canvas)
     atlas_group "model" packs all the frames together; "clip" packs each
                 animation and direction apart (default: "model")
     only_directions
@@ -80,6 +83,7 @@ class Manifest:
     holdout: tuple[str, ...] = ()
     depth: bool = False
     atlas_group: str = "model"
+    render_box: bool = False
     only_directions: tuple[str, ...] = ()
 
 
@@ -145,6 +149,7 @@ def build_manifest(
         holdout=tuple(data.get("holdout", ())),
         depth=data.get("depth", False),
         atlas_group=data.get("atlas_group", "model"),
+        render_box=data.get("render_box", False),
         only_directions=tuple(data.get("only_directions", ())),
     )
 

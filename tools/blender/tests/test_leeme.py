@@ -144,3 +144,11 @@ def test_the_player_layers_and_scripts_are_documented():
     manifest.loader.exec_module(module)
     assert f"{module.CANVAS} px" in LEEME and module.ARMATURE in LEEME and "generated/player-s1.blend" in LEEME
     assert f"{module.SOURCE_FPS} fps de origen" in LEEME
+
+
+def test_the_render_box_is_documented_with_its_margin():
+    import json
+
+    margin = json.loads((TOOL / "export_config.json").read_text(encoding="utf-8"))["render"]["box_margin_px"]
+    assert f"{margin} px" in LEEME and "render_box" in LEEME and "ci/box_checks.py" in LEEME
+    assert (TOOL / "ci" / "box_checks.py").is_file()

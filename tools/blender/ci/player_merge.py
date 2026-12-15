@@ -1,6 +1,6 @@
 """Joins the chunks of every layer of the player in the CI (spec 010, RF-11).
 
-    python ci/player_merge.py --plan plan.json --chunks <folder> --out <folder>
+    python ci/player_merge.py --plan plan.json --chunks <folder> --out <folder> [--format png]
 
 ``plan.json`` is the one of ``player_plan.py``. Each job of the plan left its
 export in ``<chunks>/<name of the job>/``. The layers go to ``--out`` the way
@@ -8,6 +8,9 @@ the game reads them (``assets/player``): ``<model>.json`` and its atlases, all
 in one folder. It fails if a chunk is missing, if an animation is in two
 chunks, if the chunks of a layer do not describe the same model or if an
 atlas file is not there.
+
+The atlases go out as lossless WebP (spec 010d: 30 % smaller than PNG, the same
+pixels) and the JSON names the new files; ``--format png`` keeps the PNG.
 """
 import argparse
 import json
@@ -18,8 +21,15 @@ from pathlib import Path
 TOOL = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(TOOL))
 
-from sprite_export import atlas_json, naming  # noqa: E402
+from sprite_export import atlas_json, naming, png_io, webp_io  # noqa: E402
 from sprite_export.errors import ExitCode, ExportError  # noqa: E402
+
+
+FORMATS = ("webp", "png")
+
+
+def _renamed(name: str, atlas_format: str) -> str:
+    return str(Path(name).with_suffix(f".{atlas_format}"))
 
 
 def jobs_of(plan: dict) -> list[dict]:
@@ -27,8 +37,13 @@ def jobs_of(plan: dict) -> list[dict]:
     return [job for matrix in plan.get("matrices", {}).values() for job in matrix["include"]]
 
 
-def merge(plan: dict, chunks_dir: Path | str, out_dir: Path | str) -> list[str]:
-    """Joins the chunks of every layer in ``out_dir``; returns the models."""
+def merge(plan: dict, chunks_dir: Path | str, out_dir: Path | str, atlas_format: str = "webp") -> list[str]:
+    """Joins the chunks of every layer in ``out_dir``; returns the models. The
+    atlases are written as ``atlas_format`` ("webp", lossless, or "png")."""
+    if atlas_format not in FORMATS:
+        raise ExportError(
+            "player_merge.unknown_format", f"El formato {atlas_format!r} no existe: usa uno de {', '.join(FORMATS)}."
+        )
     chunks_dir, out_dir = Path(chunks_dir), Path(out_dir)
     by_model: dict[str, list[dict]] = {}
     for job in jobs_of(plan):
@@ -37,7 +52,14 @@ def merge(plan: dict, chunks_dir: Path | str, out_dir: Path | str) -> list[str]:
     out_dir.mkdir(parents=True, exist_ok=True)
     for model, (document, files) in merged.items():
         for source, name in files:
-            shutil.copyfile(source, out_dir / name)
+            if atlas_format == "png":
+                shutil.copyfile(source, out_dir / name)
+            else:
+                (out_dir / _renamed(name, atlas_format)).write_bytes(webp_io.encode_lossless(png_io.read_png(source)))
+        if atlas_format != "png":
+            for content in document["passes"].values():
+                for atlas in content["atlases"]:
+                    atlas["file"] = _renamed(atlas["file"], atlas_format)
         (out_dir / naming.model_json_filename(model)).write_text(atlas_json.dumps(document), encoding="utf-8")
     return list(merged)
 
@@ -144,13 +166,14 @@ def main(argv=None, *, emit=print) -> int:
     parser.add_argument("--plan", required=True)
     parser.add_argument("--chunks", required=True)
     parser.add_argument("--out", required=True)
+    parser.add_argument("--format", choices=FORMATS, default="webp", help="format of the atlases (default: webp)")
     try:
         args = parser.parse_args(argv)
     except SystemExit:
         return int(ExitCode.USAGE)
     try:
         plan = json.loads(Path(args.plan).read_text(encoding="utf-8"))
-        models = merge(plan, args.chunks, args.out)
+        models = merge(plan, args.chunks, args.out, args.format)
     except (OSError, ValueError, KeyError, TypeError) as error:
         emit(f"player_merge.invalid_plan: no se puede leer el plan: {error!r}")
         return int(ExitCode.USAGE)

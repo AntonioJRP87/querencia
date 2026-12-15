@@ -227,7 +227,7 @@ def test_a_tool_filtered_by_an_animation_it_does_not_have_has_none(catalog):
 
 def test_the_plan_config_is_read_from_the_export_config():
     read = plan.load_plan_config(CONFIG_PATH)
-    assert (read.seconds_per_render, read.job_minutes, read.setup_minutes, read.max_jobs_per_matrix) == (12, 60, 10, 256)
+    assert (read.seconds_per_render, read.job_minutes, read.setup_minutes, read.max_jobs_per_matrix) == (3, 60, 5, 256)
 
 
 @pytest.mark.parametrize(
@@ -330,6 +330,7 @@ def test_the_manifest_of_a_body_chunk(catalog):
     assert data["model"] == "player-body-s1"
     assert data["type"] == "player" and data["directions"] == 8 and data["canvas"] == 1024
     assert data["shadow"] is False and data["depth"] is True and data["atlas_group"] == "clip"
+    assert data["render_box"] is True
     assert data["layer"] == {"kind": "body", "silhouette": "s1"}
     assert "holdout" not in data
     assert data["source"] == {"collection": "Body"} and data["armature"] == "PlayerRig"
@@ -432,3 +433,23 @@ def test_a_layer_is_found_by_its_short_id_or_its_model(catalog):
 )
 def test_the_collection_of_a_layer(model, name):
     assert player_index.collection_name(model) == name
+
+
+def test_the_whole_catalog_fits_in_jobs_with_the_measured_times(catalog):
+    """With the border render a render takes ~1-2 s in the CI; 3 s per render with
+    5 min of setup (measured in the pilot, spec 010d T3) keeps a job under the hour."""
+    config = plan.load_plan_config(CONFIG_PATH)
+    result = plan.build_plan(player_index.required_layers(catalog), catalog, config)
+    assert result["warnings"] == []
+    assert 0 < result["jobs"] <= config.max_jobs_per_matrix * 5
+    for matrix in result["matrices"].values():
+        assert len(matrix["include"]) <= config.max_jobs_per_matrix
+        for job in matrix["include"]:
+            assert job["minutes"] + config.setup_minutes <= config.job_minutes
+    assert result["estimated_minutes"] / 60 < 120  # hours of runner for the whole catalog
+
+
+def test_a_change_in_the_box_or_the_webp_code_does_not_render_every_layer(catalog):
+    for name in ("render_box", "webp_io"):
+        found = plan.layers_for_changes([f"tools/blender/sprite_export/{name}.py"], catalog)
+        assert found.layers == [], name

@@ -15,6 +15,7 @@ from . import naming
 from .errors import ExitCode, ExportError
 from .output import read_registry
 from .png_io import read_png
+from .webp_io import read_webp
 
 _REQUIRED = ("model", "canvas", "directions", "passes", "animations")
 
@@ -30,6 +31,11 @@ class ExportedModel:
         self.out = Path(out_dir)
         self._document = _read_document(self.out, json_name)
         self._atlases: dict[str, np.ndarray] = {}
+        self._atlas_files = {
+            atlas["name"]: atlas["file"]
+            for content in self._document["passes"].values()
+            for atlas in content["atlases"]
+        }
         self._animations = {a["name"]: a for a in self._document["animations"]}
 
     @property
@@ -75,7 +81,7 @@ class ExportedModel:
     @property
     def atlases(self) -> list[dict]:
         """The atlases of every pass: ``pass``, ``name``, ``file``, ``width``,
-        ``height`` and ``bytes`` (the size of the PNG on disk)."""
+        ``height`` and ``bytes`` (the size of the file on disk)."""
         found = []
         for pass_name, content in self._document["passes"].items():
             for atlas in content["atlases"]:
@@ -165,7 +171,7 @@ class ExportedModel:
 
     def _atlas(self, name: str) -> np.ndarray:
         if name not in self._atlases:
-            path = self.out / f"{name}.png"
+            path = self.out / self._atlas_files.get(name, f"{name}.png")
             if not path.is_file():
                 raise ExportError(
                     "exported.missing_atlas",
@@ -173,7 +179,7 @@ class ExportedModel:
                     exit_code=ExitCode.USAGE,
                     file=str(path),
                 )
-            self._atlases[name] = read_png(path)
+            self._atlases[name] = read_webp(path) if path.suffix == ".webp" else read_png(path)
         return self._atlases[name]
 
 

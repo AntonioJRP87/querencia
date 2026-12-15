@@ -48,6 +48,25 @@ void main() {
     expect(File('$dest/player_art_index.json').readAsStringSync(), '{"i":1}\n');
   });
 
+  test('copies lossless WebP atlases and takes away the old PNG ones', () {
+    Directory(dest).createSync(recursive: true);
+    File('$dest/player-body-s1_idle_s_body_00.png').writeAsStringSync('old');
+
+    final result = run(
+      ['--run', '42'],
+      environment: {'FAKE_ATLAS_EXT': 'webp'},
+    );
+
+    expect(result.exitCode, 0, reason: '${result.stderr}');
+    expect(names(), [
+      'PROVENANCE.md',
+      'player-body-s1.json',
+      'player-body-s1_idle_s_body_00.webp',
+      'player-hair-short-s1.json',
+      'player_art_index.json',
+    ]);
+  });
+
   test('writes where the art comes from', () {
     run(['--run', '42']);
 
@@ -177,7 +196,7 @@ case "$args" in
           echo "{}" > "$dir/player-body-s1.json"
           echo "{}" > "$dir/player-hair-short-s1.json"
         fi
-        if [ -z "${FAKE_NO_ATLAS:-}" ]; then echo "png" > "$dir/player-body-s1_idle_s_body_00.png"; fi
+        if [ -z "${FAKE_NO_ATLAS:-}" ]; then echo "atlas" > "$dir/player-body-s1_idle_s_body_00.${FAKE_ATLAS_EXT:-png}"; fi
         echo "other" > "$dir/other.txt" ;;
       player-review)
         if [ -n "${FAKE_NO_REVIEW:-}" ]; then echo "no artifact" >&2; exit 1; fi

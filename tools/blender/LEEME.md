@@ -100,6 +100,7 @@ Las cifras del pipeline están en `export_config.json`, no en el código:
 | Ruido del render | Eliminación de ruido con OpenImageDenoise activada; límite de 10 a los fireflies (muestras indirectas muy brillantes; 0 = sin límite) |
 | Umbral de ruido de la sombra | alfa menor de 0,03 pasa a 0 |
 | Umbral de ruido del cuerpo | alfa menor de 0,05 pasa a 0 |
+| Margen del recuadro de render | 64 px (`render.box_margin_px`) |
 
 Direcciones por tipo de modelo:
 
@@ -301,3 +302,15 @@ Desde `tools/blender/`. `requirements-ci.txt` fija numpy 2.3.4, la versión que 
 ## Coste de render
 
 La pasada `body` tarda 1 s por fotograma en el CI; la pasada `shadow`, entre 12 y 26 s, porque el suelo receptor cubre todo el lienzo. Un modelo real con muchos fotogramas puede tardar horas con la sombra completa; ver las mediciones y las opciones en `specs/006b-exportacion-blender/tasks.md`. Un lienzo de 1024 cuesta unas 4 veces más por fotograma.
+
+### Recuadro de render (spec 010d)
+
+Una capa del jugador ocupa una parte pequeña del lienzo de 1024. `ModelScene.render_box()` calcula, sin renderizar, el recuadro que contiene el modelo en el fotograma actual: proyecta con la cámara las esquinas de la caja de cada malla ya posada y girada, añade el margen de 64 px y lo recorta al lienzo (`sprite_export/render_box.py`, parte pura). Las hebras de pelo y plumas no cuentan más allá de su malla: las cubre el margen. `ci/box_checks.py` (paso «Box of the frames against a full render» del job `scene` de `sprites-export-player.yml`) renderiza fotogramas completos de varias capas y falla si algo que la exportación conservaría queda fuera del recuadro.
+
+Con `"render_box": true` en el manifiesto (lo ponen `ci/player_manifest.py` para las capas del jugador) el cuerpo se renderiza solo dentro de ese recuadro (render por borde de Blender sin recortar el archivo): el fichero conserva el tamaño del lienzo, lo de fuera queda transparente y el pivote y el recorte son los mismos. La sombra no usa recuadro. `ci/box_checks.py` también compara, con los ajustes reales (eliminación de ruido y 48 muestras), el render por recuadro con el completo: diferencia media ≤ 0,08/255 y tiempo ≤ 50 %.
+
+En las capas del jugador la comprobación `pure_pixels` admite hasta 5 píxeles negros o blancos puros por fotograma (`quality.layer_pure_pixels_max`; perro y gallina siguen en 0): el quitaruido de un render por recuadro deja alguno suelto en un pliegue oscuro (visto: 1 píxel en 1024 × 1024).
+
+El plan del jugador (`ci/player_plan.py`) calcula los trozos con 3 s por render y 5 min de preparación por trabajo (`player_plan` en `export_config.json`), medidos con el render por recuadro; un trabajo no pasa de 60 min.
+
+Al unir las capas (`ci/player_merge.py`) los atlas salen como **WebP sin pérdida** (`--format png` los deja en PNG): los mismos píxeles —también el color bajo alfa 0— y unos 30 % menos de tamaño; el JSON nombra los archivos `.webp`. `ExportedModel` lee los dos formatos según el archivo que dice el JSON. El WebP con pérdida se descartó: no pasa RF-15.

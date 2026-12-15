@@ -25,6 +25,7 @@ from .config import Config
 from .errors import ExportError
 from .manifest import AnimationSpec, Manifest
 from .pipeline import SceneInfo
+from .render_box import RenderBox, box_from_points
 
 YAW_NAME = "ModelYaw"
 
@@ -121,6 +122,28 @@ class ModelScene:
             raise ExportError("scene.no_geometry", "La capa no tiene geometría: no se puede medir su profundidad.")
         centre = (low + high) / 2
         return -(self.camera.matrix_world.inverted() @ centre).z
+
+    def render_box(self, margin: int | None = None) -> RenderBox:
+        """The box of the canvas that holds the model of the current frame, with
+        ``margin`` pixels around it (default: ``render.box_margin_px``), worked out
+        by projecting the corners of the bounding box of every mesh of the model
+        (already posed and turned) with the camera. Nothing is rendered. Hair and
+        feathers are not counted beyond their mesh: the margin has to cover them."""
+        margin = self.config.render_box_margin_px if margin is None else margin
+        bpy.context.view_layer.update()
+        depsgraph = bpy.context.evaluated_depsgraph_get()
+        points = []
+        for name in self._source_names:
+            obj = bpy.data.objects.get(name)
+            if obj is None or obj.type != "MESH":
+                continue
+            evaluated = obj.evaluated_get(depsgraph)
+            for corner in evaluated.bound_box:
+                point = world_to_camera_view(self.scene, self.camera, evaluated.matrix_world @ Vector(corner))
+                points.append((point.x * self.canvas, (1.0 - point.y) * self.canvas))
+        if not points:
+            raise ExportError("scene.no_geometry", "El modelo no tiene geometría: no se puede calcular su recuadro.")
+        return box_from_points(points, canvas=self.canvas, margin=margin)
 
     def close(self) -> None:
         """Remove everything this object added to the scene."""

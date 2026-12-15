@@ -36,7 +36,8 @@
     "shadow_alpha_floor": 0.03,
     "body_alpha_floor": 0.05,
     "denoise": true,
-    "sample_clamp": 10
+    "sample_clamp": 10,
+    "box_margin_px": 64
   },
   "quality": {
     "edge_margin_px": 4,

@@ -87,6 +87,7 @@ class Config:
     body_alpha_floor: float
     render_denoise: bool
     render_sample_clamp: float
+    render_box_margin_px: int  # margin of the box of a border render (spec 010, RNF-3)
     quality: QualityConfig
 
     def directions_for_type(self, model_type: str) -> tuple[str, ...]:
@@ -184,6 +185,7 @@ def parse_config(data: Mapping[str, Any]) -> Config:
         body_alpha_floor=_alpha_floor(render, "body_alpha_floor"),
         render_denoise=_boolean(render, "render.denoise", "denoise"),
         render_sample_clamp=_number(render, "render.sample_clamp", "sample_clamp"),
+        render_box_margin_px=_integer(render, "render.box_margin_px", "box_margin_px", minimum=0),
         quality=_quality(_section(data, "quality")),
     )
 

@@ -29,6 +29,7 @@ def test_loads_the_real_configuration(config_path):
     assert config.render_samples_shadow == 128
     assert config.render_seed == 0
     assert config.body_alpha_floor == 0.05
+    assert config.render_box_margin_px == 64
     assert config.render_denoise is True
     assert config.render_sample_clamp == 10
     assert config.shadow_alpha_floor == 0.03
@@ -128,6 +129,7 @@ REQUIRED_PATHS = [
     ("render", "body_alpha_floor"),
     ("render", "denoise"),
     ("render", "sample_clamp"),
+    ("render", "box_margin_px"),
 ]
 
 
@@ -198,6 +200,8 @@ INVALID_VALUES = [
     (("render", "sample_clamp"), -1, "negative clamp"),
     (("render", "sample_clamp"), "10", "clamp as text"),
     (("render", "sample_clamp"), True, "clamp is a boolean"),
+    (("render", "box_margin_px"), -1, "negative box margin"),
+    (("render", "box_margin_px"), 1.5, "box margin with decimals"),
 ]
 
 

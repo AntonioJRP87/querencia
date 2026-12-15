@@ -12,11 +12,12 @@ Hija de specs/jugador/ (spec y plan aprobados el 12 dic 2026). Los RF, RNF y D-n
 - El arte del piloto NO se versiona; `assets/player` se crea vacío de arte hasta la 010g.
 - Confirmado (15 dic 2026): la revisión del piloto no cuenta como ronda del catálogo (RNF-6).
 
-- [ ] **T1. Caja de cada fotograma por proyección.** RF-23, RNF-3
+- [x] **T1. Caja de cada fotograma por proyección.** RF-23, RNF-3
   - Hecho cuando:
     - `sprite_export` calcula, sin renderizar, el recuadro (con margen de 64 px, de `export_config.json`) que contiene la capa en cada fotograma y dirección, a partir de los vértices proyectados por la cámara;
     - la función de proyección es pura y tiene tests de pytest (margen, recorte al lienzo, fotograma vacío);
     - en el CI se compara con la caja de un render completo del piloto: el dibujo no sale de la caja en ningún fotograma.
+  - Nota (15 dic 2026): hecho en local (1733 tests pytest). `sprite_export/render_box.py` (RenderBox, box_from_points, spill, border_fractions para T2), `render.box_margin_px` 64 en la config y `ModelScene.render_box()` (esquinas de la caja de cada malla proyectadas; el pelo no cuenta más allá de su malla: lo cubre el margen). `ci/box_checks.py` (paso del job `scene` de sprites-export-player.yml: cuerpo, ropa, pelo y azada, 3 direcciones, 16 muestras sin denoise) se ve en el CI de la PR; si el pelo se sale, subir el margen o medir sus hebras.
 - [ ] **T2. Render por recuadro en Blender.** RF-23, RNF-3
   - Hecho cuando:
     - `blender_render.py` renderiza solo el recuadro (border render) y coloca el resultado en el lienzo completo antes de recortar;

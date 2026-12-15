@@ -38,6 +38,7 @@ def test_every_action_is_pinned_by_commit_and_none_is_new():
 def test_the_scene_job_builds_and_checks_the_player_with_a_timeout():
     assert "--python models/player/build.py" in TEXT
     assert "--python ci/player_checks.py" in TEXT
+    assert "--python ci/box_checks.py" in TEXT
     assert "--python-exit-code 1" in TEXT
     assert 5 <= int(re.search(r"timeout-minutes:\s*(\d+)", TEXT).group(1)) <= 60
 

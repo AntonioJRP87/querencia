@@ -32,10 +32,12 @@ Hija de specs/jugador/ (spec y plan aprobados el 12 dic 2026). Los RF, RNF y D-n
     - tests de `ci/player_plan.py` actualizados y matriz ≤ `max_jobs_per_matrix`.
   - Nota (15 dic 2026): hecho (1744 tests pytest). Medido en el CI con recuadro (ejecución 49500816494): trabajos de 2,8 a 9,2 min con ~2-3 min de preparación, es decir 1-2,2 s por render todo incluido; `seconds_per_render` 12 → 3 y `setup_minutes` 10 → 5 (margen para el ejecutor lento). Catálogo completo: 52 capas, 96 trabajos, ≈ 76 h de ejecutor (antes ≈ 267 h). El resumen del trabajo `plan` ya mostraba `plan.log` con los avisos; ahora lo comprueba un test. Cambio de límite aprobado por el usuario (15 dic 2026): las capas del jugador admiten hasta 5 píxeles puros por fotograma (`quality.layer_pure_pixels_max`; el quitaruido del render por recuadro deja 1 en `body-s1 walk e` y falló `export-body 1/3`); perro y gallina siguen en 0 (`quality.pure_pixels_max`).
 
-- [ ] **T4. Piloto con recuadro en el CI.** RF-15, RNF-3
+- [x] **T4. Piloto con recuadro en el CI.** RF-15, RNF-3
   - Hecho cuando:
     - el workflow completo del jugador pasa en el CI con recuadro: `reference[reference-0]` OK, coherencia OK;
     - se anota en `docs/` o `mediciones.md` el tiempo total real frente a los 267 h previstos.
+  - Nota (15 dic 2026): hecho. Ejecución 49510067045 en verde (35 min de reloj; cuerpo 22 min, referencia 34 min); `reference[reference-0]` 1,536 (límite 2) y coherencia 0. Detalle y comparación con los 267 h previstos en specs/010d-jugador-catalogo/mediciones.md.
+
 - [x] **T5. WebP sin pérdida en la unión de capas.** RNF-4
   - Hecho cuando:
     - `ci/player_merge.py` escribe los atlas en WebP sin pérdida (Pillow 13.0.0) y el índice lo refleja;

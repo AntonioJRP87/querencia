@@ -1,5 +1,5 @@
 # Tareas 010d — Jugador por capas: la herramienta lista para el catálogo
-Estado: borrador (15 dic 2026)
+Estado: aprobado (15 dic 2026)
 
 Hija de specs/jugador/ (spec y plan aprobados el 12 dic 2026). Los RF, RNF y D-n son los de la maestra. Sin arte nuevo: prepara la herramienta para producir el catálogo completo (010e-010g) y el juego (010c, al final).
 
@@ -10,7 +10,7 @@ Hija de specs/jugador/ (spec y plan aprobados el 12 dic 2026). Los RF, RNF y D-n
 **Límites:**
 - Sin dependencias ni acciones nuevas. Cambios en `lib/` mínimos (solo el lector WebP y el paso de prod); `core/` y `pubspec.yaml` solo si hace falta, preguntando antes.
 - El arte del piloto NO se versiona; `assets/player` se crea vacío de arte hasta la 010g.
-- Punto abierto a confirmar al empezar: la revisión del piloto no cuenta como ronda del catálogo (RNF-6).
+- Confirmado (15 dic 2026): la revisión del piloto no cuenta como ronda del catálogo (RNF-6).
 
 - [ ] **T1. Caja de cada fotograma por proyección.** RF-23, RNF-3
   - Hecho cuando:

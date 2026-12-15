@@ -30,7 +30,7 @@ HAND_DZ_MIN, HAND_DZ_MAX = -0.30, 0.50
 LEAN_MAX = 0.65  # radians of the trunk
 HEAD_MAX = 0.6  # radians of the head
 DROP_MAX = 0.12  # tiles the body drops
-LIE = math.pi / 2  # radians the whole body turns about the root to lie down (sign: T4)
+LIE = math.pi / 2  # radians the whole body turns about the root to lie down on its back
 LYING_LIFT = 0.10  # tiles the root rises so that the lying body rests on the ground
 
 LOOPS = {"sleep": True}
@@ -231,7 +231,8 @@ def trunk_pose(name: str, u: float) -> dict[str, dict[str, tuple]]:
     local axes of the bones (the same layout as gait.pose, plus the root)."""
     p = pose_at(name, u)
     return {
-        "root": {"location": (0.0, 0.0, p.lift), "rotation": (p.lie, 0.0, 0.0)},
+        # a turn about X of -90 degrees lays the player on its back (the front looks up)
+        "root": {"location": (0.0, 0.0, p.lift), "rotation": (-p.lie, 0.0, 0.0)},
         "body": {"location": (0.0, 0.0, -p.drop), "rotation": (p.lean, 0.0, 0.0)},
         "head": {"location": (0.0, 0.0, 0.0), "rotation": (p.head, 0.0, p.yaw)},
     }

@@ -146,17 +146,67 @@ def body_of(silhouette: str) -> PlayerBody:
 
 # Source frames at 24 fps, from the catalog (assets/data/player_catalog.json): a loop lasts
 # seconds x 24 frames; an animation that plays once, one frame more (its last frame is its
-# last pose). Only the animations the pilot and the legs of the game need are here; the
-# others come with the catalog.
+# last pose). The five movements are in gait.py and the 13 gestures in poses.py.
 ANIMATION_FRAMES = {
     "idle": (1, 24),
     "walk": (1, 24),
     "run": (1, 16),
     "walk-tired": (1, 32),
+    "sleep": (1, 48),
     "dig": (1, 25),
+    "sow": (1, 25),
+    "water": (1, 29),
+    "harvest": (1, 21),
+    "gather": (1, 21),
+    "milk": (1, 29),
+    "shear": (1, 25),
+    "brush": (1, 25),
+    "pet": (1, 25),
+    "cook": (1, 29),
+    "eat": (1, 25),
+    "talk": (1, 21),
+    "celebrate": (1, 29),
 }
-DURATION_SECONDS = {"idle": 1.0, "walk": 1.0, "run": 0.67, "walk-tired": 1.33, "dig": 1.0}
-LOOPS = {"idle": True, "walk": True, "run": True, "walk-tired": True, "dig": False}
+DURATION_SECONDS = {
+    "idle": 1,
+    "walk": 1,
+    "run": 0.67,
+    "walk-tired": 1.33,
+    "sleep": 2,
+    "dig": 1,
+    "sow": 1,
+    "water": 1.17,
+    "harvest": 0.83,
+    "gather": 0.83,
+    "milk": 1.17,
+    "shear": 1,
+    "brush": 1,
+    "pet": 1,
+    "cook": 1.17,
+    "eat": 1,
+    "talk": 0.83,
+    "celebrate": 1.17,
+}
+LOOPS = {
+    "idle": True,
+    "walk": True,
+    "run": True,
+    "walk-tired": True,
+    "sleep": True,
+    "dig": False,
+    "sow": False,
+    "water": False,
+    "harvest": False,
+    "gather": False,
+    "milk": False,
+    "shear": False,
+    "brush": False,
+    "pet": False,
+    "cook": False,
+    "eat": False,
+    "talk": False,
+    "celebrate": False,
+}
 
 
 def _bones(parts) -> list[BoneSpec]:

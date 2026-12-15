@@ -453,3 +453,13 @@ def test_a_change_in_the_box_or_the_webp_code_does_not_render_every_layer(catalo
     for name in ("render_box", "webp_io"):
         found = plan.layers_for_changes([f"tools/blender/sprite_export/{name}.py"], catalog)
         assert found.layers == [], name
+
+
+def test_the_manifest_of_a_body_exports_the_18_animations_with_their_ranges(catalog):
+    names = [a["id"] for a in json.loads(CATALOG.read_text())["animations"]]
+    data = manifest.build_manifest_data(catalog, "body-s2", names)
+    assert [a["name"] for a in data["animations"]] == names and len(names) == 18
+    by_name = {a["name"]: a for a in data["animations"]}
+    assert by_name["sleep"] == {"name": "sleep", "action": "sleep", "start": 1, "end": 48, "loop": True}
+    assert by_name["celebrate"] == {"name": "celebrate", "action": "celebrate", "start": 1, "end": 29, "loop": False}
+    assert by_name["talk"]["end"] == 21 and by_name["water"]["end"] == 29

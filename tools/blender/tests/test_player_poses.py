@@ -125,7 +125,7 @@ def test_the_poses_are_clamped_outside_0_1():
 def test_the_trunk_pose_and_the_arm_targets_are_in_the_format_of_the_game_poses():
     trunk = poses.trunk_pose("sleep", 0.0)
     assert set(trunk) == {"root", "body", "head"}
-    assert trunk["root"]["rotation"] == (poses.LIE, 0.0, 0.0)
+    assert trunk["root"]["rotation"] == (-poses.LIE, 0.0, 0.0)  # on its back
     assert trunk["root"]["location"][2] == poses.LYING_LIFT
     sow = poses.trunk_pose("sow", 0.25)
     assert sow["body"]["rotation"][0] == pytest.approx(0.40)
@@ -139,3 +139,33 @@ def test_a_wave_of_strokes_has_the_strokes_it_says():
     values = [poses.pose_at("shear", i / 200).right[1] for i in range(40, 201)]
     peaks = sum(1 for a, b, c in zip(values, values[1:], values[2:]) if b > a and b >= c)
     assert peaks == 3
+
+
+# ---- the actions of the 18 animations (spec 010e, T4) -------------------------------------------
+
+import re  # noqa: E402
+
+ANIMATIONS = (TOOL_DIR / "models" / "player" / "animations" / "__init__.py").read_text(encoding="utf-8")
+CHECKS = (TOOL_DIR / "ci" / "player_checks.py").read_text(encoding="utf-8")
+layout = importlib.import_module("player.layout")
+
+
+def test_the_layout_has_the_18_animations_of_the_catalog_with_their_frames():
+    catalog = _catalog()
+    assert set(layout.ANIMATION_FRAMES) == set(catalog) and len(catalog) == 18
+    for name, spec in catalog.items():
+        expected = round(spec["seconds"] * 24) + (0 if spec["loop"] else 1)
+        assert layout.ANIMATION_FRAMES[name] == (1, expected), name
+        assert layout.LOOPS[name] == spec["loop"] and layout.DURATION_SECONDS[name] == spec["seconds"]
+
+
+def test_every_action_keys_the_root_the_trunk_the_legs_the_arms_and_the_hands():
+    assert 'TRUNK_BONES = ("root", "body", "head")' in ANIMATIONS
+    assert 'LIMBS = ("leg_l", "leg_r", "arm_l", "arm_r")' in ANIMATIONS
+    assert "for hand in HANDS" in ANIMATIONS and "poses.trunk_pose" in ANIMATIONS
+    assert "poses.arm_targets" in ANIMATIONS and "name in poses.GESTURES" in ANIMATIONS
+
+
+def test_the_ci_checks_the_ground_and_that_the_sleep_lies_on_its_back():
+    assert "floor_checks(rig)" in CHECKS and "sleep_on_its_back" in CHECKS and "_above_ground" in CHECKS
+    assert re.search(r"if name == \"sleep\"", CHECKS)

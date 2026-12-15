@@ -211,6 +211,46 @@ def animation_checks(config, rig):
     return results
 
 
+FLOOR_TOLERANCE = 0.02  # tiles a bone may go under the ground
+LYING_BACK_DOWN = 0.9  # the back of the body bone points down this much when lying (cosine)
+
+
+def floor_checks(rig):
+    """No leg or arm goes through the ground in any animation but the sleep
+    (RF-5): the lowest point of every bone, sampled over the whole animation,
+    is not under the ground. The sleep must lie on its back."""
+    scene = bpy.context.scene
+    results = []
+    for name in layout.ANIMATION_FRAMES:
+        action = bpy.data.actions.get(name)
+        if action is None:
+            continue  # animation_checks reports it
+        posing.assign_action(rig, action)
+        start, end = layout.ANIMATION_FRAMES[name]
+        lowest, back = 1e9, 0.0
+        for frame in range(start, end + 1):
+            scene.frame_set(frame)
+            lowest = min(lowest, *(point[2] for point in pose_points(rig)))
+            back = min(back, rig.pose.bones["body"].matrix.to_3x3().col[1][2])
+        if name == "sleep":
+            ok = -back >= LYING_BACK_DOWN
+            results.append(
+                model_measure.CheckResult(
+                    "sleep_on_its_back", ok, -back, LYING_BACK_DOWN,
+                    () if ok else ("El cuerpo no queda tumbado boca arriba (revisar el signo de LIE).",),
+                )
+            )
+        else:
+            ok = lowest >= -FLOOR_TOLERANCE
+            results.append(
+                model_measure.CheckResult(
+                    f"{name}_above_ground", ok, lowest, -FLOOR_TOLERANCE,
+                    () if ok else (f"Un hueso de {name} baja a {lowest:.3f} tiles bajo el suelo.",),
+                )
+            )
+    return results
+
+
 def main():
     global SILHOUETTE
     args = arguments()
@@ -250,6 +290,7 @@ def main():
         results.append(model_measure.CheckResult("rig", False, 0, 1, (f"Falta el armazón {layout.RIG_NAME}.",)))
     else:
         results.extend(animation_checks(config, rig))
+        results.extend(floor_checks(rig))
 
     failures = []
     for r in results:

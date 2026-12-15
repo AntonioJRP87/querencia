@@ -1,0 +1,67 @@
+# Tareas 010e — Jugador por capas: cuerpo, rasgos y las 18 animaciones
+Estado: borrador (15 dic 2026)
+
+Hija de specs/jugador/ (spec y plan aprobados el 12 dic 2026; orden cambiado el 15 dic: 010d → **010e** → 010f → 010g → 010c). Los RF, RNF y D-n son los de la maestra y no se copian aquí. Es la primera fase con arte real del catálogo.
+
+**Qué cubre del plan:**
+- apartado 3.1: la silueta 2 (cuerpo y rasgos) y las 18 animaciones del cuerpo y los rasgos en las 2 siluetas;
+- apartado 6.1: duraciones a 12 fps (ya están en `player_catalog.json`);
+- RF-5, RF-6, RF-7, RF-8, RF-9, RF-20 y RNF-3, RNF-4, RNF-6.
+
+**Qué NO cubre:** conjuntos (010f), peinados y herramientas (010g), el juego (010c). Los gestos con herramienta (cavar, regar, cosechar, recoger, ordeñar, esquilar, cepillar) se animan con las manos vacías en la posición de agarre de la mano derecha (`hand_r`): la herramienta se emparenta a esa mano en la 010g.
+
+**Rama:** feat/010e-jugador-cuerpo (desde develop). **Jira:** QUER-45 sigue En curso (182-184 sin mover).
+
+**Decisión del dueño del producto (15 dic 2026):** la silueta 2 es una complexión **más esbelta** que la 1: hombros y caderas más estrechos y extremidades algo más finas; las dos miden 2 tiles de alto.
+
+**Límites:**
+- Sin dependencias ni acciones nuevas. No toca `lib/` ni `core/`.
+- El arte NO se versiona (D-2): se versionará en la 010g con el catálogo completo. Las rondas usan artefactos del CI y las láminas/GIF de RF-12.
+- **Rondas de revisión de arte (RNF-6):** máximo 3 en total para 010e, 010f y 010g. La revisión de T6 es la ronda 1; antes de cada ronda se enseñan las láminas y el usuario las aprueba o pide retoques.
+- Nadie tiene Blender en local: lo que dependa de Blender se comprueba en el CI de la PR (jobs `scene` y de exportación).
+- Cada render pasa por el recuadro (010d): si un gesto saca el dibujo del recuadro (dormido, agachado), el export falla con `render.box_clipped` y se sube `render.box_margin_px` o se revisa la pose.
+
+**Coste previsto (RNF-3):** 230 fotogramas por dirección × 8 direcciones = 1840 renders por capa; con 4 capas (cuerpo y rasgos × 2 siluetas) ≈ 7360 renders ≈ 6 h de ejecutor en trabajos de ≤ 60 min.
+
+- [ ] **T1. Silueta 2: números y generador por silueta.** RF-5, RF-6, RF-7
+  - Hecho cuando:
+    - `models/player/layout.py` guarda los números por silueta (`SILHOUETTES = {"s1": …, "s2": …}`): la 2, más esbelta que la 1 con la misma altura de 2 tiles y 7 cabezas, grises de piel y colores de rasgos iguales;
+    - `anatomy.py`, `build.py` y `materials.py` construyen la silueta que se pida y `generated/player-s2.blend` con las colecciones `Body` y `Features` y las mismas partes con los mismos nombres que la 1;
+    - tests de pytest de los números (altura 2 ± 5 %, anchos de s2 menores que los de s1, mismas piezas y marcadores, grises con rango ≥ `GREY_RANGE_MIN`);
+    - en el CI (job `scene`): altura 2 ± 5 % y `same_geometry`/`same_materials` en las dos siluetas.
+- [ ] **T2. Armazón y movimiento en la silueta 2.** RF-5, RF-20
+  - Hecho cuando:
+    - el armazón `PlayerRig` de s2 tiene los mismos huesos y las proporciones de su silueta, y reposo, caminar, correr, caminar sin energía y cavar funcionan sobre ella;
+    - la zancada de caminar (1,6), correr (3,43) y caminar sin energía (0,96 tiles/s) cae dentro del ± 10 % en las dos siluetas y los bucles cierran (`ci/player_checks.py` recorre los dos .blend);
+    - tests de pytest de las tablas de zancada por silueta.
+- [ ] **T3. Tablas de poses de los 13 gestos nuevos (Python puro).** RF-5
+  - Hecho cuando:
+    - `models/player/poses.py` (o módulo equivalente, números puros) define, para dormir, sembrar, regar, cosechar, recoger, ordeñar, esquilar, cepillar, acariciar, cocinar, comer, hablar y celebrar, los fotogramas clave de tronco, cabeza, brazos, piernas y manos, con la duración y el bucle del catálogo;
+    - tests de pytest: cada pose sale de las 18 animaciones del catálogo, los ángulos y alcances están dentro de límites razonables (manos al alcance del cuerpo, pies en el suelo salvo al dormir), los bucles (`sleep`) cierran y los gestos de una vez acaban en una pose que enlaza con reposo;
+    - los gestos con herramienta dejan la mano derecha en la posición de agarre que usará la 010g (documentada en el módulo).
+- [ ] **T4. Acciones de los 13 gestos en Blender.** RF-5
+  - Hecho cuando:
+    - `models/player/animations/` crea las 13 acciones desde las tablas de T3 sobre las dos siluetas, con claves en todos los huesos (ninguna hereda la pose de otra) y la duración exacta del catálogo (fotogramas de origen a 24 fps);
+    - en el CI (`ci/player_checks.py`): las 18 acciones existen en las dos siluetas, duración y cierre de bucle OK, y ninguna pierna o brazo atraviesa el suelo (o pie bajo la suela) fuera de `sleep`;
+    - el manifiesto (`ci/player_manifest.py`) exporta las 18 animaciones con sus rangos.
+- [ ] **T5. Exportación de cuerpo y rasgos: 4 capas × 18 animaciones.** RF-5, RF-8, RF-9, RNF-3, RNF-4
+  - Hecho cuando:
+    - el filtro del workflow del jugador (`PILOT_LAYERS`/`PILOT_ANIMATIONS` de `sprites-export-player.yml`, o su sustituto) pasa a `body-s1,body-s2,features-s1,features-s2` con todas las animaciones;
+    - en el CI de la PR salen en verde las exportaciones, la coherencia entre capas (RF-9), las comprobaciones de calidad por capa (RF-8; píxeles puros ≤ 5), el recuadro sin recorte (`render.box_clipped`) y la altura (RF-7) en las dos siluetas;
+    - dos exportaciones iguales dan los mismos píxeles (RNF-4);
+    - se anotan en `specs/010e-jugador-cuerpo/mediciones.md` los tiempos por trabajo y el tamaño de los atlas (WebP) de las 4 capas.
+- [ ] **T6. Láminas de revisión y ronda 1 de arte.** RF-12, RNF-6
+  - Hecho cuando:
+    - `ci/player_review.py` deja como artefactos: lámina de las 18 animaciones en `s` y `ne` para cada silueta, lámina comparativa de las dos siluetas, lámina de los 6 tonos de piel sobre cada una (teñido con las rampas del catálogo) y GIF de cada animación en `s` y `ne`;
+    - se presentan al usuario en lenguaje llano, con lo que se ve y lo que se pide decidir;
+    - el usuario aprueba o pide retoques (ronda 1 de las 3 compartidas con 010f y 010g).
+- [ ] **T7. Retoque de arte según la revisión.** RNF-6
+  - Hecho cuando:
+    - los retoques pedidos en T6 están hechos y vueltos a exportar solo en las capas afectadas (RF-11), con coherencia, calidad y recuadro en verde;
+    - el usuario aprueba el cuerpo, los rasgos y las 18 animaciones de las dos siluetas (si no aprueba, se anota otra ronda: quedan 2 en total para 010f y 010g);
+    - se anota en la tarea cuántas rondas se han gastado.
+- [ ] **T8. Cierre de la 010e.**
+  - Hecho cuando:
+    - `pytest` (cobertura 100 % de los módulos nuevos) y `flutter test` en verde y `flutter analyze` limpio;
+    - LEEME de `tools/blender` actualizado (silueta 2, gestos, filtro de la 010e);
+    - reviewer APROBADO, PR contra develop con el CI en verde, comentario en QUER-45 y MEMORY.md al día; specs/jugador/plan.md y esta lista con la nota de lo medido.

@@ -31,11 +31,12 @@ Hija de specs/jugador/ (spec y plan aprobados el 12 dic 2026; orden cambiado el 
     - en el CI (job `scene`): altura 2 ± 5 % y `same_geometry`/`same_materials` en las dos siluetas.
   - Nota (15 dic 2026): hecho (pytest en local, CI de la PR #44: job `scene` en verde, ejecución 49535523588). `layout.py` guarda los anchos por silueta (`Silhouette`, `SILHOUETTES`, `body_of`, `blend_name`): s2 = torso 0,165×0,10 frente a 0,20×0,115, cadera 0,145 frente a 0,18, brazos a ±0,215 frente a ±0,25, piernas a ±0,08 frente a ±0,095 y extremidades ≈ 15 % más finas; misma altura, cabeza, longitud de piernas y colores. La silueta 1 no cambió (test con la huella de todas sus piezas). `build.py` escribe `player-s1.blend` y `player-s2.blend` (la 2 solo con cuerpo, rasgos, armazón y animaciones; ropa, pelo y herramientas llegan en 010f/g). `ci/player_checks.py --silhouette` y el workflow los pasa en las dos: altura 2, 7 cabezas, origen 0, `same_*` OK. Como el armazón y las piernas son idénticas, la zancada de s2 ya sale OK (1,6 / 3,431 / 0,96) y los bucles cierran: lo que pedía T2 en la parte de movimiento ya está comprobado; T2 se queda con la exportación del manifiesto de s2 y las comprobaciones de cavar.
 
-- [ ] **T2. Armazón y movimiento en la silueta 2.** RF-5, RF-20
+- [x] **T2. Armazón y movimiento en la silueta 2.** RF-5, RF-20
   - Hecho cuando:
     - el armazón `PlayerRig` de s2 tiene los mismos huesos y las proporciones de su silueta, y reposo, caminar, correr, caminar sin energía y cavar funcionan sobre ella;
     - la zancada de caminar (1,6), correr (3,43) y caminar sin energía (0,96 tiles/s) cae dentro del ± 10 % en las dos siluetas y los bucles cierran (`ci/player_checks.py` recorre los dos .blend);
     - tests de pytest de las tablas de zancada por silueta.
+  - Nota (15 dic 2026): hecho. CI de la PR #44, ejecución 49538620885 en verde (scene, plan, 5 trozos de cuerpo/rasgos/ropa/pelo/herramienta, referencia, merge, review). `body-s2` y `features-s2` se exportan con idle, walk, run, walk-tired y dig; el recuadro no corta nada (sin `render.box_clipped`), `layer_coherence` OK y `reference[reference-0]` 1,551/255 (límite 2). La zancada de s2 ya se comprobó en T1; tests de marcha por silueta en `tests/test_player_gait.py`.
 - [ ] **T3. Tablas de poses de los 13 gestos nuevos (Python puro).** RF-5
   - Hecho cuando:
     - `models/player/poses.py` (o módulo equivalente, números puros) define, para dormir, sembrar, regar, cosechar, recoger, ordeñar, esquilar, cepillar, acariciar, cocinar, comer, hablar y celebrar, los fotogramas clave de tronco, cabeza, brazos, piernas y manos, con la duración y el bucle del catálogo;

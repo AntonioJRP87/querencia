@@ -43,11 +43,13 @@ Hija de specs/jugador/ (spec y plan aprobados el 12 dic 2026). Los RF, RNF y D-n
     - RF-15 de la referencia sigue con la misma media.
   - Nota (15 dic 2026): hecho en local (1758 tests pytest; sin subir aún para no cancelar la ejecución de T4 en el CI). `sprite_export/webp_io.py` (encode_lossless con `exact` y método 6, read_webp; Pillow ya estaba aprobado en requirements-ci.txt), `player_merge.merge(..., atlas_format="webp")` y `--format png|webp`; `ExportedModel` lee el archivo que dice el JSON (png o webp), así que la revisión y la referencia no cambian. El test compara cada fotograma de la unión en PNG y en WebP: idénticos. RF-15 se confirma con el CI de la PR (misma media que con PNG).
 
-- [ ] **T6. Sincronización y lector WebP.** RNF-4
+- [x] **T6. Sincronización y lector WebP.** RNF-4
   - Hecho cuando:
     - `tool/sync_player_art.sh` copia `*.webp` y su prueba Dart se actualiza;
     - `PlayerArtSource` y `AtlasLoader` leen WebP (test con un WebP real pequeño);
     - `flutter analyze` sin avisos.
+  - Nota (15 dic 2026): hecho en local (3083 tests Dart, `flutter analyze` limpio). `tool/sync_player_art.sh` copia `*.webp` (y `*.png` si el export lo trae) y borra los atlas viejos de los dos tipos; 1 test nuevo. `PlayerArtSource` ya lee el archivo que dice el JSON y `AtlasLoader` decodifica con el códec de Flutter: no hizo falta tocar `lib/`; un test nuevo decodifica un WebP real (`test/fixtures/player/atlas_4x2.webp`, 36 bytes, hecho con Pillow) y comprueba tamaño, píxel opaco y píxel transparente. Falta ver un WebP de verdad en el emulador, pero hoy no hay arte en la app (eso es la 010c).
+
 - [ ] **T7. `assets/player` versionado y comprobación de prod.** RF-3
   - Hecho cuando:
     - `assets/player/` existe con su README/PROVENANCE y está declarado en `pubspec.yaml` (preguntar antes: toca pubspec);

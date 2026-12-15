@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Brings the layered art of the player (spec 010) from the continuous
-# integration into the repository: the JSON and the atlases of every layer
+# integration into the repository: the JSON and the atlases (WebP) of every layer
 # (artifact player-art) and the index of the art (player_art_index.json, from
 # the artifact player-review) of a run of the workflow "Sprites export - player",
 # into assets/player/, and a note of where they come from.
@@ -54,7 +54,7 @@ if ! ls "$work/art"/*.json >/dev/null 2>&1; then
   echo "The run $run has no layer JSON in player-art." >&2
   exit 1
 fi
-if ! ls "$work/art"/*.png >/dev/null 2>&1; then
+if ! ls "$work/art"/*.webp >/dev/null 2>&1 && ! ls "$work/art"/*.png >/dev/null 2>&1; then
   echo "The run $run has no atlas in player-art." >&2
   exit 1
 fi
@@ -83,8 +83,12 @@ fi
 # Everything was downloaded: now the folder is changed, so a layer or an atlas
 # that no longer exists does not stay behind.
 mkdir -p "$dest"
-rm -f "$dest"/*.json "$dest"/*.png
-cp "$work/art"/*.json "$work/art"/*.png "$dest/"
+rm -f "$dest"/*.json "$dest"/*.png "$dest"/*.webp
+cp "$work/art"/*.json "$dest/"
+# The atlases are lossless WebP (spec 010d); a PNG export still works.
+for atlas in "$work/art"/*.webp "$work/art"/*.png; do
+  if [ -f "$atlas" ]; then cp "$atlas" "$dest/"; fi
+done
 cp "$index" "$dest/player_art_index.json"
 
 {

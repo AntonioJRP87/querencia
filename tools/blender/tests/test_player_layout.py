@@ -104,22 +104,23 @@ def test_the_layers_come_from_the_real_catalog():
     assert layers.CATALOG.is_file()
 
 
-def test_the_pilot_has_five_layers_with_only_its_animations():
+def test_the_pilot_has_seven_layers_with_only_its_animations():
     catalog = layers.load()
     pilot = layers.pilot_layers(catalog)
-    assert [player_index.layer_id(l.model) for l in pilot] == list(layers.PILOT_LAYERS)
+    assert sorted(player_index.layer_id(l.model) for l in pilot) == sorted(layers.PILOT_LAYERS)
     for layer in pilot:
         names = [a.name for a in layer.animations]
         assert set(names) <= set(layers.PILOT_ANIMATIONS)
     by_id = {player_index.layer_id(l.model): l for l in pilot}
-    assert [a.name for a in by_id["body-s1"].animations] == ["idle", "walk", "run", "walk-tired", "dig"]
+    for body in ("body-s1", "body-s2"):
+        assert [a.name for a in by_id[body].animations] == ["idle", "walk", "run", "walk-tired", "dig"]
     assert [a.name for a in by_id["tool-hoe"].animations] == ["dig"]
 
 
 def test_the_pilot_filter_can_be_changed_and_drops_empty_layers():
     catalog = layers.load()
     only_idle = layers.pilot_layers(catalog, animations=("idle",))
-    assert [player_index.layer_id(l.model) for l in only_idle] == list(layers.PILOT_LAYERS[:-1])  # the hoe has no idle
+    assert sorted(player_index.layer_id(l.model) for l in only_idle) == sorted(set(layers.PILOT_LAYERS) - {"tool-hoe"})  # the hoe has no idle
     assert layers.pilot_layers(catalog, layers=("body-s2",)) != []
     assert layers.pilot_layers(catalog, layers=()) == []
 

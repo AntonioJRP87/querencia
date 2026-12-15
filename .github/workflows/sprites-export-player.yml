@@ -61,7 +61,7 @@ permissions:
   actions: read
 
 env:
-  PILOT_LAYERS: body-s1,features-s1,outfit-workwear-s1,hair-short-s1,tool-hoe
+  PILOT_LAYERS: body-s1,features-s1,outfit-workwear-s1,hair-short-s1,tool-hoe,body-s2,features-s2
   PILOT_ANIMATIONS: idle,walk,run,walk-tired,dig
   BLENDER_URL: https://download.blender.org/release/Blender5.3/blender-5.3.0-linux-x64.tar.xz
   # Checksum of the official tarball (download.blender.org/release/Blender5.3/blender-5.3.0.sha256).

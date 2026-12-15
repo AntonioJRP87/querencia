@@ -11,9 +11,14 @@ from sprite_export import player_index
 
 CATALOG = Path(__file__).resolve().parents[4] / "assets" / "data" / "player_catalog.json"
 
-# Silhouette 1: body, features, one outfit, one hairstyle and one tool; idle,
-# walk, run, tired walk (a resident, its stride is checked) and dig.
-PILOT_LAYERS = ("body-s1", "features-s1", "outfit-workwear-s1", "hair-short-s1", "tool-hoe")
+# Silhouette 1: body, features, one outfit, one hairstyle and one tool; the body and the
+# features of silhouette 2; idle, walk, run, tired walk (a resident, its stride is checked)
+# and dig.
+PILOT_LAYERS = (
+    "body-s1", "features-s1", "outfit-workwear-s1", "hair-short-s1", "tool-hoe",
+    # Spec 010e: the body and the features of the second silhouette, with the same animations.
+    "body-s2", "features-s2",
+)
 PILOT_ANIMATIONS = ("idle", "walk", "run", "walk-tired", "dig")
 
 

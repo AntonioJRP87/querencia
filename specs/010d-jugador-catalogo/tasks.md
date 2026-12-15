@@ -52,11 +52,13 @@ Hija de specs/jugador/ (spec y plan aprobados el 12 dic 2026). Los RF, RNF y D-n
     - `flutter analyze` sin avisos.
   - Nota (15 dic 2026): hecho en local (3083 tests Dart, `flutter analyze` limpio). `tool/sync_player_art.sh` copia `*.webp` (y `*.png` si el export lo trae) y borra los atlas viejos de los dos tipos; 1 test nuevo. `PlayerArtSource` ya lee el archivo que dice el JSON y `AtlasLoader` decodifica con el códec de Flutter: no hizo falta tocar `lib/`; un test nuevo decodifica un WebP real (`test/fixtures/player/atlas_4x2.webp`, 36 bytes, hecho con Pillow) y comprueba tamaño, píxel opaco y píxel transparente. Falta ver un WebP de verdad en el emulador, pero hoy no hay arte en la app (eso es la 010c).
 
-- [ ] **T7. `assets/player` versionado y comprobación de prod.** RF-3
+- [x] **T7. `assets/player` versionado y comprobación de prod.** RF-3
   - Hecho cuando:
     - `assets/player/` existe con su README/PROVENANCE y está declarado en `pubspec.yaml` (preguntar antes: toca pubspec);
     - el paso de prod de `ci.yml` falla si falta `assets/player/player_art_index.json` y sigue prohibiendo `assets/sprites/`;
     - la build de prod local lo verifica. Nota: hasta la 010g la carpeta no contiene arte completo y RF-3 aún no se ejercita en la app (010c).
+  - Nota (15 dic 2026): hecho (3086 tests Dart, analyze limpio; pubspec aprobado por el usuario). `assets/player/` tiene un índice **vacío** (`"models": {}`) y un PROVENANCE: así la app de los dos sabores ya lleva la carpeta (entrada `- assets/player/` sin sabores en pubspec) y el paso de prod de `ci.yml` puede exigir `flutter_assets/assets/player/player_art_index.json` sin fallar. El catálogo sigue siendo inválido a propósito (cada capa «is required») hasta que lleguen las 010e-010g; `sync_player_art.sh` sustituirá el índice y la nota. Comprobado con `flutter build apk --flavor prod`: el APK (56,4 MB) trae el índice y la nota y nada de `assets/sprites`. Test nuevo en test/platform/player_art_assets_test.dart.
+
 - [ ] **T8. Cierre de la 010d.** 
   - Hecho cuando:
     - suite pytest y `flutter test` en verde, `flutter analyze` limpio, cobertura de la herramienta 100 %;

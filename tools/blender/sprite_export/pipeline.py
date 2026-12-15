@@ -150,6 +150,8 @@ def run(
     if manifest is None or not report.ok:
         raise ValidationFailed(report)
     directions = resolve_directions(config, manifest.model_type, manifest.directions)
+    if manifest.only_directions:  # keep the order of the type, not the one of the manifest
+        directions = tuple(name for name in directions if name in manifest.only_directions)
 
     with OutputSession(out_dir) as session:
         scene = renderer.prepare(manifest)

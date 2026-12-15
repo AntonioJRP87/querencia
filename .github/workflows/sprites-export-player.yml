@@ -1,0 +1,426 @@
+name: Sprites export - player
+
+# The layers of the player (spec 010b2): `scene` builds the .blend of the silhouette 1 and
+# checks it; `plan` chooses what to export from the files that changed; `export-<kind>`
+# renders each chunk of each layer (one job per chunk, with the reusable workflow
+# sprites-export-player-layer.yml); `export-reference` renders the
+# looks of the references (RF-15); `merge` joins the chunks of each layer in the way the game reads
+# them; `review` checks the layers and writes the sheets, the GIF and the index.
+# Until the catalog is produced (spec 010d) the plan is filtered to the pilot: the five
+# layers and the five animations in PILOT_LAYERS and PILOT_ANIMATIONS; by hand it takes
+# other patterns, or everything. It only runs for what the player depends on, and by hand.
+# It is not a requirement of the protected branches.
+on:
+  pull_request:
+    branches: [develop, main]
+    paths:
+      - 'tools/blender/models/player/**'
+      - 'tools/blender/models/common/**'
+      - 'tools/blender/sprite_export/**'
+      - 'tools/blender/export_config.json'
+      - 'assets/data/player_catalog.json'
+      - 'assets/data/controls_rules.json'
+      - 'tools/blender/export_sprites.py'
+      - 'tools/blender/escena_plantilla.blend'
+      - 'tools/blender/requirements-ci.txt'
+      - 'tools/blender/ci/player_*'
+      - '.github/workflows/sprites-export-player.yml'
+      - '.github/workflows/sprites-export-player-layer.yml'
+  push:
+    branches: [develop, main]
+    paths:
+      - 'tools/blender/models/player/**'
+      - 'tools/blender/models/common/**'
+      - 'tools/blender/sprite_export/**'
+      - 'tools/blender/export_config.json'
+      - 'assets/data/player_catalog.json'
+      - 'assets/data/controls_rules.json'
+      - 'tools/blender/export_sprites.py'
+      - 'tools/blender/escena_plantilla.blend'
+      - 'tools/blender/requirements-ci.txt'
+      - 'tools/blender/ci/player_*'
+      - '.github/workflows/sprites-export-player.yml'
+      - '.github/workflows/sprites-export-player-layer.yml'
+  workflow_dispatch:
+    inputs:
+      layers:
+        description: Patterns of layer ids separated by commas (empty = the pilot; * = all).
+        required: false
+        default: ''
+      animations:
+        description: Animations separated by commas (empty = the pilot; all = every one).
+        required: false
+        default: ''
+
+concurrency:
+  group: sprites-export-player-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  actions: read
+
+env:
+  PILOT_LAYERS: body-s1,features-s1,outfit-workwear-s1,hair-short-s1,tool-hoe
+  PILOT_ANIMATIONS: idle,walk,run,walk-tired,dig
+  BLENDER_URL: https://download.blender.org/release/Blender5.3/blender-5.3.0-linux-x64.tar.xz
+  # Checksum of the official tarball (download.blender.org/release/Blender5.3/blender-5.3.0.sha256).
+  BLENDER_SHA256: dacb8264197a3f7fda6001285a5a506fc97ee943881261c2c3bd63c882f22e05
+
+jobs:
+  scene:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+        working-directory: tools/blender
+    env:
+      BLENDER_DIR: ${{ github.workspace }}/.blender
+      LOG_DIR: ${{ github.workspace }}/player-ci/logs
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: tools/blender/requirements-ci.txt
+
+      - name: Install Python dependencies
+        run: pip install -r requirements-ci.txt
+
+      - name: Restore Blender
+        id: blender-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .blender
+          key: blender-5.3.0-linux-x64-${{ env.BLENDER_SHA256 }}
+
+      - name: Download and verify Blender
+        if: steps.blender-cache.outputs.cache-hit != 'true'
+        run: |
+          curl -fL --retry 3 --retry-delay 5 -o "$RUNNER_TEMP/blender.tar.xz" "$BLENDER_URL"
+          echo "$BLENDER_SHA256  $RUNNER_TEMP/blender.tar.xz" | sha256sum -c -
+          mkdir -p "$BLENDER_DIR"
+          tar -xf "$RUNNER_TEMP/blender.tar.xz" -C "$BLENDER_DIR" --strip-components=1
+          rm "$RUNNER_TEMP/blender.tar.xz"
+
+      - name: Install the system libraries Blender links against
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libxkbcommon0 libsm6
+
+      - name: Generate the player
+        run: |
+          mkdir -p "$LOG_DIR"
+          "$BLENDER_DIR/blender" -b --factory-startup --python-exit-code 1 \
+            --python models/player/build.py 2>&1 | tee "$LOG_DIR/build.log"
+
+      - name: Checks of the scene
+        run: |
+          "$BLENDER_DIR/blender" -b --factory-startup --python-exit-code 1 \
+            --python ci/player_checks.py -- 2>&1 | tee "$LOG_DIR/player_checks.log"
+          { echo '```'; grep "^CHECK " "$LOG_DIR/player_checks.log"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the logs and the generated scene
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: player-scene
+          path: player-ci/logs/
+          retention-days: 7
+          if-no-files-found: ignore
+
+      # The export jobs read the generated scene from this artifact.
+      - name: Upload the scene for the export jobs
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: player-blend
+          path: tools/blender/models/generated/
+          retention-days: 7
+          if-no-files-found: error
+
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+        working-directory: tools/blender
+    outputs:
+      empty: ${{ steps.plan.outputs.empty }}
+      body: ${{ steps.plan.outputs.body }}
+      features: ${{ steps.plan.outputs.features }}
+      outfit: ${{ steps.plan.outputs.outfit }}
+      hair: ${{ steps.plan.outputs.hair }}
+      tool: ${{ steps.plan.outputs.tool }}
+      reference: ${{ steps.plan.outputs.reference }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: tools/blender/requirements-ci.txt
+
+      - name: Install Python dependencies
+        run: pip install -r requirements-ci.txt
+
+      - name: Plan of the layers
+        id: plan
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          INPUT_LAYERS: ${{ github.event.inputs.layers }}
+          INPUT_ANIMATIONS: ${{ github.event.inputs.animations }}
+        run: |
+          layers="${INPUT_LAYERS:-$PILOT_LAYERS}"
+          animations="${INPUT_ANIMATIONS:-$PILOT_ANIMATIONS}"
+          args=(--catalog ../../assets/data/player_catalog.json --config export_config.json --out "$RUNNER_TEMP/plan.json")
+          args+=(--layers "$layers")
+          test "$animations" = all || args+=(--animations "$animations")
+          # Which layers changed: the files of the push or the pull request; by hand, all of them.
+          if [ "$EVENT" = workflow_dispatch ] || [ -z "$BASE_SHA" ] || [ "$BASE_SHA" = 0000000000000000000000000000000000000000 ]; then
+            args+=(--all)
+          else
+            git diff --name-only "$BASE_SHA" "$GITHUB_SHA" > "$RUNNER_TEMP/changed.txt"
+            args+=(--changed-files "$RUNNER_TEMP/changed.txt")
+          fi
+          python ci/player_plan.py "${args[@]}" | tee "$RUNNER_TEMP/plan.log"
+          {
+            echo '### Plan of the player'
+            echo '```'
+            cat "$RUNNER_TEMP/plan.log"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "empty=$(jq -r '.empty' "$RUNNER_TEMP/plan.json")" >> "$GITHUB_OUTPUT"
+          # The reference renders: the looks that the chosen layers can build.
+          ref_args=(--catalog ../../assets/data/player_catalog.json --config export_config.json --out "$RUNNER_TEMP/reference_plan.json" --layers "$layers")
+          test "$animations" = all || ref_args+=(--animations "$animations")
+          python ci/player_reference.py plan "${ref_args[@]}" | tee "$RUNNER_TEMP/reference.log"
+          { echo '### Reference renders'; echo '```'; cat "$RUNNER_TEMP/reference.log"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          echo "reference=$(jq -c '.matrices.reference // empty' "$RUNNER_TEMP/reference_plan.json")" >> "$GITHUB_OUTPUT"
+          for kind in body features outfit hair tool; do
+            echo "$kind=$(jq -c --arg k "$kind" '.matrices[$k] // empty' "$RUNNER_TEMP/plan.json")" >> "$GITHUB_OUTPUT"
+          done
+
+      - name: Upload the plan
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: player-plan
+          path: |
+            ${{ runner.temp }}/plan.json
+            ${{ runner.temp }}/reference_plan.json
+          retention-days: 7
+
+  export-body:
+    needs: [scene, plan]
+    if: needs.plan.outputs.body != ''
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.body) }}
+    uses: ./.github/workflows/sprites-export-player-layer.yml
+    with:
+      name: ${{ matrix.name }}
+      layer: ${{ matrix.layer }}
+      animations: ${{ matrix.animations }}
+      timeout: 60
+
+  export-features:
+    needs: [scene, plan]
+    if: needs.plan.outputs.features != ''
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.features) }}
+    uses: ./.github/workflows/sprites-export-player-layer.yml
+    with:
+      name: ${{ matrix.name }}
+      layer: ${{ matrix.layer }}
+      animations: ${{ matrix.animations }}
+      timeout: 60
+
+  export-outfit:
+    needs: [scene, plan]
+    if: needs.plan.outputs.outfit != ''
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.outfit) }}
+    uses: ./.github/workflows/sprites-export-player-layer.yml
+    with:
+      name: ${{ matrix.name }}
+      layer: ${{ matrix.layer }}
+      animations: ${{ matrix.animations }}
+      timeout: 60
+
+  export-hair:
+    needs: [scene, plan]
+    if: needs.plan.outputs.hair != ''
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.hair) }}
+    uses: ./.github/workflows/sprites-export-player-layer.yml
+    with:
+      name: ${{ matrix.name }}
+      layer: ${{ matrix.layer }}
+      animations: ${{ matrix.animations }}
+      timeout: 60
+
+  export-tool:
+    needs: [scene, plan]
+    if: needs.plan.outputs.tool != ''
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.tool) }}
+    uses: ./.github/workflows/sprites-export-player-layer.yml
+    with:
+      name: ${{ matrix.name }}
+      layer: ${{ matrix.layer }}
+      animations: ${{ matrix.animations }}
+      timeout: 60
+
+  # The reference renders of RF-15 (T6): each look in one piece, two directions.
+  export-reference:
+    needs: [scene, plan]
+    if: needs.plan.outputs.reference != ''
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.reference) }}
+    uses: ./.github/workflows/sprites-export-player-layer.yml
+    with:
+      name: ${{ matrix.name }}
+      layer: ${{ matrix.layer }}
+      sample: ${{ matrix.sample }}
+      scene_args: ${{ matrix.scene_args }}
+      animations: ${{ matrix.animations }}
+      timeout: 60
+
+  merge:
+    needs: [scene, plan, export-body, export-features, export-outfit, export-hair, export-tool, export-reference]
+    # Even if a kind has no jobs (skipped), but not after a failed or cancelled export.
+    if: ${{ !cancelled() && needs.plan.outputs.empty == 'false' && !contains(needs.*.result, 'failure') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+        working-directory: tools/blender
+    env:
+      GH_TOKEN: ${{ github.token }}
+      WORK_DIR: ${{ github.workspace }}/player-ci
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: tools/blender/requirements-ci.txt
+
+      - name: Install Python dependencies
+        run: pip install -r requirements-ci.txt
+
+      - name: Download the plan and the chunks of this run
+        run: |
+          mkdir -p "$WORK_DIR/plan" "$WORK_DIR/downloads" "$WORK_DIR/chunks"
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" -n player-plan -D "$WORK_DIR/plan"
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" -p 'chunk-*' -D "$WORK_DIR/downloads"
+          # player_merge.py reads <chunks>/<name of the job>/.
+          for folder in "$WORK_DIR"/downloads/chunk-*; do
+            mv "$folder" "$WORK_DIR/chunks/${folder##*/chunk-}"
+          done
+
+      - name: Join the chunks of every layer
+        run: |
+          python ci/player_merge.py --plan "$WORK_DIR/plan/plan.json" --chunks "$WORK_DIR/chunks" \
+            --out "$WORK_DIR/merged" | tee "$WORK_DIR/merge.log"
+          { echo '### Layers joined'; echo '```'; cat "$WORK_DIR/merge.log"; ls "$WORK_DIR/merged"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      # The reference renders (RF-15), if the plan has any.
+      - name: Join the chunks of the reference renders
+        run: |
+          if jq -e '.jobs > 0' "$WORK_DIR/plan/reference_plan.json" > /dev/null; then
+            mkdir -p "$WORK_DIR/ref-downloads" "$WORK_DIR/ref-chunks"
+            gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" -p 'ref-*' -D "$WORK_DIR/ref-downloads"
+            for folder in "$WORK_DIR"/ref-downloads/ref-*; do
+              mv "$folder" "$WORK_DIR/ref-chunks/${folder##*/ref-}"
+            done
+            python ci/player_merge.py --plan "$WORK_DIR/plan/reference_plan.json" --chunks "$WORK_DIR/ref-chunks" \
+              --out "$WORK_DIR/reference-merged" | tee -a "$WORK_DIR/merge.log"
+          fi
+
+      - name: Upload the layers of the art
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: player-art
+          path: player-ci/merged/
+          retention-days: 7
+          if-no-files-found: error
+
+      - name: Upload the reference renders
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: player-reference
+          path: player-ci/reference-merged/
+          retention-days: 7
+          if-no-files-found: ignore
+
+  review:
+    needs: [plan, merge]
+    if: ${{ !cancelled() && needs.merge.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: tools/blender
+    env:
+      GH_TOKEN: ${{ github.token }}
+      WORK_DIR: ${{ github.workspace }}/player-ci
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: tools/blender/requirements-ci.txt
+
+      - name: Install Python dependencies
+        run: pip install -r requirements-ci.txt
+
+      - name: Download the layers
+        run: |
+          mkdir -p "$WORK_DIR/merged"
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" -n player-art -D "$WORK_DIR/merged"
+
+      - name: Download the reference renders
+        run: |
+          mkdir -p "$WORK_DIR/reference"
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" -n player-reference -D "$WORK_DIR/reference" || echo "Sin referencias en esta ejecución."
+
+      # The art of the game is not in the repository yet (D-2): what is not in this run is
+      # reported as missing, not as an error.
+      - name: Review of the layers
+        run: |
+          status=0
+          mkdir -p "$WORK_DIR/review"
+          python ci/player_review.py --catalog ../../assets/data/player_catalog.json \
+            --changed "$WORK_DIR/merged" --references "$WORK_DIR/reference" --base ../../assets/player --all --out "$WORK_DIR/review" \
+            2>&1 | tee "$WORK_DIR/review.log" || status=$?
+          test -f "$WORK_DIR/review/summary.md" && cat "$WORK_DIR/review/summary.md" >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
+
+      - name: Upload the review
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: player-review
+          path: |
+            player-ci/review/
+            player-ci/review.log
+          retention-days: 7
+          if-no-files-found: ignore

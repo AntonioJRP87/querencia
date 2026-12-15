@@ -268,9 +268,9 @@ El jugador no se exporta como un modelo, sino como **52 capas** que el juego dib
 
 Contrato de cada capa (lo escribe `ci/player_manifest.py`; la escena de Blender lo sigue):
 
-- el modelo se llama `player-<tipo>[-<variante>][-<silueta>]` (por ejemplo `player-outfit-garden-s2`) y es una colección del mismo `generated/player.blend`, con el armazón común `PlayerRig`;
+- el modelo se llama `player-<tipo>[-<variante>][-<silueta>]` (por ejemplo `player-outfit-garden-s2`) y es una colección (`Body`, `Features`, `Outfit_<id>`, `Hair_<id>`, `Tool_<id>`) del `.blend` de su silueta (`generated/player-s1.blend`; la herramienta va en el de `s1`), con el armazón común `PlayerRig`;
 - lienzo de 1024 px, 8 direcciones, 12 fps, **sin sombra** y con `depth`: cada fotograma anota su distancia a la cámara, en tiles, y el juego ordena las capas con ella;
-- las capas que no son el cuerpo tienen como `holdout` el cuerpo de su silueta (la herramienta, el de `s1`): lo que el cuerpo tapa no está en la capa. El cuerpo, el teñido y el pelo se exportan en grises;
+- las capas que no son el cuerpo tienen como `holdout` la colección `Body`: lo que el cuerpo tapa no está en la capa. El cuerpo, el teñido y el pelo se exportan en grises;
 - los atlas van por clip (`atlas_group: clip`: `<modelo>_<animación>_<dirección>_body_NN`);
 - un fotograma puede estar vacío (`"body": {"empty": true}`) solo en `features`, `hair` y `tool`;
 - a 24 fps de origen, un bucle va de `1` a `segundos × 24` y una animación de una vez de `1` a `segundos × 24 + 1`.

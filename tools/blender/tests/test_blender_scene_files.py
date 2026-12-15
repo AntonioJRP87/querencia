@@ -23,7 +23,7 @@ def names(path, kind):
 def test_the_scene_adapter_exposes_the_agreed_api():
     assert "ModelScene" in names(SCENE, ast.ClassDef)
     methods = names(SCENE, ast.FunctionDef)
-    assert {"prepare", "set_direction", "apply_frame", "close", "projected_pivot"} <= methods
+    assert {"prepare", "set_direction", "apply_frame", "close", "projected_pivot", "depth"} <= methods
 
 
 def test_the_scene_adapter_keeps_the_pure_logic_in_the_pure_modules():
@@ -51,6 +51,11 @@ def test_the_scene_checks_script_covers_every_check_of_the_plan():
         "missing-action",
         "action-moves",
         "file-unchanged",
+        "holdout-flags",
+        "holdout-hides-the-layer",
+        "layer-origin-is-the-body-base",
+        "depth-along-the-camera",
+        "holdout-missing",
     ):
         assert expected in text, expected
 
@@ -112,3 +117,16 @@ def test_the_job_exports_the_test_model_and_uploads_the_result():
 def test_the_denoiser_is_not_hardcoded_off():
     text = RENDER.read_text(encoding="utf-8")
     assert "use_denoising = False" not in text
+
+
+def test_the_scene_adapter_marks_the_holdout_in_the_view_layer_and_measures_the_depth():
+    text = SCENE.read_text(encoding="utf-8")
+    assert ".holdout = True" in text
+    assert "scene.holdout_missing" in text and "scene.holdout_needs_collection" in text
+    assert "_source_names" in text  # the depth is measured on the layer alone, not on its holdout
+
+
+def test_the_renderer_hands_the_depth_to_the_pipeline_only_when_the_manifest_asks_for_it():
+    text = (TOOL / "sprite_export" / "blender_render.py").read_text(encoding="utf-8")
+    assert "self.model.depth() if manifest.depth else None" in text
+    assert "RenderedPaths(body, shadow, depth)" in text

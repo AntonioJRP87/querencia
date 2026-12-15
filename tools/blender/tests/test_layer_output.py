@@ -302,3 +302,68 @@ def test_the_json_writes_the_depth_only_when_the_record_has_it(config):
     frames = doc["animations"][0]["directions"]["s"]
     assert frames[0]["depth"] == 0.5
     assert "depth" not in frames[1]
+
+
+def test_the_quality_script_reads_the_kind_of_the_layer_and_skips_its_empty_frames(
+    tmp_path, layer_data, config, capsys
+):
+    """The first chunk of the player in the CI failed with a KeyError of the pivot of
+    an empty frame: the script did not tell the checks that it was a layer."""
+    import importlib.util
+
+    from conftest import TOOL_DIR
+
+    layer_data["layer"] = {"kind": "hair", "variant": "short", "silhouette": "s1"}
+    modes = {
+        naming.frame_name("player-hair-short-s1", a, d, i): "empty_body"
+        for a in ("idle", "walk")
+        for d in ("n", "ne", "nw")
+        for i in range(6)
+    }
+    export(tmp_path, layer_data, config, FakeRenderer(modes=modes, depth=lambda plan: 1.0))
+    spec = importlib.util.spec_from_file_location("vertical_checks", TOOL_DIR / "ci" / "vertical_checks.py")
+    script = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(script)
+    script.main([
+        "--manifest", str(tmp_path / "player-hair-short-s1.json"), "--out", str(tmp_path / "out"),
+        "--artifacts", str(tmp_path / "art"), "--summary", str(tmp_path / "summary.md"),
+    ])
+    printed = capsys.readouterr().out
+    assert "CHECK empty_frames: OK 36 / 36" in printed
+    assert "CHECK pivot_center" in printed
+    assert "Traceback" not in printed
+
+
+# ---- a subset of the directions (the reference renders) ------------------------------------------
+
+
+def test_a_manifest_can_render_only_some_directions_and_keeps_the_order_of_the_type(tmp_path, layer_data, config):
+    layer_data["only_directions"] = ["ne", "s"]
+    layer_data.pop("holdout")
+    layer_data["layer"] = {"kind": "body", "silhouette": "s1"}
+    export(tmp_path, layer_data, config)
+    doc = document(tmp_path, "player-hair-short-s1")
+    assert doc["directions"] == ["s", "ne"]
+    for animation in doc["animations"]:
+        assert list(animation["directions"]) == ["s", "ne"]
+    model = ExportedModel(tmp_path / "out")
+    assert model.animation_directions("idle") == ("s", "ne")
+
+
+@pytest.mark.parametrize("value", [[], ["x"], ["s", "s"], "s", [1]])
+def test_the_subset_of_directions_must_be_a_list_of_known_distinct_directions(tmp_path, layer_data, config, value):
+    from sprite_export.pipeline import ValidationFailed
+
+    layer_data["only_directions"] = value
+    with pytest.raises(ValidationFailed) as raised:
+        export(tmp_path, layer_data, config)
+    assert [e.context.get("field") for e in raised.value.report.errors] == ["only_directions"]
+
+
+def test_the_expectations_of_a_subset_name_only_its_frames(tmp_path, layer_data, config):
+    from sprite_export import vertical
+
+    layer_data["only_directions"] = ["s"]
+    path = write_manifest(tmp_path, layer_data)
+    expected = vertical.expectations(path, config, 24.0)
+    assert expected.names and all("_s_" in name for name in expected.names)

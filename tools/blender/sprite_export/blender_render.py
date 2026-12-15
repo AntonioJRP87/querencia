@@ -64,7 +64,8 @@ class BlenderRenderer:
             shadow_seconds = time.monotonic() - started
         if os.environ.get("QUERENCIA_RENDER_TIMING"):
             print(f"  tiempos de {plan.name}: cuerpo {body_seconds:.2f} s, sombra {shadow_seconds:.2f} s")
-        return RenderedPaths(body, shadow)
+        depth = self.model.depth() if manifest.depth else None
+        return RenderedPaths(body, shadow, depth)
 
     # ---- passes ----------------------------------------------------------------------
 

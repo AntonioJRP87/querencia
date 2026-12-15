@@ -326,3 +326,21 @@ def signature_hash(items: Mapping[str, object]) -> str:
         return value
 
     return hashlib.sha256(json.dumps(clean(dict(items)), sort_keys=True).encode()).hexdigest()
+
+
+def grey_check(tones: Sequence[Sequence[float]], minimum_range: float) -> CheckResult:
+    """The skin and the hair of the player go in greys (spec 010, RF-6): every
+    tone has the same red, green and blue, and the darkest and the lightest
+    are at least ``minimum_range`` apart (the tint ramp goes from black to
+    white). The value is the range of the tones."""
+    if not tones:
+        return CheckResult("skin_grey", False, 0, minimum_range, ("No hay ningún tono que medir.",))
+    coloured = [tone for tone in tones if max(tone[:3]) - min(tone[:3]) > 1e-6]
+    values = [tone[0] for tone in tones]
+    spread = max(values) - min(values)
+    details = []
+    if coloured:
+        details.append(f"{len(coloured)} tono(s) no son grises; el primero es {tuple(coloured[0][:3])}.")
+    if spread < minimum_range:
+        details.append(f"Los tonos cubren {spread:.2f} de luminancia y se piden {minimum_range}.")
+    return CheckResult("skin_grey", not details, spread, minimum_range, tuple(details))

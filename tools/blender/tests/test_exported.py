@@ -203,3 +203,18 @@ def test_a_folder_with_several_models_is_read_by_the_name_of_the_json(tmp_path, 
     with pytest.raises(ExportError) as error:
         ExportedModel(flat)
     assert error.value.code in ("exported.no_json", "output.registry_invalid")
+
+
+def test_the_pivot_of_an_empty_frame_is_the_centre_of_the_canvas(tmp_path):
+    from sprite_export.exported import ExportedModel
+
+    (tmp_path / "m.json").write_text(
+        '{"model": "m", "canvas": {"width": 1024, "height": 1024}, "directions": ["s"], "passes": {"body": {"atlases": []}},'
+        ' "animations": [{"name": "idle", "loop": true, "frames": 1,'
+        ' "directions": {"s": [{"name": "m_idle_s_000", "index": 0, "body": {"empty": true}}]}}]}',
+        encoding="utf-8",
+    )
+    model = ExportedModel(tmp_path, json_name="m.json")
+    assert model.is_empty("idle", "s", 0)
+    assert model.pivot("idle", "s", 0) == (512.0, 512.0)
+    assert model.body_width("idle", "s", 0) == 0

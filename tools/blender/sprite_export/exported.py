@@ -98,8 +98,14 @@ class ExportedModel:
         return len(self._entries(animation, direction or self.directions[0]))
 
     def pivot(self, animation: str, direction: str, index: int) -> tuple[float, float]:
-        """Where the origin of the model falls in the canvas (edge coordinates)."""
-        pivot = self._entry(animation, direction, index)["body"]["pivot_canvas"]
+        """Where the origin of the model falls in the canvas (edge coordinates).
+        An empty frame (spec 010) does not record it: it is the centre of the
+        canvas, as in every frame (RF-19)."""
+        body = self._entry(animation, direction, index)["body"]
+        if body.get("empty", False):
+            height, width = self.canvas
+            return width / 2, height / 2
+        pivot = body["pivot_canvas"]
         return pivot["x"], pivot["y"]
 
     def depth(self, animation: str, direction: str, index: int) -> float | None:
@@ -108,8 +114,9 @@ class ExportedModel:
         return self._entry(animation, direction, index).get("depth")
 
     def body_width(self, animation: str, direction: str, index: int) -> int:
-        """Width of the trimmed body in pixels."""
-        return self._entry(animation, direction, index)["body"]["rect"]["w"]
+        """Width of the trimmed body in pixels (0 in an empty frame, spec 010)."""
+        body = self._entry(animation, direction, index)["body"]
+        return 0 if body.get("empty", False) else body["rect"]["w"]
 
     def frame(
         self, animation: str, direction: str, index: int, pass_name: str = naming.BODY

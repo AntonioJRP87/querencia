@@ -3,7 +3,7 @@ RF-23, RF-24): every frame goes through the image checks and every looping
 animation through the loop check; the results are one line per check."""
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Mapping, Sequence
 
@@ -47,6 +47,8 @@ def expectations(manifest_path: Path | str, config: Config, source_fps: float) -
     if manifest is None:
         raise ValueError("; ".join(f"{e.code}: {e.message}" for e in report.errors))
     directions = config.directions_for_type(manifest.model_type)
+    if manifest.only_directions:
+        directions = tuple(name for name in directions if name in manifest.only_directions)
     names = set()
     for animation in manifest.animations:
         count = timing.frame_count(animation.start, animation.end, source_fps, config.fps)
@@ -72,6 +74,9 @@ def check_export(
     - flat blocks and outline are "not applicable" (OK) in a frame without
       any opaque block to measure, such as the eyes or a thin tool.
     """
+    if layer_kind is not None:  # the cloth of the layers has its own limit for the dark edge
+        quality = replace(config.quality, outline_max_fraction=config.quality.layer_outline_max_fraction)
+        config = replace(config, quality=quality)
     present = set(model.frame_names())
     missing = sorted(expected.names - present)
     extra = sorted(present - expected.names)

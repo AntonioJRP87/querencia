@@ -63,6 +63,14 @@ Ese arte va en prod (RF-28) y en el repositorio, que versiona el arte (decisión
 - Google Play admite 200 MB en la descarga base.
 - Cada exportación completa añadiría ~1,3 GB al historial de git.
 
+**Decisión de la puerta del piloto (14 dic 2026, dueño del producto):**
+- El arte del piloto vale como punto de partida.
+- Formato de entrega: **WebP sin pérdida** (−31 %, mismos píxeles, RF-15 intacto). WebP con pérdida queda descartado: no pasa RF-15 ni a q98.
+- Ninguno cabe en los 200 MB de Google Play (≈ 0,73 GiB): el reparto del arte en paquetes de activos queda para más adelante, como spec aparte, cerca de la publicación.
+- **Antes de producir el catálogo (010d) se implementa el render por recuadro** (≈ 34 h de ejecutor y ≈ 2 h de reloj frente a ≈ 267 h y ≈ 13 h). Es trabajo nuevo de la herramienta, con su tarea en la 010d o antes.
+- La escala del GDD (sprites al doble) no cambia: la memoria cabe (≈ 50 MiB de pico).
+- Pendiente de confirmar con el dueño del producto: que la revisión del piloto no cuenta como ronda de revisión del catálogo.
+
 **Propuesta D-2:**
 - El arte solo se versiona tras la aprobación final. Las rondas de revisión usan artefactos del CI.
 - El formato de entrega lo decide el piloto, con tamaños reales, entre estas opciones:
@@ -82,11 +90,11 @@ Renders totales:
 A ~11 s de media son ≈ 250 horas de ejecutor, unos **260 trabajos de ≤ 60 min**. Con 20 trabajos en paralelo (repositorio público, plan gratuito) es **≈ 12-13 h de reloj por catálogo completo**: no cabe en 60 minutos de reloj, así que se informa y decide el dueño del producto (RNF-3).
 
 Palancas (las mide el piloto):
-- 24 muestras en lugar de 48, con eliminación de ruido: ≈ −40 %;
+- 24 muestras en lugar de 48, con eliminación de ruido: ≈ −40 % (medido: −14 %);
 - render limitado al recuadro de cada capa (pelo, rasgos y herramientas son pequeños);
 - menos fotogramas de referencia.
 
-Con ellas se estima ≈ 6 h.
+Con ellas se estimaba ≈ 6 h. **Medido en el piloto (14 dic 2026):** 24 muestras ahorra solo ≈ 14 % y el recuadro entre el 83 y el 97 %: ≈ 34 h de ejecutor y ≈ 2 h de reloj con el recuadro, frente a ≈ 267 h y ≈ 13 h hoy (ver `specs/010b2-jugador-piloto/mediciones.md` y la decisión de la puerta del piloto, más abajo en D-2).
 
 ### 0.5 Cambios que este plan pide a la spec (aplicados el 12 dic 2026)
 Se aplican con /sdd-change si se aprueba el plan, y antes de las tareas.
@@ -475,7 +483,7 @@ En total son unas 75 claves. Requieren `flutter gen-l10n` ([DEV]) y la paridad l
 Antes de producir el catálogo se exporta un piloto:
 - silueta 1: cuerpo, rasgos, `workwear`, `short` y `hoe`;
 - animaciones: reposo, caminar, correr y cavar;
-- 3 aspectos de referencia reducidos.
+- aspectos de referencia reducidos (en el piloto solo se puede construir el aspecto por defecto; los otros dos se comprueban en la 010d, cuando existan las capas `festive` y `braid`).
 
 Se mide:
 - área por fotograma de cada capa y memoria de residentes y pico (RNF-1);

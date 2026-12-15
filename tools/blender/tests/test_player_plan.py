@@ -75,6 +75,7 @@ def test_a_tool_piece_touches_only_that_tool(catalog):
         "assets/data/player_catalog.json",
         "assets/data/controls_rules.json",
         ".github/workflows/sprites-export-player.yml",
+        ".github/workflows/sprites-export-player-layer.yml",
         "tools/blender/escena_plantilla.blend",
         "tools/blender/requirements-ci.txt",
         "tools/blender/ci/player_manifest.py",
@@ -331,7 +332,8 @@ def test_the_manifest_of_a_body_chunk(catalog):
     assert data["shadow"] is False and data["depth"] is True and data["atlas_group"] == "clip"
     assert data["layer"] == {"kind": "body", "silhouette": "s1"}
     assert "holdout" not in data
-    assert data["source"] == {"collection": "player-body-s1"} and data["armature"] == "PlayerRig"
+    assert data["source"] == {"collection": "Body"} and data["armature"] == "PlayerRig"
+    assert data["blend"] == "generated/player-s1.blend"
     assert data["animations"] == [
         {"name": "idle", "action": "idle", "start": 1, "end": 24, "loop": True},
         {"name": "run", "action": "run", "start": 1, "end": 16, "loop": True},
@@ -340,18 +342,20 @@ def test_the_manifest_of_a_body_chunk(catalog):
 
 def test_the_other_layers_hold_out_the_body_of_their_silhouette(catalog):
     outfit = manifest.build_manifest_data(catalog, "outfit-garden-s2", ["idle"])
-    assert outfit["holdout"] == ["player-body-s2"]
+    assert outfit["holdout"] == ["Body"] and outfit["blend"] == "generated/player-s2.blend"
+    assert outfit["source"] == {"collection": "Outfit_garden"}
     assert outfit["layer"] == {"kind": "outfit", "variant": "garden", "silhouette": "s2"}
     hair = manifest.build_manifest_data(catalog, "hair-bun-s1", ["idle"])
     assert hair["layer"] == {"kind": "hair", "variant": "bun", "silhouette": "s1"}
     features = manifest.build_manifest_data(catalog, "features-s2", ["idle"])
-    assert features["holdout"] == ["player-body-s2"] and features["layer"] == {"kind": "features", "silhouette": "s2"}
+    assert features["holdout"] == ["Body"] and features["source"] == {"collection": "Features"} and features["layer"] == {"kind": "features", "silhouette": "s2"}
 
 
-def test_a_tool_is_the_same_for_both_silhouettes_and_holds_out_the_first_body(catalog):
+def test_a_tool_is_the_same_for_both_silhouettes_and_is_in_the_first_blend(catalog):
     tool = manifest.build_manifest_data(catalog, "tool-hoe", ["dig"])
     assert tool["layer"] == {"kind": "tool", "variant": "hoe"}
-    assert tool["holdout"] == ["player-body-s1"]
+    assert tool["holdout"] == ["Body"] and tool["blend"] == "generated/player-s1.blend"
+    assert tool["source"] == {"collection": "Tool_hoe"}
 
 
 def test_a_once_animation_has_one_frame_more_than_its_seconds_at_the_source_rate(catalog):
@@ -418,3 +422,13 @@ def test_a_layer_is_found_by_its_short_id_or_its_model(catalog):
     assert player_index.find_layer(catalog, "tool-hoe") == player_index.find_layer(catalog, "player-tool-hoe")
     assert player_index.find_layer(catalog, "hat") is None
     assert player_index.layer_id("player-body-s1") == "body-s1"
+
+
+@pytest.mark.parametrize(
+    "model, name",
+    [("player-body-s2", "Body"), ("player-features-s1", "Features"), ("player-outfit-workwear-s1", "Outfit_workwear"),
+     ("player-hair-short-s2", "Hair_short"), ("player-outfit-garden-s2", "Outfit_garden"),
+     ("player-tool-watering-can", "Tool_watering_can"), ("player-tool-hoe", "Tool_hoe")],
+)
+def test_the_collection_of_a_layer(model, name):
+    assert player_index.collection_name(model) == name

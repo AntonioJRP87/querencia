@@ -218,7 +218,8 @@ def export_layer(base: Path, layer: str, folder: Path, end: int = 4, animation: 
     data["animations"][0]["end"] = end
     work = base / "work" / f"{layer}-{end}-{flat}"
     (work / "generated").mkdir(parents=True, exist_ok=True)
-    (work / "generated" / "player.blend").write_bytes(b"b")
+    for blend in ("player-s1.blend", "player-s2.blend"):
+        (work / "generated" / blend).write_bytes(b"b")
     path = work / "m.json"
     path.write_text(json.dumps(data), encoding="utf-8")
     out = folder if not flat else work / "out"
@@ -340,3 +341,10 @@ def test_what_the_body_does_not_have_is_not_asked_of_the_reference(catalog, thre
     reference = composed_reference(layers, directions=("s",))
     results, _ = review.check_samples(layers, {"reference-0": reference}, [SAMPLE], catalog, thresholds, set(layers), [])
     assert results[0].ok and results[0].value == 0.0
+
+
+def test_the_review_reads_the_flat_output_of_the_merge_as_a_reference(tmp_path):
+    from sprite_export.exported import ExportedModel  # noqa: F401  (the same reader the review uses)
+
+    text = (Path(__file__).resolve().parents[1] / "ci" / "player_review.py").read_text(encoding="utf-8")
+    assert 'f"player-{sample.name}.json"' in text and "json_name=flat" in text

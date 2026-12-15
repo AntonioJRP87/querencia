@@ -20,6 +20,7 @@ from pathlib import Path
 TOOL = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(TOOL))
 
+import bmesh  # noqa: E402
 import bpy  # noqa: E402
 from mathutils import Vector  # noqa: E402
 
@@ -31,6 +32,8 @@ from sprite_export.validation import load_and_validate  # noqa: E402
 TEMPLATE = TOOL / "escena_plantilla.blend"
 BASE_MANIFEST = TOOL / "models" / "test-quadruped.json"
 BASE_BLEND = TOOL / "test_assets" / "test-quadruped.blend"
+INSIDE = (0.0, 0.0, 0.45)  # inside the body of the test quadruped
+OUTSIDE = (0.9, 0.0, 0.45)  # well away from it
 
 failures = []
 
@@ -78,13 +81,30 @@ def build_variants(folder):
     rig.location = (0.5, 0.0, 0.0)
     bpy.ops.wm.save_as_mainfile(filepath=str(folder / "moved.blend"), copy=True)
 
+    # A layer over a holdout (spec 010): the quadruped is the body that hides the layer, and
+    # the layer is a small cube inside the quadruped.
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    collection, rig = quadruped.build_model(bpy.context.scene)
+    mesh = bpy.data.meshes.new("TagCube")
+    box = bmesh.new()
+    bmesh.ops.create_cube(box, size=0.2)
+    box.to_mesh(mesh)
+    box.free()
+    tag = bpy.data.objects.new("TagCube", mesh)
+    layer = bpy.data.collections.new("Tag")
+    bpy.context.scene.collection.children.link(layer)
+    layer.objects.link(tag)
+    tag.location = INSIDE
+    bpy.ops.wm.save_as_mainfile(filepath=str(folder / "layered.blend"), copy=True)
+
     bpy.ops.wm.open_mainfile(filepath=str(TEMPLATE))
 
 
-def write_manifest(folder, name, blend, animations):
+def write_manifest(folder, name, blend, animations, **extra):
     data = json.loads(BASE_MANIFEST.read_text(encoding="utf-8"))
     data["blend"] = str(blend)
     data["animations"] = animations
+    data.update(extra)
     path = folder / name
     path.write_text(json.dumps(data), encoding="utf-8")
     manifest, report = load_and_validate(path, CONFIG)
@@ -110,7 +130,7 @@ def main():
     folder = Path(tempfile.mkdtemp(prefix="querencia_scene_checks_"))
     hashes_before = {BASE_BLEND: sha256(BASE_BLEND)}
     build_variants(folder)
-    for variant in ("extras.blend", "moved.blend"):
+    for variant in ("extras.blend", "moved.blend", "layered.blend"):
         hashes_before[folder / variant] = sha256(folder / variant)
 
     base, report = load_and_validate(BASE_MANIFEST, CONFIG)
@@ -130,6 +150,15 @@ def main():
         "moved.json",
         folder / "moved.blend",
         [{"name": "idle", "action": "idle", "start": 1, "end": 2, "loop": True}],
+    )
+    layered = write_manifest(
+        folder,
+        "layered.json",
+        folder / "layered.blend",
+        [{"name": "idle", "action": "idle", "start": 1, "end": 2, "loop": True}],
+        source={"collection": "Tag"},
+        holdout=["Quadruped"],
+        depth=True,
     )
     scene = ModelScene(CONFIG)
     template_ortho = scene.camera.data.ortho_scale
@@ -208,6 +237,98 @@ def main():
         assert info.errors[0].context["model"] == "test-quadruped"
         return info.errors[0].format()
 
+    def view_collection(layer, name):
+        if layer.name == name:
+            return layer
+        for child in layer.children:
+            found = view_collection(child, name)
+            if found is not None:
+                return found
+        return None
+
+    def prepare_layer():
+        info = scene.prepare(layered)
+        assert not info.errors, [e.format() for e in info.errors]
+        scene.set_direction("s", layered.front)
+        scene.apply_frame(layered.animations[0], 1)
+        return info
+
+    def alpha_pixels():
+        """Render the layer (the canvas of the template: a smaller one frames fewer tiles) and count the pixels that are not transparent."""
+        render = scene.scene
+        render.render.engine = "CYCLES"
+        render.cycles.device = "CPU"
+        render.cycles.samples = 4
+        render.cycles.use_denoising = False
+        render.render.film_transparent = True
+        ground = bpy.data.objects.get("SueloSombra")
+        if ground is not None:
+            ground.hide_render = True
+        path = folder / "layer.png"
+        render.render.filepath = str(path)
+        bpy.ops.render.render(write_still=True)
+        image = bpy.data.images.load(str(path))
+        try:
+            return sum(1 for a in image.pixels[3::4] if a > 0.01)
+        finally:
+            bpy.data.images.remove(image)
+
+    def holdout_flags():
+        prepare_layer()
+        root = scene.scene.view_layers[0].layer_collection
+        assert view_collection(root, "Quadruped").holdout, "el cuerpo no es holdout"
+        assert not view_collection(root, "Tag").holdout, "la capa es holdout"
+        assert bpy.data.objects["QuadrupedRig"] in scene.model_objects()
+        return "Quadruped holdout, Tag drawn"
+
+    def holdout_hides_the_layer():
+        prepare_layer()
+        tag = bpy.data.objects["TagCube"]
+        tag.location = INSIDE
+        hidden = alpha_pixels()
+        assert hidden == 0, f"{hidden} píxeles de una capa tapada por el cuerpo"
+        tag.location = OUTSIDE
+        shown = alpha_pixels()
+        assert shown > 0, "la capa fuera del cuerpo no se dibuja"
+        root = scene.scene.view_layers[0].layer_collection
+        view_collection(root, "Quadruped").holdout = False
+        with_body = alpha_pixels()
+        assert with_body > shown, (with_body, shown)
+        return f"inside 0 px, outside {shown} px, without holdout {with_body} px"
+
+    def layer_origin_is_the_body_base():
+        info = prepare_layer()
+        scene.scene.frame_set(1)
+        assert not info.errors
+        tag = bpy.data.objects["TagCube"]
+        tag.location = (3.0, 3.0, 3.0)  # a layer that is nowhere near the base must not fail the origin
+        info = scene.prepare(layered)
+        assert not info.errors, [e.format() for e in info.errors]
+        return "the origin is measured on the holdout"
+
+    def depth_along_the_camera():
+        prepare_layer()
+        tag = bpy.data.objects["TagCube"]
+        tag.location = OUTSIDE
+        far = scene.depth()
+        forward = scene.camera.matrix_world.to_quaternion() @ Vector((0.0, 0.0, -1.0))
+        yaw = bpy.data.objects["ModelYaw"]
+        bpy.context.view_layer.update()
+        world = yaw.matrix_world @ Vector(OUTSIDE)
+        tag.location = yaw.matrix_world.inverted() @ (world - forward)  # one tile towards the camera
+        near = scene.depth()
+        assert far > 0, far
+        assert abs((far - near) - 1.0) < 1e-4, (far, near)
+        scene.set_direction("e", layered.front)
+        assert scene.depth() > 0
+        return f"{far:.3f} tiles, one tile nearer: {near:.3f}"
+
+    def holdout_missing():
+        broken = dataclasses.replace(layered, holdout=("Nothing",))
+        info = scene.prepare(broken)
+        assert "scene.holdout_missing" in codes(info), codes(info)
+        return "reported"
+
     run("prepare-test-model", prepare_test_model)
     run("pivot", pivot)
     run("directions-table", directions_table)
@@ -216,6 +337,11 @@ def main():
     run("missing-action", missing_action)
     run("action-moves", action_moves)
     run("origin-moved", origin_moved)
+    run("holdout-flags", holdout_flags)
+    run("holdout-hides-the-layer", holdout_hides_the_layer)
+    run("layer-origin-is-the-body-base", layer_origin_is_the_body_base)
+    run("depth-along-the-camera", depth_along_the_camera)
+    run("holdout-missing", holdout_missing)
 
     scene.close()
 

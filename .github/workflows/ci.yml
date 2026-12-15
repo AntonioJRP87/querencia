@@ -58,7 +58,7 @@ jobs:
   # least 80 % coverage (the Blender adapters are left out in .coveragerc).
   sprites-tools:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
     defaults:
       run:
         working-directory: tools/blender

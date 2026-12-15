@@ -142,5 +142,5 @@ def test_the_player_layers_and_scripts_are_documented():
     manifest = importlib.util.spec_from_file_location("player_manifest", TOOL / "ci" / "player_manifest.py")
     module = importlib.util.module_from_spec(manifest)
     manifest.loader.exec_module(module)
-    assert f"{module.CANVAS} px" in LEEME and module.ARMATURE in LEEME and module.BLEND in LEEME
+    assert f"{module.CANVAS} px" in LEEME and module.ARMATURE in LEEME and "generated/player-s1.blend" in LEEME
     assert f"{module.SOURCE_FPS} fps de origen" in LEEME

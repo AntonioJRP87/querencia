@@ -1,0 +1,261 @@
+"""Checks of the scene of the player in the CI (spec 010b2; RF-5, RF-6, RF-7,
+RF-20, RNF-4).
+
+Run it with Blender, without opening any scene:
+
+    blender -b --factory-startup --python-exit-code 1 \
+        --python ci/player_checks.py -- [--blend models/generated/player-s1.blend]
+
+It opens the generated .blend of a silhouette, measures the body from its
+markers and prints one line per check ("CHECK <name>: OK|FAIL <value> /
+<limit>"). It raises at the end if any failed, so that the job fails.
+"""
+import argparse
+import importlib.util
+import json
+import sys
+from types import SimpleNamespace
+from pathlib import Path
+
+TOOL = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(TOOL))
+
+import bpy  # noqa: E402
+
+sys.path.insert(0, str(TOOL / "models"))
+
+from common import posing  # noqa: E402
+from player import gait, layout  # noqa: E402
+from sprite_export import model_measure  # noqa: E402
+from sprite_export.config import load_config  # noqa: E402
+
+
+def arguments():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--blend", default=str(TOOL / "models" / "generated" / layout.BLEND_NAME))
+    return parser.parse_args(sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else [])
+
+
+def collection_objects(name):
+    collection = bpy.data.collections.get(name)
+    assert collection is not None, f"Falta la colección {name}."
+    return list(collection.all_objects)
+
+
+def world_points(objects):
+    """The vertices of every mesh and the position of every empty, in world space."""
+    found = {}
+    for obj in objects:
+        if obj.type == "MESH":
+            found[obj.name] = [tuple(obj.matrix_world @ v.co) for v in obj.data.vertices]
+        else:
+            found[obj.name] = [tuple(obj.matrix_world.translation)]
+    return found
+
+
+def materials_signature():
+    from common import materials
+
+    return {m.name: materials.signature(m) for m in bpy.data.materials if m.node_tree}
+
+
+def skin_tones(objects):
+    """The two tones that every material of the skin mixes (the colour sockets
+    of its Mix node), as RGB."""
+    tones = []
+    for obj in objects:
+        if obj.type != "MESH":
+            continue
+        for material in obj.data.materials:
+            mixes = [n for n in material.node_tree.nodes if n.bl_idname == "ShaderNodeMix" and n.blend_type == "MIX"]
+            assert mixes, f"El material {material.name} no mezcla dos tonos."
+            for index in (6, 7):  # the colour sockets of a Mix node
+                tones.append(tuple(mixes[0].inputs[index].default_value)[:3])
+    return tones
+
+
+LAYER_COLLECTIONS = (
+    layout.BODY_COLLECTION,
+    layout.FEATURES_COLLECTION,
+    layout.OUTFIT_COLLECTION,
+    layout.HAIR_COLLECTION,
+    layout.TOOL_COLLECTION,
+)
+
+
+def layer_points():
+    """The geometry of every layer, in world space, by object name."""
+    found = {}
+    for name in LAYER_COLLECTIONS:
+        found.update(world_points(collection_objects(name)))
+    return found
+
+
+def fur_signature():
+    """The hair of every part: seed, strands, children and length."""
+    found = {}
+    for obj in bpy.data.objects:
+        for system in getattr(obj, "particle_systems", []):
+            settings = system.settings
+            found[obj.name] = [
+                system.seed, settings.count, settings.rendered_child_count, settings.hair_length,
+                *settings.object_align_factor,
+            ]
+    return found
+
+
+def fingerprints():
+    """The fingerprints (geometry, hair and materials) of the open scene."""
+    return (
+        model_measure.geometry_hash(layer_points()),
+        model_measure.signature_hash(fur_signature()),
+        model_measure.signature_hash(materials_signature()),
+    )
+
+
+def rebuilt_hashes():
+    """The fingerprints of a fresh generation."""
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    spec = importlib.util.spec_from_file_location("player_build", TOOL / "models" / "player" / "build.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    module.build_model(bpy.context.scene)
+    return fingerprints()
+
+
+def layers_check():
+    """Every layer of the pilot has its collection with objects, and the hair
+    has its strands."""
+    missing = [n for n in LAYER_COLLECTIONS if bpy.data.collections.get(n) is None or not bpy.data.collections[n].all_objects]
+    strands = sum(system.settings.count for obj in bpy.data.objects for system in obj.particle_systems)
+    expected = sum(spec.count for spec in layout.HAIR_FUR)
+    ok = not missing and strands == expected
+    details = ()
+    if not ok:
+        details = (f"Faltan o están vacías las colecciones {missing}; hebras {strands} de {expected}.",)
+    return model_measure.CheckResult("layers", ok, len(LAYER_COLLECTIONS) - len(missing), len(LAYER_COLLECTIONS), details)
+
+
+def pose_points(rig):
+    """The head and the tail of every bone, in armature space."""
+    return [tuple(point) for bone in rig.pose.bones for point in (bone.head, bone.tail)]
+
+
+def stride_result(spec, quality, rig, target):
+    """The speed of each planted foot, sampled eight times per source frame
+    over two loops: with one step cycle per loop a foot is planted from the
+    start and no planting is whole in a single loop."""
+    scene = bpy.context.scene
+    legs = {name: [] for name in gait.LEGS}
+    steps = 8
+    length = spec.end + 1 - spec.start
+    for index in range(2 * length * steps + 1):
+        frame, sub = divmod(index, steps)
+        scene.frame_set(spec.start + frame % length, subframe=sub / steps)
+        for name, samples in legs.items():
+            foot = rig.pose.bones[name].tail
+            samples.append((index / steps / 24, foot.y, foot.z))
+    speeds = {}
+    for name, samples in legs.items():
+        try:
+            speeds[name] = model_measure.stance_speed(samples, quality.stance_height_tiles)
+        except ValueError as error:
+            return model_measure.CheckResult(f"{spec.name}_stride", False, 0, target, (f"{name}: {error}",))
+    return model_measure.stride_check(spec.name, speeds, target, quality.stride_speed_tolerance)
+
+
+def animation_checks(config, rig):
+    """Duration, closed loop (the loops) and the speed of the planted foot (the
+    gaits of the game) of every animation of the layout (RF-5, RF-20)."""
+    quality = config.quality
+    scene = bpy.context.scene
+    rules = json.loads((TOOL.parents[1] / "assets" / "data" / "controls_rules.json").read_text(encoding="utf-8"))
+    speeds = model_measure.player_stride_targets(rules)
+    results = []
+    for name, (start, end) in layout.ANIMATION_FRAMES.items():
+        spec = SimpleNamespace(name=name, start=start, end=end)
+        action = bpy.data.actions.get(name)
+        if action is None:
+            results.append(model_measure.CheckResult(f"{name}_action", False, 0, 1, (f"Falta la acción {name}.",)))
+            continue
+        posing.assign_action(rig, action)
+        results.append(
+            model_measure.duration_check(
+                name, end + 1 - start - (0 if layout.LOOPS[name] else 1), layout.DURATION_SECONDS[name], 24,
+                quality.duration_tolerance_frames,
+            )
+        )
+        if layout.LOOPS[name]:
+            scene.frame_set(start)
+            first = pose_points(rig)
+            scene.frame_set(end + 1)
+            results.append(
+                model_measure.loop_closed_check(name, first, pose_points(rig), config.in_place_tolerance_tiles)
+            )
+        else:  # it plays once: it ends where it started, at rest
+            scene.frame_set(start)
+            first = pose_points(rig)
+            scene.frame_set(end)
+            results.append(
+                model_measure.loop_closed_check(name, first, pose_points(rig), config.in_place_tolerance_tiles)
+            )
+        if name in speeds:
+            results.append(stride_result(spec, quality, rig, speeds[name]))
+    return results
+
+
+def main():
+    args = arguments()
+    config = load_config(TOOL / "export_config.json")
+    bpy.ops.wm.open_mainfile(filepath=args.blend)
+    bpy.context.scene.frame_set(1)
+    bpy.context.view_layer.update()
+
+    body = collection_objects(layout.BODY_COLLECTION)
+    points = world_points(body)
+    meshes = [p for obj in body if obj.type == "MESH" for p in points[obj.name]]
+    low = tuple(min(p[axis] for p in meshes) for axis in range(3))
+    high = tuple(max(p[axis] for p in meshes) for axis in range(3))
+    markers = {}
+    for name in layout.MARKERS:
+        assert name in points, f"Falta el marcador {name}."
+        markers[name.lower()] = points[name][0]
+
+    measures = model_measure.player_layer_measures(markers, low[2])
+    results = model_measure.player_layer_checks(measures, model_measure.origin_offset(low, high), {}, {}, config)
+    results.append(model_measure.grey_check(skin_tones(body), layout.GREY_RANGE_MIN))
+    features = [obj.name for obj in collection_objects(layout.FEATURES_COLLECTION)]
+    expected = sorted(part.name for part in layout.FEATURE_PARTS)
+    results.append(
+        model_measure.CheckResult(
+            "features", sorted(features) == expected, len(features), len(expected),
+            () if sorted(features) == expected else (f"Los rasgos son {sorted(features)} y se esperaba {expected}.",),
+        )
+    )
+    results.append(layers_check())
+    stored = fingerprints()
+
+    rig = bpy.data.objects.get(layout.RIG_NAME)
+    if rig is None:
+        results.append(model_measure.CheckResult("rig", False, 0, 1, (f"Falta el armazón {layout.RIG_NAME}.",)))
+    else:
+        results.extend(animation_checks(config, rig))
+
+    failures = []
+    for r in results:
+        print(f"CHECK {r.name}: {'OK' if r.ok else 'FAIL'} {r.value:.4g} / {r.limit:.4g}")
+        for text in r.details:
+            print(f"  {text}")
+        if not r.ok:
+            failures.append(r.name)
+    again = rebuilt_hashes()
+    for name, before, after in zip(("same_geometry", "same_fur", "same_materials"), stored, again):
+        print(f"CHECK {name}: {'OK' if before == after else 'FAIL'} two generations")
+        if before != after:
+            failures.append(name)
+    if failures:
+        raise RuntimeError(f"{len(failures)} comprobaciones del jugador fallidas: {', '.join(failures)}")
+    print("CHECK all: OK")
+
+
+main()

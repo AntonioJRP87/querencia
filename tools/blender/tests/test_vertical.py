@@ -239,3 +239,18 @@ def test_extra_frames_are_reported(good, config):
     )
     assert not results["frames_expected"].ok
     assert "critter_walk_sw_099" in results["frames_expected"].details[0]
+
+
+def test_a_layer_of_the_player_has_its_own_limit_for_the_dark_edge(good, config):
+    import dataclasses
+
+    manifest_path, out = good
+    model = ExportedModel(out)
+    expected = vertical.expectations(manifest_path, config, 24.0)
+    strict = dataclasses.replace(
+        config, quality=dataclasses.replace(config.quality, outline_max_fraction=0.0, layer_outline_max_fraction=1.0)
+    )
+    plain = {r.name: r for r in vertical.check_export(model, strict, expected)}
+    layer = {r.name: r for r in vertical.check_export(model, strict, expected, layer_kind="outfit")}
+    assert plain["dark_outline"].limit == 0.0
+    assert layer["dark_outline"].limit == 1.0 and layer["dark_outline"].ok

@@ -23,12 +23,14 @@ Hija de specs/jugador/ (spec y plan aprobados el 12 dic 2026; orden cambiado el 
 
 **Coste previsto (RNF-3):** 230 fotogramas por dirección × 8 direcciones = 1840 renders por capa; con 4 capas (cuerpo y rasgos × 2 siluetas) ≈ 7360 renders ≈ 6 h de ejecutor en trabajos de ≤ 60 min.
 
-- [ ] **T1. Silueta 2: números y generador por silueta.** RF-5, RF-6, RF-7
+- [x] **T1. Silueta 2: números y generador por silueta.** RF-5, RF-6, RF-7
   - Hecho cuando:
     - `models/player/layout.py` guarda los números por silueta (`SILHOUETTES = {"s1": …, "s2": …}`): la 2, más esbelta que la 1 con la misma altura de 2 tiles y 7 cabezas, grises de piel y colores de rasgos iguales;
     - `anatomy.py`, `build.py` y `materials.py` construyen la silueta que se pida y `generated/player-s2.blend` con las colecciones `Body` y `Features` y las mismas partes con los mismos nombres que la 1;
     - tests de pytest de los números (altura 2 ± 5 %, anchos de s2 menores que los de s1, mismas piezas y marcadores, grises con rango ≥ `GREY_RANGE_MIN`);
     - en el CI (job `scene`): altura 2 ± 5 % y `same_geometry`/`same_materials` en las dos siluetas.
+  - Nota (15 dic 2026): hecho (pytest en local, CI de la PR #44: job `scene` en verde, ejecución 49535523588). `layout.py` guarda los anchos por silueta (`Silhouette`, `SILHOUETTES`, `body_of`, `blend_name`): s2 = torso 0,165×0,10 frente a 0,20×0,115, cadera 0,145 frente a 0,18, brazos a ±0,215 frente a ±0,25, piernas a ±0,08 frente a ±0,095 y extremidades ≈ 15 % más finas; misma altura, cabeza, longitud de piernas y colores. La silueta 1 no cambió (test con la huella de todas sus piezas). `build.py` escribe `player-s1.blend` y `player-s2.blend` (la 2 solo con cuerpo, rasgos, armazón y animaciones; ropa, pelo y herramientas llegan en 010f/g). `ci/player_checks.py --silhouette` y el workflow los pasa en las dos: altura 2, 7 cabezas, origen 0, `same_*` OK. Como el armazón y las piernas son idénticas, la zancada de s2 ya sale OK (1,6 / 3,431 / 0,96) y los bucles cierran: lo que pedía T2 en la parte de movimiento ya está comprobado; T2 se queda con la exportación del manifiesto de s2 y las comprobaciones de cavar.
+
 - [ ] **T2. Armazón y movimiento en la silueta 2.** RF-5, RF-20
   - Hecho cuando:
     - el armazón `PlayerRig` de s2 tiene los mismos huesos y las proporciones de su silueta, y reposo, caminar, correr, caminar sin energía y cavar funcionan sobre ella;

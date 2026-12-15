@@ -11,7 +11,8 @@ all share the rig ``PlayerRig``. Conventions (the Blender scene follows them):
 
 - the layers other than the body hold out the collection ``Body``: what the
   body hides is not in their frames;
-- every frame records its depth, and the atlases are packed per clip;
+- only the box that holds the layer is rendered (a border render), and every
+  frame records its depth, and the atlases are packed per clip;
 - there is no shadow pass (the game draws it);
 - the source rate is 24 fps: a loop lasts ``seconds x 24`` frames of the
   action (``1`` to that); an animation played once goes from ``1`` to
@@ -80,6 +81,7 @@ def build_manifest_data(catalog: player_index.Catalog, layer_name: str, animatio
         "canvas": CANVAS,
         "shadow": False,
         "depth": True,
+        "render_box": True,
         "atlas_group": "clip",
         "layer": spec,
         "animations": [_animation(item) for item in chosen],

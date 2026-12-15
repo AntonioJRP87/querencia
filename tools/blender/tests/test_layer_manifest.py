@@ -27,6 +27,7 @@ def layer_data(manifest_data):
             "layer": {"kind": "outfit", "variant": "workwear", "silhouette": "s1"},
             "holdout": ["Body"],
             "depth": True,
+            "render_box": True,
             "atlas_group": "clip",
         }
     )
@@ -51,6 +52,7 @@ def test_the_layer_fields_reach_the_manifest(config, layer_data, tmp_path):
     assert manifest.holdout == ("Body",)
     assert manifest.depth is True
     assert manifest.atlas_group == "clip"
+    assert manifest.render_box is True
 
 
 def test_without_the_layer_fields_a_manifest_is_as_before(config, manifest_data, tmp_path):
@@ -60,6 +62,7 @@ def test_without_the_layer_fields_a_manifest_is_as_before(config, manifest_data,
     assert manifest.holdout == ()
     assert manifest.depth is False
     assert manifest.atlas_group == "model"
+    assert manifest.render_box is False
 
 
 @pytest.mark.parametrize(
@@ -205,6 +208,13 @@ def test_the_source_cannot_be_held_out(config, layer_data):
     report = check(config, layer_data)
     assert codes(report) == ["manifest.invalid_field"]
     assert fields(report) == ["holdout"]
+
+
+def test_render_box_must_be_true_or_false(config, layer_data):
+    layer_data["render_box"] = "yes"
+    report = check(config, layer_data)
+    assert codes(report) == ["manifest.invalid_field"]
+    assert fields(report) == ["render_box"]
 
 
 # ---- depth and atlas_group -------------------------------------------------------------------

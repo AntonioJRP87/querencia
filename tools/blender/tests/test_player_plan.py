@@ -330,6 +330,7 @@ def test_the_manifest_of_a_body_chunk(catalog):
     assert data["model"] == "player-body-s1"
     assert data["type"] == "player" and data["directions"] == 8 and data["canvas"] == 1024
     assert data["shadow"] is False and data["depth"] is True and data["atlas_group"] == "clip"
+    assert data["render_box"] is True
     assert data["layer"] == {"kind": "body", "silhouette": "s1"}
     assert "holdout" not in data
     assert data["source"] == {"collection": "Body"} and data["armature"] == "PlayerRig"

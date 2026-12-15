@@ -18,11 +18,13 @@ Hija de specs/jugador/ (spec y plan aprobados el 12 dic 2026). Los RF, RNF y D-n
     - la función de proyección es pura y tiene tests de pytest (margen, recorte al lienzo, fotograma vacío);
     - en el CI se compara con la caja de un render completo del piloto: el dibujo no sale de la caja en ningún fotograma.
   - Nota (15 dic 2026): hecho en local (1733 tests pytest). `sprite_export/render_box.py` (RenderBox, box_from_points, spill, border_fractions para T2), `render.box_margin_px` 64 en la config y `ModelScene.render_box()` (esquinas de la caja de cada malla proyectadas; el pelo no cuenta más allá de su malla: lo cubre el margen). `ci/box_checks.py` (paso del job `scene` de sprites-export-player.yml: cuerpo, ropa, pelo y azada, 3 direcciones, 16 muestras sin denoise) se ve en el CI de la PR; si el pelo se sale, subir el margen o medir sus hebras.
-- [ ] **T2. Render por recuadro en Blender.** RF-23, RNF-3
+- [x] **T2. Render por recuadro en Blender.** RF-23, RNF-3
   - Hecho cuando:
     - `blender_render.py` renderiza solo el recuadro (border render) y coloca el resultado en el lienzo completo antes de recortar;
     - el resultado de las capas del piloto difiere del render completo en media ≤ 0,08/255 y RF-15 sigue pasando;
     - el tiempo por render baja al menos un 80 % en el CI.
+  - Nota (15 dic 2026): hecho (1734 tests pytest; CI de la PR verde, ejecución 49500315557). Campo opcional `render_box` del manifiesto (lo pone `ci/player_manifest.py`; sin él, render completo como antes: perro, gallina y jugador de prueba no cambian). `BlenderRenderer._render_body` usa render por borde sin recortar el archivo (`use_border`, `use_crop_to_border` falso) y solo para el cuerpo. Medido en el CI con los ajustes reales: diferencia media 0,0011-0,0069/255 (límite 0,08; peor píxel 36) y tiempo 19 % (cuerpo), 8 % (pelo) y 9 % (azada) del completo, es decir, un ahorro del 81-92 %. Las cajas miden de media el 7,9 % del lienzo (máx. 14,2 %); el margen de 64 px bastó para el pelo (desborde 0 px en 18 fotogramas). Para T3: seconds_per_render con recuadro ≈ 1-2,2 s (cuerpo, ropa), 1 s (pelo, azada).
+
 - [ ] **T3. Plan de trozos con recuadro.** RNF-3
   - Hecho cuando:
     - `player_plan` usa los segundos medidos con recuadro (`seconds_per_render`) y recalcula los trozos ≤ 50 min;

@@ -1,0 +1,53 @@
+# Tareas 010d — Jugador por capas: la herramienta lista para el catálogo
+Estado: borrador (15 dic 2026)
+
+Hija de specs/jugador/ (spec y plan aprobados el 12 dic 2026). Los RF, RNF y D-n son los de la maestra. Sin arte nuevo: prepara la herramienta para producir el catálogo completo (010e-010g) y el juego (010c, al final).
+
+**Qué cubre:** decisión de la puerta del piloto (14 dic 2026): render por recuadro, WebP sin pérdida, `assets/player` versionado con su comprobación en prod; plan de trozos con los tiempos medidos.
+
+**Rama:** feat/010d-jugador-catalogo (desde develop). **Jira:** QUER-45 sigue En curso (182-184 sin mover).
+
+**Límites:**
+- Sin dependencias ni acciones nuevas. Cambios en `lib/` mínimos (solo el lector WebP y el paso de prod); `core/` y `pubspec.yaml` solo si hace falta, preguntando antes.
+- El arte del piloto NO se versiona; `assets/player` se crea vacío de arte hasta la 010g.
+- Punto abierto a confirmar al empezar: la revisión del piloto no cuenta como ronda del catálogo (RNF-6).
+
+- [ ] **T1. Caja de cada fotograma por proyección.** RF-23, RNF-3
+  - Hecho cuando:
+    - `sprite_export` calcula, sin renderizar, el recuadro (con margen de 64 px, de `export_config.json`) que contiene la capa en cada fotograma y dirección, a partir de los vértices proyectados por la cámara;
+    - la función de proyección es pura y tiene tests de pytest (margen, recorte al lienzo, fotograma vacío);
+    - en el CI se compara con la caja de un render completo del piloto: el dibujo no sale de la caja en ningún fotograma.
+- [ ] **T2. Render por recuadro en Blender.** RF-23, RNF-3
+  - Hecho cuando:
+    - `blender_render.py` renderiza solo el recuadro (border render) y coloca el resultado en el lienzo completo antes de recortar;
+    - el resultado de las capas del piloto difiere del render completo en media ≤ 0,08/255 y RF-15 sigue pasando;
+    - el tiempo por render baja al menos un 80 % en el CI.
+- [ ] **T3. Plan de trozos con recuadro.** RNF-3
+  - Hecho cuando:
+    - `player_plan` usa los segundos medidos con recuadro (`seconds_per_render`) y recalcula los trozos ≤ 50 min;
+    - el resumen del workflow muestra los avisos del plan («se exportan todas las capas»);
+    - tests de `ci/player_plan.py` actualizados y matriz ≤ `max_jobs_per_matrix`.
+- [ ] **T4. Piloto con recuadro en el CI.** RF-15, RNF-3
+  - Hecho cuando:
+    - el workflow completo del jugador pasa en el CI con recuadro: `reference[reference-0]` OK, coherencia OK;
+    - se anota en `docs/` o `mediciones.md` el tiempo total real frente a los 267 h previstos.
+- [ ] **T5. WebP sin pérdida en la unión de capas.** RNF-4
+  - Hecho cuando:
+    - `ci/player_merge.py` escribe los atlas en WebP sin pérdida (Pillow 13.0.0) y el índice lo refleja;
+    - un test comprueba que decodificar el WebP da píxeles idénticos al PNG (incluido RGB bajo alfa 0 que la herramienta no usa);
+    - RF-15 de la referencia sigue con la misma media.
+- [ ] **T6. Sincronización y lector WebP.** RNF-4
+  - Hecho cuando:
+    - `tool/sync_player_art.sh` copia `*.webp` y su prueba Dart se actualiza;
+    - `PlayerArtSource` y `AtlasLoader` leen WebP (test con un WebP real pequeño);
+    - `flutter analyze` sin avisos.
+- [ ] **T7. `assets/player` versionado y comprobación de prod.** RF-3
+  - Hecho cuando:
+    - `assets/player/` existe con su README/PROVENANCE y está declarado en `pubspec.yaml` (preguntar antes: toca pubspec);
+    - el paso de prod de `ci.yml` falla si falta `assets/player/player_art_index.json` y sigue prohibiendo `assets/sprites/`;
+    - la build de prod local lo verifica. Nota: hasta la 010g la carpeta no contiene arte completo y RF-3 aún no se ejercita en la app (010c).
+- [ ] **T8. Cierre de la 010d.** 
+  - Hecho cuando:
+    - suite pytest y `flutter test` en verde, `flutter analyze` limpio, cobertura de la herramienta 100 %;
+    - LEEME de `tools/blender` actualizado (recuadro, WebP);
+    - comentario en QUER-45 y MEMORY.md al día.

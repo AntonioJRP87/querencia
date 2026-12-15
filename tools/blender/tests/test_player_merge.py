@@ -79,7 +79,7 @@ FULL = plan_for(
 
 
 def test_the_chunks_of_a_layer_become_one_json_with_its_atlases(chunks, tmp_path):
-    models = merge_mod.merge(FULL, chunks, tmp_path / "out")
+    models = merge_mod.merge(FULL, chunks, tmp_path / "out", "png")
     assert models == ["player-body-s1", "player-tool-hoe"]
     out = tmp_path / "out"
     body = ExportedModel(out, json_name="player-body-s1.json")
@@ -207,3 +207,52 @@ def test_the_command_reports_an_unreadable_plan(tmp_path):
                           emit=lines.append)
     assert code == int(ExitCode.USAGE) and any("invalid_plan" in line for line in lines)
     assert merge_mod.main([], emit=lambda line: None) == int(ExitCode.USAGE)
+
+
+def test_by_default_the_atlases_are_lossless_webp_with_the_same_pixels(chunks, tmp_path):
+    import numpy as np
+
+    merge_mod.merge(FULL, chunks, tmp_path / "png", "png")
+    merge_mod.merge(FULL, chunks, tmp_path / "webp")
+    out = tmp_path / "webp"
+    assert not list(out.glob("*.png")) and list(out.glob("*.webp"))
+    for model in ("player-body-s1", "player-tool-hoe"):
+        document = json.loads((out / f"{model}.json").read_text(encoding="utf-8"))
+        files = [a["file"] for a in document["passes"]["body"]["atlases"]]
+        assert files and all(name.endswith(".webp") and (out / name).is_file() for name in files)
+        plain = ExportedModel(tmp_path / "png", json_name=f"{model}.json")
+        webp = ExportedModel(out, json_name=f"{model}.json")
+        for animation in plain.animations:
+            for direction in plain.directions:
+                for index in range(plain.frame_count(animation, direction)):
+                    assert np.array_equal(plain.frame(animation, direction, index), webp.frame(animation, direction, index))
+
+
+def test_the_webp_atlases_are_smaller_than_the_png(chunks, tmp_path):
+    merge_mod.merge(FULL, chunks, tmp_path / "png", "png")
+    merge_mod.merge(FULL, chunks, tmp_path / "webp")
+    size = lambda folder, suffix: sum(p.stat().st_size for p in folder.glob(f"*.{suffix}"))
+    assert size(tmp_path / "webp", "webp") < size(tmp_path / "png", "png")
+
+
+def test_the_webp_result_is_the_same_twice(chunks, tmp_path):
+    merge_mod.merge(FULL, chunks, tmp_path / "a")
+    merge_mod.merge(FULL, chunks, tmp_path / "b")
+    for path in sorted((tmp_path / "a").iterdir()):
+        assert path.read_bytes() == (tmp_path / "b" / path.name).read_bytes()
+
+
+def test_an_unknown_format_is_an_error(chunks, tmp_path):
+    with pytest.raises(ExportError) as error:
+        merge_mod.merge(FULL, chunks, tmp_path, "jpeg")
+    assert error.value.code == "player_merge.unknown_format"
+
+
+def test_the_command_line_takes_the_format(chunks, tmp_path):
+    plan = tmp_path / "plan.json"
+    plan.write_text(json.dumps(FULL), encoding="utf-8")
+    lines = []
+    code = merge_mod.main(
+        ["--plan", str(plan), "--chunks", str(chunks), "--out", str(tmp_path / "o"), "--format", "png"], emit=lines.append
+    )
+    assert code == 0 and list((tmp_path / "o").glob("*.png")) and not list((tmp_path / "o").glob("*.webp"))

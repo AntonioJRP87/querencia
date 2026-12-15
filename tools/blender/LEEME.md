@@ -312,3 +312,5 @@ Con `"render_box": true` en el manifiesto (lo ponen `ci/player_manifest.py` para
 En las capas del jugador la comprobación `pure_pixels` admite hasta 5 píxeles negros o blancos puros por fotograma (`quality.layer_pure_pixels_max`; perro y gallina siguen en 0): el quitaruido de un render por recuadro deja alguno suelto en un pliegue oscuro (visto: 1 píxel en 1024 × 1024).
 
 El plan del jugador (`ci/player_plan.py`) calcula los trozos con 3 s por render y 5 min de preparación por trabajo (`player_plan` en `export_config.json`), medidos con el render por recuadro; un trabajo no pasa de 60 min.
+
+Al unir las capas (`ci/player_merge.py`) los atlas salen como **WebP sin pérdida** (`--format png` los deja en PNG): los mismos píxeles —también el color bajo alfa 0— y unos 30 % menos de tamaño; el JSON nombra los archivos `.webp`. `ExportedModel` lee los dos formatos según el archivo que dice el JSON. El WebP con pérdida se descartó: no pasa RF-15.

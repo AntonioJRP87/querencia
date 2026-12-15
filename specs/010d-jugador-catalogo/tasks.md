@@ -59,8 +59,9 @@ Hija de specs/jugador/ (spec y plan aprobados el 12 dic 2026). Los RF, RNF y D-n
     - la build de prod local lo verifica. Nota: hasta la 010g la carpeta no contiene arte completo y RF-3 aún no se ejercita en la app (010c).
   - Nota (15 dic 2026): hecho (3086 tests Dart, analyze limpio; pubspec aprobado por el usuario). `assets/player/` tiene un índice **vacío** (`"models": {}`) y un PROVENANCE: así la app de los dos sabores ya lleva la carpeta (entrada `- assets/player/` sin sabores en pubspec) y el paso de prod de `ci.yml` puede exigir `flutter_assets/assets/player/player_art_index.json` sin fallar. El catálogo sigue siendo inválido a propósito (cada capa «is required») hasta que lleguen las 010e-010g; `sync_player_art.sh` sustituirá el índice y la nota. Comprobado con `flutter build apk --flavor prod`: el APK (56,4 MB) trae el índice y la nota y nada de `assets/sprites`. Test nuevo en test/platform/player_art_assets_test.dart.
 
-- [ ] **T8. Cierre de la 010d.** 
+- [x] **T8. Cierre de la 010d.** 
   - Hecho cuando:
     - suite pytest y `flutter test` en verde, `flutter analyze` limpio, cobertura de la herramienta 100 %;
     - LEEME de `tools/blender` actualizado (recuadro, WebP);
     - comentario en QUER-45 y MEMORY.md al día.
+  - Nota (15 dic 2026): pytest y Flutter en verde (1758 + 3086), analyze limpio, cobertura de `sprite_export`/`ci` al 100 % en los módulos nuevos (render_box, webp_io, exported, player_merge); se corrigió el test del paso de prod de ci.yml por su nombre nuevo. LEEME al día (recuadro, WebP, píxeles puros, plan), comentario en QUER-45 y MEMORY.md. Falta el reviewer.

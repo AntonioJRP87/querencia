@@ -56,3 +56,13 @@ def test_the_pixels_are_rgba_even_if_the_file_has_no_alpha(tmp_path):
     Image.new("RGB", (4, 3), (10, 20, 30)).save(path, "WEBP", lossless=True)
     read = webp_io.read_webp(path)
     assert read.shape == (3, 4, 4) and tuple(read[0, 0]) == (10, 20, 30, 255)
+
+
+def test_a_png_with_the_name_of_a_webp_is_an_error(tmp_path):
+    from sprite_export import png_io
+
+    path = tmp_path / "png.webp"
+    png_io.write_png(path, picture())
+    with pytest.raises(ExportError) as error:
+        webp_io.read_webp(path)
+    assert error.value.code == "webp.corrupt"

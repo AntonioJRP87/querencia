@@ -21,9 +21,15 @@ PILOT_LAYERS = (
 )
 PILOT_ANIMATIONS = ("idle", "walk", "run", "walk-tired", "dig")
 
-# What the workflow exports by default while the catalog is produced (spec 010e): the body and
-# the features of both silhouettes, with every animation of the catalog (the workflow says "all").
-DEFAULT_LAYERS = ("body-s1", "body-s2", "features-s1", "features-s2")
+# What the workflow exports by default while the catalog is produced. Spec 010e: the body and the
+# features of both silhouettes with every animation of the catalog (the workflow says "all").
+# Spec 010f, T6 (the sample to measure the cost of the outfits): the same four layers and four
+# outfits (patterns) with five animations; T8 goes back to "all" with every outfit.
+DEFAULT_LAYERS = (
+    "body-s1", "body-s2", "features-s1", "features-s2",
+    "outfit-winter-*", "outfit-rain-*", "outfit-apron-*", "outfit-festive-*",
+)
+DEFAULT_ANIMATIONS = ("idle", "walk", "sleep", "dig", "celebrate")  # () = all of them
 
 
 def load(path=CATALOG):

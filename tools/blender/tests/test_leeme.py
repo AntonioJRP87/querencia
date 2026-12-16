@@ -160,4 +160,4 @@ def test_the_second_silhouette_and_the_gestures_are_documented():
         assert text in LEEME, text
     assert "segundos × 24 + 1" not in LEEME
     workflow = (TOOL.parents[1] / ".github" / "workflows" / "sprites-export-player.yml").read_text(encoding="utf-8")
-    assert "DEFAULT_LAYERS: body-s1,body-s2,features-s1,features-s2" in workflow
+    assert "DEFAULT_LAYERS: body-s1,body-s2,features-s1,features-s2" in workflow  # the sample of outfits follows

@@ -383,9 +383,13 @@ def outfit_height_check(name: str, body: Box, pieces: Sequence[Box], config: Con
     return ratio_in_range(f"{name}_height", high - low, config.quality.player_height_tiles)
 
 
-def outfit_floor_check(name: str, lowest: float, tolerance: float) -> CheckResult:
-    """No piece of the outfit goes under the ground in any animation but the
-    sleep (``lowest`` is the lowest point found, in tiles)."""
-    ok = math.isfinite(lowest) and lowest >= -tolerance
-    details = () if ok else (f"Una pieza de {name} baja a {lowest:.3f} tiles bajo el suelo.",)
-    return CheckResult(f"{name}_above_ground", ok, lowest, -tolerance, details)
+def outfit_floor_check(name: str, lowest: float, tolerance: float, body_lowest: float = 0.0) -> CheckResult:
+    """No piece of the outfit goes lower than the body under it in any
+    animation but the sleep (``lowest`` is the lowest point of the outfit and
+    ``body_lowest`` that of the body over the same frames, in tiles): the rigid
+    foot of the body dips under the floor by itself when the leg swings, and the
+    cloth over it must not dip more than that plus the tolerance."""
+    below = lowest - body_lowest
+    ok = math.isfinite(below) and below >= -tolerance
+    details = () if ok else (f"Una pieza de {name} baja a {lowest:.3f} tiles, {-below:.3f} más que el cuerpo ({body_lowest:.3f}).",)
+    return CheckResult(f"{name}_above_ground", ok, below, -tolerance, details)

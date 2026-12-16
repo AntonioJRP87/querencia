@@ -68,10 +68,18 @@ def test_the_height_with_the_outfit_must_stay_within_five_percent(config):
     assert not mm.outfit_height_check("o", body, [BOX(-0.2, -0.1, -0.3, 0.2, 0.1, 1.0)], config).ok
 
 
+def test_the_floor_check_compares_with_the_body_under_the_cloth():
+    # the rigid foot of the body dips by itself when the leg swings: the cloth may do the same
+    assert mm.outfit_floor_check("o", -0.039, 0.02, body_lowest=-0.039).ok
+    assert mm.outfit_floor_check("o", -0.058, 0.02, body_lowest=-0.039).ok  # 0.019 more
+    worse = mm.outfit_floor_check("o", -0.07, 0.02, body_lowest=-0.039)
+    assert not worse.ok and worse.value == pytest.approx(-0.031) and "0.031 más que el cuerpo" in worse.details[0]
+
+
 def test_the_floor_check_allows_the_tolerance_and_rejects_nan():
     assert mm.outfit_floor_check("o", -0.01, 0.02).ok
     low = mm.outfit_floor_check("o", -0.05, 0.02)
-    assert not low.ok and low.name == "o_above_ground" and "bajo el suelo" in low.details[0]
+    assert not low.ok and low.name == "o_above_ground" and "más que el cuerpo" in low.details[0]
     assert not mm.outfit_floor_check("o", math.inf, 0.02).ok and not mm.outfit_floor_check("o", math.nan, 0.02).ok
 
 

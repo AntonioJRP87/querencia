@@ -302,6 +302,8 @@ def outfit_checks(config, rig):
         results.append(model_measure.outfit_coverage_check(f"outfit_{outfit_id}", torso, pelvis, boxes))
         results.append(model_measure.outfit_height_check(f"outfit_{outfit_id}", body_box, boxes, config))
     lowest = {outfit_id: 1e9 for outfit_id in objects}
+    body_meshes = [obj for obj in collection_objects(layout.BODY_COLLECTION) if obj.type == "MESH"]
+    body_lowest = 1e9
     for name, (start, end) in layout.ANIMATION_FRAMES.items():
         action = bpy.data.actions.get(name)
         if action is None or name == "sleep":
@@ -310,12 +312,15 @@ def outfit_checks(config, rig):
         for frame in sorted({*range(start, end + 1, FLOOR_SAMPLE_STEP), end}):
             scene.frame_set(frame)
             graph = bpy.context.evaluated_depsgraph_get()
+            def lowest_of(obj):
+                evaluated = obj.evaluated_get(graph)
+                return min((evaluated.matrix_world @ Vector(c)).z for c in evaluated.bound_box)
+
+            body_lowest = min([body_lowest] + [lowest_of(obj) for obj in body_meshes])
             for outfit_id, meshes_of in objects.items():
-                for obj in meshes_of:
-                    evaluated = obj.evaluated_get(graph)
-                    lowest[outfit_id] = min(lowest[outfit_id], *((evaluated.matrix_world @ Vector(c)).z for c in evaluated.bound_box))
+                lowest[outfit_id] = min([lowest[outfit_id]] + [lowest_of(obj) for obj in meshes_of])
     for outfit_id, value in lowest.items():
-        results.append(model_measure.outfit_floor_check(f"outfit_{outfit_id}", value, FLOOR_TOLERANCE))
+        results.append(model_measure.outfit_floor_check(f"outfit_{outfit_id}", value, FLOOR_TOLERANCE, body_lowest))
     return results
 
 

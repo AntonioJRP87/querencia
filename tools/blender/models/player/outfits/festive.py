@@ -8,9 +8,9 @@ ID = "festive"
 SHIRT = (0.65, 0.62, 0.55)
 JACKET = (0.03, 0.06, 0.20)
 GOLD = (0.69, 0.445, 0.07)  # #D9B24A in linear values
-TROUSERS = (0.03, 0.03, 0.06)
+TROUSERS = (0.05, 0.05, 0.09)
 SHOE = (0.04, 0.03, 0.03)
-ALT = {SHIRT: (0.50, 0.47, 0.40), JACKET: (0.02, 0.04, 0.14), GOLD: (0.52, 0.33, 0.05), TROUSERS: (0.018, 0.018, 0.04), SHOE: (0.025, 0.018, 0.018)}
+ALT = {SHIRT: (0.50, 0.47, 0.40), JACKET: (0.02, 0.04, 0.14), GOLD: (0.52, 0.33, 0.05), TROUSERS: (0.03, 0.03, 0.06), SHOE: (0.025, 0.018, 0.018)}
 
 
 def make(cloth: Cloth) -> Outfit:

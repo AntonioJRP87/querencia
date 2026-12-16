@@ -149,3 +149,25 @@ def test_every_colour_of_every_outfit_has_a_dark_tone_far_enough_in_luminance():
         for colour in module.ALT:
             gap = cloth.luma(colour) - cloth.luma(layout.CLOTH_ALT[colour])
             assert gap >= cloth.MIN_LUMA_GAP - 0.05, (outfit_id, colour, gap)
+
+
+def test_grain_contrast_is_the_least_that_moves_the_luminance_enough():
+    yellow, garnet = (0.62, 0.45, 0.02), (0.25, 0.025, 0.04)
+    assert cloth.grain_contrast(yellow) == cloth.GRAIN_BASE  # a yellow moves enough with the base
+    strong = cloth.grain_contrast(garnet)
+    assert cloth.GRAIN_BASE < strong <= cloth.GRAIN_CAP
+    moved = cloth.luma(garnet) - cloth.luma(tuple(c * (1 - strong) for c in garnet))
+    assert moved == pytest.approx(cloth.GRAIN_LUMA_STEP, abs=0.1)
+    # a dark colour needs a stronger grain than a light one
+    assert cloth.grain_contrast((0.02, 0.04, 0.14)) > cloth.grain_contrast((0.5, 0.42, 0.28))
+    # and nothing can ask for more than the cap
+    assert cloth.grain_contrast((0.004, 0.004, 0.004)) == cloth.GRAIN_CAP
+
+
+def test_every_outfit_colour_gets_a_grain_that_moves_it_by_the_step_unless_capped():
+    for outfit_id, module in layout.OUTFIT_MODULES.items():
+        for colour in module.ALT:
+            contrast = cloth.grain_contrast(colour)
+            assert cloth.GRAIN_BASE <= contrast <= cloth.GRAIN_CAP, (outfit_id, colour)
+            moved = cloth.luma(colour) - cloth.luma(tuple(c * (1 - contrast) for c in colour))
+            assert moved >= cloth.GRAIN_LUMA_STEP - 0.2 or contrast == cloth.GRAIN_CAP, (outfit_id, colour, moved)

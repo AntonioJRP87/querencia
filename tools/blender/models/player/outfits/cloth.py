@@ -46,6 +46,33 @@ def with_gap(color, alt, gap: float = MIN_LUMA_GAP):
     return tuple(round(c * low, 5) for c in alt)
 
 
+GRAIN_BASE = 0.3  # the patch contrast of the other materials of the player
+GRAIN_CAP = 0.65  # the grain never darkens a piece more than this share
+GRAIN_LUMA_STEP = 20.0  # levels of luminance that the grain must move a colour by
+
+
+def grain_contrast(color, step: float = GRAIN_LUMA_STEP, base: float = GRAIN_BASE, cap: float = GRAIN_CAP) -> float:
+    """How strongly the sharp grain of the material darkens ``color`` (a share between ``base`` and
+    ``cap``): the least that moves its luminance by ``step`` levels. The grain multiplies the colour
+    in linear light, so a dark red or blue moves its luminance much less than a yellow (the CI of
+    the spec 010f, T6: coats and jackets came out as flat blocks)."""
+    def moved(contrast):
+        return luma(color) - luma(tuple(c * (1.0 - contrast) for c in color))
+
+    if moved(base) >= step:
+        return base
+    if moved(cap) < step:
+        return cap
+    low, high = base, cap
+    for _ in range(40):
+        middle = (low + high) / 2
+        if moved(middle) < step:
+            low = middle
+        else:
+            high = middle
+    return round(high, 4)
+
+
 @dataclass(frozen=True)
 class Outfit:
     """One outfit on one silhouette: the collection of Blender, its pieces and

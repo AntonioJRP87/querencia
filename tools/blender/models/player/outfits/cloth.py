@@ -11,6 +11,41 @@ from common.parts import Part
 MARGIN = 0.014  # tiles that a piece of cloth is thicker than the part it covers
 
 
+MIN_LUMA_GAP = 22.0  # levels (0-255) between a colour and its darker tone, see ``with_gap``
+
+
+def _srgb(value: float) -> float:
+    return 255 * (12.92 * value if value <= 0.0031308 else 1.055 * value ** (1 / 2.4) - 0.055)
+
+
+def luma(color) -> float:
+    """The luminance (0-255, Rec. 709 weights on the sRGB value) of a linear colour: the same
+    measure as the quality check of the flat blocks."""
+    r, g, b = (_srgb(c) for c in color)
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+def with_gap(color, alt, gap: float = MIN_LUMA_GAP):
+    """The darker tone ``alt`` of a colour, darkened if needed until it is ``gap`` levels of
+    luminance below ``color``. The denoiser flattens the fine grain, so the patches of the
+    second tone are what keeps a large dark surface from coming out flat (CI of the spec 010f,
+    T6: coats and jackets of 12 levels failed the check of the flat blocks, a yellow one of 22
+    passed)."""
+    target = luma(color) - gap
+    if target <= 0:
+        raise ValueError("el color es demasiado oscuro para el contraste pedido")
+    if luma(alt) <= target:
+        return tuple(alt)
+    low, high = 0.0, 1.0  # the factor that scales ``alt``
+    for _ in range(40):
+        middle = (low + high) / 2
+        if luma(tuple(c * middle for c in alt)) > target:
+            high = middle
+        else:
+            low = middle
+    return tuple(round(c * low, 5) for c in alt)
+
+
 @dataclass(frozen=True)
 class Outfit:
     """One outfit on one silhouette: the collection of Blender, its pieces and

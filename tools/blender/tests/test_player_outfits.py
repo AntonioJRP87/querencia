@@ -123,3 +123,29 @@ def test_in_the_scene_every_piece_name_is_unique_across_all_the_outfits():
         assert len(names) == len(set(names))
     # the numbers do not change: only the scene gets prefixed names
     assert outfit("workwear", "s1").parts == layout.OUTFIT_PARTS
+
+
+# ---- the contrast of the second tone (spec 010f, T6) --------------------------------------------
+
+def test_luma_is_the_measure_of_the_flat_blocks_check():
+    assert cloth.luma((0.0, 0.0, 0.0)) == 0
+    assert cloth.luma((1.0, 1.0, 1.0)) == pytest.approx(255, abs=0.01)
+    assert cloth.luma((0.0, 1.0, 0.0)) == pytest.approx(0.7152 * 255, abs=0.01)
+
+
+def test_with_gap_darkens_only_what_is_needed():
+    colour = (0.25, 0.025, 0.04)
+    enough = (0.05, 0.005, 0.008)
+    assert cloth.with_gap(colour, enough) == enough  # already further than the gap
+    darker = cloth.with_gap(colour, (0.18, 0.015, 0.028))
+    assert cloth.luma(colour) - cloth.luma(darker) == pytest.approx(cloth.MIN_LUMA_GAP, abs=0.05)
+    assert all(a <= b for a, b in zip(darker, (0.18, 0.015, 0.028)))
+    with pytest.raises(ValueError):
+        cloth.with_gap((0.001, 0.001, 0.001), (0.0, 0.0, 0.0))
+
+
+def test_every_colour_of_every_outfit_has_a_dark_tone_far_enough_in_luminance():
+    for outfit_id, module in layout.OUTFIT_MODULES.items():
+        for colour in module.ALT:
+            gap = cloth.luma(colour) - cloth.luma(layout.CLOTH_ALT[colour])
+            assert gap >= cloth.MIN_LUMA_GAP - 0.05, (outfit_id, colour, gap)

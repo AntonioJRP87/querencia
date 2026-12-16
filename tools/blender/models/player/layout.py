@@ -16,7 +16,7 @@ from dataclasses import dataclass
 
 from common.parts import BoneSpec, FurSpec, Part, centre, cylinder, ellipsoid
 from player.outfits import apron, festive, garden, herding, knitwear, market, overalls, rain, summer, winter, woodland, workwear
-from player.outfits.cloth import MARGIN, Cloth, Outfit
+from player.outfits.cloth import MARGIN, Cloth, Outfit, with_gap
 
 # The outfits of the catalog that have their numbers, by id (spec 010f adds the rest).
 OUTFIT_MODULES = {
@@ -290,7 +290,7 @@ CLOTH_ALT = {
     IRON: (0.20, 0.21, 0.23),
 }
 for _module in OUTFIT_MODULES.values():
-    CLOTH_ALT.update(_module.ALT)
+    CLOTH_ALT.update({color: with_gap(color, alt) for color, alt in _module.ALT.items()})
 # The darker tone of the colour of each piece goes by colour: two outfits never share one with
 # a different dark tone.
 SHIRT, TROUSERS, BOOT = workwear.SHIRT, workwear.TROUSERS, workwear.BOOT

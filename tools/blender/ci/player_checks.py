@@ -25,15 +25,19 @@ import bpy  # noqa: E402
 sys.path.insert(0, str(TOOL / "models"))
 
 from common import posing  # noqa: E402
-from player import gait, layout  # noqa: E402
+from player import gait, layout, poses  # noqa: E402
 from sprite_export import model_measure  # noqa: E402
 from sprite_export.config import load_config  # noqa: E402
 
 
 def arguments():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--blend", default=str(TOOL / "models" / "generated" / layout.BLEND_NAME))
-    return parser.parse_args(sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else [])
+    parser.add_argument("--silhouette", default=layout.SILHOUETTE, choices=sorted(layout.SILHOUETTES))
+    parser.add_argument("--blend", help="default: the generated .blend of the silhouette")
+    args = parser.parse_args(sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else [])
+    if args.blend is None:
+        args.blend = str(TOOL / "models" / "generated" / layout.blend_name(args.silhouette))
+    return args
 
 
 def collection_objects(name):
@@ -74,19 +78,21 @@ def skin_tones(objects):
     return tones
 
 
-LAYER_COLLECTIONS = (
-    layout.BODY_COLLECTION,
-    layout.FEATURES_COLLECTION,
-    layout.OUTFIT_COLLECTION,
-    layout.HAIR_COLLECTION,
-    layout.TOOL_COLLECTION,
-)
+SILHOUETTE = layout.SILHOUETTE  # the one this run checks (main sets it)
+
+
+def layer_collections():
+    """The layers of the silhouette: only silhouette 1 has the pilot layers."""
+    names = [layout.BODY_COLLECTION, layout.FEATURES_COLLECTION]
+    if SILHOUETTE == layout.SILHOUETTE:
+        names += [layout.OUTFIT_COLLECTION, layout.HAIR_COLLECTION, layout.TOOL_COLLECTION]
+    return tuple(names)
 
 
 def layer_points():
     """The geometry of every layer, in world space, by object name."""
     found = {}
-    for name in LAYER_COLLECTIONS:
+    for name in layer_collections():
         found.update(world_points(collection_objects(name)))
     return found
 
@@ -119,21 +125,22 @@ def rebuilt_hashes():
     spec = importlib.util.spec_from_file_location("player_build", TOOL / "models" / "player" / "build.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    module.build_model(bpy.context.scene)
+    module.build_model(bpy.context.scene, SILHOUETTE)
     return fingerprints()
 
 
 def layers_check():
     """Every layer of the pilot has its collection with objects, and the hair
     has its strands."""
-    missing = [n for n in LAYER_COLLECTIONS if bpy.data.collections.get(n) is None or not bpy.data.collections[n].all_objects]
+    names = layer_collections()
+    missing = [n for n in names if bpy.data.collections.get(n) is None or not bpy.data.collections[n].all_objects]
     strands = sum(system.settings.count for obj in bpy.data.objects for system in obj.particle_systems)
-    expected = sum(spec.count for spec in layout.HAIR_FUR)
+    expected = sum(spec.count for spec in layout.HAIR_FUR) if SILHOUETTE == layout.SILHOUETTE else 0
     ok = not missing and strands == expected
     details = ()
     if not ok:
         details = (f"Faltan o están vacías las colecciones {missing}; hebras {strands} de {expected}.",)
-    return model_measure.CheckResult("layers", ok, len(LAYER_COLLECTIONS) - len(missing), len(LAYER_COLLECTIONS), details)
+    return model_measure.CheckResult("layers", ok, len(names) - len(missing), len(names), details)
 
 
 def pose_points(rig):
@@ -181,7 +188,7 @@ def animation_checks(config, rig):
         posing.assign_action(rig, action)
         results.append(
             model_measure.duration_check(
-                name, end + 1 - start - (0 if layout.LOOPS[name] else 1), layout.DURATION_SECONDS[name], 24,
+                name, end + 1 - start, layout.DURATION_SECONDS[name], 24,
                 quality.duration_tolerance_frames,
             )
         )
@@ -204,8 +211,62 @@ def animation_checks(config, rig):
     return results
 
 
+FLOOR_TOLERANCE = 0.02  # tiles a bone may go under the ground
+LIMB_BONES = ("leg_l", "leg_r", "arm_l", "arm_r", "hand_l", "hand_r")
+LYING_BACK_DOWN = 0.9  # the back of the body bone points down this much when lying (cosine)
+
+
+def floor_checks(rig):
+    """No leg or arm goes through the ground in any animation but the sleep
+    (RF-5): the lowest point of every bone, sampled over the whole animation,
+    is not under the ground. The sleep must lie on its back."""
+    scene = bpy.context.scene
+    results = []
+    for name in layout.ANIMATION_FRAMES:
+        action = bpy.data.actions.get(name)
+        if action is None:
+            continue  # animation_checks reports it
+        posing.assign_action(rig, action)
+        start, end = layout.ANIMATION_FRAMES[name]
+        lowest, back, limbs, root = 1e9, 0.0, 1e9, 1e9
+        for frame in range(start, end + 1):
+            scene.frame_set(frame)
+            lowest = min(lowest, *(point[2] for point in pose_points(rig)))
+            back = min(back, rig.pose.bones["body"].matrix.to_3x3().col[1][2])
+            root = min(root, rig.pose.bones["root"].head[2])
+            limbs = min(limbs, *(point[2] for bone in LIMB_BONES for point in (rig.pose.bones[bone].head, rig.pose.bones[bone].tail)))
+        if name == "sleep":
+            ok = -back >= LYING_BACK_DOWN
+            results.append(
+                model_measure.CheckResult(
+                    "sleep_on_its_back", ok, -back, LYING_BACK_DOWN,
+                    () if ok else ("El cuerpo no queda tumbado boca arriba (revisar el signo de LIE).",),
+                )
+            )
+            # Lying down the root rises so that the body rests on the ground, and no limb goes under it.
+            ok = root >= poses.LYING_LIFT - FLOOR_TOLERANCE and limbs >= -FLOOR_TOLERANCE
+            results.append(
+                model_measure.CheckResult(
+                    "sleep_above_ground", ok, min(root - poses.LYING_LIFT, limbs), -FLOOR_TOLERANCE,
+                    () if ok else (f"Tumbado, la raíz está a {root:.3f} tiles (se esperaba {poses.LYING_LIFT}) y el punto más bajo de los miembros a {limbs:.3f}.",),
+                )
+            )
+        else:
+            ok = lowest >= -FLOOR_TOLERANCE
+            results.append(
+                model_measure.CheckResult(
+                    f"{name}_above_ground", ok, lowest, -FLOOR_TOLERANCE,
+                    () if ok else (f"Un hueso de {name} baja a {lowest:.3f} tiles bajo el suelo.",),
+                )
+            )
+    return results
+
+
 def main():
+    global SILHOUETTE
     args = arguments()
+    SILHOUETTE = args.silhouette
+    shape = layout.body_of(SILHOUETTE)
     config = load_config(TOOL / "export_config.json")
     bpy.ops.wm.open_mainfile(filepath=args.blend)
     bpy.context.scene.frame_set(1)
@@ -217,7 +278,7 @@ def main():
     low = tuple(min(p[axis] for p in meshes) for axis in range(3))
     high = tuple(max(p[axis] for p in meshes) for axis in range(3))
     markers = {}
-    for name in layout.MARKERS:
+    for name in shape.markers:
         assert name in points, f"Falta el marcador {name}."
         markers[name.lower()] = points[name][0]
 
@@ -225,7 +286,7 @@ def main():
     results = model_measure.player_layer_checks(measures, model_measure.origin_offset(low, high), {}, {}, config)
     results.append(model_measure.grey_check(skin_tones(body), layout.GREY_RANGE_MIN))
     features = [obj.name for obj in collection_objects(layout.FEATURES_COLLECTION)]
-    expected = sorted(part.name for part in layout.FEATURE_PARTS)
+    expected = sorted(part.name for part in shape.feature_parts)
     results.append(
         model_measure.CheckResult(
             "features", sorted(features) == expected, len(features), len(expected),
@@ -240,6 +301,7 @@ def main():
         results.append(model_measure.CheckResult("rig", False, 0, 1, (f"Falta el armazón {layout.RIG_NAME}.",)))
     else:
         results.extend(animation_checks(config, rig))
+        results.extend(floor_checks(rig))
 
     failures = []
     for r in results:

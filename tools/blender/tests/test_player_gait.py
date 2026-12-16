@@ -36,7 +36,7 @@ def test_the_frames_follow_the_catalog():
     catalog = {a["id"]: a for a in json.loads(CATALOG.read_text())["animations"]}
     for name, (start, end) in layout.ANIMATION_FRAMES.items():
         spec = catalog[name]
-        expected = round(spec["seconds"] * 24) + (0 if spec["loop"] else 1)
+        expected = round(spec["seconds"] * 24)
         assert (start, end) == (1, expected), name
         assert layout.LOOPS[name] == spec["loop"]
         assert layout.DURATION_SECONDS[name] == spec["seconds"]
@@ -169,3 +169,41 @@ def test_the_build_makes_the_rig_and_the_actions():
     text = (TOOL_DIR / "models" / "player" / "build.py").read_text(encoding="utf-8")
     assert "rig.make_armature" in text and "animations.build_actions" in text
     assert "rig.attach_markers" in text and "rig.skin_parts" in text
+
+
+# ---- the gait on each silhouette (spec 010e, T2) ------------------------------------------------
+
+
+@pytest.mark.parametrize("silhouette", ["s1", "s2"])
+def test_the_gait_of_a_silhouette_rests_on_the_same_legs_and_arms(silhouette):
+    """The stride is solved from the leg length and the swing of the arms from
+    their length: both are the same in every silhouette, so the tables of the
+    gait (and the speed of the planted foot) do not depend on it."""
+    shape = layout.body_of(silhouette)
+    bones = {b.name: b for b in shape.bones}
+    base = {b.name: b for b in layout.body_of("s1").bones}
+    for name in ("leg_l", "leg_r", "arm_l", "arm_r", "hand_l", "hand_r"):
+        assert bones[name].head[2] == pytest.approx(base[name].head[2], abs=1e-9)
+        assert bones[name].tail[2] == pytest.approx(base[name].tail[2], abs=1e-9)
+    assert abs(bones["leg_l"].head[0]) <= abs(base["leg_l"].head[0])  # the feet are not further apart
+
+
+@pytest.mark.parametrize("silhouette", ["s1", "s2"])
+def test_the_arms_swing_in_front_and_behind_without_going_into_the_body(silhouette):
+    """The arms move in the plane of Y and Z; if they hang outside the torso and the
+    pelvis they never cross the body at any swing of the gait."""
+    shape = layout.body_of(silhouette)
+    part = {p.name: p for p in shape.body_parts}
+    torso, pelvis = part["Torso"], part["Pelvis"]
+    for side in ("L", "R"):
+        for name, radius in (("UpperArm" + side, part["UpperArm" + side].size[0]), ("Forearm" + side, part["Forearm" + side].size[0])):
+            inner = abs(part[name].center[0]) - radius
+            assert inner >= torso.size[0] - 1e-6, (silhouette, name)
+        assert abs(part["Hand" + side].center[0]) - part["Hand" + side].size[0] >= pelvis.size[0] - 0.03
+
+
+@pytest.mark.parametrize("silhouette", ["s1", "s2"])
+def test_the_legs_do_not_touch_each_other_in_either_silhouette(silhouette):
+    part = {p.name: p for p in layout.body_of(silhouette).body_parts}
+    gap = 2 * (abs(part["ThighL"].center[0]) - part["ThighL"].size[0])
+    assert gap > 0.0

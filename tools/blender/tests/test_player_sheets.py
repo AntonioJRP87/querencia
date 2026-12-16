@@ -125,7 +125,8 @@ def test_there_is_a_sheet_per_layer_with_every_animation_and_direction(catalog, 
 
 def test_the_default_look_has_a_gif_in_s_and_ne_per_animation(catalog, options):
     result = ps.review(layers_for(catalog, frames=2), catalog, options)
-    assert len(result.gifs) == 36
+    assert len(result.gifs) == 72  # 18 animations x s and ne x 2 silhouettes
+    assert "player_s2_dig_ne.gif" in result.gifs and "player_default_dig_ne.gif" in result.gifs
     with Image.open(__import__("io").BytesIO(result.gifs["player_default_dig_ne.gif"])) as gif:
         assert gif.size == (ps.WINDOW_WIDTH, ps.CELL_HEIGHT)
 
@@ -244,3 +245,78 @@ def test_a_half_transparent_cell_mixes_with_the_background():
     drawn = ps._on_background(cell)
     assert drawn[10, 20, 0] == (BACKGROUND[0] * 127 + 127) // 255
     assert tuple(drawn[9, 20]) == BACKGROUND and drawn[10, 20, 3] == 255
+
+
+# ---- the review of the body (spec 010e, T6) ------------------------------------------------------
+
+BODY_ONLY = {"player-body-s1", "player-body-s2", "player-features-s1", "player-features-s2"}
+
+
+def test_each_silhouette_has_a_sheet_of_its_18_animations_with_6_poses_in_s_and_ne(catalog, options):
+    result = ps.review(layers_for(catalog, only=BODY_ONLY, frames=14), catalog, options)
+    w, h = ps.WINDOW_WIDTH, ps.CELL_HEIGHT
+    for silhouette in ("s1", "s2"):
+        assert result.images[f"animations_{silhouette}_sheet.png"].shape == (18 * h, 12 * w, 4)
+
+
+def test_the_poses_go_from_the_first_frame_to_the_last():
+    assert ps._poses(0) == []
+    assert ps._poses(1) == [0] and ps._poses(4) == [0, 1, 2, 3]
+    assert ps._poses(12) == [0, 2, 4, 7, 9, 11]
+    assert ps._poses(14)[0] == 0 and ps._poses(14)[-1] == 13 and len(set(ps._poses(14))) == 6
+
+
+def test_an_animation_with_fewer_frames_than_poses_leaves_the_rest_blank(catalog, options):
+    result = ps.review(layers_for(catalog, only=BODY_ONLY, frames=2), catalog, options)
+    sheet = result.images["animations_s1_sheet.png"]
+    w, h = ps.WINDOW_WIDTH, ps.CELL_HEIGHT
+    assert sheet.shape == (18 * h, 12 * w, 4)
+    background = np.array(BACKGROUND, dtype=np.uint8)
+    third = sheet[: h, 2 * w : 3 * w]
+    assert (third == background).all()  # the third pose does not exist
+    assert not (sheet[:h, :w] == background).all()  # the first one does
+
+
+def test_the_silhouettes_are_set_side_by_side_in_s_and_ne(catalog, options):
+    result = ps.review(layers_for(catalog, only=BODY_ONLY, frames=2), catalog, options)
+    w, h = ps.WINDOW_WIDTH, ps.CELL_HEIGHT
+    assert result.images["silhouettes_sheet.png"].shape == (18 * h, 4 * w, 4)
+
+
+def test_one_silhouette_has_no_comparison_sheet(catalog, options):
+    result = ps.review(layers_for(catalog, only={"player-body-s1"}), catalog, options)
+    assert "silhouettes_sheet.png" not in result.images and "animations_s1_sheet.png" in result.images
+    assert "animations_s2_sheet.png" not in result.images
+
+
+def test_every_silhouette_has_its_gifs(catalog, options):
+    result = ps.review(layers_for(catalog, only=BODY_ONLY, frames=2), catalog, options)
+    assert len(result.gifs) == 72
+    assert {n for n in result.gifs if n.startswith("player_s2_")} == {
+        f"player_s2_{spec.name}_{d}.gif" for spec in catalog.animations for d in ("s", "ne")
+    }
+
+
+def test_a_body_wider_than_a_cell_is_centred_in_its_cell_when_it_sleeps():
+    image = np.zeros((1024, 1024, 4), dtype=np.uint8)
+    image[500:520, 100:420] = (50, 50, 50, 255)  # a body lying to the left of the pivot
+    assert ps._centred(image, (512.0, 512.0)) == (260.0, 512.0)
+    low = np.zeros((1024, 1024, 4), dtype=np.uint8)
+    low[560:600, 100:420] = (50, 50, 50, 255)  # a body that hangs below the pivot
+    assert ps._centred(low, (512.0, 512.0)) == (260.0, 580.0)
+    assert ps._centred(np.zeros((8, 8, 4), dtype=np.uint8), (4.0, 4.0)) == (4.0, 4.0)
+    assert "sleep" in ps.CENTRED_ANIMATIONS and "walk" not in ps.CENTRED_ANIMATIONS
+
+
+def test_the_sleep_cell_is_centred_and_the_others_are_not(catalog, options):
+    wide = {name: FakeLayer(name, ["idle", "sleep"], (128, 128, 128), box=(300, 500, 600, 520))
+            for name in ("player-body-s1",)}
+    layers = wide
+    session = ps._Session(layers, ps.Review())
+    look = ps.Look("s1", "tone-3", "short", "brown", "workwear")
+    def columns(animation):
+        cell = session.look_cell(look, options, animation, "s", 0)
+        return np.flatnonzero(cell[..., 3].any(axis=0))
+    centred = columns("sleep")
+    assert centred[0] > 0 and centred[-1] < ps.WINDOW_WIDTH - 1  # nothing is cut
+    assert columns("idle")[0] == 0  # the pivot window cuts it

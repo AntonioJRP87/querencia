@@ -104,22 +104,23 @@ def test_the_layers_come_from_the_real_catalog():
     assert layers.CATALOG.is_file()
 
 
-def test_the_pilot_has_five_layers_with_only_its_animations():
+def test_the_pilot_has_seven_layers_with_only_its_animations():
     catalog = layers.load()
     pilot = layers.pilot_layers(catalog)
-    assert [player_index.layer_id(l.model) for l in pilot] == list(layers.PILOT_LAYERS)
+    assert sorted(player_index.layer_id(l.model) for l in pilot) == sorted(layers.PILOT_LAYERS)
     for layer in pilot:
         names = [a.name for a in layer.animations]
         assert set(names) <= set(layers.PILOT_ANIMATIONS)
     by_id = {player_index.layer_id(l.model): l for l in pilot}
-    assert [a.name for a in by_id["body-s1"].animations] == ["idle", "walk", "run", "walk-tired", "dig"]
+    for body in ("body-s1", "body-s2"):
+        assert [a.name for a in by_id[body].animations] == ["idle", "walk", "run", "walk-tired", "dig"]
     assert [a.name for a in by_id["tool-hoe"].animations] == ["dig"]
 
 
 def test_the_pilot_filter_can_be_changed_and_drops_empty_layers():
     catalog = layers.load()
     only_idle = layers.pilot_layers(catalog, animations=("idle",))
-    assert [player_index.layer_id(l.model) for l in only_idle] == list(layers.PILOT_LAYERS[:-1])  # the hoe has no idle
+    assert sorted(player_index.layer_id(l.model) for l in only_idle) == sorted(set(layers.PILOT_LAYERS) - {"tool-hoe"})  # the hoe has no idle
     assert layers.pilot_layers(catalog, layers=("body-s2",)) != []
     assert layers.pilot_layers(catalog, layers=()) == []
 
@@ -195,3 +196,105 @@ def test_the_hoe_is_in_the_right_hand_with_the_blade_at_its_foot():
     assert blade.center[2] < hand.center[2] - 0.4
     assert blade.center[1] < handle.center[1]  # towards the front, -Y
     assert layout.TOOL_BONES == {"hand_r": ("HoeHandle", "HoeBlade")}
+
+
+# ---- the two silhouettes (spec 010e, T1) ---------------------------------------------------
+
+S1_GOLDEN = "a0b0b4043c8460d77a262865b2fc3b1e30da69cb0f1f2b13a02b28af50942496"
+
+
+def test_silhouette_1_did_not_change_when_the_numbers_went_per_silhouette():
+    import hashlib
+
+    h = hashlib.sha256(
+        repr((layout.PARTS, layout.MARKERS, layout.BONES, layout.OUTFIT_PARTS, layout.HAIR_PARTS, layout.HOE_PARTS)).encode()
+    ).hexdigest()
+    assert h == S1_GOLDEN
+
+
+def test_there_are_two_silhouettes_named_as_the_catalog():
+    catalog = player_index.load_catalog(layers.CATALOG)
+    assert tuple(layout.SILHOUETTES) == tuple(catalog.silhouettes)
+    assert layout.blend_name("s2") == "player-s2.blend" and layout.BLEND_NAME == layout.blend_name("s1")
+
+
+def test_an_unknown_silhouette_is_an_error():
+    with pytest.raises(KeyError):
+        layout.body_of("s3")
+
+
+@pytest.fixture(scope="module", params=["s1", "s2"])
+def sil(request):
+    return layout.body_of(request.param)
+
+
+def test_every_silhouette_is_two_tiles_and_seven_heads(sil, config):
+    low, _ = extremes(sil.parts)
+    measures = mm.player_layer_measures({k.lower(): v for k, v in sil.markers.items()}, low[2])
+    assert measures["height"] == pytest.approx(2.0, abs=1e-6)
+    assert measures["heads"] == pytest.approx(7.0, abs=1e-6)
+    assert all(r.ok for r in mm.player_layer_checks(measures, 0.0, {}, {}, config))
+    low, high = extremes(sil.parts)
+    assert mm.origin_offset(low, high) <= config.origin_tolerance_tiles
+
+
+def test_every_silhouette_has_the_same_parts_markers_and_bones(sil):
+    s1 = layout.body_of("s1")
+    assert [p.name for p in sil.parts] == [p.name for p in s1.parts]
+    assert [p.name for p in sil.feature_parts] == ["EyeL", "EyeR", "Mouth"]
+    assert set(sil.markers) == set(s1.markers)
+    assert [(b.name, b.parent, b.parts) for b in sil.bones] == [(b.name, b.parent, b.parts) for b in s1.bones]
+
+
+def test_every_silhouette_keeps_the_leg_length_the_stride_relies_on(sil):
+    from player import gait
+
+    leg = [b for b in sil.bones if b.name == "leg_l"][0]
+    s1_leg = [b for b in layout.body_of("s1").bones if b.name == "leg_l"][0]
+    assert leg.head[2] - leg.tail[2] == pytest.approx(gait.LEG_LENGTH, abs=0.05)
+    assert leg.head[2] - leg.tail[2] == pytest.approx(s1_leg.head[2] - s1_leg.tail[2], abs=1e-6)
+
+
+def test_every_silhouette_is_in_grey_with_the_range_of_luminance(sil):
+    for part in sil.body_parts:
+        assert part.color[0] == part.color[1] == part.color[2]
+    assert layout.SKIN_LIGHT[0] - layout.SKIN_DARK[0] >= layout.GREY_RANGE_MIN
+
+
+def widths(sil):
+    """Full width on X of each part of the body."""
+    return {p.name: 2 * p.size[0] for p in sil.body_parts}
+
+
+def test_silhouette_2_is_slimmer_than_silhouette_1_with_the_same_height_and_head():
+    a, b = widths(layout.body_of("s1")), widths(layout.body_of("s2"))
+    for name in ("Pelvis", "Torso", "Neck", "UpperArmL", "ForearmL", "ThighL", "ShinL", "FootL"):
+        assert b[name] < a[name], name
+    s1, s2 = layout.body_of("s1"), layout.body_of("s2")
+    head = lambda s: next(p for p in s.body_parts if p.name == "Head")
+    assert head(s2).size[2] == head(s1).size[2]
+    assert layout.body_of("s2").markers["Crown"][2] == pytest.approx(layout.body_of("s1").markers["Crown"][2])
+
+
+def test_silhouette_2_has_a_narrower_stance_and_shoulder_span():
+    def x(s, name):
+        return next(p for p in s.body_parts if p.name == name).center[0]
+
+    s1, s2 = layout.body_of("s1"), layout.body_of("s2")
+    assert abs(x(s2, "UpperArmR")) < abs(x(s1, "UpperArmR"))
+    assert abs(x(s2, "ThighR")) < abs(x(s1, "ThighR"))
+
+
+def test_silhouette_2_is_visibly_different_not_a_rounding():
+    a, b = widths(layout.body_of("s1")), widths(layout.body_of("s2"))
+    assert b["Torso"] <= 0.9 * a["Torso"] and b["ThighL"] <= 0.9 * a["ThighL"]
+    assert b["Torso"] >= 0.6 * a["Torso"]  # slim, not a stick
+
+
+def test_the_features_of_each_silhouette_sit_on_its_own_head(sil):
+    head = next(p for p in sil.body_parts if p.name == "Head")
+    for part in sil.feature_parts:
+        assert part.center[1] < head.center[1]
+        assert head.low[2] < part.center[2] < head.high[2]
+        assert abs(part.center[0]) < head.size[0]
+        assert head.low[1] - 0.02 < part.low[1] and part.center[1] > head.low[1]

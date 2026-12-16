@@ -4,10 +4,10 @@ pose of the previous one. The numbers come from player/gait.py."""
 import bpy
 
 from common import posing
-from player import gait, layout
+from player import gait, layout, poses
 
 KEY_STEP = 0.5  # source frames between keys; linear interpolation between them
-TRUNK_BONES = ("body", "head")
+TRUNK_BONES = ("root", "body", "head")
 LIMBS = ("leg_l", "leg_r", "arm_l", "arm_r")
 HANDS = ("hand_l", "hand_r")
 
@@ -19,6 +19,17 @@ def key_span(name):
     return start, end + 1 if layout.LOOPS[name] else end
 
 
+def targets(name, u, gaits):
+    """The trunk (root, body, head), the legs and the arms of animation ``name``
+    at ``u``: the movements come from gait.py and the gestures from poses.py.
+    A gesture keeps the feet where they rest, but in a jump (the legs are rigid)."""
+    still = {"location": gait.ZERO, "rotation": gait.ZERO}
+    if name in poses.GESTURES:
+        return poses.trunk_pose(name, u), poses.leg_targets(name, u), poses.arm_targets(name, u)
+    trunk = {"root": still, **gait.pose(name, u, gaits)}
+    return trunk, gait.leg_targets(name, u, gaits), gait.arm_targets(name, u, gaits)
+
+
 def make_action(rig, name, gaits):
     first, last = key_span(name)
     action = bpy.data.actions.new(name)
@@ -28,13 +39,13 @@ def make_action(rig, name, gaits):
     for i in range(steps + 1):
         u = i / steps
         frame = first + i * KEY_STEP
-        trunk = gait.pose(name, u, gaits)
+        trunk, legs, arms = targets(name, u, gaits)
         for bone in TRUNK_BONES:
             posing.key(rig, bone, trunk[bone]["location"], trunk[bone]["rotation"], frame)
-        for leg, (dy, dz, _share) in gait.leg_targets(name, u, gaits).items():
+        for leg, (dy, dz, _share) in legs.items():
             location, rotation = posing.leg_pose(rig.pose.bones[leg], dy, dz)
             posing.key(rig, leg, location, rotation, frame)
-        for arm, (dy, dz) in gait.arm_targets(name, u, gaits).items():
+        for arm, (dy, dz) in arms.items():
             location, rotation = posing.leg_pose(rig.pose.bones[arm], dy, dz)
             posing.key(rig, arm, location, rotation, frame)
         for hand in HANDS:

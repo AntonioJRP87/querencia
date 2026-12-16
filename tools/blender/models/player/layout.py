@@ -12,13 +12,12 @@ The body is the skin and goes in greys (RF-6): the game tints it with the ramp
 of the skin tone, so its tones must cover the range of luminances. The
 features (eyes and mouth) have their final colour.
 """
-from dataclasses import replace
+from dataclasses import dataclass, replace
 
 from common.parts import BoneSpec, FurSpec, Part, centre, cylinder, ellipsoid
 
 SILHOUETTE = "s1"
 RIG_NAME = "PlayerRig"
-BLEND_NAME = "player-s1.blend"
 BODY_COLLECTION = "Body"
 FEATURES_COLLECTION = "Features"
 
@@ -37,73 +36,188 @@ EYE = (0.015, 0.012, 0.010)
 MOUTH = (0.30, 0.07, 0.06)
 FEATURE_ALT = {EYE: (0.008, 0.006, 0.005), MOUTH: (0.22, 0.05, 0.045)}
 
-ARM_X = 0.25
-LEG_X = 0.095
 HEAD_HEIGHT = HEIGHT / HEADS
 
-_BODY = [
-    ellipsoid("Pelvis", (0.0, 0.0, 1.10), (0.18, 0.11, 0.13), SKIN_LIGHT),
-    ellipsoid("Torso", (0.0, 0.0, 1.38), (0.20, 0.115, 0.27), SKIN_LIGHT),
-    cylinder("Neck", (0.0, 0.0, 1.70), 0.055, 0.12, SKIN_LIGHT),
-    # The head goes from the chin (HEIGHT - HEAD_HEIGHT) to the crown (HEIGHT).
-    ellipsoid("Head", (0.0, 0.0, HEIGHT - HEAD_HEIGHT / 2), (0.105, 0.12, HEAD_HEIGHT / 2), SKIN_LIGHT),
-    cylinder("UpperArmL", (-ARM_X, 0.0, 1.42), 0.045, 0.30, SKIN_LIGHT),
-    cylinder("UpperArmR", (ARM_X, 0.0, 1.42), 0.045, 0.30, SKIN_LIGHT),
-    cylinder("ForearmL", (-ARM_X, 0.0, 1.12), 0.038, 0.30, SKIN_LIGHT),
-    cylinder("ForearmR", (ARM_X, 0.0, 1.12), 0.038, 0.30, SKIN_LIGHT),
-    ellipsoid("HandL", (-ARM_X, 0.0, 0.92), (0.035, 0.045, 0.065), SKIN_LIGHT),
-    ellipsoid("HandR", (ARM_X, 0.0, 0.92), (0.035, 0.045, 0.065), SKIN_LIGHT),
-    cylinder("ThighL", (-LEG_X, 0.0, 0.82), 0.08, 0.42, SKIN_LIGHT),
-    cylinder("ThighR", (LEG_X, 0.0, 0.82), 0.08, 0.42, SKIN_LIGHT),
-    cylinder("ShinL", (-LEG_X, 0.0, 0.34), 0.06, 0.52, SKIN_LIGHT),
-    cylinder("ShinR", (LEG_X, 0.0, 0.34), 0.06, 0.52, SKIN_LIGHT),
-    ellipsoid("FootL", (-LEG_X, -0.05, 0.05), (0.055, 0.13, 0.05), SKIN_LIGHT),
-    ellipsoid("FootR", (LEG_X, -0.05, 0.05), (0.055, 0.13, 0.05), SKIN_LIGHT),
-]
 
-# On the face, a little inside the head so that they stick out only a bit.
-_FEATURES = [
-    ellipsoid("EyeL", (-0.04, -0.105, 1.88), (0.012, 0.012, 0.012), EYE),
-    ellipsoid("EyeR", (0.04, -0.105, 1.88), (0.012, 0.012, 0.012), EYE),
-    ellipsoid("Mouth", (0.0, -0.105, 1.79), (0.03, 0.008, 0.008), MOUTH),
-]
+@dataclass(frozen=True)
+class Silhouette:
+    """The widths that tell one build from another (spec 010e). Heights, the
+    length of the limbs, the head and the colours are the same in all of them:
+    the legs, the stride and the layers over the body do not change."""
+
+    pelvis_x: float
+    torso: tuple[float, float]  # semi-axes on X and Y of the chest
+    neck_radius: float
+    arm_x: float
+    upper_arm_radius: float
+    forearm_radius: float
+    hand: tuple[float, float, float]
+    leg_x: float
+    thigh_radius: float
+    shin_radius: float
+    foot: tuple[float, float, float]
+    eye_x: float
+    mouth_width: float
+
+
+SILHOUETTES = {
+    # The first build, the one the pilot and the outfits are made over.
+    "s1": Silhouette(
+        pelvis_x=0.18, torso=(0.20, 0.115), neck_radius=0.055, arm_x=0.25, upper_arm_radius=0.045,
+        forearm_radius=0.038, hand=(0.035, 0.045, 0.065), leg_x=0.095, thigh_radius=0.08,
+        shin_radius=0.06, foot=(0.055, 0.13, 0.05), eye_x=0.04, mouth_width=0.03,
+    ),
+    # Slimmer (decision of 15 dec 2026): narrower shoulders and hips, thinner limbs.
+    "s2": Silhouette(
+        pelvis_x=0.145, torso=(0.165, 0.10), neck_radius=0.048, arm_x=0.215, upper_arm_radius=0.038,
+        forearm_radius=0.032, hand=(0.031, 0.04, 0.065), leg_x=0.08, thigh_radius=0.068,
+        shin_radius=0.051, foot=(0.048, 0.125, 0.05), eye_x=0.037, mouth_width=0.027,
+    ),
+}
+
+
+def blend_name(silhouette: str) -> str:
+    return f"player-{silhouette}.blend"
+
+
+BLEND_NAME = blend_name(SILHOUETTE)
+
+
+def _raw_parts(d: Silhouette):
+    """The raw parts of the body and of the features of a silhouette (before
+    putting the origin at the centre of the base)."""
+    body = [
+        ellipsoid("Pelvis", (0.0, 0.0, 1.10), (d.pelvis_x, 0.11, 0.13), SKIN_LIGHT),
+        ellipsoid("Torso", (0.0, 0.0, 1.38), (d.torso[0], d.torso[1], 0.27), SKIN_LIGHT),
+        cylinder("Neck", (0.0, 0.0, 1.70), d.neck_radius, 0.12, SKIN_LIGHT),
+        # The head goes from the chin (HEIGHT - HEAD_HEIGHT) to the crown (HEIGHT).
+        ellipsoid("Head", (0.0, 0.0, HEIGHT - HEAD_HEIGHT / 2), (0.105, 0.12, HEAD_HEIGHT / 2), SKIN_LIGHT),
+        cylinder("UpperArmL", (-d.arm_x, 0.0, 1.42), d.upper_arm_radius, 0.30, SKIN_LIGHT),
+        cylinder("UpperArmR", (d.arm_x, 0.0, 1.42), d.upper_arm_radius, 0.30, SKIN_LIGHT),
+        cylinder("ForearmL", (-d.arm_x, 0.0, 1.12), d.forearm_radius, 0.30, SKIN_LIGHT),
+        cylinder("ForearmR", (d.arm_x, 0.0, 1.12), d.forearm_radius, 0.30, SKIN_LIGHT),
+        ellipsoid("HandL", (-d.arm_x, 0.0, 0.92), d.hand, SKIN_LIGHT),
+        ellipsoid("HandR", (d.arm_x, 0.0, 0.92), d.hand, SKIN_LIGHT),
+        cylinder("ThighL", (-d.leg_x, 0.0, 0.82), d.thigh_radius, 0.42, SKIN_LIGHT),
+        cylinder("ThighR", (d.leg_x, 0.0, 0.82), d.thigh_radius, 0.42, SKIN_LIGHT),
+        cylinder("ShinL", (-d.leg_x, 0.0, 0.34), d.shin_radius, 0.52, SKIN_LIGHT),
+        cylinder("ShinR", (d.leg_x, 0.0, 0.34), d.shin_radius, 0.52, SKIN_LIGHT),
+        ellipsoid("FootL", (-d.leg_x, -0.05, 0.05), d.foot, SKIN_LIGHT),
+        ellipsoid("FootR", (d.leg_x, -0.05, 0.05), d.foot, SKIN_LIGHT),
+    ]
+    # On the face, a little inside the head so that they stick out only a bit.
+    features = [
+        ellipsoid("EyeL", (-d.eye_x, -0.105, 1.88), (0.012, 0.012, 0.012), EYE),
+        ellipsoid("EyeR", (d.eye_x, -0.105, 1.88), (0.012, 0.012, 0.012), EYE),
+        ellipsoid("Mouth", (0.0, -0.105, 1.79), (d.mouth_width, 0.008, 0.008), MOUTH),
+    ]
+    return body, features
+
 
 _RAW_MARKERS = {
     "Crown": (0.0, 0.0, HEIGHT),
     "Chin": (0.0, 0.0, HEIGHT - HEAD_HEIGHT),
 }
 
-_ALL, MARKERS = centre(_BODY + _FEATURES, _RAW_MARKERS)
-_FEATURE_NAMES = {part.name for part in _FEATURES}
-BODY_PARTS = [part for part in _ALL if part.name not in _FEATURE_NAMES]
-FEATURE_PARTS = [part for part in _ALL if part.name in _FEATURE_NAMES]
-PARTS = BODY_PARTS + FEATURE_PARTS
+
+@dataclass(frozen=True)
+class PlayerBody:
+    """The parts, markers and bones of one silhouette, with the origin at the
+    centre of the base."""
+
+    parts: list
+    body_parts: list
+    feature_parts: list
+    markers: dict
+    bones: list
+
+
+def body_of(silhouette: str) -> PlayerBody:
+    """The body of ``silhouette`` ("s1", "s2"); ``KeyError`` if there is none."""
+    raw_body, raw_features = _raw_parts(SILHOUETTES[silhouette])
+    placed, markers = centre(raw_body + raw_features, _RAW_MARKERS)
+    feature_names = {part.name for part in raw_features}
+    body = [p for p in placed if p.name not in feature_names]
+    features = [p for p in placed if p.name in feature_names]
+    return PlayerBody(body + features, body, features, markers, _bones(body + features))
 
 
 # ---- skeleton and animations (T2) --------------------------------------------------------
 
 # Source frames at 24 fps, from the catalog (assets/data/player_catalog.json): a loop lasts
-# seconds x 24 frames; an animation that plays once, one frame more (its last frame is its
-# last pose). Only the animations the pilot and the legs of the game need are here; the
-# others come with the catalog.
+# seconds x 24 frames, loops and animations that play once alike: the last frame of one that
+# plays once is its last pose (rest) and the exporter spreads its frames from the first to the
+# last, so the game gets seconds x fps frames (RF-3 of the catalog). The five movements are in
+# gait.py and the 13 gestures in poses.py.
 ANIMATION_FRAMES = {
     "idle": (1, 24),
     "walk": (1, 24),
     "run": (1, 16),
     "walk-tired": (1, 32),
-    "dig": (1, 25),
+    "sleep": (1, 48),
+    "dig": (1, 24),
+    "sow": (1, 24),
+    "water": (1, 28),
+    "harvest": (1, 20),
+    "gather": (1, 20),
+    "milk": (1, 28),
+    "shear": (1, 24),
+    "brush": (1, 24),
+    "pet": (1, 24),
+    "cook": (1, 28),
+    "eat": (1, 24),
+    "talk": (1, 20),
+    "celebrate": (1, 28),
 }
-DURATION_SECONDS = {"idle": 1.0, "walk": 1.0, "run": 0.67, "walk-tired": 1.33, "dig": 1.0}
-LOOPS = {"idle": True, "walk": True, "run": True, "walk-tired": True, "dig": False}
+DURATION_SECONDS = {
+    "idle": 1,
+    "walk": 1,
+    "run": 0.67,
+    "walk-tired": 1.33,
+    "sleep": 2,
+    "dig": 1,
+    "sow": 1,
+    "water": 1.17,
+    "harvest": 0.83,
+    "gather": 0.83,
+    "milk": 1.17,
+    "shear": 1,
+    "brush": 1,
+    "pet": 1,
+    "cook": 1.17,
+    "eat": 1,
+    "talk": 0.83,
+    "celebrate": 1.17,
+}
+LOOPS = {
+    "idle": True,
+    "walk": True,
+    "run": True,
+    "walk-tired": True,
+    "sleep": True,
+    "dig": False,
+    "sow": False,
+    "water": False,
+    "harvest": False,
+    "gather": False,
+    "milk": False,
+    "shear": False,
+    "brush": False,
+    "pet": False,
+    "cook": False,
+    "eat": False,
+    "talk": False,
+    "celebrate": False,
+}
 
 
-def _bones() -> list[BoneSpec]:
+def _bones(parts) -> list[BoneSpec]:
     """The body and the head are horizontal bones that point to +Y (the player
     looks at -Y), so that a positive turn about X leans forward. Each leg and
     each arm is a vertical bone from the hip or the shoulder to the sole or the
     wrist: it swings from there, rigid. The hands are child bones of the arms
     (the tools go to ``hand_r``)."""
-    part = {p.name: p for p in PARTS}
+    part = {p.name: p for p in parts}
     pelvis, neck = part["Pelvis"], part["Neck"]
     waist = (0.0, 0.0, pelvis.center[2])
     base = (0.0, 0.0, neck.center[2] - neck.size[2])
@@ -138,8 +252,14 @@ def _bones() -> list[BoneSpec]:
     return bones
 
 
-BONES = _bones()
 MARKER_BONES = {"Crown": "head", "Chin": "head"}
+
+# Silhouette 1 as module constants: the layers of the pilot (outfit, hair, tool) are written
+# over it. The other silhouettes come from ``body_of``.
+_S1 = body_of("s1")
+PARTS, BODY_PARTS, FEATURE_PARTS, MARKERS, BONES = _S1.parts, _S1.body_parts, _S1.feature_parts, _S1.markers, _S1.bones
+_ALL = PARTS
+_BODY, _FEATURES = _raw_parts(SILHOUETTES["s1"])
 
 
 # ---- the pilot layers over the body (T3) ---------------------------------------------------

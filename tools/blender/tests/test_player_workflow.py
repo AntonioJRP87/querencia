@@ -104,9 +104,10 @@ def test_the_pilot_filter_is_the_one_of_the_layers_module():
 
     sys.path.insert(0, str(TOOL_DIR / "models"))
     layers = importlib.import_module("player.layers")
-    assert re.search(r"PILOT_LAYERS:\s*(\S+)", TEXT).group(1).split(",") == list(layers.PILOT_LAYERS)
-    assert re.search(r"PILOT_ANIMATIONS:\s*(\S+)", TEXT).group(1).split(",") == list(layers.PILOT_ANIMATIONS)
-    assert "INPUT_LAYERS:-$PILOT_LAYERS" in job("plan") and "INPUT_ANIMATIONS:-$PILOT_ANIMATIONS" in job("plan")
+    assert re.search(r"DEFAULT_LAYERS:\s*(\S+)", TEXT).group(1).split(",") == list(layers.DEFAULT_LAYERS)
+    assert re.search(r"DEFAULT_ANIMATIONS:\s*(\S+)", TEXT).group(1) == "all"
+    assert "INPUT_LAYERS:-$DEFAULT_LAYERS" in job("plan") and "INPUT_ANIMATIONS:-$DEFAULT_ANIMATIONS" in job("plan")
+    assert 'test "$animations" = all ||' in job("plan")
 
 
 @pytest.mark.parametrize("kind", ["body", "features", "outfit", "hair", "tool"])
@@ -196,3 +197,25 @@ def test_the_summary_of_the_plan_job_shows_the_plan_with_its_warnings():
     block = block[: block.index("echo \"empty=")]
     assert 'tee "$RUNNER_TEMP/plan.log"' in block
     assert 'cat "$RUNNER_TEMP/plan.log"' in block and "GITHUB_STEP_SUMMARY" in block
+
+
+def test_the_scene_job_checks_every_silhouette_of_the_catalog():
+    from conftest import TOOL_DIR
+    import importlib, sys
+
+    sys.path.insert(0, str(TOOL_DIR / "models"))
+    layout = importlib.import_module("player.layout")
+    block = TEXT[TEXT.index("name: Checks of the scene"):]
+    block = block[: block.index("name: Box of the frames")]
+    for silhouette in layout.SILHOUETTES:
+        assert silhouette in block.split("for silhouette in")[1].split(";")[0], silhouette
+    assert '--silhouette "$silhouette"' in block
+
+
+def test_the_build_writes_one_blend_per_silhouette_and_the_checks_take_the_silhouette():
+    from conftest import TOOL_DIR
+
+    build = (TOOL_DIR / "models" / "player" / "build.py").read_text(encoding="utf-8")
+    assert "for silhouette in layout.SILHOUETTES" in build and "layout.blend_name(silhouette)" in build
+    checks = (TOOL_DIR / "ci" / "player_checks.py").read_text(encoding="utf-8")
+    assert "--silhouette" in checks and "layout.body_of(SILHOUETTE)" in checks

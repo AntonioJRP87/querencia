@@ -100,7 +100,7 @@ def test_the_manifest_of_a_chunk_is_valid_and_renders_two_directions(catalog, de
     assert data["only_directions"] == ["s", "ne"] and data["canvas"] == 1024 and data["shadow"] is False
     assert data["source"] == {"collection": "Reference"} and "holdout" not in data and "layer" not in data
     assert [a["name"] for a in data["animations"]] == ["idle", "dig"]
-    assert data["animations"][1]["end"] == 25 and data["animations"][1]["loop"] is False
+    assert data["animations"][1]["end"] == 24 and data["animations"][1]["loop"] is False
     report = validate_manifest_data(data, load_config(CONFIG_PATH))
     assert report.ok, [e.format() for e in report.errors]
 

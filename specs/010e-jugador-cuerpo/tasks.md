@@ -56,16 +56,18 @@ Hija de specs/jugador/ (spec y plan aprobados el 12 dic 2026; orden cambiado el 
     - dos exportaciones iguales dan los mismos píxeles (RNF-4);
     - se anotan en `specs/010e-jugador-cuerpo/mediciones.md` los tiempos por trabajo y el tamaño de los atlas (WebP) de las 4 capas.
   - Nota (16 dic 2026): hecho; ejecución 49587041618 de la PR #44 en verde (8 trabajos de exportación, merge y review; ≈ 55 min de reloj). `DEFAULT_LAYERS`/`DEFAULT_ANIMATIONS` (`all`) sustituyen a `PILOT_*` en `sprites-export-player.yml` (el piloto sigue en `layers.py` para sus tests). Dos arreglos por el camino: el salto de `celebrate` ya no mueve la raíz, y los gestos de una vez piden `segundos × 24` fotogramas (antes uno más: el índice avisaba 832 veces). Sin avisos de recuadro ni de coherencia. Mediciones en `mediciones.md`; atlas ≈ 47,6 MiB entre las 4 capas. La referencia RF-15 no se renderiza hasta que haya ropa y pelo (010g).
-- [ ] **T6. Láminas de revisión y ronda 1 de arte.** RF-12, RNF-6
+- [x] **T6. Láminas de revisión y ronda 1 de arte.** RF-12, RNF-6
   - Hecho cuando:
     - `ci/player_review.py` deja como artefactos: lámina de las 18 animaciones en `s` y `ne` para cada silueta, lámina comparativa de las dos siluetas, lámina de los 6 tonos de piel sobre cada una (teñido con las rampas del catálogo) y GIF de cada animación en `s` y `ne`;
     - se presentan al usuario en lenguaje llano, con lo que se ve y lo que se pide decidir;
     - el usuario aprueba o pide retoques (ronda 1 de las 3 compartidas con 010f y 010g).
-- [ ] **T7. Retoque de arte según la revisión.** RNF-6
+  - Nota (16 dic 2026): hecho. `player_sheets.review` genera ahora, además de lo que había: `animations_<silueta>_sheet.png` (18 animaciones × 6 poses de frente y 6 de lado), `silhouettes_sheet.png` (las dos siluetas lado a lado, a mitad de cada gesto) y los GIF de cada animación en `s` y `ne` para cada silueta (`player_default_…` la silueta por defecto, `player_s2_…` la otra); en `sleep` la ventana se centra en el cuerpo (tumbado era más ancho que la celda; solo en las láminas). Tonos de piel sobre cada silueta ya salían en `skin_tones_sheet.png`. Presentado al usuario el 16 dic 2026 con lo que se ve y las tres opciones; **el usuario aprueba el cuerpo tal cual en la ronda 1 de las 3** (quedan 2 para 010e-g). Cosas que anoté sin tocar: piernas rígidas (en los gestos bajos el jugador se inclina en vez de agacharse), brazo izquierdo separado del cuerpo al dormir y gestos de las manos poco legibles de frente.
+- [x] **T7. Retoque de arte según la revisión.** RNF-6
   - Hecho cuando:
     - los retoques pedidos en T6 están hechos y vueltos a exportar solo en las capas afectadas (RF-11), con coherencia, calidad y recuadro en verde;
     - el usuario aprueba el cuerpo, los rasgos y las 18 animaciones de las dos siluetas (si no aprueba, se anota otra ronda: quedan 2 en total para 010f y 010g);
     - se anota en la tarea cuántas rondas se han gastado.
+  - Nota (16 dic 2026): hecho sin retoques. El usuario aprobó el cuerpo, los rasgos y las 18 animaciones de las dos siluetas tal cual en la ronda 1 (arte de la ejecución 49587041618, commit 3b79143; no hay nada que volver a exportar). **Rondas gastadas: 1 de 3; quedan 2 para 010f y 010g.**
 - [ ] **T8. Cierre de la 010e.**
   - Hecho cuando:
     - `pytest` (cobertura 100 % de los módulos nuevos) y `flutter test` en verde y `flutter analyze` limpio;

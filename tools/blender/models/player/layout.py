@@ -15,11 +15,14 @@ features (eyes and mouth) have their final colour.
 from dataclasses import dataclass
 
 from common.parts import BoneSpec, FurSpec, Part, centre, cylinder, ellipsoid
-from player.outfits import apron, garden, overalls, summer, workwear
+from player.outfits import apron, garden, knitwear, overalls, rain, summer, winter, woodland, workwear
 from player.outfits.cloth import MARGIN, Cloth, Outfit
 
 # The outfits of the catalog that have their numbers, by id (spec 010f adds the rest).
-OUTFIT_MODULES = {"workwear": workwear, "garden": garden, "summer": summer, "apron": apron, "overalls": overalls}
+OUTFIT_MODULES = {
+    "workwear": workwear, "garden": garden, "rain": rain, "winter": winter, "summer": summer,
+    "woodland": woodland, "apron": apron, "overalls": overalls, "knitwear": knitwear,
+}
 
 SILHOUETTE = "s1"
 RIG_NAME = "PlayerRig"

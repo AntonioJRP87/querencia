@@ -148,3 +148,99 @@ def test_two_pieces_with_the_same_name_in_an_outfit_are_an_error():
     cl = layout.cloth_of("s1")
     with pytest.raises(ValueError):
         pieces.assemble("x", pieces.shirt(cl, (0.1, 0.2, 0.1)), pieces.shirt(cl, (0.1, 0.2, 0.1)))
+
+
+# ---- the second batch: volume (T3) ----------------------------------------------------------
+
+SECOND_BATCH = ("rain", "winter", "woodland", "knitwear")
+VOLUME_LIMIT = 0.2  # tiles beyond the body: about 32 px, inside the 64 px margin of the render box
+LEG_SIDE_TOLERANCE = 0.02  # a leg piece may go this far past the middle line
+
+
+def overlaps(first, second):
+    return all(first.low[a] < second.high[a] and second.low[a] < first.high[a] for a in range(3))
+
+
+def test_the_second_batch_is_registered():
+    assert set(SECOND_BATCH) <= set(layout.OUTFIT_MODULES)
+
+
+@pytest.mark.parametrize("silhouette", SILHOUETTES)
+@pytest.mark.parametrize("outfit_id", SECOND_BATCH)
+def test_no_piece_goes_into_the_face(outfit_id, silhouette):
+    faces = layout.body_of(silhouette).feature_parts
+    for piece in make(outfit_id, silhouette).parts:
+        assert not any(overlaps(piece, face) for face in faces), piece.name
+
+
+@pytest.mark.parametrize("silhouette", SILHOUETTES)
+@pytest.mark.parametrize("outfit_id", SECOND_BATCH)
+def test_the_whole_volume_fits_the_render_box(outfit_id, silhouette):
+    low, high = body_box(silhouette)
+    for piece in make(outfit_id, silhouette).parts:
+        for axis in range(3):
+            assert piece.low[axis] >= low[axis] - VOLUME_LIMIT - 1e-9, (piece.name, axis)
+            assert piece.high[axis] <= high[axis] + VOLUME_LIMIT + 1e-9, (piece.name, axis)
+        assert piece.low[2] >= -1e-9
+
+
+@pytest.mark.parametrize("silhouette", SILHOUETTES)
+@pytest.mark.parametrize("outfit_id", SECOND_BATCH)
+def test_a_leg_piece_stays_on_its_side_and_ends_above_the_boot(outfit_id, silhouette):
+    outfit = make(outfit_id, silhouette)
+    body = {p.name: p for p in layout.body_of(silhouette).body_parts}
+    parts = {p.name: p for p in outfit.parts}
+    for side, sign in (("l", -1), ("r", 1)):
+        for name in outfit.bones.get(f"leg_{side}", ()):
+            piece = parts[name]
+            if name.startswith(("Boot", "Sole", "Strap")):
+                continue
+            # the piece does not cross the middle line (so it never meets the other leg)
+            assert sign * piece.center[0] > 0, name
+            nearest = piece.low[0] if sign > 0 else -piece.high[0]
+            assert nearest >= -LEG_SIDE_TOLERANCE, name
+            if name.startswith(("Coat", "Skirt")):
+                foot = body["Foot" + side.upper()]
+                assert piece.low[2] > foot.high[2] + 0.1, name  # a coat never reaches the foot
+
+
+@pytest.mark.parametrize("outfit_id", SECOND_BATCH)
+def test_the_second_batch_covers_trunk_arms_and_legs(outfit_id):
+    outfit = make(outfit_id, "s1")
+    assert {"body", "arm_l", "arm_r", "leg_l", "leg_r"} <= set(outfit.bones)
+
+
+def test_a_coat_is_longer_when_asked_and_checks_the_length():
+    cl = layout.cloth_of("s1")
+    lengths = {n: pieces.coat(cl, (0.2, 0.1, 0.1), length=n) for n in pieces.COAT_LENGTHS}
+    low = {n: min(p.low[2] for p in g.parts if p.name.startswith(("CoatThigh", "CoatShin"))) for n, g in lengths.items()}
+    assert low["thigh"] > low["knee"] > low["calf"]
+    with pytest.raises(ValueError):
+        pieces.coat(cl, (0.2, 0.1, 0.1), length="floor")
+
+
+def test_high_boots_add_a_shaft_up_the_shin():
+    cl = layout.cloth_of("s1")
+    plain = pieces.boots(cl, (0.1, 0.1, 0.1))
+    high = pieces.boots(cl, (0.1, 0.1, 0.1), shaft=0.5)
+    assert len(high.parts) == len(plain.parts) + 2
+    shaft = {p.name: p for p in high.parts}["BootShaftL"]
+    shin = layout.body_of("s1").body_parts
+    shin = {p.name: p for p in shin}["ShinL"]
+    assert shaft.high[2] == pytest.approx(shin.low[2] + (shin.high[2] - shin.low[2]) * 0.5, abs=1e-6)
+    assert shaft.size[0] > shin.size[0]
+
+
+def test_the_hood_is_behind_the_neck_and_the_scarf_follows_the_head():
+    body = {p.name: p for p in layout.body_of("s1").body_parts}
+    hood = pieces.hood(layout.cloth_of("s1"), (0.5, 0.4, 0.1)).parts[0]
+    assert hood.center[1] > body["Neck"].center[1]  # +Y is the back
+    scarf = pieces.scarf(layout.cloth_of("s1"), (0.2, 0.2, 0.2))
+    assert scarf.bones["head"] == ("ScarfNeck",) and scarf.bones["body"] == ("ScarfEnd",)
+
+
+def test_the_jumper_has_a_high_neck_that_follows_the_head():
+    group = pieces.knit(layout.cloth_of("s1"), (0.4, 0.1, 0.05))
+    assert group.bones["head"] == ("KnitNeck",)
+    assert {"KnitHem", "KnitCuffL", "KnitCuffR"} <= {p.name for p in group.parts}
+    assert pieces.pockets(layout.cloth_of("s1"), (0.4, 0.3, 0.1)).bones["body"] == ("PocketL", "PocketR")

@@ -278,6 +278,47 @@ def floor_checks(rig):
     return results
 
 
+FLOOR_SAMPLE_STEP = 4  # frames between two samples of the cloth over the floor
+
+
+def outfit_checks(config, rig):
+    """For every outfit: it covers the torso and the hips, the figure keeps its
+    height with it on, and no piece goes under the ground in any animation but
+    the sleep (spec 010f, T5)."""
+    from mathutils import Vector
+
+    scene = bpy.context.scene
+    scene.frame_set(1)
+    bpy.context.view_layer.update()
+    body = world_points(collection_objects(layout.BODY_COLLECTION))
+    meshes = [p for obj in collection_objects(layout.BODY_COLLECTION) if obj.type == "MESH" for p in body[obj.name]]
+    body_box = model_measure.box_of(meshes)
+    torso, pelvis = model_measure.box_of(body["Torso"]), model_measure.box_of(body["Pelvis"])
+    results, objects = [], {}
+    for outfit_id in layout.OUTFIT_MODULES:
+        collection = cloth.collection_name(outfit_id)
+        objects[outfit_id] = [obj for obj in collection_objects(collection) if obj.type == "MESH"]
+        boxes = [model_measure.box_of(p) for p in world_points(objects[outfit_id]).values()]
+        results.append(model_measure.outfit_coverage_check(f"outfit_{outfit_id}", torso, pelvis, boxes))
+        results.append(model_measure.outfit_height_check(f"outfit_{outfit_id}", body_box, boxes, config))
+    lowest = {outfit_id: 1e9 for outfit_id in objects}
+    for name, (start, end) in layout.ANIMATION_FRAMES.items():
+        action = bpy.data.actions.get(name)
+        if action is None or name == "sleep":
+            continue  # animation_checks reports a missing one; the sleep lies down
+        posing.assign_action(rig, action)
+        for frame in sorted({*range(start, end + 1, FLOOR_SAMPLE_STEP), end}):
+            scene.frame_set(frame)
+            graph = bpy.context.evaluated_depsgraph_get()
+            for outfit_id, meshes_of in objects.items():
+                for obj in meshes_of:
+                    evaluated = obj.evaluated_get(graph)
+                    lowest[outfit_id] = min(lowest[outfit_id], *((evaluated.matrix_world @ Vector(c)).z for c in evaluated.bound_box))
+    for outfit_id, value in lowest.items():
+        results.append(model_measure.outfit_floor_check(f"outfit_{outfit_id}", value, FLOOR_TOLERANCE))
+    return results
+
+
 def main():
     global SILHOUETTE
     args = arguments()
@@ -319,6 +360,7 @@ def main():
     else:
         results.extend(animation_checks(config, rig))
         results.extend(floor_checks(rig))
+        results.extend(outfit_checks(config, rig))
 
     failures = []
     for r in results:

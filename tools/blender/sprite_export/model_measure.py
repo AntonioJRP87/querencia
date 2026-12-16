@@ -344,3 +344,48 @@ def grey_check(tones: Sequence[Sequence[float]], minimum_range: float) -> CheckR
     if spread < minimum_range:
         details.append(f"Los tonos cubren {spread:.2f} de luminancia y se piden {minimum_range}.")
     return CheckResult("skin_grey", not details, spread, minimum_range, tuple(details))
+
+
+# ---- the outfits over the body (spec 010f, T5) ----------------------------------------------
+
+Box = tuple[Point, Point]
+COVER_Z_MIN = 0.8  # share of the height of a part of the body that a piece must cover
+
+
+def box_of(points: Sequence[Point]) -> Box:
+    """The axis-aligned box (low, high) of some points."""
+    low = tuple(min(p[axis] for p in points) for axis in range(3))
+    high = tuple(max(p[axis] for p in points) for axis in range(3))
+    return low, high
+
+
+def _covers(piece: Box, part: Box, tolerance: float = 1e-6) -> bool:
+    """The piece wraps the part on X and Y and covers most of its height."""
+    wraps = all(piece[0][a] <= part[0][a] + tolerance and piece[1][a] >= part[1][a] - tolerance for a in (0, 1))
+    height = part[1][2] - part[0][2]
+    shared = min(piece[1][2], part[1][2]) - max(piece[0][2], part[0][2])
+    return wraps and height > 0 and shared / height >= COVER_Z_MIN - 1e-9
+
+
+def outfit_coverage_check(name: str, torso: Box, pelvis: Box, pieces: Sequence[Box]) -> CheckResult:
+    """The outfit leaves no skin on the trunk or the hips: some piece wraps the
+    torso and some piece wraps the pelvis (RF-5)."""
+    missing = [label for label, part in (("el torso", torso), ("la cadera", pelvis)) if not any(_covers(p, part) for p in pieces)]
+    details = () if not missing else (f"{name} deja al descubierto {' y '.join(missing)}.",)
+    return CheckResult(f"{name}_coverage", not missing, 2 - len(missing), 2, details)
+
+
+def outfit_height_check(name: str, body: Box, pieces: Sequence[Box], config: Config) -> CheckResult:
+    """With the outfit on, the figure (body and cloth, without hair) still
+    measures 2 tiles ± 5 % from the sole to its highest point (RF-7)."""
+    low = min([body[0][2]] + [p[0][2] for p in pieces])
+    high = max([body[1][2]] + [p[1][2] for p in pieces])
+    return ratio_in_range(f"{name}_height", high - low, config.quality.player_height_tiles)
+
+
+def outfit_floor_check(name: str, lowest: float, tolerance: float) -> CheckResult:
+    """No piece of the outfit goes under the ground in any animation but the
+    sleep (``lowest`` is the lowest point found, in tiles)."""
+    ok = math.isfinite(lowest) and lowest >= -tolerance
+    details = () if ok else (f"Una pieza de {name} baja a {lowest:.3f} tiles bajo el suelo.",)
+    return CheckResult(f"{name}_above_ground", ok, lowest, -tolerance, details)

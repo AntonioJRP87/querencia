@@ -7,7 +7,10 @@ The art director approves the player from these images:
   with the first hairstyle) and the sheet of skin tones (each one on each
   silhouette);
 - the sheet of every layer: all its animations in the 8 directions;
-- a GIF of the default look in every animation, facing ``s`` and ``ne``.
+- a GIF of the default look in every animation, facing ``s`` and ``ne``, on every
+  silhouette (the default one is ``player_default_…``, the others ``player_<silhouette>_…``);
+- the sheet of animations of each silhouette (every animation, 6 poses facing ``s``
+  and 6 facing ``ne``) and the sheet that sets the silhouettes side by side.
 
 Frames are composed with ``compose`` (the rule of the game) and tinted with
 ``ramp``. The canvas of the player is 1024 px, so every cell is cropped to a
@@ -16,7 +19,7 @@ pilot has a few) are left blank and named in the list of what is missing.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Mapping, Sequence
 
@@ -38,6 +41,10 @@ CELL_HEIGHT = WINDOW_ABOVE + WINDOW_BELOW
 SHEET_ANIMATION = "idle"
 SHEET_DIRECTION = "s"
 GIF_DIRECTIONS = ("s", "ne")
+# The animations in which the player is wider than a cell (lying down): the window is centred
+# on the body instead of on the pivot, in the sheets and the GIF only (the game uses the pivot).
+CENTRED_ANIMATIONS = ("sleep",)
+SHEET_POSES = 6  # frames of an animation shown in the sheet of animations
 
 
 @dataclass(frozen=True)
@@ -135,12 +142,18 @@ def review(
                 for s in silhouettes
             ]
         )
+        for s in silhouettes:
+            result.images[f"animations_{s}_sheet.png"] = session.animation_sheet(
+                Look(s, base.skin_tone, base.hairstyle, base.hair_color, base.outfit), catalog, options
+            )
+        if len(silhouettes) > 1:
+            result.images["silhouettes_sheet.png"] = session.silhouette_sheet(silhouettes, base, catalog, options)
     for model in layers.values():
         sheet = _layer_sheet(model)
         if sheet is not None:
             result.images[f"{model.name}_sheet.png"] = sheet
-    if base.silhouette in silhouettes:
-        _default_gifs(session, catalog, options, result)
+    for s in silhouettes:
+        _gifs(session, catalog, options, result, s)
     result.missing = sorted(set(result.missing))
     return result
 
@@ -187,6 +200,8 @@ class _Session:
         # The layers are cropped before they are composed: a canvas of 1024 px
         # per layer and cell would make the sheets very slow.
         pivot = found[0][1].pivot(animation, direction, index)
+        if animation in CENTRED_ANIMATIONS:
+            pivot = _centred(found[0][1].frame(animation, direction, index), pivot)
         pieces = [
             compose.Piece(kind, _crop(model.frame(animation, direction, index), pivot), model.depth(animation, direction, index))
             for kind, model in found
@@ -203,6 +218,37 @@ class _Session:
             self.result.missing.append(f"{name}: falta {animation} en la dirección {direction}")
             return False
         return True
+
+    def animation_sheet(self, look: Look, catalog: Catalog, options: Options) -> np.ndarray:
+        """Every animation (a row) of a look: ``SHEET_POSES`` poses facing ``s``
+        and as many facing ``ne``, from the first frame to the last."""
+        body = self.layers[f"player-body-{look.silhouette}"]
+        rows = []
+        for spec in catalog.animations:
+            with_tool = replace(look, tool=spec.tools[0] if spec.tools else None)
+            row: list[np.ndarray | None] = []
+            for direction in GIF_DIRECTIONS:
+                count = body.frame_count(spec.name, direction) if direction in body.animation_directions(spec.name) else 0
+                indexes = _poses(count)
+                row += [self.look_cell(with_tool, options, spec.name, direction, i) for i in indexes]
+                row += [None] * (SHEET_POSES - len(indexes))
+            rows.append(row)
+        return self.grid(rows)
+
+    def silhouette_sheet(self, silhouettes: Sequence[str], base: Look, catalog: Catalog, options: Options) -> np.ndarray:
+        """Every animation (a row) at its middle frame, the silhouettes side by
+        side: ``s`` of each one and then ``ne`` of each one."""
+        rows = []
+        for spec in catalog.animations:
+            row: list[np.ndarray | None] = []
+            for direction in GIF_DIRECTIONS:
+                for s in silhouettes:
+                    body = self.layers[f"player-body-{s}"]
+                    count = body.frame_count(spec.name, direction) if direction in body.animation_directions(spec.name) else 0
+                    look = Look(s, base.skin_tone, base.hairstyle, base.hair_color, base.outfit, spec.tools[0] if spec.tools else None)
+                    row.append(self.look_cell(look, options, spec.name, direction, count // 2) if count else None)
+            rows.append(row)
+        return self.grid(rows)
 
     @staticmethod
     def grid(rows: Sequence[Sequence[np.ndarray | None]]) -> np.ndarray:
@@ -237,21 +283,33 @@ def _layer_sheet(model: ExportedModel) -> np.ndarray | None:
     return _Session.grid(rows)
 
 
-def _default_gifs(session: _Session, catalog: Catalog, options: Options, result: Review) -> None:
+def _poses(count: int) -> list[int]:
+    """``SHEET_POSES`` frames spread from the first to the last of ``count``
+    (fewer if the animation has fewer frames)."""
+    if count <= 0:
+        return []
+    if count <= SHEET_POSES:
+        return list(range(count))
+    return [round(i * (count - 1) / (SHEET_POSES - 1)) for i in range(SHEET_POSES)]
+
+
+def _gifs(session: _Session, catalog: Catalog, options: Options, result: Review, silhouette: str) -> None:
+    """A GIF per animation and direction (s, ne) of the default look on a silhouette."""
     base = options.default_look
-    body = session.layers[f"player-body-{base.silhouette}"]
+    body = session.layers[f"player-body-{silhouette}"]
+    prefix = "player_default" if silhouette == base.silhouette else f"player_{silhouette}"
     for spec in catalog.animations:
         for direction in GIF_DIRECTIONS:
             if direction not in body.animation_directions(spec.name):
-                result.missing.append(f"player-body-{base.silhouette}: falta {spec.name} en la dirección {direction}")
+                result.missing.append(f"player-body-{silhouette}: falta {spec.name} en la dirección {direction}")
                 continue
-            look = Look(base.silhouette, base.skin_tone, base.hairstyle, base.hair_color, base.outfit,
+            look = Look(silhouette, base.skin_tone, base.hairstyle, base.hair_color, base.outfit,
                         spec.tools[0] if spec.tools else None)
             frames = []
             for index in range(body.frame_count(spec.name, direction)):
                 cell = session.look_cell(look, options, spec.name, direction, index)
                 frames.append(_on_background(cell) if cell is not None else _on_background(None))
-            result.gifs[f"player_default_{spec.name}_{direction}.gif"] = gifs.encode_gif(frames, catalog.fps)
+            result.gifs[f"{prefix}_{spec.name}_{direction}.gif"] = gifs.encode_gif(frames, catalog.fps)
 
 
 def _on_background(cell: np.ndarray | None) -> np.ndarray:
@@ -276,6 +334,17 @@ def _blend(target: np.ndarray, cell: np.ndarray) -> None:
     alpha = top[..., 3:4].astype(np.uint16)
     below = target[window][..., :3].astype(np.uint16)
     target[window][..., :3] = ((top[..., :3].astype(np.uint16) * alpha + below * (255 - alpha) + 127) // 255).astype(np.uint8)
+
+
+def _centred(image: np.ndarray, pivot: tuple[float, float]) -> tuple[float, float]:
+    """The pivot moved to where the window shows everything the frame draws: its
+    middle sideways and its lowest point a few pixels above the bottom."""
+    columns = np.flatnonzero(image[..., 3].any(axis=0))
+    rows = np.flatnonzero(image[..., 3].any(axis=1))
+    if columns.size == 0:
+        return pivot
+    bottom = rows[-1] + 1
+    return ((columns[0] + columns[-1] + 1) / 2.0, max(pivot[1], bottom - (WINDOW_BELOW - 20)))
 
 
 def _crop(image: np.ndarray, pivot: tuple[float, float]) -> np.ndarray:

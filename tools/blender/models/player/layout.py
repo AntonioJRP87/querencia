@@ -12,9 +12,14 @@ The body is the skin and goes in greys (RF-6): the game tints it with the ramp
 of the skin tone, so its tones must cover the range of luminances. The
 features (eyes and mouth) have their final colour.
 """
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 
 from common.parts import BoneSpec, FurSpec, Part, centre, cylinder, ellipsoid
+from player.outfits import workwear
+from player.outfits.cloth import MARGIN, Cloth, Outfit
+
+# The outfits of the catalog that have their numbers, by id (spec 010f adds the rest).
+OUTFIT_MODULES = {"workwear": workwear}
 
 SILHOUETTE = "s1"
 RIG_NAME = "PlayerRig"
@@ -268,60 +273,47 @@ _BODY, _FEATURES = _raw_parts(SILHOUETTES["s1"])
 # body and moved by the same amount, so that they fit it.
 SHIFT = tuple(a - b for a, b in zip(_ALL[0].center, _BODY[0].center))
 _RAW_BODY = {part.name: part for part in _BODY}
-
-
-def _moved(part: Part) -> Part:
-    return replace(part, center=tuple(round(c + d, 9) for c, d in zip(part.center, SHIFT)))
-
-
-def _over(body_part: str, name: str, color, margin: float, lift: float = 0.0) -> Part:
-    """A piece of cloth that wraps a part of the body, ``margin`` tiles thicker
-    (``lift`` raises it, so that a sole does not go under the floor)."""
-    raw = _RAW_BODY[body_part]
-    center = (raw.center[0], raw.center[1], raw.center[2] + lift)
-    return _moved(Part(name, raw.kind, center, tuple(s + margin for s in raw.size), color))
+_cloth_s1 = Cloth(_BODY, SHIFT)
+_moved = _cloth_s1.moved
 
 
 # The outfits and the tool keep their final colour (linear values, never pure black or white);
 # the game does not tint them. The skin and the hair are the grey layers.
-SHIRT = (0.10, 0.22, 0.45)
-TROUSERS = (0.14, 0.12, 0.10)
-BOOT = (0.07, 0.04, 0.025)
 WOOD = (0.22, 0.11, 0.045)
 IRON = (0.30, 0.31, 0.33)
 CLOTH_ALT = {
-    SHIRT: (0.07, 0.16, 0.36),
-    TROUSERS: (0.10, 0.085, 0.07),
-    BOOT: (0.045, 0.025, 0.015),
     WOOD: (0.15, 0.07, 0.03),
     IRON: (0.20, 0.21, 0.23),
 }
+for _module in OUTFIT_MODULES.values():
+    CLOTH_ALT.update(_module.ALT)
+# The darker tone of the colour of each piece goes by colour: two outfits never share one with
+# a different dark tone.
+SHIRT, TROUSERS, BOOT = workwear.SHIRT, workwear.TROUSERS, workwear.BOOT
 
-OUTFIT_COLLECTION = "Outfit_workwear"
+
+def cloth_of(silhouette: str) -> Cloth:
+    """The raw body of ``silhouette`` and its shift, to write cloth over it."""
+    raw_body, _ = _raw_parts(SILHOUETTES[silhouette])
+    placed = body_of(silhouette).parts
+    shift = tuple(a - b for a, b in zip(placed[0].center, raw_body[0].center))
+    return Cloth(raw_body, shift)
+
+
+def outfit_of(outfit_id: str, silhouette: str) -> Outfit:
+    """The outfit ``outfit_id`` fitted to ``silhouette``; ``KeyError`` if there is none."""
+    return OUTFIT_MODULES[outfit_id].make(cloth_of(silhouette))
+
+
 HAIR_COLLECTION = "Hair_short"
 TOOL_COLLECTION = "Tool_hoe"
-CLOTH_MARGIN = 0.014
+CLOTH_MARGIN = MARGIN
 
-# Work clothes: shirt with short sleeves, trousers and boots.
-OUTFIT_PARTS = [
-    _over("Torso", "ShirtTorso", SHIRT, CLOTH_MARGIN),
-    _over("UpperArmL", "ShirtSleeveL", SHIRT, CLOTH_MARGIN),
-    _over("UpperArmR", "ShirtSleeveR", SHIRT, CLOTH_MARGIN),
-    _over("Pelvis", "TrousersPelvis", TROUSERS, CLOTH_MARGIN),
-    _over("ThighL", "TrousersThighL", TROUSERS, CLOTH_MARGIN),
-    _over("ThighR", "TrousersThighR", TROUSERS, CLOTH_MARGIN),
-    _over("ShinL", "TrousersShinL", TROUSERS, CLOTH_MARGIN),
-    _over("ShinR", "TrousersShinR", TROUSERS, CLOTH_MARGIN),
-    _over("FootL", "BootL", BOOT, CLOTH_MARGIN, CLOTH_MARGIN),
-    _over("FootR", "BootR", BOOT, CLOTH_MARGIN, CLOTH_MARGIN),
-]
-OUTFIT_BONES = {
-    "body": ("ShirtTorso", "TrousersPelvis"),
-    "arm_l": ("ShirtSleeveL",),
-    "arm_r": ("ShirtSleeveR",),
-    "leg_l": ("TrousersThighL", "TrousersShinL", "BootL"),
-    "leg_r": ("TrousersThighR", "TrousersShinR", "BootR"),
-}
+# The work clothes on silhouette 1 (the first outfit of the catalog).
+_WORKWEAR_S1 = outfit_of("workwear", "s1")
+OUTFIT_COLLECTION = _WORKWEAR_S1.collection
+OUTFIT_PARTS = _WORKWEAR_S1.parts
+OUTFIT_BONES = _WORKWEAR_S1.bones
 
 # Short hair: a cap over the top and the back of the skull where the strands grow. In greys,
 # like the skin: the game tints it with the ramp of the hair colour.

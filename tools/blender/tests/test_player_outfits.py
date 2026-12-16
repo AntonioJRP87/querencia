@@ -1,0 +1,110 @@
+"""The numbers of the outfits, per silhouette (spec 010f, T1). RF-5, RF-6, RF-7."""
+import importlib
+import sys
+
+import pytest
+
+from conftest import TOOL_DIR
+
+sys.path.insert(0, str(TOOL_DIR / "models"))
+layout = importlib.import_module("player.layout")
+cloth = importlib.import_module("player.outfits.cloth")
+layers = importlib.import_module("player.layers")
+from sprite_export import player_index  # noqa: E402
+
+SILHOUETTES = tuple(layout.SILHOUETTES)
+IDS = tuple(layout.OUTFIT_MODULES)
+
+
+def outfit(outfit_id, silhouette):
+    return layout.outfit_of(outfit_id, silhouette)
+
+
+def test_the_registry_only_has_outfits_of_the_catalog():
+    catalog = layers.load()
+    assert set(IDS) <= set(catalog.outfits)
+    assert "workwear" in IDS
+
+
+def test_the_collection_is_named_after_the_outfit():
+    for outfit_id in IDS:
+        assert outfit(outfit_id, "s1").collection == f"Outfit_{outfit_id}" == cloth.collection_name(outfit_id)
+
+
+def test_workwear_on_silhouette_1_is_the_one_of_the_pilot():
+    found = outfit("workwear", "s1")
+    assert found.parts == layout.OUTFIT_PARTS
+    assert found.bones == layout.OUTFIT_BONES
+    assert found.collection == layout.OUTFIT_COLLECTION == "Outfit_workwear"
+
+
+@pytest.mark.parametrize("outfit_id", IDS)
+def test_both_silhouettes_have_the_same_pieces_with_the_same_names_and_bones(outfit_id):
+    first, second = outfit(outfit_id, "s1"), outfit(outfit_id, "s2")
+    assert [p.name for p in first.parts] == [p.name for p in second.parts]
+    assert first.bones == second.bones
+    assert [(p.kind, p.color) for p in first.parts] == [(p.kind, p.color) for p in second.parts]
+
+
+def test_the_slimmer_silhouette_has_narrower_cloth():
+    first, second = outfit("workwear", "s1"), outfit("workwear", "s2")
+    by_name = {p.name: p for p in first.parts}
+    for piece in second.parts:
+        assert piece.size[0] <= by_name[piece.name].size[0] + 1e-9
+    assert {p.name: p for p in second.parts}["ShirtTorso"].size[0] < by_name["ShirtTorso"].size[0]
+    assert {p.name: p for p in second.parts}["TrousersPelvis"].size[0] < by_name["TrousersPelvis"].size[0]
+
+
+@pytest.mark.parametrize("silhouette", SILHOUETTES)
+@pytest.mark.parametrize("outfit_id", IDS)
+def test_the_cloth_wraps_the_body_of_its_silhouette(outfit_id, silhouette):
+    body = layout.body_of(silhouette)
+    low = min(p.low[2] for p in outfit(outfit_id, silhouette).parts)
+    high = max(p.high[2] for p in outfit(outfit_id, silhouette).parts)
+    assert low >= -1e-9
+    assert high <= max(p.high[2] for p in body.body_parts)
+    names = {p.name: p for p in body.body_parts}
+    for piece in outfit(outfit_id, silhouette).parts:
+        # every piece sits on the body: its centre is within the body's own box
+        assert any(abs(piece.center[0] - n.center[0]) < 0.2 and abs(piece.center[2] - n.center[2]) < 0.45 for n in names.values())
+
+
+def test_the_cloth_of_each_silhouette_is_centred_like_its_body():
+    for silhouette in SILHOUETTES:
+        body = {p.name: p for p in layout.body_of(silhouette).body_parts}
+        torso = {p.name: p for p in outfit("workwear", silhouette).parts}["ShirtTorso"]
+        assert torso.center == pytest.approx(body["Torso"].center, abs=1e-9)
+        boot = {p.name: p for p in outfit("workwear", silhouette).parts}["BootL"]
+        assert boot.center[2] == pytest.approx(body["FootL"].center[2] + cloth.MARGIN, abs=1e-9)
+
+
+@pytest.mark.parametrize("silhouette", SILHOUETTES)
+@pytest.mark.parametrize("outfit_id", IDS)
+def test_colours_are_final_never_pure_and_have_a_darker_tone(outfit_id, silhouette):
+    for piece in outfit(outfit_id, silhouette).parts:
+        assert piece.color in layout.CLOTH_ALT
+        assert all(0.0 < c < 1.0 for c in piece.color + layout.CLOTH_ALT[piece.color])
+        assert sum(layout.CLOTH_ALT[piece.color]) < sum(piece.color)
+
+
+@pytest.mark.parametrize("silhouette", SILHOUETTES)
+@pytest.mark.parametrize("outfit_id", IDS)
+def test_every_piece_follows_exactly_one_existing_bone(outfit_id, silhouette):
+    found = outfit(outfit_id, silhouette)
+    bones = {b.name for b in layout.body_of(silhouette).bones}
+    assert set(found.bones) <= bones
+    held = [name for names in found.bones.values() for name in names]
+    assert sorted(held) == sorted(p.name for p in found.parts)
+
+
+def test_an_unknown_outfit_is_an_error():
+    with pytest.raises(KeyError):
+        layout.outfit_of("nothing", "s1")
+    with pytest.raises(KeyError):
+        layout.outfit_of("workwear", "s9")
+
+
+def test_the_layers_of_the_catalog_include_the_outfits_of_both_silhouettes():
+    ids = {player_index.layer_id(l.model) for l in layers.all_layers(layers.load())}
+    for outfit_id in IDS:
+        assert {f"outfit-{outfit_id}-s1", f"outfit-{outfit_id}-s2"} <= ids

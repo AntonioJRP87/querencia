@@ -25,7 +25,7 @@ for folder in (MODELS, TOOL):  # the model scripts and the pure modules of the e
 from common import markers  # noqa: E402
 from player import anatomy, animations, layout, rig  # noqa: E402
 from player.hair import short  # noqa: E402
-from player.outfits import workwear  # noqa: E402
+from player.outfits import scene as outfits  # noqa: E402
 from player.tools import hoe  # noqa: E402
 
 SOURCE_FPS = 24
@@ -34,9 +34,9 @@ RULES = os.path.join(os.path.dirname(os.path.dirname(TOOL)), "assets", "data", "
 
 def build_model(scene, silhouette="s1"):
     """Build the layers of ``silhouette`` in ``scene``; returns the collection of
-    the body (the one the checks measure). Only silhouette 1 has the layers of
-    the pilot (outfit, hair and tool) for now; the others have the body, the
-    features, the rig and the animations (spec 010e)."""
+    the body (the one the checks measure). Every silhouette has the body, the
+    features, the rig, the animations and the outfits (spec 010f); the hair and the tool of
+    the pilot are only in silhouette 1 for now."""
     shape = layout.body_of(silhouette)
     scene.render.fps = SOURCE_FPS
     body = bpy.data.collections.new(layout.BODY_COLLECTION)
@@ -49,8 +49,8 @@ def build_model(scene, silhouette="s1"):
     armature = rig.make_armature(body, shape.bones)
     rig.skin_parts(armature, parts, shape.bones)
     rig.attach_markers(armature, points, positions=shape.markers)
+    outfits.build_all(scene, armature, silhouette)
     if silhouette == layout.SILHOUETTE:
-        workwear.build(scene, armature)
         short.build(scene, armature)
         hoe.build(scene, armature)
     animations.build_actions(armature, RULES)

@@ -26,6 +26,7 @@ sys.path.insert(0, str(TOOL / "models"))
 
 from common import posing  # noqa: E402
 from player import gait, layout, poses  # noqa: E402
+from player.outfits import cloth  # noqa: E402
 from sprite_export import model_measure  # noqa: E402
 from sprite_export.config import load_config  # noqa: E402
 
@@ -82,10 +83,11 @@ SILHOUETTE = layout.SILHOUETTE  # the one this run checks (main sets it)
 
 
 def layer_collections():
-    """The layers of the silhouette: only silhouette 1 has the pilot layers."""
+    """The layers of the silhouette: the outfits of both; the hair and the tool of the pilot only in silhouette 1."""
     names = [layout.BODY_COLLECTION, layout.FEATURES_COLLECTION]
+    names += [cloth.collection_name(outfit_id) for outfit_id in layout.OUTFIT_MODULES]
     if SILHOUETTE == layout.SILHOUETTE:
-        names += [layout.OUTFIT_COLLECTION, layout.HAIR_COLLECTION, layout.TOOL_COLLECTION]
+        names += [layout.HAIR_COLLECTION, layout.TOOL_COLLECTION]
     return tuple(names)
 
 
@@ -141,6 +143,20 @@ def layers_check():
     if not ok:
         details = (f"Faltan o están vacías las colecciones {missing}; hebras {strands} de {expected}.",)
     return model_measure.CheckResult("layers", ok, len(names) - len(missing), len(names), details)
+
+
+def outfits_check():
+    """Every outfit has its collection with exactly the pieces that ``layout``
+    gives for this silhouette (the same names in both silhouettes)."""
+    wrong = []
+    for outfit_id in layout.OUTFIT_MODULES:
+        outfit = layout.outfit_of(outfit_id, SILHOUETTE)
+        found = sorted(obj.name for obj in collection_objects(outfit.collection))
+        expected = sorted(part.name for part in outfit.parts)
+        if found != expected:
+            wrong.append(f"{outfit.collection}: {found} y se esperaba {expected}.")
+    total = len(layout.OUTFIT_MODULES)
+    return model_measure.CheckResult("outfits", not wrong, total - len(wrong), total, tuple(wrong))
 
 
 def pose_points(rig):
@@ -294,6 +310,7 @@ def main():
         )
     )
     results.append(layers_check())
+    results.append(outfits_check())
     stored = fingerprints()
 
     rig = bpy.data.objects.get(layout.RIG_NAME)

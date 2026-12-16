@@ -25,7 +25,7 @@ import bpy  # noqa: E402
 sys.path.insert(0, str(TOOL / "models"))
 
 from common import posing  # noqa: E402
-from player import gait, layout  # noqa: E402
+from player import gait, layout, poses  # noqa: E402
 from sprite_export import model_measure  # noqa: E402
 from sprite_export.config import load_config  # noqa: E402
 
@@ -212,6 +212,7 @@ def animation_checks(config, rig):
 
 
 FLOOR_TOLERANCE = 0.02  # tiles a bone may go under the ground
+LIMB_BONES = ("leg_l", "leg_r", "arm_l", "arm_r", "hand_l", "hand_r")
 LYING_BACK_DOWN = 0.9  # the back of the body bone points down this much when lying (cosine)
 
 
@@ -227,17 +228,27 @@ def floor_checks(rig):
             continue  # animation_checks reports it
         posing.assign_action(rig, action)
         start, end = layout.ANIMATION_FRAMES[name]
-        lowest, back = 1e9, 0.0
+        lowest, back, limbs, root = 1e9, 0.0, 1e9, 1e9
         for frame in range(start, end + 1):
             scene.frame_set(frame)
             lowest = min(lowest, *(point[2] for point in pose_points(rig)))
             back = min(back, rig.pose.bones["body"].matrix.to_3x3().col[1][2])
+            root = min(root, rig.pose.bones["root"].head[2])
+            limbs = min(limbs, *(point[2] for bone in LIMB_BONES for point in (rig.pose.bones[bone].head, rig.pose.bones[bone].tail)))
         if name == "sleep":
             ok = -back >= LYING_BACK_DOWN
             results.append(
                 model_measure.CheckResult(
                     "sleep_on_its_back", ok, -back, LYING_BACK_DOWN,
                     () if ok else ("El cuerpo no queda tumbado boca arriba (revisar el signo de LIE).",),
+                )
+            )
+            # Lying down the root rises so that the body rests on the ground, and no limb goes under it.
+            ok = root >= poses.LYING_LIFT - FLOOR_TOLERANCE and limbs >= -FLOOR_TOLERANCE
+            results.append(
+                model_measure.CheckResult(
+                    "sleep_above_ground", ok, min(root - poses.LYING_LIFT, limbs), -FLOOR_TOLERANCE,
+                    () if ok else (f"Tumbado, la raíz está a {root:.3f} tiles (se esperaba {poses.LYING_LIFT}) y el punto más bajo de los miembros a {limbs:.3f}.",),
                 )
             )
         else:

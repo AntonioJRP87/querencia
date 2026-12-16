@@ -58,10 +58,6 @@ class Pose:
 REST = Pose()
 
 
-def _hands(pose: Pose, left=None, right=None) -> Pose:
-    return replace(pose, left=left or pose.left, right=right or pose.right)
-
-
 def _wave(u0: float, u1: float, count: int, make) -> list[tuple[float, Pose]]:
     """``count`` full back-and-forth strokes between u0 and u1: make(phase) with
     phase 0..1 inside a stroke, keyed at every quarter. The key at u0 is the
@@ -228,7 +224,8 @@ def pose_at(name: str, u: float) -> Pose:
 
 def trunk_pose(name: str, u: float) -> dict[str, dict[str, tuple]]:
     """The body, the head and the root at ``u`` as location and rotation in the
-    local axes of the bones (the same layout as gait.pose, plus the root).
+    local axes of the bones (the same layout as gait.pose, plus the root; the body and the head
+    point to +Y, the root to +Z).
     The root never travels in a jump (an animation stays in place): a jump
     lifts the body and the legs (see ``leg_targets``); lying down lifts the root."""
     p = pose_at(name, u)
@@ -236,7 +233,8 @@ def trunk_pose(name: str, u: float) -> dict[str, dict[str, tuple]]:
     jump = 0.0 if lying else p.lift
     return {
         # a turn about X of -90 degrees lays the player on its back (the front looks up)
-        "root": {"location": (0.0, 0.0, p.lift if lying else 0.0), "rotation": (-p.lie, 0.0, 0.0)},
+        # The root bone points up (+Z), so its local Y is the world Z: the lift goes along Y.
+        "root": {"location": (0.0, p.lift if lying else 0.0, 0.0), "rotation": (-p.lie, 0.0, 0.0)},
         "body": {"location": (0.0, 0.0, jump - p.drop), "rotation": (p.lean, 0.0, 0.0)},
         "head": {"location": (0.0, 0.0, 0.0), "rotation": (p.head, 0.0, p.yaw)},
     }

@@ -127,7 +127,7 @@ def test_the_trunk_pose_and_the_arm_targets_are_in_the_format_of_the_game_poses(
     trunk = poses.trunk_pose("sleep", 0.0)
     assert set(trunk) == {"root", "body", "head"}
     assert trunk["root"]["rotation"] == (-poses.LIE, 0.0, 0.0)  # on its back
-    assert trunk["root"]["location"][2] == poses.LYING_LIFT
+    assert trunk["root"]["location"] == (0.0, poses.LYING_LIFT, 0.0)  # along the local Y of a bone that points up
     assert trunk["body"]["location"][2] == 0.0 and poses.leg_targets("sleep", 0.0)["leg_l"] == (0.0, 0.0, 0.0)
     sow = poses.trunk_pose("sow", 0.25)
     assert sow["body"]["rotation"][0] == pytest.approx(0.40)
@@ -170,14 +170,15 @@ def test_every_action_keys_the_root_the_trunk_the_legs_the_arms_and_the_hands():
 
 def test_the_ci_checks_the_ground_and_that_the_sleep_lies_on_its_back():
     assert "floor_checks(rig)" in CHECKS and "sleep_on_its_back" in CHECKS and "_above_ground" in CHECKS
+    assert "sleep_above_ground" in CHECKS and "poses.LYING_LIFT" in CHECKS and 'rig.pose.bones["root"].head[2]' in CHECKS
     assert re.search(r"if name == \"sleep\"", CHECKS)
 
 
 def test_the_root_never_travels_except_to_lie_down_and_a_jump_lifts_the_body_and_the_legs():
     for name in poses.GESTURES:
         for u in SAMPLES:
-            root = poses.trunk_pose(name, u)["root"]["location"][2]
-            assert root == (poses.LYING_LIFT if name == "sleep" else 0.0), name
+            root = poses.trunk_pose(name, u)["root"]["location"]
+            assert root == (0.0, poses.LYING_LIFT if name == "sleep" else 0.0, 0.0), name
     jump = poses.pose_at("celebrate", 0.45).lift
     assert jump > 0.1
     assert poses.trunk_pose("celebrate", 0.45)["body"]["location"][2] == pytest.approx(jump)

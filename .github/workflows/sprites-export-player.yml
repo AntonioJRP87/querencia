@@ -44,11 +44,11 @@ on:
   workflow_dispatch:
     inputs:
       layers:
-        description: Patterns of layer ids separated by commas (empty = the pilot; * = all).
+        description: Patterns of layer ids separated by commas (empty = DEFAULT_LAYERS; * = all).
         required: false
         default: ''
       animations:
-        description: Animations separated by commas (empty = the pilot; all = every one).
+        description: Animations separated by commas (empty = DEFAULT_ANIMATIONS, that is all of them; all = every one).
         required: false
         default: ''
 

@@ -274,19 +274,28 @@ Contrato de cada capa (lo escribe `ci/player_manifest.py`; la escena de Blender 
 - las capas que no son el cuerpo tienen como `holdout` la colección `Body`: lo que el cuerpo tapa no está en la capa. El cuerpo, el teñido y el pelo se exportan en grises;
 - los atlas van por clip (`atlas_group: clip`: `<modelo>_<animación>_<dirección>_body_NN`);
 - un fotograma puede estar vacío (`"body": {"empty": true}`) solo en `features`, `hair` y `tool`;
-- a 24 fps de origen, un bucle va de `1` a `segundos × 24` y una animación de una vez de `1` a `segundos × 24 + 1`.
+- a 24 fps de origen, toda animación va de `1` a `segundos × 24`; en una de una vez el último fotograma es su última pose (reposo) y el exportador reparte los fotogramas del primero al último, así que el juego recibe `segundos × 12`, como dice el catálogo.
 
 Scripts (Python normal, sin Blender; `python <script> -h` explica sus opciones):
 
 | Script | Qué hace |
 |---|---|
-| `ci/player_plan.py` | de los archivos cambiados saca las capas y las reparte en trozos de animaciones de unos 50 min de render (bloque `player_plan` de `export_config.json`); escribe una matriz por tipo. `--layers` y `--animations` filtran (piloto). |
+| `ci/player_plan.py` | de los archivos cambiados saca las capas y las reparte en trozos de animaciones de unos 50 min de render (bloque `player_plan` de `export_config.json`); escribe una matriz por tipo. `--layers` y `--animations` filtran. |
 | `ci/player_manifest.py` | escribe el manifiesto de una capa y un trozo. |
 | `ci/player_merge.py` | une los trozos de cada capa en `<modelo>.json` y sus atlas, todo en una carpeta (el formato de `assets/player`); falla si falta un trozo o se repite una animación. |
 | `ci/player_review.py` | coherencia entre capas (RF-9), composición contra el render de referencia (RF-15: diferencia media ≤ 2/255 y ≤ 1 % de píxeles a más de 24/255) de las 3 muestras que usan alguna capa cambiada, láminas y GIF (RF-12), índice del arte y `summary.md`. Imprime `CHECK <nombre>: OK\|FAIL <valor> / <límite>` y sale con 1 si algo falla, pero lo deja todo escrito. |
 | `sprite_export/player_index.py` | `python -m sprite_export.player_index --exports … --catalog … --out …` escribe `player_art_index.json` y dice qué falta. |
 
 Las muestras de referencia son el aspecto por defecto y dos más sorteados con una semilla fija (`python ci/player_review.py --catalog assets/data/player_catalog.json --print-samples`); el trabajo que las renderiza deja cada una en `reference-<n>/`. El color de piel y de pelo no cuentan: la comparación es neutra, en grises.
+
+### Las dos siluetas y las 18 animaciones (spec 010e)
+
+- **Silueta 2** (`generated/player-s2.blend`): más esbelta que la 1 (torso, cadera, brazos y piernas más estrechos; extremidades ≈ 15 % más finas) con la misma altura (2 tiles), la misma cabeza, la misma longitud de piernas y los mismos colores. `models/player/layout.py` guarda los anchos por silueta (`SILHOUETTES`, `body_of`, `blend_name`). Solo tiene cuerpo y rasgos hasta la 010f: la ropa y el pelo (010f, 010g) se construyen sobre cada silueta y la herramienta sobre la primera.
+- **Los 5 movimientos** (`idle`, `walk`, `run`, `walk-tired`, `dig`) salen de `models/player/gait.py` y los **13 gestos** (`sleep`, `sow`, `water`, `harvest`, `gather`, `milk`, `shear`, `brush`, `pet`, `cook`, `eat`, `talk`, `celebrate`) de `models/player/poses.py`: tablas de poses clave en números puros que `animations/` convierte en acciones de `PlayerRig`. Todas las acciones llevan claves en todos los huesos. Las piernas son rígidas: los gestos bajos inclinan el tronco y bajan el cuerpo (≤ 0,12 tiles) en vez de agacharse. `sleep` tumba la raíz (boca arriba) y `celebrate` salta con el cuerpo y las piernas; ninguna animación desplaza la raíz.
+- **Agarre de la herramienta:** los 6 gestos con herramienta (`water`, `harvest`, `gather`, `milk`, `shear`, `brush`; `dig` va aparte) llevan la mano derecha en `GRIP` en su segunda clave; la herramienta se pegará a `hand_r` en la 010g.
+- **Comprobaciones nuevas de `ci/player_checks.py`** (`--silhouette s1|s2`, el job `scene` recorre las dos): las 18 acciones existen, duración y cierre de cada una, ningún hueso baja más de 0,02 tiles bajo el suelo (salvo `sleep`) y `sleep_on_its_back`.
+- **Exportación por defecto del workflow** (`DEFAULT_LAYERS` y `DEFAULT_ANIMATIONS: all` en `sprites-export-player.yml`): `body-s1`, `body-s2`, `features-s1` y `features-s2` con las 18 animaciones; 8 trabajos de unos 40 min en el peor caso. Sin ropa ni pelo no hay referencia que medir (RF-15). El filtro irá creciendo con 010f y 010g.
+- **Láminas de revisión** (`sprite_export/player_sheets.py`): además de las de cada capa, `animations_<silueta>_sheet.png` (cada animación en 6 poses de frente y de lado), `silhouettes_sheet.png` (las dos siluetas lado a lado) y un GIF por animación y dirección (`s`, `ne`) de cada silueta (`player_default_…` la silueta por defecto, `player_s2_…` la otra). En `sleep` la ventana de la celda se centra en el cuerpo, porque tumbado es más ancho que la celda (solo en las láminas).
 
 ## Tests
 

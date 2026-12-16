@@ -152,3 +152,12 @@ def test_the_render_box_is_documented_with_its_margin():
     margin = json.loads((TOOL / "export_config.json").read_text(encoding="utf-8"))["render"]["box_margin_px"]
     assert f"{margin} px" in LEEME and "render_box" in LEEME and "ci/box_checks.py" in LEEME
     assert (TOOL / "ci" / "box_checks.py").is_file()
+
+
+def test_the_second_silhouette_and_the_gestures_are_documented():
+    for text in ("player-s2.blend", "models/player/poses.py", "gait.py", "GRIP", "sleep_on_its_back", "DEFAULT_LAYERS",
+                 "silhouettes_sheet.png", "player_s2_", "segundos × 12", "--silhouette"):
+        assert text in LEEME, text
+    assert "segundos × 24 + 1" not in LEEME
+    workflow = (TOOL.parents[1] / ".github" / "workflows" / "sprites-export-player.yml").read_text(encoding="utf-8")
+    assert "DEFAULT_LAYERS: body-s1,body-s2,features-s1,features-s2" in workflow

@@ -105,7 +105,8 @@ def test_the_pilot_filter_is_the_one_of_the_layers_module():
     sys.path.insert(0, str(TOOL_DIR / "models"))
     layers = importlib.import_module("player.layers")
     assert re.search(r"DEFAULT_LAYERS:\s*(\S+)", TEXT).group(1).split(",") == list(layers.DEFAULT_LAYERS)
-    assert re.search(r"DEFAULT_ANIMATIONS:\s*(\S+)", TEXT).group(1) == "all"
+    animations = re.search(r"DEFAULT_ANIMATIONS:\s*(\S+)", TEXT).group(1)
+    assert animations == (",".join(layers.DEFAULT_ANIMATIONS) or "all")
     assert "INPUT_LAYERS:-$DEFAULT_LAYERS" in job("plan") and "INPUT_ANIMATIONS:-$DEFAULT_ANIMATIONS" in job("plan")
     assert 'test "$animations" = all ||' in job("plan")
 

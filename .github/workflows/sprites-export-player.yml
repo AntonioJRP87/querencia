@@ -7,7 +7,8 @@ name: Sprites export - player
 # looks of the references (RF-15); `merge` joins the chunks of each layer in the way the game reads
 # them; `review` checks the layers and writes the sheets, the GIF and the index.
 # Until the catalog is produced (spec 010e-g) the plan is filtered to the layers in
-# DEFAULT_LAYERS (body and features of both silhouettes) with every animation; by hand it takes
+# DEFAULT_LAYERS (body and features of both silhouettes, and the sample of outfits of the task T6 of
+# the spec 010f) with the animations in DEFAULT_ANIMATIONS; by hand it takes
 # other patterns or animations. It only runs for what the player depends on, and by hand.
 # It is not a requirement of the protected branches.
 on:
@@ -61,8 +62,8 @@ permissions:
   actions: read
 
 env:
-  DEFAULT_LAYERS: body-s1,body-s2,features-s1,features-s2
-  DEFAULT_ANIMATIONS: all
+  DEFAULT_LAYERS: body-s1,body-s2,features-s1,features-s2,outfit-winter-*,outfit-rain-*,outfit-apron-*,outfit-festive-*
+  DEFAULT_ANIMATIONS: idle,walk,sleep,dig,celebrate
   BLENDER_URL: https://download.blender.org/release/Blender5.3/blender-5.3.0-linux-x64.tar.xz
   # Checksum of the official tarball (download.blender.org/release/Blender5.3/blender-5.3.0.sha256).
   BLENDER_SHA256: dacb8264197a3f7fda6001285a5a506fc97ee943881261c2c3bd63c882f22e05
@@ -70,7 +71,7 @@ env:
 jobs:
   scene:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     defaults:
       run:
         shell: bash

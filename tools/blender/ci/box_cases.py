@@ -1,0 +1,26 @@
+"""The cases of ``ci/box_checks.py``: layers and animations whose render box is
+checked against a full render. Pure Python (the script needs Blender; a test
+checks these tables). Spec 010d T1 and spec 010f T5."""
+
+DIRECTIONS = ("s", "ne", "w")
+
+# The widest silhouettes and the pieces whose strands or shape leave the mesh the most.
+BASE_CASES = [
+    ("body-s1", ("walk", "run")),
+    ("outfit-workwear-s1", ("walk",)),
+    ("hair-short-s1", ("walk", "run")),
+    ("tool-hoe", ("dig",)),
+]
+
+# Loose or bulky clothes, on both silhouettes, in the animations that stretch the figure the
+# most: the stride, the run, lying down and the jump of the celebration.
+LOOSE_OUTFITS = ("winter", "rain", "woodland", "apron")
+SILHOUETTES = ("s1", "s2")
+OUTFIT_ANIMATIONS = ("walk", "run", "sleep", "celebrate")
+
+
+def outfit_cases():
+    return [(f"outfit-{outfit}-{silhouette}", OUTFIT_ANIMATIONS) for outfit in LOOSE_OUTFITS for silhouette in SILHOUETTES]
+
+
+CASES = BASE_CASES + outfit_cases()

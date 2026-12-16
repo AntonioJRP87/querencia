@@ -20,6 +20,7 @@ class Outfit:
     collection: str
     parts: list
     bones: dict
+    loose: tuple = ()  # pieces that may stand further from the body (bibs, aprons, coats)
 
 
 def collection_name(outfit_id: str) -> str:
@@ -43,3 +44,23 @@ class Cloth:
         raw = self.raw[body_part]
         center = (raw.center[0], raw.center[1], raw.center[2] + lift)
         return self.moved(Part(name, raw.kind, center, tuple(s + margin for s in raw.size), color))
+
+    def custom(self, body_part: str, name: str, color, kind: str, size, offset=(0.0, 0.0, 0.0)) -> Part:
+        """A piece of any shape placed from the centre of a part of the body."""
+        raw = self.raw[body_part]
+        center = tuple(c + o for c, o in zip(raw.center, offset))
+        return self.moved(Part(name, kind, center, tuple(size), color))
+
+    def section(self, body_part: str, name: str, color, low: float, high: float, margin: float = MARGIN) -> Part:
+        """The piece of a cylinder (a limb) between the fractions ``low`` and
+        ``high`` of its length, from the bottom (0) to the top (1)."""
+        raw = self.raw[body_part]
+        if raw.kind != "cylinder":
+            raise ValueError(f"{body_part} no es un cilindro")
+        if not 0.0 <= low < high <= 1.0:
+            raise ValueError("la sección va de 0 a 1 de abajo arriba")
+        depth = 2 * raw.size[2]
+        bottom = raw.center[2] - raw.size[2]
+        centre_z = bottom + depth * (low + high) / 2
+        size = (raw.size[0] + margin, raw.size[1] + margin, depth * (high - low) / 2)
+        return self.moved(Part(name, "cylinder", (raw.center[0], raw.center[1], centre_z), size, color))

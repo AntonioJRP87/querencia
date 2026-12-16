@@ -22,6 +22,18 @@ class Outfit:
     bones: dict
     loose: tuple = ()  # pieces that may stand further from the body (bibs, aprons, coats)
 
+    def in_scene(self) -> "Outfit":
+        """The same outfit with every piece named ``<id>_<name>``: the objects of
+        Blender share one namespace, and two outfits have a ``ShirtTorso`` each."""
+        prefix = f"{self.id}_"
+        return Outfit(
+            self.id,
+            self.collection,
+            [replace(p, name=prefix + p.name) for p in self.parts],
+            {bone: tuple(prefix + n for n in names) for bone, names in self.bones.items()},
+            tuple(prefix + n for n in self.loose),
+        )
+
 
 def collection_name(outfit_id: str) -> str:
     return f"Outfit_{outfit_id}"

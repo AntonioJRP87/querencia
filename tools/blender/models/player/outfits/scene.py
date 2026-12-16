@@ -8,7 +8,7 @@ from player import layout, materials, rig as player_rig
 
 
 def build(outfit_id, scene, armature, silhouette):
-    outfit = layout.outfit_of(outfit_id, silhouette)
+    outfit = layout.outfit_of(outfit_id, silhouette).in_scene()
     collection = bpy.data.collections.new(outfit.collection)
     scene.collection.children.link(collection)
     parts = solids.build_parts(collection, outfit.parts, lambda part: materials.cloth(part.name + "_mat", part.color))

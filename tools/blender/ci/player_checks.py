@@ -150,7 +150,7 @@ def outfits_check():
     gives for this silhouette (the same names in both silhouettes)."""
     wrong = []
     for outfit_id in layout.OUTFIT_MODULES:
-        outfit = layout.outfit_of(outfit_id, SILHOUETTE)
+        outfit = layout.outfit_of(outfit_id, SILHOUETTE).in_scene()
         found = sorted(obj.name for obj in collection_objects(outfit.collection))
         expected = sorted(part.name for part in outfit.parts)
         if found != expected:

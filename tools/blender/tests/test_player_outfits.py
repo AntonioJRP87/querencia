@@ -108,3 +108,18 @@ def test_the_layers_of_the_catalog_include_the_outfits_of_both_silhouettes():
     ids = {player_index.layer_id(l.model) for l in layers.all_layers(layers.load())}
     for outfit_id in IDS:
         assert {f"outfit-{outfit_id}-s1", f"outfit-{outfit_id}-s2"} <= ids
+
+
+def test_in_the_scene_every_piece_name_is_unique_across_all_the_outfits():
+    for silhouette in SILHOUETTES:
+        names = []
+        for outfit_id in IDS:
+            scene = outfit(outfit_id, silhouette).in_scene()
+            assert all(n.startswith(f"{outfit_id}_") for n in (p.name for p in scene.parts))
+            held = sorted(n for group in scene.bones.values() for n in group)
+            assert held == sorted(p.name for p in scene.parts)
+            assert set(scene.loose) <= {p.name for p in scene.parts}
+            names += [p.name for p in scene.parts]
+        assert len(names) == len(set(names))
+    # the numbers do not change: only the scene gets prefixed names
+    assert outfit("workwear", "s1").parts == layout.OUTFIT_PARTS

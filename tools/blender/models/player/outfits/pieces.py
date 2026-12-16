@@ -35,14 +35,24 @@ def assemble(outfit_id: str, *groups: Group, loose=()) -> Outfit:
     return Outfit(outfit_id, collection_name(outfit_id), parts, bones, tuple(loose))
 
 
-def shirt(cloth: Cloth, color, *, long_sleeves: bool = False) -> Group:
-    """The shirt: trunk and sleeves (to the wrist if ``long_sleeves``)."""
+def shirt(cloth: Cloth, color, *, long_sleeves: bool = False, rolled: bool = False, collar: bool = False) -> Group:
+    """The shirt: trunk and sleeves (to the wrist if ``long_sleeves``). With
+    ``rolled`` sleeves they stop at the elbow with a thicker roll; ``collar`` adds
+    a collar round the neck (it follows the head)."""
+    if long_sleeves and rolled:
+        raise ValueError("una manga no puede ser larga y remangada")
     group = Group()
     group.add("body", cloth.over("Torso", "ShirtTorso", color))
     for suffix, side in SIDES:
-        group.add(f"arm_{side}", cloth.over(f"UpperArm{suffix}", f"ShirtSleeve{suffix}", color))
+        if rolled:
+            group.add(f"arm_{side}", cloth.section(f"UpperArm{suffix}", f"ShirtSleeve{suffix}", color, 0.3, 1.0))
+            group.add(f"arm_{side}", cloth.section(f"UpperArm{suffix}", f"ShirtRoll{suffix}", color, 0.0, 0.3, 0.028))
+        else:
+            group.add(f"arm_{side}", cloth.over(f"UpperArm{suffix}", f"ShirtSleeve{suffix}", color))
         if long_sleeves:
             group.add(f"arm_{side}", cloth.over(f"Forearm{suffix}", f"ShirtCuff{suffix}", color))
+    if collar:
+        group.add("head", cloth.section("Neck", "ShirtCollar", color, 0.0, 0.7, 0.02))
     return group
 
 
@@ -72,6 +82,14 @@ def boots(cloth: Cloth, color, *, shaft: float = 0.0) -> Group:
         group.add(f"leg_{side}", cloth.over(f"Foot{suffix}", f"Boot{suffix}", color, MARGIN, MARGIN))
         if shaft:
             group.add(f"leg_{side}", cloth.section(f"Shin{suffix}", f"BootShaft{suffix}", color, 0.0, shaft, MARGIN * 1.8))
+    return group
+
+
+def shoes(cloth: Cloth, color) -> Group:
+    """Low shoes: the foot, only a little thicker than the skin."""
+    group = Group()
+    for suffix, side in SIDES:
+        group.add(f"leg_{side}", cloth.over(f"Foot{suffix}", f"Shoe{suffix}", color, 0.008, 0.008))
     return group
 
 
@@ -218,4 +236,26 @@ def knit(cloth: Cloth, color) -> Group:
         group.add(f"arm_{side}", cloth.over(f"UpperArm{suffix}", f"KnitSleeve{suffix}", color, KNIT_MARGIN - 0.004))
         group.add(f"arm_{side}", cloth.over(f"Forearm{suffix}", f"KnitCuff{suffix}", color, KNIT_MARGIN - 0.004))
     group.add("head", cloth.section("Neck", "KnitNeck", color, 0.0, 1.0, 0.025))
+    return group
+
+
+def vest(cloth: Cloth, color, *, margin: float = 0.03) -> Group:
+    """A sleeveless waistcoat: the trunk and a short hem over the hips."""
+    group = Group()
+    group.add("body", cloth.over("Torso", "VestTorso", color, margin))
+    group.add("body", cloth.over("Pelvis", "VestHem", color, margin - 0.004))
+    return group
+
+
+def jacket(cloth: Cloth, color, trim) -> Group:
+    """A short jacket (to the waist) with long sleeves, a front stripe and a
+    band on each cuff in the colour of the ``trim``."""
+    ty, tz = cloth.raw["Torso"].size[1:]
+    group = Group()
+    group.add("body", cloth.over("Torso", "JacketTorso", color, 0.028))
+    for suffix, side in SIDES:
+        group.add(f"arm_{side}", cloth.over(f"UpperArm{suffix}", f"JacketSleeve{suffix}", color, 0.024))
+        group.add(f"arm_{side}", cloth.over(f"Forearm{suffix}", f"JacketCuff{suffix}", color, 0.024))
+        group.add(f"arm_{side}", cloth.section(f"Forearm{suffix}", f"JacketBand{suffix}", trim, 0.0, 0.14, 0.032))
+    group.add("body", cloth.custom("Torso", "JacketStripe", trim, "ellipsoid", (0.018, ty + 0.038, tz * 0.85), (0.0, 0.0, 0.0)))
     return group

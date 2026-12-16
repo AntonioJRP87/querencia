@@ -153,6 +153,8 @@ def test_two_pieces_with_the_same_name_in_an_outfit_are_an_error():
 # ---- the second batch: volume (T3) ----------------------------------------------------------
 
 SECOND_BATCH = ("rain", "winter", "woodland", "knitwear")
+THIRD_BATCH = ("herding", "market", "festive")
+ALL_NEW = SECOND_BATCH + THIRD_BATCH
 VOLUME_LIMIT = 0.2  # tiles beyond the body: about 32 px, inside the 64 px margin of the render box
 LEG_SIDE_TOLERANCE = 0.02  # a leg piece may go this far past the middle line
 
@@ -166,7 +168,7 @@ def test_the_second_batch_is_registered():
 
 
 @pytest.mark.parametrize("silhouette", SILHOUETTES)
-@pytest.mark.parametrize("outfit_id", SECOND_BATCH)
+@pytest.mark.parametrize("outfit_id", ALL_NEW)
 def test_no_piece_goes_into_the_face(outfit_id, silhouette):
     faces = layout.body_of(silhouette).feature_parts
     for piece in make(outfit_id, silhouette).parts:
@@ -174,7 +176,7 @@ def test_no_piece_goes_into_the_face(outfit_id, silhouette):
 
 
 @pytest.mark.parametrize("silhouette", SILHOUETTES)
-@pytest.mark.parametrize("outfit_id", SECOND_BATCH)
+@pytest.mark.parametrize("outfit_id", ALL_NEW)
 def test_the_whole_volume_fits_the_render_box(outfit_id, silhouette):
     low, high = body_box(silhouette)
     for piece in make(outfit_id, silhouette).parts:
@@ -185,7 +187,7 @@ def test_the_whole_volume_fits_the_render_box(outfit_id, silhouette):
 
 
 @pytest.mark.parametrize("silhouette", SILHOUETTES)
-@pytest.mark.parametrize("outfit_id", SECOND_BATCH)
+@pytest.mark.parametrize("outfit_id", ALL_NEW)
 def test_a_leg_piece_stays_on_its_side_and_ends_above_the_boot(outfit_id, silhouette):
     outfit = make(outfit_id, silhouette)
     body = {p.name: p for p in layout.body_of(silhouette).body_parts}
@@ -204,7 +206,7 @@ def test_a_leg_piece_stays_on_its_side_and_ends_above_the_boot(outfit_id, silhou
                 assert piece.low[2] > foot.high[2] + 0.1, name  # a coat never reaches the foot
 
 
-@pytest.mark.parametrize("outfit_id", SECOND_BATCH)
+@pytest.mark.parametrize("outfit_id", ALL_NEW)
 def test_the_second_batch_covers_trunk_arms_and_legs(outfit_id):
     outfit = make(outfit_id, "s1")
     assert {"body", "arm_l", "arm_r", "leg_l", "leg_r"} <= set(outfit.bones)
@@ -244,3 +246,58 @@ def test_the_jumper_has_a_high_neck_that_follows_the_head():
     assert group.bones["head"] == ("KnitNeck",)
     assert {"KnitHem", "KnitCuffL", "KnitCuffR"} <= {p.name for p in group.parts}
     assert pieces.pockets(layout.cloth_of("s1"), (0.4, 0.3, 0.1)).bones["body"] == ("PocketL", "PocketR")
+
+
+# ---- the third batch (T4) --------------------------------------------------------------------
+
+def test_the_catalog_has_exactly_the_outfits_that_are_built():
+    from sprite_export import player_index
+
+    layers = importlib.import_module("player.layers")
+    catalog = layers.load()
+    assert list(layout.OUTFIT_MODULES) == list(catalog.outfits)
+    ids = {player_index.layer_id(l.model) for l in layers.all_layers(catalog)}
+    wanted = {f"outfit-{i}-{s}" for i in layout.OUTFIT_MODULES for s in SILHOUETTES}
+    assert {i for i in ids if i.startswith("outfit-")} == wanted
+    assert len(wanted) == 24
+
+
+def test_the_festive_gold_is_the_wheat_of_the_style_guide():
+    festive = importlib.import_module("player.outfits.festive")
+
+    def srgb(value):
+        return round(255 * (12.92 * value if value <= 0.0031308 else 1.055 * value ** (1 / 2.4) - 0.055))
+
+    got = tuple(srgb(c) for c in festive.GOLD)
+    for found, wanted in zip(got, (0xD9, 0xB2, 0x4A)):
+        assert abs(found - wanted) <= 2
+    gold = {p.name: p for p in make("festive", "s1").parts}
+    assert gold["JacketStripe"].color == festive.GOLD and gold["JacketBandL"].color == festive.GOLD
+
+
+def test_a_vest_has_no_sleeves_and_a_rolled_sleeve_stops_at_the_elbow():
+    cl = layout.cloth_of("s1")
+    assert set(pieces.vest(cl, (0.3, 0.1, 0.1)).bones) == {"body"}
+    rolled = {p.name: p for p in pieces.shirt(cl, (0.5, 0.4, 0.3), rolled=True).parts}
+    body = {p.name: p for p in layout.body_of("s1").body_parts}
+    assert rolled["ShirtRollL"].low[2] == pytest.approx(body["UpperArmL"].low[2], abs=1e-6)
+    assert rolled["ShirtRollL"].size[0] > rolled["ShirtSleeveL"].size[0]
+    assert "ShirtCuffL" not in rolled
+    with pytest.raises(ValueError):
+        pieces.shirt(cl, (0.5, 0.4, 0.3), long_sleeves=True, rolled=True)
+
+
+def test_a_collar_follows_the_head_and_shoes_are_thinner_than_boots():
+    cl = layout.cloth_of("s1")
+    assert pieces.shirt(cl, (0.5, 0.4, 0.3), collar=True).bones["head"] == ("ShirtCollar",)
+    shoe = {p.name: p for p in pieces.shoes(cl, (0.1, 0.1, 0.1)).parts}["ShoeL"]
+    boot = {p.name: p for p in pieces.boots(cl, (0.1, 0.1, 0.1)).parts}["BootL"]
+    assert shoe.size[0] < boot.size[0]
+
+
+def test_the_jacket_stripe_and_cuffs_are_in_the_trim_colour():
+    cl = layout.cloth_of("s1")
+    group = pieces.jacket(cl, (0.02, 0.04, 0.14), (0.7, 0.4, 0.1))
+    colours = {p.name: p.color for p in group.parts}
+    assert colours["JacketStripe"] == colours["JacketBandL"] == colours["JacketBandR"] == (0.7, 0.4, 0.1)
+    assert colours["JacketTorso"] == (0.02, 0.04, 0.14)

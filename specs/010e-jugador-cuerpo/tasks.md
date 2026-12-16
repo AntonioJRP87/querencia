@@ -69,8 +69,9 @@ Hija de specs/jugador/ (spec y plan aprobados el 12 dic 2026; orden cambiado el 
     - el usuario aprueba el cuerpo, los rasgos y las 18 animaciones de las dos siluetas (si no aprueba, se anota otra ronda: quedan 2 en total para 010f y 010g);
     - se anota en la tarea cuántas rondas se han gastado.
   - Nota (16 dic 2026): hecho sin retoques. El usuario aprobó el cuerpo, los rasgos y las 18 animaciones de las dos siluetas tal cual en la ronda 1 (arte de la ejecución 49587041618, commit 3b79143; no hay nada que volver a exportar). **Rondas gastadas: 1 de 3; quedan 2 para 010f y 010g.**
-- [ ] **T8. Cierre de la 010e.**
+- [x] **T8. Cierre de la 010e.**
   - Hecho cuando:
     - `pytest` (cobertura 100 % de los módulos nuevos) y `flutter test` en verde y `flutter analyze` limpio;
     - LEEME de `tools/blender` actualizado (silueta 2, gestos, filtro de la 010e);
     - reviewer APROBADO, PR contra develop con el CI en verde, comentario en QUER-45 y MEMORY.md al día; specs/jugador/plan.md y esta lista con la nota de lo medido.
+  - Nota (16 dic 2026): hecho. pytest 1902 tests, cobertura 100 % de `player_sheets`, `player_manifest`, `player_plan`, `player_review` salvo una línea previa; `flutter test` 3086 y `flutter analyze` limpio (sin tocar `lib/`, `core/`, dependencias ni GDD). Reviewer: 1.ª pasada CAMBIOS (raíz de `sleep` por el eje equivocado sin comprobación; RNF-4 sin evidencia; sin CI de las láminas) y 2.ª pasada **APROBADO** (16 dic 2026). Cuerpo y rasgos de las 2 siluetas con las 18 animaciones: ejecución 49742384602 en verde; mediciones y riesgos para 010f/010g en `mediciones.md`; LEEME y `specs/jugador/plan.md` al día. RNF-4: datos idénticos y píxeles con ruido del quitaruido entre ejecutores distintos (lo señala el reviewer para el resumen de la PR). Rondas de arte: 1 de 3.

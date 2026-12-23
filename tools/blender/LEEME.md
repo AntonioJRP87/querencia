@@ -286,7 +286,7 @@ Scripts (Python normal, sin Blender; `python <script> -h` explica sus opciones):
 | `ci/player_review.py` | coherencia entre capas (RF-9), composición contra el render de referencia (RF-15: diferencia media ≤ 2/255 y ≤ 1 % de píxeles a más de 24/255) de las 3 muestras que usan alguna capa cambiada, láminas y GIF (RF-12), índice del arte y `summary.md`. Imprime `CHECK <nombre>: OK\|FAIL <valor> / <límite>` y sale con 1 si algo falla, pero lo deja todo escrito. |
 | `sprite_export/player_index.py` | `python -m sprite_export.player_index --exports … --catalog … --out …` escribe `player_art_index.json` y dice qué falta. |
 
-Las muestras de referencia son el aspecto por defecto y dos más sorteados con una semilla fija (`python ci/player_review.py --catalog assets/data/player_catalog.json --print-samples`); el trabajo que las renderiza deja cada una en `reference-<n>/`. El color de piel y de pelo no cuentan: la comparación es neutra, en grises.
+Las muestras de referencia son el aspecto por defecto y dos más sorteados con una semilla fija (`python ci/player_review.py --catalog assets/data/player_catalog.json --print-samples`); el trabajo que las renderiza deja cada una en `reference-<n>/`. El color de piel y de pelo no cuentan: la comparación es neutra, en grises. Además hay una muestra por conjunto y silueta (`reference-outfit-<conjunto>-<silueta>`: cuerpo, rasgos y ese conjunto, sin pelo ni herramienta) que se mide en `idle`, `walk`, `sleep` y `celebrate`, direcciones `s` y `ne`; solo se renderiza y mide si se exportan sus capas, y no deja nota si no es el caso.
 
 ### Las dos siluetas y las 18 animaciones (spec 010e)
 

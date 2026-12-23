@@ -108,14 +108,21 @@ def build_plan(catalog, default_look, config, patterns=None, animations=None) ->
     include = []
     built = []
     minutes = 0.0
-    for sample in player_review.sample_looks(catalog, default_look):
+    for sample in player_review.all_samples(catalog, default_look):
         wanted = [model for _, model in player_review.base_models(sample)]
         missing = [m for m in wanted if not _matches(m, patterns)]
+        if missing and sample.optional:
+            continue
         if missing:
             notes.append(f"{sample.name}: no se renderiza, faltan las capas {', '.join(player_index.layer_id(m) for m in missing)}")
             continue
         body = next(l for l in player_index.required_layers(catalog) if l.model == wanted[0])
-        specs = [a for a in body.animations if animations is None or a.name in animations]
+        specs = [
+            a
+            for a in body.animations
+            if (animations is None or a.name in animations)
+            and (not sample.optional or a.name in player_review.OUTFIT_ANIMATIONS)
+        ]
         tool_animations: dict[str, str] = {}
         usable = []
         for spec in specs:
@@ -197,7 +204,7 @@ def main(argv=None, *, emit=print) -> int:
                 f"{result['jobs']} trabajos, ≈ {result['estimated_minutes'] / 60:.1f} h de ejecutor"
             )
         else:
-            samples = {s.name: s for s in player_review.sample_looks(catalog, default)}
+            samples = {s.name: s for s in player_review.all_samples(catalog, default)}
             if args.sample not in samples:
                 raise ExportError(
                     "player_reference.unknown_sample", f"{args.sample} no es un aspecto de referencia.", sample=args.sample

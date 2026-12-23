@@ -79,7 +79,7 @@ Hija de specs/jugador/ (spec y plan aprobados el 12 dic 2026; orden: 010d → 01
     - en verde: coherencia entre capas (RF-9), calidad por capa (RF-8: píxeles puros ≤ 5, contorno y bloques lisos con los límites de capa), sin `render.box_clipped`;
     - se anotan en `specs/010f-jugador-conjuntos/mediciones.md` segundos por render y por trabajo de cada capa y el tamaño de sus atlas, y se recalcula el coste de las 24 capas completas; si supera ≈ 30 h de ejecutor se propone al usuario cómo bajarlo antes de seguir.
   - Nota (23 dic 2026; PR #45, ejecución 49796553075 en verde): las 8 capas de ropa de la muestra pasan RF-8 y RF-9 y no hay `render.box_clipped`. Hicieron falta 3 rondas de colores y grano (quitaruido: ver `mediciones.md`); `festive` fue la última (chaqueta `(0.05, 0.09, 0.27)` y pantalón `(0.08, 0.08, 0.14)`). Sin tocar límites. Coste medido: ≈ 26 h de ejecutor para las 24 capas (peor caso ≈ 33 h), bajo el umbral de 30 h.
-- [ ] **T7. Referencia RF-15 de la ropa.** RF-12, RF-13, RF-15
+- [~] **T7. Referencia RF-15 de la ropa.** RF-12, RF-13, RF-15
   - Hecho cuando:
     - `player_reference` admite muestras de conjunto (`outfit-<id>-<silueta>`): cuerpo, rasgos y ese conjunto, sin pelo ni herramienta, comparados con su render de referencia; la muestra del aspecto por defecto (`reference-0`) sigue igual;
     - en el CI de la PR, las muestras de los 4 conjuntos de T6 en las 2 siluetas dan diferencia media ≤ 2/255 y ≤ 1 % de píxeles por encima de 24/255, en `idle`, `walk`, `sleep` y `celebrate` (direcciones s y ne);

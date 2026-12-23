@@ -21,3 +21,6 @@ Muestra: `winter`, `rain`, `apron` y `festive` en s1 y s2 (8 capas) más cuerpo 
 - Píxeles puros, margen con el borde, bucle y pivote: OK en las 12 capas; `apron-s2` 1 píxel puro (límite 5).
 - **Bloques lisos: fallan** `winter` (0,39 y 0,37), `festive` (0,32 y 0,43) y `apron-s1` (0,20; límite 0,15). Pasan `rain` (0,05), `apron-s2` (0,09). **Contorno oscuro:** `festive-s1` 0,1587 (límite de capa 0,15).
 - Causa: el quitaruido aplana el grano fino y lo que queda son las manchas del segundo tono; en las prendas oscuras la diferencia de luminancia entre los dos tonos era de 12 niveles (en el chubasquero amarillo, que pasa, 22). Arreglo: cada color de ropa lleva ahora su tono oscuro al menos 22 niveles de luminancia por debajo (`cloth.with_gap`, comprobado en pytest) y la chaqueta de `festive` se aclara (azul noche algo más claro) para alejarla del límite del contorno.
+
+## Resultado final de la muestra (23 dic 2026, ejecución 49796553075, commit con `festive` aclarado)
+- Las 8 capas de ropa, cuerpo y rasgos pasan RF-8 y RF-9. Tras el 3.er arreglo (grano de 16 px con contraste por color y colores oscuros de `festive` más claros) los bloques lisos quedan: winter 0,14 / 0,13, rain 0,04 / 0, apron 0,08 / 0,03, festive-s2 0,09 (límite 0,15). `festive-s1` pasó con la chaqueta `(0.05, 0.09, 0.27)` y el pantalón `(0.08, 0.08, 0.14)`. No se ha subido ningún límite.

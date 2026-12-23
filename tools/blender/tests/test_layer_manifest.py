@@ -217,6 +217,19 @@ def test_render_box_must_be_true_or_false(config, layer_data):
     assert fields(report) == ["render_box"]
 
 
+def test_the_origin_check_is_on_by_default_and_can_be_turned_off(config, manifest_data, tmp_path):
+    assert build_manifest(manifest_data, tmp_path, config).origin_check is True
+    manifest_data["origin_check"] = False
+    assert build_manifest(manifest_data, tmp_path, config).origin_check is False
+
+
+def test_origin_check_must_be_true_or_false(config, layer_data):
+    layer_data["origin_check"] = "no"
+    report = check(config, layer_data)
+    assert codes(report) == ["manifest.invalid_field"]
+    assert fields(report) == ["origin_check"]
+
+
 # ---- depth and atlas_group -------------------------------------------------------------------
 
 
@@ -258,3 +271,4 @@ def test_every_error_of_a_layer_comes_together(config, layer_data):
         ]
     )
     assert all(e.context.get("model") == "player-outfit-workwear-s1" for e in report.errors)
+

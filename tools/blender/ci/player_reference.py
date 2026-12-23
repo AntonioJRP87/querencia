@@ -75,6 +75,7 @@ def reference_manifest(catalog: player_index.Catalog, sample: player_review.Samp
         "front": "-Y",
         "directions": 8,
         "only_directions": list(ONLY_DIRECTIONS),
+        "origin_check": False,  # a whole look: its box is off-centre by its clothes
         "canvas": player_manifest.CANVAS,
         "shadow": False,
         "atlas_group": "clip",

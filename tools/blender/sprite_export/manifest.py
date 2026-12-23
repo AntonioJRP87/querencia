@@ -28,6 +28,12 @@ A manifest is a JSON file with these fields:
     only_directions
                 a subset of the directions to render, for the reference renders
                 of the player, which are compared in two of them (default: all)
+    origin_check
+                whether the origin must be the centre of the base of the model
+                (default: true). A reference render of the player (a whole look
+                in one collection) turns it off: its box is off-centre by what
+                the clothes add on one side, and its pivot is still the origin
+                of the body, as in the layers.
 
 This module only reads and builds; ``validation`` checks the fields. A manifest
 is built from data that has already been validated.
@@ -85,6 +91,7 @@ class Manifest:
     atlas_group: str = "model"
     render_box: bool = False
     only_directions: tuple[str, ...] = ()
+    origin_check: bool = True
 
 
 def read_manifest_data(path: Path | str) -> dict[str, Any]:
@@ -151,6 +158,7 @@ def build_manifest(
         atlas_group=data.get("atlas_group", "model"),
         render_box=data.get("render_box", False),
         only_directions=tuple(data.get("only_directions", ())),
+        origin_check=data.get("origin_check", True),
     )
 
 

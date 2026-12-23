@@ -98,6 +98,7 @@ def test_all_the_layers_build_the_three_looks(catalog, default, settings):
 def test_the_manifest_of_a_chunk_is_valid_and_renders_two_directions(catalog, default):
     sample = review.sample_looks(catalog, default)[0]
     data = reference.reference_manifest(catalog, sample, ["idle", "dig"])
+    assert data["origin_check"] is False
     assert data["only_directions"] == ["s", "ne"] and data["canvas"] == 1024 and data["shadow"] is False
     assert data["source"] == {"collection": "Reference"} and "holdout" not in data and "layer" not in data
     assert [a["name"] for a in data["animations"]] == ["idle", "dig"]

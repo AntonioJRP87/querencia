@@ -312,7 +312,7 @@ jobs:
     # Even if a kind has no jobs (skipped), but not after a failed or cancelled export.
     if: ${{ !cancelled() && needs.plan.outputs.empty == 'false' && !contains(needs.*.result, 'failure') }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 90
     defaults:
       run:
         shell: bash

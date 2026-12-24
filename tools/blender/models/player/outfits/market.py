@@ -5,10 +5,10 @@ from player.outfits.cloth import Cloth, Outfit
 
 ID = "market"
 SHIRT = (0.50, 0.42, 0.28)
-VEST = (0.22, 0.03, 0.07)
+VEST = (0.28, 0.05, 0.09)
 TROUSERS = (0.30, 0.24, 0.15)
-SHOE = (0.05, 0.03, 0.02)
-ALT = {SHIRT: (0.38, 0.31, 0.20), VEST: (0.15, 0.02, 0.05), TROUSERS: (0.22, 0.17, 0.10), SHOE: (0.03, 0.018, 0.012)}
+SHOE = (0.10, 0.07, 0.045)
+ALT = {SHIRT: (0.38, 0.31, 0.20), VEST: (0.20, 0.035, 0.065), TROUSERS: (0.22, 0.17, 0.10), SHOE: (0.07, 0.048, 0.030)}
 
 
 def make(cloth: Cloth) -> Outfit:

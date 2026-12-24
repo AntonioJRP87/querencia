@@ -61,7 +61,7 @@ permissions:
   actions: read
 
 env:
-  DEFAULT_LAYERS: body-s1,body-s2,features-s1,features-s2,outfit-*-s1,outfit-*-s2
+  DEFAULT_LAYERS: body-s1,body-s2,features-s1,features-s2,outfit-market-*,outfit-summer-*,outfit-knitwear-*
   DEFAULT_ANIMATIONS: all
   BLENDER_URL: https://download.blender.org/release/Blender5.3/blender-5.3.0-linux-x64.tar.xz
   # Checksum of the official tarball (download.blender.org/release/Blender5.3/blender-5.3.0.sha256).

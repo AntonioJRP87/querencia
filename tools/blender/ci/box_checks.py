@@ -126,6 +126,9 @@ def main():
         folder = Path(folder)
         for layer, animations in CASES:
             data = build_manifest_data(catalog, layer, animations)
+            # A whole frame: with the border render outside the box is empty and the spill is 0 by
+            # construction (reviewer of 010f).
+            data["render_box"] = False
             path = folder / f"{layer}.json"
             data["blend"] = str(TOOL / "models" / data["blend"])
             path.write_text(json.dumps(data), encoding="utf-8")

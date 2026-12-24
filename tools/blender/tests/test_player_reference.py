@@ -180,3 +180,38 @@ def test_the_cli_knows_the_outfit_samples(tmp_path):
     manifest = tmp_path / "m.json"
     code = reference.main(["manifest", "--catalog", str(CATALOG), "--sample", "reference-outfit-rain-s1", "--animations", "idle", "--out", str(manifest)])
     assert code == 0 and json.loads(manifest.read_text())["model"] == "player-reference-outfit-rain-s1"
+
+
+# ---- only the references of the layers this run exports (reviewer of 010f) ----------------
+
+
+def test_with_the_layer_plan_only_the_samples_whose_layers_are_exported_are_built(catalog, default, settings):
+    planned = {"body-s1", "features-s1", "outfit-winter-s1"}
+    result = reference.build_plan(catalog, default, settings, None, None, planned=planned)
+    assert result["samples"] == ["reference-outfit-winter-s1"]
+
+
+def test_an_empty_layer_plan_builds_no_reference(catalog, default, settings):
+    result = reference.build_plan(catalog, default, settings, None, None, planned=set())
+    assert result["empty"] and result["samples"] == []
+
+
+def test_the_layers_of_a_plan_file(tmp_path):
+    path = tmp_path / "plan.json"
+    path.write_text(json.dumps({"matrices": {"body": {"include": [{"layer": "body-s1"}, {"layer": "body-s1"}]},
+                                             "outfit": {"include": [{"layer": "outfit-rain-s2"}]}}}))
+    assert reference.planned_layers(path) == {"body-s1", "outfit-rain-s2"}
+    empty = tmp_path / "empty.json"
+    empty.write_text(json.dumps({"matrices": {}, "empty": True}))
+    assert reference.planned_layers(empty) == set()
+
+
+def test_the_cli_reads_the_layer_plan(tmp_path, capsys):
+    layer_plan = tmp_path / "layers.json"
+    layer_plan.write_text(json.dumps({"matrices": {}}))
+    out = tmp_path / "plan.json"
+    code = reference.main([
+        "plan", "--catalog", str(CATALOG), "--config", str(TOOL / "export_config.json"),
+        "--layer-plan", str(layer_plan), "--out", str(out),
+    ])
+    assert code == 0 and json.loads(out.read_text())["empty"] is True

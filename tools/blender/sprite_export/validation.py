@@ -146,6 +146,12 @@ def validate_manifest_data(data: Any, config: Config) -> ValidationReport:
         check.error("manifest.invalid_field", "Debe ser true o false.", "render_box")
     if "origin_check" in data and not isinstance(data["origin_check"], bool):
         check.error("manifest.invalid_field", "Debe ser true o false.", "origin_check")
+    elif data.get("origin_check") is False and "layer" in data:
+        check.error(
+            "manifest.layer_origin_check",
+            "Una capa del jugador comprueba siempre su origen: origin_check false es solo para las referencias.",
+            "origin_check",
+        )
     if "atlas_group" in data and data["atlas_group"] not in _ATLAS_GROUPS:
         check.error(
             "manifest.unknown_atlas_group",

@@ -78,6 +78,16 @@ def test_the_palettes_do_not_clash_over_a_dark_tone():
             assert seen.setdefault(colour, dark) == dark, f"{outfit_id}: dos tonos oscuros para un color"
 
 
+def test_no_cloth_colour_is_a_colour_of_the_tool():
+    """CLOTH_ALT goes by colour: a cloth with the colour of the wood or the iron of the hoe
+    would change the dark tone of the tool without exporting it again (reviewer of 010f)."""
+    tool = {layout.WOOD, layout.IRON}
+    for outfit_id, module in layout.OUTFIT_MODULES.items():
+        assert not tool & set(module.ALT), outfit_id
+    assert layout.CLOTH_ALT[layout.WOOD] == (0.15, 0.07, 0.03)
+    assert layout.CLOTH_ALT[layout.IRON] == (0.20, 0.21, 0.23)
+
+
 def test_a_bib_has_straps_and_the_pocket_only_when_asked():
     plain = pieces.bib(layout.cloth_of("s1"), (0.1, 0.1, 0.3))
     pocket = pieces.bib(layout.cloth_of("s1"), (0.1, 0.1, 0.3), pocket=(0.2, 0.2, 0.4))
@@ -222,7 +232,7 @@ def test_a_leg_piece_stays_on_its_side_and_ends_above_the_boot(outfit_id, silhou
             assert sign * piece.center[0] > 0, name
             nearest = piece.low[0] if sign > 0 else -piece.high[0]
             assert nearest >= -LEG_SIDE_TOLERANCE, name
-            if name.startswith(("Coat", "Skirt")):
+            if "Coat" in name or "Skirt" in name:
                 foot = body["Foot" + side.upper()]
                 assert piece.low[2] > foot.high[2] + 0.1, name  # a coat never reaches the foot
 

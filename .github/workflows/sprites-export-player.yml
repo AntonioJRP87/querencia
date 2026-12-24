@@ -24,6 +24,7 @@ on:
       - 'tools/blender/escena_plantilla.blend'
       - 'tools/blender/requirements-ci.txt'
       - 'tools/blender/ci/player_*'
+      - 'tools/blender/ci/box_*'
       - '.github/workflows/sprites-export-player.yml'
       - '.github/workflows/sprites-export-player-layer.yml'
   push:
@@ -39,6 +40,7 @@ on:
       - 'tools/blender/escena_plantilla.blend'
       - 'tools/blender/requirements-ci.txt'
       - 'tools/blender/ci/player_*'
+      - 'tools/blender/ci/box_*'
       - '.github/workflows/sprites-export-player.yml'
       - '.github/workflows/sprites-export-player-layer.yml'
   workflow_dispatch:
@@ -183,6 +185,8 @@ jobs:
         env:
           EVENT: ${{ github.event_name }}
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_REF: ${{ github.head_ref }}
+          GH_TOKEN: ${{ github.token }}
           INPUT_LAYERS: ${{ github.event.inputs.layers }}
           INPUT_ANIMATIONS: ${{ github.event.inputs.animations }}
         run: |
@@ -192,6 +196,17 @@ jobs:
           args+=(--layers "$layers")
           test "$animations" = all || args+=(--animations "$animations")
           # Which layers changed: the files of the push or the pull request; by hand, all of them.
+          # In a pull request, compare with the last commit of this branch whose run of this workflow
+          # passed (a cancelled or failed run measured nothing), not with the base of the pull request:
+          # otherwise every push exports every layer the pull request touches.
+          if [ "$EVENT" = pull_request ]; then
+            last=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow sprites-export-player.yml --branch "$HEAD_REF" \
+              --status success --limit 1 --json headSha -q '.[0].headSha' || true)
+            if [ -n "$last" ] && git merge-base --is-ancestor "$last" "$GITHUB_SHA" 2>/dev/null; then
+              echo "Compared with $last, the last commit of this branch whose run passed."
+              BASE_SHA="$last"
+            fi
+          fi
           if [ "$EVENT" = workflow_dispatch ] || [ -z "$BASE_SHA" ] || [ "$BASE_SHA" = 0000000000000000000000000000000000000000 ]; then
             args+=(--all)
           else
@@ -207,7 +222,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           echo "empty=$(jq -r '.empty' "$RUNNER_TEMP/plan.json")" >> "$GITHUB_OUTPUT"
           # The reference renders: the looks that the chosen layers can build.
-          ref_args=(--catalog ../../assets/data/player_catalog.json --config export_config.json --out "$RUNNER_TEMP/reference_plan.json" --layers "$layers")
+          ref_args=(--catalog ../../assets/data/player_catalog.json --config export_config.json --out "$RUNNER_TEMP/reference_plan.json" --layers "$layers" --layer-plan "$RUNNER_TEMP/plan.json")
           test "$animations" = all || ref_args+=(--animations "$animations")
           python ci/player_reference.py plan "${ref_args[@]}" | tee "$RUNNER_TEMP/reference.log"
           { echo '### Reference renders'; echo '```'; cat "$RUNNER_TEMP/reference.log"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

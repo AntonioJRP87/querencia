@@ -220,3 +220,23 @@ def test_the_build_writes_one_blend_per_silhouette_and_the_checks_take_the_silho
     assert "for silhouette in layout.SILHOUETTES" in build and "layout.blend_name(silhouette)" in build
     checks = (TOOL_DIR / "ci" / "player_checks.py").read_text(encoding="utf-8")
     assert "--silhouette" in checks and "layout.body_of(SILHOUETTE)" in checks
+
+
+# ---- what a push exports (reviewer of 010f) -------------------------------------------------
+
+
+def test_a_pull_request_compares_with_the_last_commit_whose_run_passed():
+    block = job("plan")
+    assert "gh run list" in block and "--status success" in block and "--workflow sprites-export-player.yml" in block
+    assert 'git merge-base --is-ancestor "$last" "$GITHUB_SHA"' in block
+    assert 'BASE_SHA="$last"' in block
+    assert "GH_TOKEN: ${{ github.token }}" in block and "HEAD_REF: ${{ github.head_ref }}" in block
+
+
+def test_the_references_follow_the_plan_of_the_layers():
+    assert '--layer-plan "$RUNNER_TEMP/plan.json"' in job("plan")
+
+
+def test_the_cases_of_the_render_box_trigger_the_workflow():
+    for name in ("pull_request", "push"):
+        assert "'tools/blender/ci/box_*'" in trigger(name)

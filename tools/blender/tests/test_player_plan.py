@@ -43,19 +43,26 @@ def settings():
 # ---- which layers a change touches ---------------------------------------
 
 
-def test_an_outfit_piece_touches_its_two_silhouettes(catalog):
+# A piece alone cannot be measured: the coherence (RF-9) and the reference (RF-15) need the body
+# and the features of its silhouette, so they are exported with it (reviewer of 010f).
+BASE_S1 = {"body-s1", "features-s1"}
+BASE_S2 = {"body-s2", "features-s2"}
+
+
+def test_an_outfit_piece_touches_its_two_silhouettes_and_their_body(catalog):
     found = plan.layers_for_changes([f"{PLAYER}outfits/workwear.py"], catalog)
-    assert found.layers == ["outfit-workwear-s1", "outfit-workwear-s2"]
+    assert set(found.layers) == {"outfit-workwear-s1", "outfit-workwear-s2"} | BASE_S1 | BASE_S2
     assert found.warnings == []
 
 
-def test_a_hair_piece_touches_its_two_silhouettes(catalog):
+def test_a_hair_piece_touches_its_two_silhouettes_and_their_body(catalog):
     found = plan.layers_for_changes([f"{PLAYER}hair/bun.py"], catalog)
-    assert found.layers == ["hair-bun-s1", "hair-bun-s2"]
+    assert set(found.layers) == {"hair-bun-s1", "hair-bun-s2"} | BASE_S1 | BASE_S2
 
 
-def test_a_tool_piece_touches_only_that_tool(catalog):
-    assert plan.layers_for_changes([f"{PLAYER}tools/hoe.py"], catalog).layers == ["tool-hoe"]
+def test_a_tool_piece_touches_that_tool_and_the_body_it_is_measured_on(catalog):
+    found = plan.layers_for_changes([f"{PLAYER}tools/hoe.py"], catalog)
+    assert set(found.layers) == {"tool-hoe"} | BASE_S1
 
 
 @pytest.mark.parametrize(
@@ -118,12 +125,13 @@ def test_several_changes_are_added_without_repeating(catalog):
     found = plan.layers_for_changes(
         [f"{PLAYER}tools/hoe.py", f"{PLAYER}outfits/garden.py", f"{PLAYER}outfits/garden.py", "docs/x.md"], catalog
     )
-    assert found.layers == ["outfit-garden-s1", "outfit-garden-s2", "tool-hoe"]
+    assert set(found.layers) == {"outfit-garden-s1", "outfit-garden-s2", "tool-hoe"} | BASE_S1 | BASE_S2
+    assert len(found.layers) == len(set(found.layers))
 
 
 def test_windows_paths_and_dot_slash_are_the_same(catalog):
     found = plan.layers_for_changes(["./tools\\blender\\models\\player\\tools\\hoe.py"], catalog)
-    assert found.layers == ["tool-hoe"]
+    assert set(found.layers) == {"tool-hoe"} | BASE_S1
 
 
 # ---- chunks ---------------------------------------------------------------
@@ -270,7 +278,8 @@ def test_the_command_plans_from_a_list_of_changed_files(tmp_path):
     changed.write_text(f"{PLAYER}tools/hoe.py\ndocs/x.md\n\n", encoding="utf-8")
     code, result, lines = run_plan(tmp_path, "--changed-files", str(changed))
     assert code == 0
-    assert result["layers"] == ["tool-hoe"] and result["jobs"] == 1
+    assert set(result["layers"]) == {"tool-hoe", "body-s1", "features-s1"}
+    assert result["jobs"] >= 3
     assert any("tool-hoe" in line for line in lines)
 
 

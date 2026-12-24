@@ -116,8 +116,23 @@ def layers_for_changes(paths, catalog: player_index.Catalog) -> Changes:
             chosen.update(every)
         elif piece is not None:
             _piece_layers(piece, path, catalog, every, chosen, found.warnings)
+    chosen |= _bases_of(chosen, catalog)
     found.layers = [layer for layer in every if layer in chosen]
     return found
+
+
+def _bases_of(chosen: set[str], catalog: player_index.Catalog) -> set[str]:
+    """The body and the features of the silhouettes of the pieces in ``chosen``
+    (a tool, the first silhouette): without them a piece is not measured against
+    anything (RF-9, RF-15)."""
+    silhouettes = set()
+    for layer in chosen:
+        kind = layer.split("-", 1)[0]
+        if kind in ("outfit", "hair"):
+            silhouettes.add(layer.rsplit("-", 1)[1])
+        elif kind == "tool":
+            silhouettes.add(catalog.silhouettes[0])
+    return {f"{kind}-{s}" for s in silhouettes for kind in ("body", "features")}
 
 
 def animation_minutes(spec: player_index.AnimationSpec, directions: int, config: PlanConfig) -> float:

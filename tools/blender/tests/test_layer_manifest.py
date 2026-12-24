@@ -230,6 +230,13 @@ def test_origin_check_must_be_true_or_false(config, layer_data):
     assert fields(report) == ["origin_check"]
 
 
+def test_a_layer_cannot_turn_off_the_origin_check(config, layer_data):
+    layer_data["origin_check"] = False
+    report = check(config, layer_data)
+    assert codes(report) == ["manifest.layer_origin_check"]
+    assert fields(report) == ["origin_check"]
+
+
 # ---- depth and atlas_group -------------------------------------------------------------------
 
 

@@ -103,15 +103,26 @@ def _matches(model: str, patterns) -> bool:
     return patterns is None or any(fnmatch.fnmatchcase(player_index.layer_id(model), p) for p in patterns)
 
 
-def build_plan(catalog, default_look, config, patterns=None, animations=None) -> dict:
-    """The plan of the references: the samples that can be built and their chunks."""
+def planned_layers(path) -> set[str]:
+    """The short ids of the layers in a plan of ``player_plan.py``."""
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    return {item["layer"] for matrix in data.get("matrices", {}).values() for item in matrix.get("include", [])}
+
+
+def build_plan(catalog, default_look, config, patterns=None, animations=None, planned=None) -> dict:
+    """The plan of the references: the samples that can be built and their chunks.
+    With ``planned`` (the layers this run exports) a sample is built only if all
+    its layers are among them: a reference is compared with the layers of the
+    same run, and none is rendered when no layer is."""
     notes: list[str] = []
     include = []
     built = []
     minutes = 0.0
     for sample in player_review.all_samples(catalog, default_look):
         wanted = [model for _, model in player_review.base_models(sample)]
-        missing = [m for m in wanted if not _matches(m, patterns)]
+        missing = [
+            m for m in wanted if not _matches(m, patterns) or (planned is not None and player_index.layer_id(m) not in planned)
+        ]
         if missing and sample.optional:
             continue
         if missing:
@@ -128,7 +139,9 @@ def build_plan(catalog, default_look, config, patterns=None, animations=None) ->
         usable = []
         for spec in specs:
             tool = spec.tools[0] if spec.tools else None
-            if tool is not None and not _matches(f"player-tool-{tool}", patterns):
+            if tool is not None and (
+                not _matches(f"player-tool-{tool}", patterns) or (planned is not None and f"tool-{tool}" not in planned)
+            ):
                 notes.append(f"{sample.name}: {spec.name} no se renderiza, falta la herramienta {tool}")
                 continue
             if tool is not None and tool_animations and tool not in tool_animations.values():
@@ -179,6 +192,7 @@ def main(argv=None, *, emit=print) -> int:
     plan.add_argument("--config", required=True)
     plan.add_argument("--layers")
     plan.add_argument("--animations")
+    plan.add_argument("--layer-plan", help="the plan of the layers of this run (player_plan.py --out)")
     plan.add_argument("--out", required=True)
     manifest = sub.add_parser("manifest")
     manifest.add_argument("--catalog", required=True)
@@ -195,7 +209,10 @@ def main(argv=None, *, emit=print) -> int:
         default = player_sheets.read_options(data).default_look
         if args.command == "plan":
             config = player_plan.load_plan_config(args.config)
-            result = build_plan(catalog, default, config, player_plan._split(args.layers), player_plan._split(args.animations))
+            planned = planned_layers(args.layer_plan) if args.layer_plan else None
+            result = build_plan(
+                catalog, default, config, player_plan._split(args.layers), player_plan._split(args.animations), planned
+            )
             Path(args.out).parent.mkdir(parents=True, exist_ok=True)
             Path(args.out).write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
             for warning in result["warnings"]:

@@ -125,3 +125,11 @@ def test_the_script_uses_the_table():
     text = (TOOL_DIR / "ci" / "box_checks.py").read_text()
     assert "from box_cases import CASES, DIRECTIONS" in text
     assert "\nCASES = [" not in text
+
+
+def test_the_spill_is_measured_on_a_whole_frame():
+    """With the border render the outside of the box is empty: the spill would be 0 by
+    construction (reviewer of 010f)."""
+    text = (TOOL_DIR / "ci" / "box_checks.py").read_text()
+    loop = text.split("for layer, animations in CASES:")[1]
+    assert 'data["render_box"] = False' in loop.split("load_and_validate")[0]

@@ -11,7 +11,7 @@ from common.parts import Part
 MARGIN = 0.014  # tiles that a piece of cloth is thicker than the part it covers
 
 
-END_OVERSHOOT = 0.012  # tiles a section goes past the end of the limb it reaches
+END_OVERSHOOT = 0.004  # tiles a section goes past the end of the limb it reaches
 MIN_LUMA_GAP = 22.0  # levels (0-255) between a colour and its darker tone, see ``with_gap``
 
 

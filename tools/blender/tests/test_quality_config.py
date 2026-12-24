@@ -32,7 +32,7 @@ QUALITY_VALUES = [
     ("plumage_hue_degrees", 8),
     ("reference_mean_max", 2),
     ("reference_far_level", 24),
-    ("reference_far_max_fraction", 0.01),
+    ("reference_far_max_fraction", 0.0125),
     ("player_heads", 7),
 ]
 

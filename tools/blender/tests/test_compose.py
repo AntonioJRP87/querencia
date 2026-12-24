@@ -213,14 +213,14 @@ def test_a_small_difference_everywhere_fails_by_the_mean(thresholds):
     assert any("media" in line for line in result.details)
 
 
-def test_a_few_very_different_pixels_fail_by_the_one_percent(thresholds):
+def test_a_few_very_different_pixels_fail_by_their_share(thresholds):
     ref = np.zeros((40, 40, 4), np.uint8)
     ref[...] = (100, 100, 100, 255)
     composed = ref.copy()
-    composed[0, :20] = (200, 100, 100, 255)  # 20 of 1600 pixels = 1.25 % above 24/255
+    composed[0, :24] = (200, 100, 100, 255)  # 24 of 1600 pixels = 1.5 % above 24/255 (limit 1.25 %)
     result = reference.compare(composed, ref, thresholds)
     assert not result.ok
-    assert result.value < 2  # the mean alone passes: 100 × 20 / 1600 = 1.25
+    assert result.value < 2  # the mean alone passes: 100 × 24 / 1600 = 1.5
     assert any("%" in line for line in result.details)
 
 

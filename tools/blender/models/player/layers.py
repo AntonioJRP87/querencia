@@ -26,7 +26,7 @@ PILOT_ANIMATIONS = ("idle", "walk", "run", "walk-tired", "dig")
 # Spec 010f, T8: the same four layers and the 24 layers of the 12 outfits with every animation.
 DEFAULT_LAYERS = (
     "body-s1", "body-s2", "features-s1", "features-s2",
-    "outfit-market-*", "outfit-summer-*", "outfit-knitwear-*",
+    "outfit-*-s1", "outfit-*-s2",
 )
 DEFAULT_ANIMATIONS = ()  # () = all of them
 

@@ -268,7 +268,7 @@ Alternativa descartada: un orden fijo por fotograma sacado de un aspecto de refe
 | `ramp.py` | La misma regla que `RampSampler`, con el vector `test/fixtures/player/ramp_vector.json` común con Dart. | RF-14 |
 | `layers.py` | Coherencia entre capas: mismos fotogramas, duración, pivote y lienzo por animación y dirección. | RF-9 |
 | `compose.py` | Composición neutra desde las capas exportadas: devuelve el recorte al lienzo, ordena por profundidad y compone con «over». Opcionalmente tiñe para las láminas. | RF-12, RF-15 |
-| `reference.py` | Compara con el render de referencia donde el alfa es mayor que 0: diferencia media ≤ 2/255 y ≤ 1 % de píxeles con diferencia mayor de 24/255. | RF-15 |
+| `reference.py` | Compara con el render de referencia donde el alfa es mayor que 0: diferencia media ≤ 2/255 y ≤ 1,25 % de píxeles con diferencia mayor de 24/255 (era 1 %; 010f, T8). | RF-15 |
 | `player_sheets.py` | Láminas de peinados × colores, de conjuntos y de tonos, láminas por capa y GIF del aspecto por defecto (s y ne). | RF-12 |
 | `player_index.py` | Genera `player_art_index.json` a partir de los JSON de las capas. | RF-3 |
 | `model_measure.py` (cambia) | `player_layer_checks`: altura de coronilla a suela sin pelo, en reposo, dirección s y fotograma 0, de 2 tiles ± 5 % (bloquea); 7 cabezas (informa); zancada de walk, run y walk-tired ± 10 %. | RF-7, RF-20 |

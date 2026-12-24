@@ -11,6 +11,7 @@ from common.parts import Part
 MARGIN = 0.014  # tiles that a piece of cloth is thicker than the part it covers
 
 
+END_OVERSHOOT = 0.012  # tiles a section goes past the end of the limb it reaches
 MIN_LUMA_GAP = 22.0  # levels (0-255) between a colour and its darker tone, see ``with_gap``
 
 
@@ -135,6 +136,10 @@ class Cloth:
             raise ValueError("la sección va de 0 a 1 de abajo arriba")
         depth = 2 * raw.size[2]
         bottom = raw.center[2] - raw.size[2]
-        centre_z = bottom + depth * (low + high) / 2
-        size = (raw.size[0] + margin, raw.size[1] + margin, depth * (high - low) / 2)
+        # Where the piece reaches the end of the limb its cap would lie in the plane of the cap of
+        # the body (a holdout): it flickers black. It goes a little past it instead.
+        start = bottom + depth * low - (END_OVERSHOOT if low == 0.0 else 0.0)
+        end = bottom + depth * high + (END_OVERSHOOT if high == 1.0 else 0.0)
+        centre_z = (start + end) / 2
+        size = (raw.size[0] + margin, raw.size[1] + margin, (end - start) / 2)
         return self.moved(Part(name, "cylinder", (raw.center[0], raw.center[1], centre_z), size, color))

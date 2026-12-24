@@ -111,8 +111,9 @@ def test_shorts_end_at_the_knee_and_leave_the_shin_bare():
     assert not any("Shin" in n for n in names)
     leg = {p.name: p for p in outfit.parts}["ShortsLegL"]
     thigh = body["ThighL"]
-    assert leg.low[2] == pytest.approx(thigh.low[2], abs=1e-6)
-    assert leg.high[2] == pytest.approx(thigh.high[2], abs=1e-6)
+    # a little past both ends of the thigh, so that its caps are not in the plane of the body's
+    assert leg.low[2] == pytest.approx(thigh.low[2] - cloth.END_OVERSHOOT, abs=1e-6)
+    assert leg.high[2] == pytest.approx(thigh.high[2] + cloth.END_OVERSHOOT, abs=1e-6)
 
 
 def test_sandals_have_a_sole_on_the_floor_and_a_band_over_the_foot():
@@ -139,9 +140,29 @@ def test_section_checks_its_arguments():
         cl.section("Torso", "X", (0.1, 0.1, 0.1), 0.0, 1.0)
     with pytest.raises(ValueError):
         cl.section("ThighL", "X", (0.1, 0.1, 0.1), 0.6, 0.4)
+    thigh = {p.name: p for p in layout.body_of("s1").body_parts}["ThighL"]
     half = cl.section("ThighL", "X", (0.1, 0.1, 0.1), 0.0, 0.5)
     whole = cl.section("ThighL", "X", (0.1, 0.1, 0.1), 0.0, 1.0)
-    assert half.size[2] == pytest.approx(whole.size[2] / 2)
+    assert whole.size[2] == pytest.approx(thigh.size[2] + cloth.END_OVERSHOOT)
+    assert half.size[2] == pytest.approx(thigh.size[2] / 2 + cloth.END_OVERSHOOT / 2)
+
+
+def test_the_end_of_a_section_that_reaches_the_end_of_the_limb_goes_past_it():
+    """A cap of the cloth in the same plane as the cap of the body flickers (z-fighting
+    with the holdout); the market sleeve and the summer shorts showed it (spec 010f, T8)."""
+    cl = layout.cloth_of("s1")
+    body = {p.name: p for p in layout.body_of("s1").body_parts}["UpperArmL"]
+    bottom, top = body.center[2] - body.size[2], body.center[2] + body.size[2]
+    low = cl.section("UpperArmL", "X", (0.1, 0.1, 0.1), 0.0, 0.3)
+    high = cl.section("UpperArmL", "X", (0.1, 0.1, 0.1), 0.3, 1.0)
+    middle = cl.section("UpperArmL", "X", (0.1, 0.1, 0.1), 0.2, 0.8)
+    def edges(part):
+        return part.center[2] - part.size[2], part.center[2] + part.size[2]
+    assert edges(low)[0] < bottom - cloth.END_OVERSHOOT / 2
+    assert edges(high)[1] > top + cloth.END_OVERSHOOT / 2
+    assert edges(low)[1] == pytest.approx(bottom + 0.3 * (top - bottom))
+    assert edges(high)[0] == pytest.approx(bottom + 0.3 * (top - bottom))
+    assert edges(middle) == pytest.approx((bottom + 0.2 * (top - bottom), bottom + 0.8 * (top - bottom)))
 
 
 def test_two_pieces_with_the_same_name_in_an_outfit_are_an_error():
@@ -280,7 +301,7 @@ def test_a_vest_has_no_sleeves_and_a_rolled_sleeve_stops_at_the_elbow():
     assert set(pieces.vest(cl, (0.3, 0.1, 0.1)).bones) == {"body"}
     rolled = {p.name: p for p in pieces.shirt(cl, (0.5, 0.4, 0.3), rolled=True).parts}
     body = {p.name: p for p in layout.body_of("s1").body_parts}
-    assert rolled["ShirtRollL"].low[2] == pytest.approx(body["UpperArmL"].low[2], abs=1e-6)
+    assert rolled["ShirtRollL"].low[2] == pytest.approx(body["UpperArmL"].low[2] - cloth.END_OVERSHOOT, abs=1e-6)
     assert rolled["ShirtRollL"].size[0] > rolled["ShirtSleeveL"].size[0]
     assert "ShirtCuffL" not in rolled
     with pytest.raises(ValueError):

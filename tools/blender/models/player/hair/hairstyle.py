@@ -5,7 +5,7 @@ amount as the body. The hairstyle modules (``short.py``...) only hold their numb
 The hair goes in greys (RF-6): the game tints it with the ramp of the hair colour."""
 from __future__ import annotations
 
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 
 # The two greys of the hair (linear): the tint ramp goes from black to white.
 HAIR_LIGHT = (0.85, 0.85, 0.85)
@@ -22,6 +22,7 @@ class Hair:
     parts: list
     bones: dict
     fur: list
+    strand: dict = field(default_factory=dict)  # options of ``common.fur.add_hair`` (thickness, curl)
 
     def in_scene(self) -> "Hair":
         """The same hairstyle with every piece named ``<id>_<name>``: the objects of Blender
@@ -33,6 +34,7 @@ class Hair:
             [replace(p, name=prefix + p.name) for p in self.parts],
             {bone: tuple(prefix + n for n in names) for bone, names in self.bones.items()},
             [replace(f, part=prefix + f.part) for f in self.fur],
+            dict(self.strand),
         )
 
 

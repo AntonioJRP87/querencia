@@ -14,7 +14,7 @@ def build(hair_id, scene, armature, silhouette):
     scene.collection.children.link(collection)
     parts = solids.build_parts(collection, hair.parts, lambda part: materials.hair(part.name + "_mat"))
     player_rig.skin_layer(armature, parts, hair.bones)
-    fur.add_hair(parts, hair.fur)
+    fur.add_hair(parts, hair.fur, **hair.strand)
     return collection
 
 

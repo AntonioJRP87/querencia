@@ -393,3 +393,30 @@ def outfit_floor_check(name: str, lowest: float, tolerance: float, body_lowest: 
     ok = math.isfinite(below) and below >= -tolerance
     details = () if ok else (f"Una pieza de {name} baja a {lowest:.3f} tiles, {-below:.3f} más que el cuerpo ({body_lowest:.3f}).",)
     return CheckResult(f"{name}_above_ground", ok, below, -tolerance, details)
+
+
+HAIR_FRONT_TOLERANCE = 0.002  # tiles a hair piece may go in front of the plane of the face
+HAIR_MAX_HEIGHT = 2.25  # tiles: the figure with its hair, from the sole to the highest strand
+
+
+def hair_fit_check(name: str, skull: Box, pieces: Sequence[Box]) -> CheckResult:
+    """The hair fits the skull (spec 010g): some piece reaches the crown, some piece reaches the
+    back of the head (+Y is behind the figure) and no piece goes in front of the plane of the
+    face (-Y), so that the features stay visible."""
+    problems = []
+    if not any(p[1][2] >= skull[1][2] - 0.01 for p in pieces):
+        problems.append(f"{name} no llega a la coronilla.")
+    if not any(p[1][1] >= skull[1][1] for p in pieces):
+        problems.append(f"{name} no llega a la nuca.")
+    if any(p[0][1] < skull[0][1] - HAIR_FRONT_TOLERANCE for p in pieces):
+        problems.append(f"{name} tapa la cara: una pieza sale por delante de ella.")
+    return CheckResult(f"{name}_fit", not problems, 3 - len(problems), 3, tuple(problems))
+
+
+def hair_height_check(name: str, pieces: Sequence[Box], strand_length: float, limit: float = HAIR_MAX_HEIGHT) -> CheckResult:
+    """With the hair on, the highest point (the top of the pieces plus the longest strand) stays
+    under ``limit`` tiles."""
+    top = max(p[1][2] for p in pieces) + strand_length
+    ok = math.isfinite(top) and top <= limit
+    details = () if ok else (f"{name} llega a {top:.3f} tiles y el límite es {limit}.",)
+    return CheckResult(f"{name}_height", ok, top, limit, details)

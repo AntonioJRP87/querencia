@@ -206,6 +206,51 @@ def test_without_references_nothing_is_measured(catalog, thresholds):
     assert results == [] and "no hay renders de referencia" in notes[0]
 
 
+# ---- outfit samples (spec 010f, T7) ----------------------------------------
+
+OUTFIT_SAMPLE = review.Sample("reference-outfit-workwear-s1", "s1", None, "workwear")
+OUTFIT_LOOK = {k: v for k, v in LOOK.items() if "hair" not in k}
+
+
+def outfit_reference(layers, **kwargs):
+    stack = [LayerExport(m, k, layers[m]) for k, m in review.base_models(OUTFIT_SAMPLE)]
+    image = compose.compose_layers(stack, "idle", "s", 0)
+    ref = FakeLayer((0, 0, 0), (0, 0, 0, 0), **kwargs)
+    ref.frame = lambda *a, **k: image
+    return ref
+
+
+def test_an_outfit_sample_is_measured_without_hair(catalog, thresholds):
+    results, notes = review.check_samples(
+        OUTFIT_LOOK, {OUTFIT_SAMPLE.name: outfit_reference(OUTFIT_LOOK)}, [OUTFIT_SAMPLE], catalog, thresholds,
+        set(OUTFIT_LOOK), [],
+    )
+    assert [(r.name, r.ok) for r in results] == [("reference[reference-outfit-workwear-s1]", True)] and notes == []
+
+
+def test_an_outfit_sample_is_only_measured_in_its_animations(catalog, thresholds):
+    body = FakeLayer((128, 128, 128), (10, 10, 40, 50), animations=("idle", "run"))
+    layers = dict(OUTFIT_LOOK, **{"player-body-s1": body, "player-outfit-workwear-s1": FakeLayer((200, 60, 60), (10, 25, 40, 45), animations=("idle", "run"))})
+    ref = outfit_reference(layers, animations=("idle",))
+    results, _ = review.check_samples(layers, {OUTFIT_SAMPLE.name: ref}, [OUTFIT_SAMPLE], catalog, thresholds, set(layers), [])
+    assert results[0].ok  # run is not an outfit animation: the reference does not need it
+
+
+def test_an_outfit_sample_is_skipped_without_a_note_when_it_does_not_apply(catalog, thresholds):
+    partial = {k: v for k, v in OUTFIT_LOOK.items() if "outfit" not in k}
+    for layers, changed in ((partial, set(partial)), (OUTFIT_LOOK, {"player-tool-hoe"})):
+        results, notes = review.check_samples(layers, {OUTFIT_SAMPLE.name: outfit_reference(OUTFIT_LOOK)}, [OUTFIT_SAMPLE], catalog, thresholds, changed, [])
+        assert results == [] and notes == []
+
+
+def test_an_outfit_sample_that_differs_from_its_reference_fails(catalog, thresholds):
+    other = dict(OUTFIT_LOOK, **{"player-outfit-workwear-s1": FakeLayer((20, 200, 60), (10, 25, 40, 45))})
+    results, _ = review.check_samples(
+        OUTFIT_LOOK, {OUTFIT_SAMPLE.name: outfit_reference(other)}, [OUTFIT_SAMPLE], catalog, thresholds, set(OUTFIT_LOOK), []
+    )
+    assert not results[0].ok
+
+
 # ---- the command, with real exports ----------------------------------------
 
 
@@ -307,7 +352,8 @@ def test_the_samples_can_be_printed(tmp_path):
     code = review.main(["--catalog", str(CATALOG), "--print-samples"], emit=lines.append)
     assert code == 0
     printed = json.loads("\n".join(lines))
-    assert [s["name"] for s in printed] == ["reference-0", "reference-1", "reference-2"]
+    assert [s["name"] for s in printed][:3] == ["reference-0", "reference-1", "reference-2"]
+    assert "reference-outfit-festive-s2" in [s["name"] for s in printed]
 
 
 def test_the_command_needs_out_and_a_good_catalog(tmp_path):

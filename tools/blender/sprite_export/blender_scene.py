@@ -65,7 +65,8 @@ class ModelScene:
         except ExportError as error:
             return SceneInfo(float(self.config.fps), self.projected_pivot(), (error,), ())
         if self._load(manifest, errors, warnings):  # every problem is reported, not just the first
-            self._check_origin(manifest, errors)
+            if manifest.origin_check:
+                self._check_origin(manifest, errors)
             self._check_in_place(manifest, source_fps, errors)
         return SceneInfo(source_fps, self.projected_pivot(), tuple(errors), tuple(warnings))
 

@@ -9,6 +9,9 @@ from player import layout
 GRAIN_SCALE = 24.0  # per tile
 GRAIN_STRENGTH = 1.0
 PATCH_CONTRAST = 0.3
+# The grain of the cloth of the outfits is coarser: the denoiser removes a grain of 6 px and a
+# large dark surface came out flat in blocks of 16 px (CI of the spec 010f, T6).
+CLOTH_GRAIN_SCALE = 10.0  # per tile: features of about 16 px
 RELIEF = 0.5
 
 
@@ -39,15 +42,16 @@ def feature(name, color):
     )
 
 
-def cloth(name, color):
-    """The material of an outfit or a tool, in its final colour and its alternative."""
+def cloth(name, color, patch_contrast=PATCH_CONTRAST, grain_scale=GRAIN_SCALE):
+    """The material of an outfit or a tool, in its final colour and its alternative. The outfits
+    pass the contrast of the grain that their colour needs (``outfits/cloth.grain_contrast``)."""
     return materials.make_fur_material(
         name,
         color,
         layout.CLOTH_ALT[color],
-        grain_scale=GRAIN_SCALE,
+        grain_scale=grain_scale,
         grain_strength=GRAIN_STRENGTH,
-        patch_contrast=PATCH_CONTRAST,
+        patch_contrast=patch_contrast,
         bump=RELIEF,
     )
 

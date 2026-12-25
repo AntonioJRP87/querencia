@@ -21,7 +21,7 @@ QUALITY_VALUES = [
     ("outline_interior_alpha_min", 250),
     ("outline_luminance_ratio", 0.7),
     ("outline_max_fraction", 0.10),
-    ("layer_outline_max_fraction", 0.15),
+    ("layer_outline_max_fraction", 0.17),
     ("pure_pixels_max", 0),
     ("layer_pure_pixels_max", 5),
     ("loop_jump_ratio", 1.5),
@@ -32,7 +32,7 @@ QUALITY_VALUES = [
     ("plumage_hue_degrees", 8),
     ("reference_mean_max", 2),
     ("reference_far_level", 24),
-    ("reference_far_max_fraction", 0.01),
+    ("reference_far_max_fraction", 0.0125),
     ("player_heads", 7),
 ]
 

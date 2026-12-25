@@ -26,6 +26,7 @@ sys.path.insert(0, str(TOOL / "models"))
 
 from common import posing  # noqa: E402
 from player import gait, layout, poses  # noqa: E402
+from player.outfits import cloth  # noqa: E402
 from sprite_export import model_measure  # noqa: E402
 from sprite_export.config import load_config  # noqa: E402
 
@@ -82,10 +83,11 @@ SILHOUETTE = layout.SILHOUETTE  # the one this run checks (main sets it)
 
 
 def layer_collections():
-    """The layers of the silhouette: only silhouette 1 has the pilot layers."""
+    """The layers of the silhouette: the outfits of both; the hair and the tool of the pilot only in silhouette 1."""
     names = [layout.BODY_COLLECTION, layout.FEATURES_COLLECTION]
+    names += [cloth.collection_name(outfit_id) for outfit_id in layout.OUTFIT_MODULES]
     if SILHOUETTE == layout.SILHOUETTE:
-        names += [layout.OUTFIT_COLLECTION, layout.HAIR_COLLECTION, layout.TOOL_COLLECTION]
+        names += [layout.HAIR_COLLECTION, layout.TOOL_COLLECTION]
     return tuple(names)
 
 
@@ -141,6 +143,20 @@ def layers_check():
     if not ok:
         details = (f"Faltan o están vacías las colecciones {missing}; hebras {strands} de {expected}.",)
     return model_measure.CheckResult("layers", ok, len(names) - len(missing), len(names), details)
+
+
+def outfits_check():
+    """Every outfit has its collection with exactly the pieces that ``layout``
+    gives for this silhouette (the same names in both silhouettes)."""
+    wrong = []
+    for outfit_id in layout.OUTFIT_MODULES:
+        outfit = layout.outfit_of(outfit_id, SILHOUETTE).in_scene()
+        found = sorted(obj.name for obj in collection_objects(outfit.collection))
+        expected = sorted(part.name for part in outfit.parts)
+        if found != expected:
+            wrong.append(f"{outfit.collection}: {found} y se esperaba {expected}.")
+    total = len(layout.OUTFIT_MODULES)
+    return model_measure.CheckResult("outfits", not wrong, total - len(wrong), total, tuple(wrong))
 
 
 def pose_points(rig):
@@ -262,6 +278,52 @@ def floor_checks(rig):
     return results
 
 
+FLOOR_SAMPLE_STEP = 4  # frames between two samples of the cloth over the floor
+
+
+def outfit_checks(config, rig):
+    """For every outfit: it covers the torso and the hips, the figure keeps its
+    height with it on, and no piece goes under the ground in any animation but
+    the sleep (spec 010f, T5)."""
+    from mathutils import Vector
+
+    scene = bpy.context.scene
+    scene.frame_set(1)
+    bpy.context.view_layer.update()
+    body = world_points(collection_objects(layout.BODY_COLLECTION))
+    meshes = [p for obj in collection_objects(layout.BODY_COLLECTION) if obj.type == "MESH" for p in body[obj.name]]
+    body_box = model_measure.box_of(meshes)
+    torso, pelvis = model_measure.box_of(body["Torso"]), model_measure.box_of(body["Pelvis"])
+    results, objects = [], {}
+    for outfit_id in layout.OUTFIT_MODULES:
+        collection = cloth.collection_name(outfit_id)
+        objects[outfit_id] = [obj for obj in collection_objects(collection) if obj.type == "MESH"]
+        boxes = [model_measure.box_of(p) for p in world_points(objects[outfit_id]).values()]
+        results.append(model_measure.outfit_coverage_check(f"outfit_{outfit_id}", torso, pelvis, boxes))
+        results.append(model_measure.outfit_height_check(f"outfit_{outfit_id}", body_box, boxes, config))
+    lowest = {outfit_id: 1e9 for outfit_id in objects}
+    body_meshes = [obj for obj in collection_objects(layout.BODY_COLLECTION) if obj.type == "MESH"]
+    body_lowest = 1e9
+    for name, (start, end) in layout.ANIMATION_FRAMES.items():
+        action = bpy.data.actions.get(name)
+        if action is None or name == "sleep":
+            continue  # animation_checks reports a missing one; the sleep lies down
+        posing.assign_action(rig, action)
+        for frame in sorted({*range(start, end + 1, FLOOR_SAMPLE_STEP), end}):
+            scene.frame_set(frame)
+            graph = bpy.context.evaluated_depsgraph_get()
+            def lowest_of(obj):
+                evaluated = obj.evaluated_get(graph)
+                return min((evaluated.matrix_world @ Vector(c)).z for c in evaluated.bound_box)
+
+            body_lowest = min([body_lowest] + [lowest_of(obj) for obj in body_meshes])
+            for outfit_id, meshes_of in objects.items():
+                lowest[outfit_id] = min([lowest[outfit_id]] + [lowest_of(obj) for obj in meshes_of])
+    for outfit_id, value in lowest.items():
+        results.append(model_measure.outfit_floor_check(f"outfit_{outfit_id}", value, FLOOR_TOLERANCE, body_lowest))
+    return results
+
+
 def main():
     global SILHOUETTE
     args = arguments()
@@ -294,6 +356,7 @@ def main():
         )
     )
     results.append(layers_check())
+    results.append(outfits_check())
     stored = fingerprints()
 
     rig = bpy.data.objects.get(layout.RIG_NAME)
@@ -302,6 +365,7 @@ def main():
     else:
         results.extend(animation_checks(config, rig))
         results.extend(floor_checks(rig))
+        results.extend(outfit_checks(config, rig))
 
     failures = []
     for r in results:

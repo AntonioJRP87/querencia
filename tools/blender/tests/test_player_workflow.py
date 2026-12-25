@@ -105,7 +105,8 @@ def test_the_pilot_filter_is_the_one_of_the_layers_module():
     sys.path.insert(0, str(TOOL_DIR / "models"))
     layers = importlib.import_module("player.layers")
     assert re.search(r"DEFAULT_LAYERS:\s*(\S+)", TEXT).group(1).split(",") == list(layers.DEFAULT_LAYERS)
-    assert re.search(r"DEFAULT_ANIMATIONS:\s*(\S+)", TEXT).group(1) == "all"
+    animations = re.search(r"DEFAULT_ANIMATIONS:\s*(\S+)", TEXT).group(1)
+    assert animations == (",".join(layers.DEFAULT_ANIMATIONS) or "all")
     assert "INPUT_LAYERS:-$DEFAULT_LAYERS" in job("plan") and "INPUT_ANIMATIONS:-$DEFAULT_ANIMATIONS" in job("plan")
     assert 'test "$animations" = all ||' in job("plan")
 
@@ -219,3 +220,30 @@ def test_the_build_writes_one_blend_per_silhouette_and_the_checks_take_the_silho
     assert "for silhouette in layout.SILHOUETTES" in build and "layout.blend_name(silhouette)" in build
     checks = (TOOL_DIR / "ci" / "player_checks.py").read_text(encoding="utf-8")
     assert "--silhouette" in checks and "layout.body_of(SILHOUETTE)" in checks
+
+
+# ---- what a push exports (reviewer of 010f) -------------------------------------------------
+
+
+def test_a_pull_request_compares_with_the_last_commit_whose_run_passed():
+    block = job("plan")
+    assert "gh run list" in block and "--status success" in block and "--workflow sprites-export-player.yml" in block
+    assert 'git merge-base --is-ancestor "$last" "$GITHUB_SHA"' in block
+    assert 'BASE_SHA="$last"' in block
+    assert "GH_TOKEN: ${{ github.token }}" in block and "HEAD_REF: ${{ github.head_ref }}" in block
+
+
+def test_the_references_follow_the_plan_of_the_layers():
+    assert '--layer-plan "$RUNNER_TEMP/plan.json"' in job("plan")
+
+
+def test_the_cases_of_the_render_box_trigger_the_workflow():
+    for name in ("pull_request", "push"):
+        assert "'tools/blender/ci/box_*'" in trigger(name)
+
+
+def test_merge_and_review_have_the_timeouts_of_the_rnf3_exception():
+    """The two jobs that do not render may last more than 60 minutes (spec 010, RNF-3, exception
+    of 25 dec 2026): their limits are written down, not left to chance."""
+    assert int(re.search(r"timeout-minutes:\s*(\d+)", job("merge")).group(1)) == 240
+    assert int(re.search(r"timeout-minutes:\s*(\d+)", job("review")).group(1)) == 90

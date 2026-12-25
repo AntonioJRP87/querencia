@@ -25,6 +25,7 @@ TOOL = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(TOOL))
 sys.path.insert(0, str(TOOL / "ci"))
 
+from box_cases import CASES, DIRECTIONS  # noqa: E402
 from player_manifest import build_manifest_data  # noqa: E402
 
 from sprite_export import player_index, png_io, trim  # noqa: E402
@@ -34,15 +35,8 @@ from sprite_export.pipeline import FramePlan  # noqa: E402
 from sprite_export.validation import load_and_validate  # noqa: E402
 
 CATALOG = TOOL.parents[1] / "assets" / "data" / "player_catalog.json"
-# Layer, animations to sample: the widest silhouettes and the hair (its strands
-# leave the mesh the most) and the tool (the hoe leaves the body on dig).
-CASES = [
-    ("body-s1", ("walk", "run")),
-    ("outfit-workwear-s1", ("walk",)),
-    ("hair-short-s1", ("walk", "run")),
-    ("tool-hoe", ("dig",)),
-]
-DIRECTIONS = ("s", "ne", "w")
+# Layer, animations to sample: ci/box_cases.py (the widest silhouettes, the hair, the tool and
+# the loose clothes on both silhouettes).
 # The border render against the full render, with the real settings of the export
 # (denoise and samples of the configuration): frames, mean and worst difference.
 BORDER_CASES = [("body-s1", "walk", "e"), ("body-s1", "walk", "ne"), ("hair-short-s1", "run", "s"), ("tool-hoe", "dig", "w")]
@@ -132,6 +126,9 @@ def main():
         folder = Path(folder)
         for layer, animations in CASES:
             data = build_manifest_data(catalog, layer, animations)
+            # A whole frame: with the border render outside the box is empty and the spill is 0 by
+            # construction (reviewer of 010f).
+            data["render_box"] = False
             path = folder / f"{layer}.json"
             data["blend"] = str(TOOL / "models" / data["blend"])
             path.write_text(json.dumps(data), encoding="utf-8")

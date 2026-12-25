@@ -48,8 +48,14 @@ class Sample:
 
     name: str
     silhouette: str
-    hairstyle: str
+    hairstyle: str | None
     outfit: str
+
+    @property
+    def optional(self) -> bool:
+        """An outfit sample (no hair, no tool): it is measured only when its
+        layers are among those exported and it is left out without a note."""
+        return self.hairstyle is None
 
 
 def sample_looks(catalog: player_index.Catalog, default: player_sheets.Look, seed: int = SEED) -> list[Sample]:
@@ -68,15 +74,35 @@ def sample_looks(catalog: player_index.Catalog, default: player_sheets.Look, see
     return found
 
 
+OUTFIT_ANIMATIONS = ("idle", "walk", "sleep", "celebrate")  # the ones an outfit sample is measured in
+
+
+def outfit_samples(catalog: player_index.Catalog) -> list[Sample]:
+    """One sample per outfit and silhouette: body, features and that outfit
+    (spec 010f, T7)."""
+    return [
+        Sample(f"reference-outfit-{outfit}-{silhouette}", silhouette, None, outfit)
+        for outfit in catalog.outfits
+        for silhouette in catalog.silhouettes
+    ]
+
+
+def all_samples(catalog: player_index.Catalog, default: player_sheets.Look) -> list[Sample]:
+    """The looks of the review and the outfit samples."""
+    return sample_looks(catalog, default) + outfit_samples(catalog)
+
+
 def base_models(sample: Sample) -> list[tuple[str, str]]:
     """(kind, model) of the layers of a sample that are always drawn."""
     s = sample.silhouette
-    return [
+    models = [
         ("body", f"player-body-{s}"),
         ("features", f"player-features-{s}"),
         ("outfit", f"player-outfit-{sample.outfit}-{s}"),
-        ("hair", f"player-hair-{sample.hairstyle}-{s}"),
     ]
+    if sample.hairstyle is not None:
+        models.append(("hair", f"player-hair-{sample.hairstyle}-{s}"))
+    return models
 
 
 def load_layers(catalog, changed_dir, base_dir):
@@ -123,6 +149,8 @@ def check_samples(layers, references, samples, catalog, thresholds, changed, too
         wanted = base_models(sample)
         missing = [model for _, model in wanted if model not in layers]
         used = {model for _, model in wanted} | {f"player-tool-{t}" for t in tools}
+        if sample.optional and (missing or not used & changed):
+            continue
         if not used & changed:
             notes.append(f"{sample.name}: no usa capas cambiadas; no se mide.")
         elif missing:
@@ -145,7 +173,7 @@ def _measure(sample, wanted, layers, ref, catalog, thresholds) -> CheckResult:
     # Every animation of the body, in s and ne, must be in the reference: a
     # broken or cut reference must not let the comparison pass.
     for animation in body.animations:
-        if animation not in tool_of:
+        if animation not in tool_of or (sample.optional and animation not in OUTFIT_ANIMATIONS):
             continue
         members = list(wanted)
         if tool_of[animation] is not None and f"player-tool-{tool_of[animation]}" in layers:
@@ -205,7 +233,7 @@ def review(args, emit) -> int:
     catalog_data = json.loads(Path(args.catalog).read_text(encoding="utf-8"))
     options = player_sheets.read_options(catalog_data)
     config = load_config(Path(args.config))
-    samples = sample_looks(catalog, options.default_look)
+    samples = all_samples(catalog, options.default_look)
     if args.print_samples:
         emit(json.dumps([s.__dict__ for s in samples], indent=2))
         return int(ExitCode.OK)

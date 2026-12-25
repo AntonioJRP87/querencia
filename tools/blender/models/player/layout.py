@@ -19,7 +19,7 @@ from player.outfits import apron, festive, garden, herding, knitwear, market, ov
 from player.hair import bob, braid, bun, buzz, curly, long, ponytail, short
 from player.hair.hairstyle import HAIR_DARK, HAIR_LIGHT, Hair  # noqa: F401 (the greys are read from here)
 from player.outfits.cloth import MARGIN, Cloth, Outfit, with_gap
-from player.tools import hoe
+from player.tools import basket, brush, bucket, hoe, shears, sickle, spade, watering_can
 from player.tools.tool import ALT as TOOL_ALT, IRON, WOOD, Tool  # noqa: F401
 
 # The outfits of the catalog that have their numbers, by id (spec 010f adds the rest).
@@ -33,7 +33,10 @@ OUTFIT_MODULES = {
 HAIR_MODULES = {
     "short": short, "buzz": buzz, "bob": bob, "long": long, "ponytail": ponytail, "bun": bun, "curly": curly, "braid": braid,
 }
-TOOL_MODULES = {"hoe": hoe}
+TOOL_MODULES = {
+    "hoe": hoe, "spade": spade, "watering-can": watering_can, "sickle": sickle, "bucket": bucket, "shears": shears,
+    "brush": brush, "basket": basket,
+}
 
 SILHOUETTE = "s1"
 RIG_NAME = "PlayerRig"
@@ -291,6 +294,10 @@ SHIFT = tuple(a - b for a, b in zip(_ALL[0].center, _BODY[0].center))
 # The outfits and the tool keep their final colour (linear values, never pure black or white);
 # the game does not tint them. The skin and the hair are the grey layers.
 CLOTH_ALT = dict(TOOL_ALT)
+for _tool in TOOL_MODULES.values():
+    _own = getattr(_tool, "ALT", {})
+    if _own is not TOOL_ALT:  # the shared wood and iron keep their own dark tones
+        CLOTH_ALT.update({color: with_gap(color, alt) for color, alt in _own.items()})
 for _module in OUTFIT_MODULES.values():
     CLOTH_ALT.update({color: with_gap(color, alt) for color, alt in _module.ALT.items()})
 # The darker tone of the colour of each piece goes by colour: two outfits never share one with

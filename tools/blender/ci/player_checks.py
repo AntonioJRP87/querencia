@@ -25,7 +25,7 @@ import bpy  # noqa: E402
 sys.path.insert(0, str(TOOL / "models"))
 
 from common import posing  # noqa: E402
-from player import gait, layout, poses  # noqa: E402
+from player import gait, layers, layout, poses  # noqa: E402
 from player.hair import hairstyle  # noqa: E402
 from player.outfits import cloth  # noqa: E402
 from player.tools import tool  # noqa: E402
@@ -327,6 +327,48 @@ def outfit_checks(config, rig):
     return results
 
 
+GRIP_TOLERANCE = 0.03  # tiles the centre of a tool may move in the frame of the right hand
+
+
+def tool_checks(rig):
+    """Every tool stays in the right hand in the animations that use it (spec 010g, T4): the
+    centre of the box of its pieces, in the frame of the bone ``hand_r``, does not move more than
+    ``GRIP_TOLERANCE`` over the animation. The tools live only in the first silhouette."""
+    from mathutils import Vector
+
+    if SILHOUETTE != layout.SILHOUETTE:
+        return []
+    catalog = layers.load()
+    scene = bpy.context.scene
+    results = []
+    for tool_id in layout.TOOL_MODULES:
+        objects = [obj for obj in collection_objects(tool.collection_name(tool_id)) if obj.type == "MESH"]
+        worst, sampled = 0.0, 0
+        for animation in catalog.animations:
+            action = bpy.data.actions.get(animation.name)
+            if tool_id not in animation.tools or action is None or animation.name not in layout.ANIMATION_FRAMES:
+                continue  # animation_checks reports a missing action
+            posing.assign_action(rig, action)
+            start, end = layout.ANIMATION_FRAMES[animation.name]
+            first = None
+            for frame in sorted({*range(start, end + 1, FLOOR_SAMPLE_STEP), end}):
+                scene.frame_set(frame)
+                graph = bpy.context.evaluated_depsgraph_get()
+                inverse = (rig.matrix_world @ rig.pose.bones["hand_r"].matrix).inverted()
+                points = []
+                for obj in objects:
+                    evaluated = obj.evaluated_get(graph)
+                    points += [inverse @ (evaluated.matrix_world @ Vector(c)) for c in evaluated.bound_box]
+                centre = sum(points, Vector()) / len(points)
+                first = centre if first is None else first
+                worst = max(worst, (centre - first).length)
+                sampled += 1
+        ok = sampled > 0 and worst <= GRIP_TOLERANCE
+        details = () if ok else (f"La herramienta {tool_id} se mueve {worst:.3f} tiles respecto a la mano ({sampled} fotogramas medidos).",)
+        results.append(model_measure.CheckResult(f"tool_{tool_id.replace('-', '_')}_grip", ok, worst, GRIP_TOLERANCE, details))
+    return results
+
+
 def main():
     global SILHOUETTE
     args = arguments()
@@ -369,6 +411,7 @@ def main():
         results.extend(animation_checks(config, rig))
         results.extend(floor_checks(rig))
         results.extend(outfit_checks(config, rig))
+        results.extend(tool_checks(rig))
 
     failures = []
     for r in results:

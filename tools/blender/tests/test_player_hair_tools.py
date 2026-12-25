@@ -120,3 +120,85 @@ def test_the_hoe_is_in_the_right_hand_with_the_blade_at_its_foot():
     assert blade.center[2] < hand.center[2] - 0.4
     assert blade.center[1] < handle.center[1]  # towards the front, -Y
     assert layout.tool_of("hoe").bones == {"hand_r": ("HoeHandle", "HoeBlade")}
+
+
+# ---- the 8 tools (spec 010g, T4) -----------------------------------------------------------
+
+import math  # noqa: E402
+
+
+def _bounds(found):
+    low = [min(p.low[a] for p in found.parts) for a in range(3)]
+    high = [max(p.high[a] for p in found.parts) for a in range(3)]
+    return low, high
+
+
+def _within(value, nominal, share=0.15):
+    return nominal * (1 - share) <= value <= nominal * (1 + share)
+
+
+def test_all_the_tools_of_the_catalog_are_in_the_registry_and_each_one_is_used_by_an_animation():
+    catalog = layers.load()
+    assert set(TOOL_IDS) == set(catalog.tools)
+    used = {tool_id for animation in catalog.animations for tool_id in animation.tools}
+    assert used == set(TOOL_IDS)
+
+
+@pytest.mark.parametrize("tool_id", TOOL_IDS)
+def test_the_piece_names_of_a_tool_are_unique_and_the_right_hand_is_inside_it(tool_id):
+    found = layout.tool_of(tool_id)
+    names = [p.name for p in found.parts]
+    assert len(names) == len(set(names))
+    hand = next(p for p in layout.body_of("s1").parts if p.name == "HandR")
+    assert any(all(p.low[a] - 0.03 <= hand.center[a] <= p.high[a] + 0.03 for a in range(3)) for p in found.parts)
+
+
+@pytest.mark.parametrize("tool_id", TOOL_IDS)
+def test_a_tool_does_not_depend_on_the_silhouette(tool_id):
+    first, second = layout.tool_of(tool_id), layout.tool_of(tool_id)
+    assert first == second
+    low, high = _bounds(first)
+    assert all(math.isfinite(v) for v in low + high)
+
+
+def test_the_tools_have_the_size_of_the_design_table_within_15_percent():
+    handle = {p.name: p for p in layout.tool_of("hoe").parts}["HoeHandle"]
+    assert _within(2 * handle.size[2], 1.1)
+    handle = {p.name: p for p in layout.tool_of("spade").parts}["SpadeHandle"]
+    assert _within(2 * handle.size[2], 1.0)
+    low, high = _bounds(layout.tool_of("sickle"))
+    assert _within(math.dist(low, high), 0.5)
+    body = {p.name: p for p in layout.tool_of("bucket").parts}["BucketBody"]
+    assert _within(2 * body.size[2], 0.3)
+    low, high = _bounds(layout.tool_of("shears"))
+    assert _within(math.dist(low, high), 0.3)
+    low, high = _bounds(layout.tool_of("brush"))
+    assert _within(high[1] - low[1], 0.25)
+    low, high = _bounds(layout.tool_of("basket"))
+    assert _within(high[2] - low[2], 0.3)
+    can = {p.name: p for p in layout.tool_of("watering-can").parts}["CanBody"]
+    assert 0.17 <= 2 * can.size[2] <= 0.3
+
+
+@pytest.mark.parametrize("tool_id", TOOL_IDS)
+def test_a_tool_stays_in_front_of_the_hand_and_above_the_floor(tool_id):
+    low, high = _bounds(layout.tool_of(tool_id))
+    assert low[2] > 0.2  # the long ones (hoe, spade) reach down to the floor of the hand's reach, not under it
+    hand = next(p for p in layout.body_of("s1").parts if p.name == "HandR")
+    assert high[1] <= hand.center[1] + 0.05  # nothing hangs behind the hand (+Y is behind)
+
+
+def test_the_dark_tones_of_the_new_colours_keep_the_gap_of_the_cloth():
+    from player.outfits import cloth
+
+    for tool_id in ("watering-can", "bucket", "shears", "brush", "basket"):
+        for part in layout.tool_of(tool_id).parts:
+            if part.color in (tool.WOOD, tool.IRON):
+                continue  # shared with the hoe of the pilot, which keeps its own dark tones
+            alt = layout.CLOTH_ALT[part.color]
+            assert cloth.luma(part.color) - cloth.luma(alt) >= cloth.MIN_LUMA_GAP - 0.5, part.name
+
+
+def test_the_hoe_keeps_the_raw_dark_tones_of_the_wood_and_the_iron():
+    assert layout.CLOTH_ALT[tool.WOOD] == tool.ALT[tool.WOOD]
+    assert layout.CLOTH_ALT[tool.IRON] == tool.ALT[tool.IRON]

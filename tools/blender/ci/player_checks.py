@@ -26,7 +26,9 @@ sys.path.insert(0, str(TOOL / "models"))
 
 from common import posing  # noqa: E402
 from player import gait, layout, poses  # noqa: E402
+from player.hair import hairstyle  # noqa: E402
 from player.outfits import cloth  # noqa: E402
+from player.tools import tool  # noqa: E402
 from sprite_export import model_measure  # noqa: E402
 from sprite_export.config import load_config  # noqa: E402
 
@@ -83,11 +85,12 @@ SILHOUETTE = layout.SILHOUETTE  # the one this run checks (main sets it)
 
 
 def layer_collections():
-    """The layers of the silhouette: the outfits of both; the hair and the tool of the pilot only in silhouette 1."""
+    """The layers of the silhouette: the outfits and the hairstyles of both; the tools only in silhouette 1."""
     names = [layout.BODY_COLLECTION, layout.FEATURES_COLLECTION]
     names += [cloth.collection_name(outfit_id) for outfit_id in layout.OUTFIT_MODULES]
+    names += [hairstyle.collection_name(hair_id) for hair_id in layout.HAIR_MODULES]
     if SILHOUETTE == layout.SILHOUETTE:
-        names += [layout.HAIR_COLLECTION, layout.TOOL_COLLECTION]
+        names += [tool.collection_name(tool_id) for tool_id in layout.TOOL_MODULES]
     return tuple(names)
 
 
@@ -137,7 +140,7 @@ def layers_check():
     names = layer_collections()
     missing = [n for n in names if bpy.data.collections.get(n) is None or not bpy.data.collections[n].all_objects]
     strands = sum(system.settings.count for obj in bpy.data.objects for system in obj.particle_systems)
-    expected = sum(spec.count for spec in layout.HAIR_FUR) if SILHOUETTE == layout.SILHOUETTE else 0
+    expected = sum(spec.count for hair_id in layout.HAIR_MODULES for spec in layout.hair_of(hair_id, SILHOUETTE).fur)
     ok = not missing and strands == expected
     details = ()
     if not ok:

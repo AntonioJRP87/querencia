@@ -155,7 +155,7 @@ def test_every_outfit_piece_is_thicker_than_the_body_part_it_covers():
 
 
 def test_the_layers_keep_their_final_colours_and_the_hair_is_grey():
-    for part in layout.OUTFIT_PARTS + layout.HOE_PARTS:
+    for part in layout.OUTFIT_PARTS + layout.tool_of("hoe").parts:
         assert part.color in layout.CLOTH_ALT
         assert all(0.0 < c < 1.0 for c in part.color + layout.CLOTH_ALT[part.color])
     for tone in (layout.HAIR_LIGHT, layout.HAIR_DARK):
@@ -167,35 +167,17 @@ def test_every_part_of_a_layer_follows_exactly_one_bone():
     bones = {b.name for b in layout.BONES}
     for parts, groups in (
         (layout.OUTFIT_PARTS, layout.OUTFIT_BONES),
-        (layout.HAIR_PARTS, layout.HAIR_BONES),
-        (layout.HOE_PARTS, layout.TOOL_BONES),
+        (layout.hair_of("short", "s1").parts, layout.hair_of("short", "s1").bones),
+        (layout.tool_of("hoe").parts, layout.tool_of("hoe").bones),
     ):
         assert set(groups) <= bones
         held = [name for names in groups.values() for name in names]
         assert sorted(held) == sorted(p.name for p in parts)
 
 
-def test_the_hair_covers_the_skull_and_has_a_fixed_seed_of_its_own():
-    head = next(p for p in layout.BODY_PARTS if p.name == "Head")
-    scalp = layout.HAIR_PARTS[0]
-    assert scalp.size[0] > head.size[0] and scalp.size[1] > head.size[1]
-    assert scalp.high[2] > head.high[2] - 0.01
-    spec = layout.HAIR_FUR[0]
-    assert spec.part == scalp.name and spec.count > 0 and spec.seed == 1301
-    from conftest import TOOL_DIR as tool
-    for other in ("border_collie", "hen"):
-        text = (tool / "models" / other / ("layout.py" if other == "border_collie" else "feathers.py")).read_text()
-        assert "1301" not in text
-
-
-def test_the_hoe_is_in_the_right_hand_with_the_blade_at_its_foot():
-    hand = next(p for p in layout.BODY_PARTS if p.name == "HandR")
-    handle, blade = layout.HOE_PARTS
-    assert handle.low[0] < hand.center[0] < handle.high[0]
-    assert handle.low[2] < hand.center[2] < handle.high[2]
-    assert blade.center[2] < hand.center[2] - 0.4
-    assert blade.center[1] < handle.center[1]  # towards the front, -Y
-    assert layout.TOOL_BONES == {"hand_r": ("HoeHandle", "HoeBlade")}
+def test_the_short_hair_has_a_fixed_seed_of_its_own():
+    spec = layout.hair_of("short", "s1").fur[0]
+    assert spec.part == "Scalp" and spec.count == 2400 and spec.seed == 1301
 
 
 # ---- the two silhouettes (spec 010e, T1) ---------------------------------------------------
@@ -207,7 +189,7 @@ def test_silhouette_1_did_not_change_when_the_numbers_went_per_silhouette():
     import hashlib
 
     h = hashlib.sha256(
-        repr((layout.PARTS, layout.MARKERS, layout.BONES, layout.OUTFIT_PARTS, layout.HAIR_PARTS, layout.HOE_PARTS)).encode()
+        repr((layout.PARTS, layout.MARKERS, layout.BONES, layout.OUTFIT_PARTS, layout.hair_of("short", "s1").parts, layout.tool_of("hoe").parts)).encode()
     ).hexdigest()
     assert h == S1_GOLDEN
 

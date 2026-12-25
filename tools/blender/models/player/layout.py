@@ -14,9 +14,13 @@ features (eyes and mouth) have their final colour.
 """
 from dataclasses import dataclass
 
-from common.parts import BoneSpec, FurSpec, Part, centre, cylinder, ellipsoid
+from common.parts import BoneSpec, Part, centre, cylinder, ellipsoid
 from player.outfits import apron, festive, garden, herding, knitwear, market, overalls, rain, summer, winter, woodland, workwear
+from player.hair import short
+from player.hair.hairstyle import HAIR_DARK, HAIR_LIGHT, Hair  # noqa: F401 (the greys are read from here)
 from player.outfits.cloth import MARGIN, Cloth, Outfit, with_gap
+from player.tools import hoe
+from player.tools.tool import ALT as TOOL_ALT, IRON, WOOD, Tool  # noqa: F401
 
 # The outfits of the catalog that have their numbers, by id (spec 010f adds the rest).
 OUTFIT_MODULES = {
@@ -24,6 +28,10 @@ OUTFIT_MODULES = {
     "summer": summer, "market": market, "festive": festive, "woodland": woodland, "apron": apron,
     "overalls": overalls, "knitwear": knitwear,
 }
+
+# The hairstyles and the tools that have their numbers, by id (spec 010g adds the rest).
+HAIR_MODULES = {"short": short}
+TOOL_MODULES = {"hoe": hoe}
 
 SILHOUETTE = "s1"
 RIG_NAME = "PlayerRig"
@@ -276,19 +284,11 @@ _BODY, _FEATURES = _raw_parts(SILHOUETTES["s1"])
 # The raw coordinates of the body shifted by ``centre``: the layers are written over the raw
 # body and moved by the same amount, so that they fit it.
 SHIFT = tuple(a - b for a, b in zip(_ALL[0].center, _BODY[0].center))
-_RAW_BODY = {part.name: part for part in _BODY}
-_cloth_s1 = Cloth(_BODY, SHIFT)
-_moved = _cloth_s1.moved
 
 
 # The outfits and the tool keep their final colour (linear values, never pure black or white);
 # the game does not tint them. The skin and the hair are the grey layers.
-WOOD = (0.22, 0.11, 0.045)
-IRON = (0.30, 0.31, 0.33)
-CLOTH_ALT = {
-    WOOD: (0.15, 0.07, 0.03),
-    IRON: (0.20, 0.21, 0.23),
-}
+CLOTH_ALT = dict(TOOL_ALT)
 for _module in OUTFIT_MODULES.values():
     CLOTH_ALT.update({color: with_gap(color, alt) for color, alt in _module.ALT.items()})
 # The darker tone of the colour of each piece goes by colour: two outfits never share one with
@@ -309,8 +309,16 @@ def outfit_of(outfit_id: str, silhouette: str) -> Outfit:
     return OUTFIT_MODULES[outfit_id].make(cloth_of(silhouette))
 
 
-HAIR_COLLECTION = "Hair_short"
-TOOL_COLLECTION = "Tool_hoe"
+def hair_of(hair_id: str, silhouette: str) -> Hair:
+    """The hairstyle ``hair_id`` fitted to the skull of ``silhouette``; ``KeyError`` if there is none."""
+    return HAIR_MODULES[hair_id].make(cloth_of(silhouette))
+
+
+def tool_of(tool_id: str) -> Tool:
+    """The tool ``tool_id``, held in the right hand (common to both silhouettes)."""
+    return TOOL_MODULES[tool_id].make(cloth_of(SILHOUETTE))
+
+
 CLOTH_MARGIN = MARGIN
 
 # The work clothes on silhouette 1 (the first outfit of the catalog).
@@ -318,30 +326,3 @@ _WORKWEAR_S1 = outfit_of("workwear", "s1")
 OUTFIT_COLLECTION = _WORKWEAR_S1.collection
 OUTFIT_PARTS = _WORKWEAR_S1.parts
 OUTFIT_BONES = _WORKWEAR_S1.bones
-
-# Short hair: a cap over the top and the back of the skull where the strands grow. In greys,
-# like the skin: the game tints it with the ramp of the hair colour.
-HAIR_LIGHT = (0.85, 0.85, 0.85)
-HAIR_DARK = (0.10, 0.10, 0.10)
-_SKULL = _RAW_BODY["Head"]
-HAIR_PARTS = [
-    _moved(
-        ellipsoid(
-            "Scalp",
-            (_SKULL.center[0], _SKULL.center[1] + 0.012, _SKULL.center[2] + 0.02),
-            (_SKULL.size[0] + 0.008, _SKULL.size[1] + 0.008, _SKULL.size[2] - 0.005),
-            HAIR_LIGHT,
-        )
-    )
-]
-HAIR_FUR = [FurSpec("Scalp", 2400, 3, 0.045, (0.0, 0.3, 0.0), 1301)]
-HAIR_BONES = {"head": ("Scalp",)}
-
-# A hoe held in the right hand, the handle upright through the fist and the blade at its foot,
-# turned to the front (-Y).
-_HAND = _RAW_BODY["HandR"]
-HOE_PARTS = [
-    _moved(cylinder("HoeHandle", (_HAND.center[0], _HAND.center[1], _HAND.center[2] - 0.05), 0.017, 1.10, WOOD)),
-    _moved(ellipsoid("HoeBlade", (_HAND.center[0], _HAND.center[1] - 0.07, _HAND.center[2] - 0.60), (0.055, 0.075, 0.012), IRON)),
-]
-TOOL_BONES = {"hand_r": ("HoeHandle", "HoeBlade")}

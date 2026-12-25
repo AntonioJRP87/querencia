@@ -49,12 +49,13 @@ Hija de specs/jugador/ (spec y plan aprobados el 12 dic 2026; orden: 010d → 01
 
 ## Tareas
 
-- [ ] **T1. Peinados y herramientas como módulos, en las dos siluetas.** RF-5, RF-6, RF-11
+- [x] **T1. Peinados y herramientas como módulos, en las dos siluetas.** RF-5, RF-6, RF-11
   - Hecho cuando:
     - `hair/__init__.py` y `tools/__init__.py` registran cada pieza (`HAIR_MODULES`, `TOOL_MODULES`) como hace `OUTFIT_MODULES`, con `hair_of(id, silueta)` y `tool_of(id)`; los datos (piezas, hebras, huesos) son Python puro con tests de pytest; `short` pasa a su módulo con los mismos números y se añade en s2 (cráneo de s2); `hoe` pasa a su módulo sin cambiar sus números;
     - `build.py` construye en cada silueta sus peinados y, en la primera, todas las herramientas; `layout.py` pierde las constantes sueltas del piloto (`HAIR_PARTS`, `HOE_PARTS`…) y los tests que las usaban pasan a los módulos;
     - `player_checks` y `player_manifest` ya piden las colecciones por id; el plan (`player_plan`) sigue exportando solo la capa que cambia más cuerpo y rasgos de su silueta;
     - pytest verde y cobertura 100 %.
+  - Nota (25 dic 2026): hecho. `hair/hairstyle.py` (`Hair`, `in_scene`, grises `HAIR_LIGHT/DARK`) y `tools/tool.py` (`Tool`, `WOOD`/`IRON`/`ALT`, colección `Tool_<id>` con guiones como guiones bajos para coincidir con `player_index.collection_name`: `Tool_watering_can`); `short.py` y `hoe.py` son datos puros con `make(cloth)`; `hair/scene.py` y `tools/scene.py` construyen en Blender; `layout.hair_of(id, silueta)`, `layout.tool_of(id)`, `HAIR_MODULES`, `TOOL_MODULES`. Los objetos de Blender se llaman `<id>_<pieza>` (`short_Scalp`): las hebras, semillas y números no cambian y el test de la silueta 1 (hash) sigue pasando. `short` se construye ya en s2; `player_checks` pide las colecciones de todos los peinados en ambas siluetas y las herramientas solo en la primera, y las hebras esperadas salen de `hair_of`. El job `scene` de Blender se verá en el CI de la PR (T6). 2151 tests, cobertura 100 %.
 - [ ] **T2. Peinados sencillos: buzz, bob y curly.** RF-5, RF-6, RF-7, RF-8, RF-13
   - Hecho cuando:
     - cada peinado es un módulo de datos puros con su semilla propia (1302 en adelante, sin repetir las de la ropa ni el perro) y su número de hebras, con tests de forma (las piezas cubren la coronilla y la nuca, dejan libre la cara y los rasgos, no pasan del tamaño máximo por silueta);

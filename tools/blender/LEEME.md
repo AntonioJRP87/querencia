@@ -297,6 +297,20 @@ Las muestras de referencia son el aspecto por defecto y dos más sorteados con u
 - **Exportación por defecto del workflow** (`DEFAULT_LAYERS` y `DEFAULT_ANIMATIONS` en `sprites-export-player.yml`, que `models/player/layers.py` repite y un test vigila): `body-s1`, `body-s2`, `features-s1` y `features-s2` con las 18 animaciones (spec 010e; 8 trabajos de unos 40 min en el peor caso). Desde la spec 010f (T8) se exportan además los 12 conjuntos en las dos siluetas (`outfit-*-s1` y `outfit-*-s2`, 24 capas) con las 18 animaciones (`all`), más las referencias de cada conjunto. El filtro irá creciendo con 010f y 010g.
 - **Láminas de revisión** (`sprite_export/player_sheets.py`): además de las de cada capa, `animations_<silueta>_sheet.png` (cada animación en 6 poses de frente y de lado), `silhouettes_sheet.png` (las dos siluetas lado a lado) y un GIF por animación y dirección (`s`, `ne`) de cada silueta (`player_default_…` la silueta por defecto, `player_s2_…` la otra). En `sleep` la ventana de la celda se centra en el cuerpo, porque tumbado es más ancho que la celda (solo en las láminas).
 
+### Los 12 conjuntos de ropa (spec 010f)
+
+Cada conjunto es un módulo de Python puro en `models/player/outfits/<id>.py` (`ID`, los colores, `ALT` y `make(cloth)`); `outfits/pieces.py` tiene las prendas (camisa, pantalón, pantalón corto, botas, zapatos, sandalias, peto, delantal, abrigo, capucha, bufanda, bolsillos, jersey, chaleco, chaqueta) y `outfits/cloth.py` el cálculo sobre el cuerpo. `outfits/scene.py` es lo único que importa `bpy`. Una prenda se escribe sobre una pieza del cuerpo (`cloth.over`, `cloth.section`, `cloth.custom`) y se reparte por hueso (`arm_l`, `leg_r`, `body`, `head`…): una prenda larga se parte en una pieza por hueso (abrigo: tronco, caderas, mangas y una falda por pierna) para que se mueva con el miembro.
+
+**Cómo se añade un conjunto:**
+1. Crear `models/player/outfits/<id>.py` con los colores (valores lineales, nunca negro ni blanco puros) y `ALT` con el tono oscuro de cada color; `cloth.with_gap` lo separa al menos 22 niveles de luminancia (si no, el quitaruido deja bloques lisos).
+2. Registrarlo en `OUTFIT_MODULES` de `layout.py` en el orden del catálogo y en `assets/data/player_catalog.json`.
+3. `pytest` (los tests de `test_player_outfits*.py` recorren todos los conjuntos y las dos siluetas: nombres únicos, cobertura, altura, suelo, que ninguna pieza toque la caja de los rasgos, el volumen a ≤ 0,2 tiles del cuerpo y las piezas de pierna sin cruzar la línea media).
+4. El CI exporta las capas `outfit-<id>-s1` y `outfit-<id>-s2` (el plan añade también el cuerpo y los rasgos de la silueta) y mide el recuadro, la coherencia entre capas y la referencia `reference-outfit-<id>-<silueta>`.
+
+**Reglas aprendidas con el arte:** los colores muy oscuros dan píxeles puros y contorno oscuro (aclarar el color antes de tocar un límite); una pieza que llega al extremo de un miembro lo pasa `END_OVERSHOOT` (0,004 tiles), porque una tapa en el mismo plano que la del cuerpo parpadea en negro; los nombres de objeto de Blender son globales (cada pieza lleva el prefijo `<id>_`).
+
+**Coste medido** (`specs/010f-jugador-conjuntos/mediciones.md`): ≈ 2,1 s por render de ropa con el recuadro (0,9-2,7 s según el ejecutor); una capa son 1.840 renders (≈ 65 min, 2 trabajos); 24 capas ≈ 26 h de ejecutor y ≈ 4-5 h de reloj; el `merge` de las 28 capas pasa de 60 minutos (excepción de RNF-3, límite 240; el `review`, que compone y mide todas las capas, tiene 90) porque comprime los atlas a WebP. Cada capa de ropa ocupa 15-20 MB de WebP.
+
 ## Tests
 
 Los módulos puros (todos menos `blender_*.py`) se prueban con pytest, sin Blender, en el trabajo `sprites-tools` de `ci.yml`, con una cobertura mínima del 80 %:

@@ -240,3 +240,10 @@ def test_the_references_follow_the_plan_of_the_layers():
 def test_the_cases_of_the_render_box_trigger_the_workflow():
     for name in ("pull_request", "push"):
         assert "'tools/blender/ci/box_*'" in trigger(name)
+
+
+def test_merge_and_review_have_the_timeouts_of_the_rnf3_exception():
+    """The two jobs that do not render may last more than 60 minutes (spec 010, RNF-3, exception
+    of 25 dec 2026): their limits are written down, not left to chance."""
+    assert int(re.search(r"timeout-minutes:\s*(\d+)", job("merge")).group(1)) == 240
+    assert int(re.search(r"timeout-minutes:\s*(\d+)", job("review")).group(1)) == 90

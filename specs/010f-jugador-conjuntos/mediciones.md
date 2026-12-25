@@ -24,3 +24,10 @@ Muestra: `winter`, `rain`, `apron` y `festive` en s1 y s2 (8 capas) más cuerpo 
 
 ## Resultado final de la muestra (23 dic 2026, ejecución 49796553075, commit con `festive` aclarado)
 - Las 8 capas de ropa, cuerpo y rasgos pasan RF-8 y RF-9. Tras el 3.er arreglo (grano de 16 px con contraste por color y colores oscuros de `festive` más claros) los bloques lisos quedan: winter 0,14 / 0,13, rain 0,04 / 0, apron 0,08 / 0,03, festive-s2 0,09 (límite 0,15). `festive-s1` pasó con la chaqueta `(0.05, 0.09, 0.27)` y el pantalón `(0.08, 0.08, 0.14)`. No se ha subido ningún límite.
+
+## Exportación completa (T8, 24-25 dic 2026)
+- Ejecución 51617285621: 80 de 82 trabajos OK; reloj de la ejecución ≈ 5 h; el `merge` tardó 33 min con 12 capas y 54 min con 6 capas más referencias; localmente, unir las 28 capas llevó ~1,5-2 h de CPU (por eso `merge` 240 min y `review` 90 min, excepción de RNF-3).
+- Coste de la ropa ≈ 2,1 s por render, ≈ 26 h de ejecutor en total (24 capas × 1840 renders), como se estimó.
+- Tamaño de las 28 capas (cuerpo, rasgos y ropa) en WebP sin pérdida: ≈ 581 MB (4026 ficheros); cada capa de ropa 15-23 MB.
+- Único fallo: `festive-s1` `dark_outline` 0,1744 (límite 0,17), corregido aclarando el pantalón (`7e1600c`; simulado ≈ 0,162). No se reejecutó en el CI por decisión del dueño del producto.
+- Revisión local con las 28 capas: coherencia entre capas OK (0/0) y sin avisos de fotogramas en el índice (faltan pelo y herramientas, de la 010g).

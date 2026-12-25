@@ -205,7 +205,7 @@ Resultado visible (sabor dev): en el mapa grande el jugador es el definitivo. De
   - **Criterio:** con 30 animales, el p95 del tiempo de fotograma con el jugador por capas no sube más de 2 ms respecto del jugador de prueba de una pieza. Ese jugador de prueba se conserva solo en dev para esta medición.
   - **Valor absoluto:** frente a 16,6 ms se informa, pero no es criterio.
 - RNF-3. **Coste de la producción del arte.**
-  - Cada trabajo de producción dura como mucho 60 minutos. Excepción (24 dic 2026, decisión del dueño del producto en la 010f, T8): el trabajo que junta y comprime las capas (`merge`) puede pasar de 60 minutos, porque no renderiza; tiene un límite de 240.
+  - Cada trabajo de producción dura como mucho 60 minutos. Excepción (24 dic 2026, decisión del dueño del producto en la 010f, T8): los trabajos que juntan y comprimen las capas (`merge`, límite 240 minutos) y que las revisan (`review`, límite 90) pueden pasar de 60 minutos, porque no renderizan.
   - El catálogo se reparte en trabajos en paralelo por capa.
   - Si el tiempo total del catálogo no cabe en 60 minutos de reloj, se informa y decide el dueño del producto.
 - RNF-4. **Determinismo.** Producir dos veces una capa sin cambios da los mismos píxeles y los mismos datos (spec 006).

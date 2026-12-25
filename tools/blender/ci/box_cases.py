@@ -23,4 +23,13 @@ def outfit_cases():
     return [(f"outfit-{outfit}-{silhouette}", OUTFIT_ANIMATIONS) for outfit in LOOSE_OUTFITS for silhouette in SILHOUETTES]
 
 
-CASES = BASE_CASES + outfit_cases()
+# The hair that falls past the head (the curtain, the tail and the braid), on both silhouettes:
+# the stride and the run swing it, lying down lays it on the floor.
+LONG_HAIRSTYLES = ("long", "ponytail", "braid")
+
+
+def hair_cases():
+    return [(f"hair-{hair}-{silhouette}", OUTFIT_ANIMATIONS) for hair in LONG_HAIRSTYLES for silhouette in SILHOUETTES]
+
+
+CASES = BASE_CASES + outfit_cases() + hair_cases()

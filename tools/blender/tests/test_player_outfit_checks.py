@@ -108,7 +108,14 @@ def test_the_box_cases_keep_the_old_ones_and_add_the_loose_clothes_on_both_silho
     for outfit in ("winter", "rain", "woodland", "apron"):
         for silhouette in ("s1", "s2"):
             assert set(cases[f"outfit-{outfit}-{silhouette}"]) == {"walk", "run", "sleep", "celebrate"}
-    assert len(box_cases.CASES) == len(box_cases.BASE_CASES) + 8
+    assert len(box_cases.CASES) == len(box_cases.BASE_CASES) + 8 + 6
+
+
+def test_the_box_cases_add_the_long_hair_on_both_silhouettes():
+    cases = dict(box_cases.CASES)
+    for hair in ("long", "ponytail", "braid"):
+        for silhouette in ("s1", "s2"):
+            assert set(cases[f"hair-{hair}-{silhouette}"]) == {"walk", "run", "sleep", "celebrate"}
 
 
 def test_every_case_is_a_layer_and_animations_of_the_catalog():

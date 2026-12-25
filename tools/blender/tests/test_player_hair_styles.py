@@ -13,7 +13,7 @@ from sprite_export import model_measure  # noqa: E402
 
 SILHOUETTES = tuple(layout.SILHOUETTES)
 HAIR_IDS = tuple(layout.HAIR_MODULES)
-NEW = ("buzz", "bob", "curly")
+NEW = ("buzz", "bob", "curly", "long", "ponytail", "bun", "braid")
 STRAND_OPTIONS = {"radius_scale", "clump_factor", "roughness", "end_roughness"}
 
 
@@ -85,3 +85,64 @@ def test_the_bob_has_a_skirt_that_follows_the_head_and_stays_above_the_shoulders
     torso = next(p for p in layout.body_of("s1").parts if p.name == "Torso")
     assert skirt.low[2] >= torso.high[2] - 0.03
     assert skirt.low[2] < skull_of("s1")[0][2]  # it falls past the chin
+
+
+# ---- the hair that falls past the head (spec 010g, T3) ----------------------------------------
+
+
+def parts_of(hair, bone):
+    held = set(hair.bones.get(bone, ()))
+    return [p for p in hair.parts if p.name in held]
+
+
+@pytest.mark.parametrize("silhouette", SILHOUETTES)
+@pytest.mark.parametrize("hair_id", HAIR_IDS)
+def test_the_pieces_that_follow_the_head_stay_above_the_shoulders(hair_id, silhouette):
+    torso = next(p for p in layout.body_of(silhouette).parts if p.name == "Torso")
+    for part in parts_of(layout.hair_of(hair_id, silhouette), "head"):
+        assert part.low[2] >= torso.high[2] - 0.03, part.name
+
+
+@pytest.mark.parametrize("silhouette", SILHOUETTES)
+@pytest.mark.parametrize("hair_id", ("long", "braid"))
+def test_the_pieces_that_follow_the_body_stay_behind_the_torso_and_between_the_arms(hair_id, silhouette):
+    body = {p.name: p for p in layout.body_of(silhouette).parts}
+    torso, arm = body["Torso"], body["UpperArmR"]
+    pieces = parts_of(layout.hair_of(hair_id, silhouette), "body")
+    assert pieces
+    for part in pieces:
+        assert part.low[1] >= torso.center[1] + torso.size[1] - 0.03, part.name
+        assert part.high[0] <= arm.center[0] - arm.size[0], part.name
+        assert part.high[2] <= torso.high[2] + 1e-9, part.name
+
+
+@pytest.mark.parametrize("hair_id", ("short", "buzz", "bob", "curly", "ponytail", "bun"))
+def test_these_hairstyles_follow_only_the_head(hair_id):
+    assert set(layout.hair_of(hair_id, "s1").bones) == {"head"}
+
+
+@pytest.mark.parametrize("hair_id", ("long", "braid"))
+def test_the_long_hairstyles_share_their_pieces_between_the_head_and_the_body(hair_id):
+    assert set(layout.hair_of(hair_id, "s1").bones) == {"head", "body"}
+
+
+def test_the_braid_segments_touch_each_other_from_the_nape_to_the_back():
+    hair = layout.hair_of("braid", "s1")
+    segments = sorted((p for p in hair.parts if p.name.startswith("Braid")), key=lambda p: -p.center[2])
+    assert [p.name for p in segments] == ["BraidTop", "BraidMid", "BraidEnd"]
+    for above, below in zip(segments, segments[1:]):
+        assert below.high[2] >= above.low[2] - 1e-9
+    assert segments[-1].low[2] > 0.5 * layout.HEIGHT  # it ends well above the floor
+
+
+def test_the_bun_sits_on_top_of_the_skull_and_the_ponytail_hangs_from_the_back():
+    skull = skull_of("s1")
+    bun = layout.hair_of("bun", "s1").parts[1]
+    assert bun.low[2] < skull[1][2] < bun.high[2]
+    tail = layout.hair_of("ponytail", "s1").parts[1]
+    assert tail.center[1] > skull[1][1] - 0.01 and tail.low[2] < skull[0][2] + 0.1
+
+
+def test_every_seed_of_the_catalog_hair_is_different():
+    seeds = [spec.seed for h in HAIR_IDS for spec in layout.hair_of(h, "s1").fur]
+    assert len(seeds) == len(set(seeds))

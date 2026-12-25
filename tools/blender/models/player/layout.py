@@ -16,7 +16,7 @@ from dataclasses import dataclass
 
 from common.parts import BoneSpec, Part, centre, cylinder, ellipsoid
 from player.outfits import apron, festive, garden, herding, knitwear, market, overalls, rain, summer, winter, woodland, workwear
-from player.hair import bob, buzz, curly, short
+from player.hair import bob, braid, bun, buzz, curly, long, ponytail, short
 from player.hair.hairstyle import HAIR_DARK, HAIR_LIGHT, Hair  # noqa: F401 (the greys are read from here)
 from player.outfits.cloth import MARGIN, Cloth, Outfit, with_gap
 from player.tools import hoe
@@ -29,8 +29,10 @@ OUTFIT_MODULES = {
     "overalls": overalls, "knitwear": knitwear,
 }
 
-# The hairstyles and the tools that have their numbers, by id (spec 010g adds the rest).
-HAIR_MODULES = {"short": short, "buzz": buzz, "bob": bob, "curly": curly}
+# The hairstyles (the 8 of the catalog) and the tools that have their numbers, by id.
+HAIR_MODULES = {
+    "short": short, "buzz": buzz, "bob": bob, "long": long, "ponytail": ponytail, "bun": bun, "curly": curly, "braid": braid,
+}
 TOOL_MODULES = {"hoe": hoe}
 
 SILHOUETTE = "s1"

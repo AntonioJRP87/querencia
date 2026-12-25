@@ -420,3 +420,15 @@ def hair_height_check(name: str, pieces: Sequence[Box], strand_length: float, li
     ok = math.isfinite(top) and top <= limit
     details = () if ok else (f"{name} llega a {top:.3f} tiles y el límite es {limit}.",)
     return CheckResult(f"{name}_height", ok, top, limit, details)
+
+
+HAIR_NECK_MAX = 0.12  # tiles a piece that follows the head may dip below the top of the torso
+
+
+def hair_neck_check(name: str, dip: float, limit: float = HAIR_NECK_MAX) -> CheckResult:
+    """The pieces of hair that follow the head do not sink into the shoulders when the head
+    leans (``dip`` is how far the lowest of them goes below the top of the torso, the worst of
+    the sampled frames)."""
+    ok = math.isfinite(dip) and dip <= limit
+    details = () if ok else (f"El pelo {name} se hunde {dip:.3f} tiles en los hombros (límite {limit}).",)
+    return CheckResult(f"{name}_neck", ok, dip, limit, details)

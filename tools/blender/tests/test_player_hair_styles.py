@@ -146,3 +146,17 @@ def test_the_bun_sits_on_top_of_the_skull_and_the_ponytail_hangs_from_the_back()
 def test_every_seed_of_the_catalog_hair_is_different():
     seeds = [spec.seed for h in HAIR_IDS for spec in layout.hair_of(h, "s1").fur]
     assert len(seeds) == len(set(seeds))
+
+
+def test_the_neck_check_accepts_a_dip_up_to_the_limit_and_rejects_the_rest():
+    assert model_measure.hair_neck_check("long", 0.05).ok
+    assert model_measure.hair_neck_check("long", model_measure.HAIR_NECK_MAX).ok
+    bad = model_measure.hair_neck_check("long", 0.2)
+    assert not bad.ok and "long" in bad.details[0] and bad.name == "long_neck"
+    assert not model_measure.hair_neck_check("long", float("nan")).ok
+
+
+def test_the_scene_checks_measure_the_hair_in_the_scene_job():
+    text = (TOOL_DIR / "ci" / "player_checks.py").read_text()
+    assert "results.extend(hair_checks(config, rig))" in text
+    assert "hair_fit_check" in text and "hair_height_check" in text and "hair_neck_check" in text

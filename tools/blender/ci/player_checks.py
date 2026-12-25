@@ -369,6 +369,61 @@ def tool_checks(rig):
     return results
 
 
+HAIR_ANIMATIONS = ("idle", "walk", "sleep", "celebrate")  # the ones that lean, turn and lay the head
+
+
+def hair_checks(config, rig):
+    """The hairstyles of the silhouette (spec 010g, T5): each one fits the skull (crown, nape and
+    face free), keeps the figure under 2,25 tiles, its head pieces do not sink into the shoulders
+    when the head leans, and nothing goes through the floor when lying down."""
+    from mathutils import Matrix, Vector
+
+    scene = bpy.context.scene
+    scene.frame_set(1)
+    bpy.context.view_layer.update()
+    skull = model_measure.box_of(world_points([bpy.data.objects["Head"]])["Head"])
+    results, placed = [], {}
+    for hair_id in layout.HAIR_MODULES:
+        hair = layout.hair_of(hair_id, SILHOUETTE).in_scene()
+        placed[hair_id] = hair
+        objects = [bpy.data.objects[part.name] for part in hair.parts]
+        boxes = [model_measure.box_of(points) for points in world_points(objects).values()]
+        results.append(model_measure.hair_fit_check(f"hair_{hair_id}", skull, boxes))
+        results.append(model_measure.hair_height_check(f"hair_{hair_id}", boxes, max(spec.length for spec in hair.fur)))
+    dips = {hair_id: 0.0 for hair_id in placed}
+    lowest = {hair_id: 1e9 for hair_id in placed}
+    body_lowest, torso = 1e9, bpy.data.objects["Torso"]
+    body_meshes = [obj for obj in collection_objects(layout.BODY_COLLECTION) if obj.type == "MESH"]
+    for name in HAIR_ANIMATIONS:
+        action = bpy.data.actions.get(name)
+        if action is None or name not in layout.ANIMATION_FRAMES:
+            continue  # animation_checks reports a missing one
+        posing.assign_action(rig, action)
+        start, end = layout.ANIMATION_FRAMES[name]
+        for frame in sorted({*range(start, end + 1, FLOOR_SAMPLE_STEP), end}):
+            scene.frame_set(frame)
+            graph = bpy.context.evaluated_depsgraph_get()
+            inverse = (rig.matrix_world @ rig.pose.bones["body"].matrix).inverted()
+
+            def corners(obj, matrix):
+                evaluated = obj.evaluated_get(graph)
+                return [matrix @ (evaluated.matrix_world @ Vector(c)) for c in evaluated.bound_box]
+
+            top = max(point.z for point in corners(torso, inverse))
+            if name == "sleep":
+                body_lowest = min([body_lowest] + [p.z for obj in body_meshes for p in corners(obj, Matrix.Identity(4))])
+            for hair_id, hair in placed.items():
+                for part_name in hair.bones.get("head", ()):
+                    dips[hair_id] = max(dips[hair_id], top - min(p.z for p in corners(bpy.data.objects[part_name], inverse)))
+                if name == "sleep":
+                    for part in hair.parts:
+                        lowest[hair_id] = min(lowest[hair_id], min(p.z for p in corners(bpy.data.objects[part.name], Matrix.Identity(4))))
+    for hair_id in placed:
+        results.append(model_measure.hair_neck_check(f"hair_{hair_id}", dips[hair_id]))
+        results.append(model_measure.outfit_floor_check(f"hair_{hair_id}", lowest[hair_id], FLOOR_TOLERANCE, body_lowest))
+    return results
+
+
 def main():
     global SILHOUETTE
     args = arguments()
@@ -412,6 +467,7 @@ def main():
         results.extend(floor_checks(rig))
         results.extend(outfit_checks(config, rig))
         results.extend(tool_checks(rig))
+        results.extend(hair_checks(config, rig))
 
     failures = []
     for r in results:

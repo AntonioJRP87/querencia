@@ -280,6 +280,7 @@ def floor_checks(rig):
     return results
 
 
+HAIR_SLEEP_TOLERANCE = 0.10  # tiles the hair may hang under the body when lying: the head rests on its own hair (measured up to 0,079 with the AABB of the pieces)
 FLOOR_SAMPLE_STEP = 4  # frames between two samples of the cloth over the floor
 
 
@@ -417,7 +418,7 @@ def hair_checks(config, rig):
                         lowest[hair_id] = min(lowest[hair_id], min(p.z for p in corners(bpy.data.objects[part.name], Matrix.Identity(4))))
     for hair_id in placed:
         results.append(model_measure.hair_neck_check(f"hair_{hair_id}", dips[hair_id]))
-        results.append(model_measure.outfit_floor_check(f"hair_{hair_id}", lowest[hair_id], FLOOR_TOLERANCE, body_lowest))
+        results.append(model_measure.outfit_floor_check(f"hair_{hair_id}", lowest[hair_id], HAIR_SLEEP_TOLERANCE, body_lowest))
     return results
 
 

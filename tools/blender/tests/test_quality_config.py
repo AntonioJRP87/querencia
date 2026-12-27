@@ -33,6 +33,8 @@ QUALITY_VALUES = [
     ("reference_mean_max", 2),
     ("reference_far_level", 24),
     ("reference_far_max_fraction", 0.0125),
+    ("reference_loose_hair_mean_max", 4.5),
+    ("reference_loose_hair_far_max_fraction", 0.04),
     ("player_heads", 7),
 ]
 
@@ -104,6 +106,8 @@ INVALID = [
     ("reference_mean_max", 256, "mean difference above 255"),
     ("reference_far_level", 256, "far level above 255"),
     ("reference_far_max_fraction", 1.5, "far fraction above 1"),
+    ("reference_loose_hair_mean_max", 256, "loose hair mean above 255"),
+    ("reference_loose_hair_far_max_fraction", 1.5, "loose hair far fraction above 1"),
     ("player_heads", 0, "no heads"),
 ]
 

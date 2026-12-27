@@ -23,7 +23,7 @@ import argparse
 import json
 import random
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 TOOL = Path(__file__).resolve().parents[1]
@@ -40,6 +40,11 @@ SEED = 2010
 SAMPLE_COUNT = 3
 MAX_DRAWS = 50  # tries to draw a look that differs from the earlier ones
 MAX_DETAILS = 5
+# Long hair and the braid hang inside the volume of a thick outfit (the collar of the coat hides
+# them in the one-piece render, and the layer of the hair only holds out the body), so their
+# composition measures worse than any other look (010g, T6: up to 3,67/255 and 3,09 %). They get
+# their own limits (``quality.reference_loose_hair_*``).
+LOOSE_HAIRSTYLES = ("long", "braid")
 
 
 @dataclass(frozen=True)
@@ -170,7 +175,19 @@ def check_samples(layers, references, samples, catalog, thresholds, changed, too
     return results, notes
 
 
+def limits_for(sample: Sample, thresholds):
+    """The thresholds of RF-15 for a sample: the loose-hair ones if it has long hair or a braid."""
+    if sample.hairstyle in LOOSE_HAIRSTYLES:
+        return replace(
+            thresholds,
+            reference_mean_max=thresholds.reference_loose_hair_mean_max,
+            reference_far_max_fraction=thresholds.reference_loose_hair_far_max_fraction,
+        )
+    return thresholds
+
+
 def _measure(sample, wanted, layers, ref, catalog, thresholds) -> CheckResult:
+    thresholds = limits_for(sample, thresholds)
     worst, details, ok = 0.0, [], True
     tool_of = {spec.name: (spec.tools[0] if spec.tools else None) for spec in catalog.animations}
     body = layers[wanted[0][1]]

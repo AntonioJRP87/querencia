@@ -3,15 +3,15 @@
     blender -b --factory-startup --python-exit-code 1 --python ci/player_reference_scene.py -- \
         --blend models/generated/player-s1.blend --out models/generated/player-reference-0.blend \
         --collections Body,Features,Outfit_workwear,Hair_short \
-        [--tool-collection Tool_hoe --tool-animations dig]
+        [--tool Tool_hoe=dig] [--tool Tool_watering_can=water]
 
 It opens the scene of the layers and saves a copy with the collection ``Reference``,
 which holds the given collections (as children: the layers stay as they are) so
-that the exporter renders the player in one piece. The tool shows only in the
-animations listed: the armature gets a property ``tool_visible`` that each action
-keys (1 in those, 0 in the rest) and the objects of the tool hide from the render
-with a driver that reads it (a simple expression, no Python). The layers file is
-never changed.
+that the exporter renders the player in one piece. Each tool (``--tool`` can be given
+many times) shows only in the animations listed for it: the armature gets a property
+``tool_visible_<n>`` per tool that each action keys (1 in those, 0 in the rest) and
+the objects of the tool hide from the render with a driver that reads it (a simple
+expression, no Python). The layers file is never changed.
 """
 import argparse
 import sys
@@ -36,8 +36,7 @@ def arguments():
     parser.add_argument("--blend", required=True)
     parser.add_argument("--out", required=True)
     parser.add_argument("--collections", required=True)
-    parser.add_argument("--tool-collection")
-    parser.add_argument("--tool-animations", default="")
+    parser.add_argument("--tool", action="append", default=[], help="<collection>=<animations separated by commas>")
     return parser.parse_args(sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else [])
 
 
@@ -50,15 +49,19 @@ def main():
     for name in args.collections.split(","):
         reference.children.link(bpy.data.collections[name])
     rig = bpy.data.objects[layout.RIG_NAME]
-    if args.tool_collection:
-        tool = bpy.data.collections[args.tool_collection]
+    tools = []
+    for number, item in enumerate(args.tool):
+        name, _, animations = item.partition("=")
+        tools.append((bpy.data.collections[name], f"{TOOL_VISIBLE}_{number}", {a for a in animations.split(",") if a}))
+    for tool, prop, _ in tools:
         reference.children.link(tool)
-        shown = {item for item in args.tool_animations.split(",") if item}
-        rig[TOOL_VISIBLE] = 0.0
-        for action in list(bpy.data.actions):
-            posing.assign_action(rig, action)
-            rig[TOOL_VISIBLE] = 1.0 if action.name in shown else 0.0
-            rig.keyframe_insert(f'["{TOOL_VISIBLE}"]', frame=1)
+        rig[prop] = 0.0
+    for action in list(bpy.data.actions):
+        posing.assign_action(rig, action)
+        for _, prop, shown in tools:
+            rig[prop] = 1.0 if action.name in shown else 0.0
+            rig.keyframe_insert(f'["{prop}"]', frame=1)
+    for tool, prop, _ in tools:
         for obj in tool.all_objects:
             driver = obj.driver_add("hide_render").driver
             driver.type = "SCRIPTED"
@@ -66,7 +69,7 @@ def main():
             variable.name = "visible"
             variable.type = "SINGLE_PROP"
             variable.targets[0].id = rig
-            variable.targets[0].data_path = f'["{TOOL_VISIBLE}"]'
+            variable.targets[0].data_path = f'["{prop}"]'
             driver.expression = "1 - visible"
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     bpy.ops.wm.save_as_mainfile(filepath=args.out)

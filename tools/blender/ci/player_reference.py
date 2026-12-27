@@ -91,11 +91,10 @@ def scene_arguments(sample: player_review.Sample, tool_animations: dict[str, str
         "--out", f"models/{reference_blend_of(sample)}",
         "--collections", ",".join(collections),
     ]
-    if tool_animations:
-        tools = sorted(set(tool_animations.values()))
-        assert len(tools) == 1, "una referencia lleva una sola herramienta"
-        parts += ["--tool-collection", player_index.collection_name(f"player-tool-{tools[0]}")]
-        parts += ["--tool-animations", ",".join(tool_animations)]
+    # One ``--tool <collection>=<animations>`` per tool: each shows only in the animations that use it.
+    for tool in sorted(set(tool_animations.values())):
+        shown = [name for name, used in tool_animations.items() if used == tool]
+        parts += ["--tool", f"{player_index.collection_name(f'player-tool-{tool}')}={','.join(shown)}"]
     return " ".join(parts)
 
 
@@ -143,9 +142,6 @@ def build_plan(catalog, default_look, config, patterns=None, animations=None, pl
                 not _matches(f"player-tool-{tool}", patterns) or (planned is not None and f"tool-{tool}" not in planned)
             ):
                 notes.append(f"{sample.name}: {spec.name} no se renderiza, falta la herramienta {tool}")
-                continue
-            if tool is not None and tool_animations and tool not in tool_animations.values():
-                notes.append(f"{sample.name}: {spec.name} no se renderiza, una referencia lleva una sola herramienta")
                 continue
             if tool is not None:
                 tool_animations[spec.name] = tool

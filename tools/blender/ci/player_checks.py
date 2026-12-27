@@ -85,12 +85,11 @@ SILHOUETTE = layout.SILHOUETTE  # the one this run checks (main sets it)
 
 
 def layer_collections():
-    """The layers of the silhouette: the outfits and the hairstyles of both; the tools only in silhouette 1."""
+    """The layers of the silhouette: the outfits, the hairstyles and the tools (the tools of the second silhouette are only for its references)."""
     names = [layout.BODY_COLLECTION, layout.FEATURES_COLLECTION]
     names += [cloth.collection_name(outfit_id) for outfit_id in layout.OUTFIT_MODULES]
     names += [hairstyle.collection_name(hair_id) for hair_id in layout.HAIR_MODULES]
-    if SILHOUETTE == layout.SILHOUETTE:
-        names += [tool.collection_name(tool_id) for tool_id in layout.TOOL_MODULES]
+    names += [tool.collection_name(tool_id) for tool_id in layout.TOOL_MODULES]
     return tuple(names)
 
 
@@ -333,11 +332,9 @@ GRIP_TOLERANCE = 0.03  # tiles the centre of a tool may move in the frame of the
 def tool_checks(rig):
     """Every tool stays in the right hand in the animations that use it (spec 010g, T4): the
     centre of the box of its pieces, in the frame of the bone ``hand_r``, does not move more than
-    ``GRIP_TOLERANCE`` over the animation. The tools live only in the first silhouette."""
+    ``GRIP_TOLERANCE`` over the animation."""
     from mathutils import Vector
 
-    if SILHOUETTE != layout.SILHOUETTE:
-        return []
     catalog = layers.load()
     scene = bpy.context.scene
     results = []

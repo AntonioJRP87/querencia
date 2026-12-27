@@ -35,8 +35,10 @@ RULES = os.path.join(os.path.dirname(os.path.dirname(TOOL)), "assets", "data", "
 def build_model(scene, silhouette="s1"):
     """Build the layers of ``silhouette`` in ``scene``; returns the collection of
     the body (the one the checks measure). Every silhouette has the body, the
-    features, the rig, the animations, the outfits (spec 010f) and the hairstyles (010g); the
-    tools are common to both silhouettes and live only in the first one."""
+    features, the rig, the animations, the outfits (spec 010f), the hairstyles and the tools
+    (010g). The tools are common to both silhouettes: the layer of a tool is exported from the
+    first one, but the reference render of a look on the second needs them in its scene too, at
+    the same place (the hand of the first silhouette, as the layer is drawn over both)."""
     shape = layout.body_of(silhouette)
     scene.render.fps = SOURCE_FPS
     body = bpy.data.collections.new(layout.BODY_COLLECTION)
@@ -51,8 +53,7 @@ def build_model(scene, silhouette="s1"):
     rig.attach_markers(armature, points, positions=shape.markers)
     outfits.build_all(scene, armature, silhouette)
     hair.build_all(scene, armature, silhouette)
-    if silhouette == layout.SILHOUETTE:
-        tools.build_all(scene, armature)
+    tools.build_all(scene, armature)
     animations.build_actions(armature, RULES)
     scene.frame_start, scene.frame_end = 1, 48
     scene.frame_set(1)

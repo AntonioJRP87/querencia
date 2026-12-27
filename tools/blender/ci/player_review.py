@@ -38,6 +38,7 @@ from sprite_export.quality import CheckResult  # noqa: E402
 
 SEED = 2010
 SAMPLE_COUNT = 3
+MAX_DRAWS = 50  # tries to draw a look that differs from the earlier ones
 MAX_DETAILS = 5
 
 
@@ -63,14 +64,18 @@ def sample_looks(catalog: player_index.Catalog, default: player_sheets.Look, see
     found = [Sample("reference-0", default.silhouette, default.hairstyle, default.outfit)]
     drawn = random.Random(seed)
     for number in range(1, SAMPLE_COUNT):
-        found.append(
-            Sample(
+        # A look that repeats an earlier one is drawn again: two equal references would measure
+        # the same thing twice.
+        for _ in range(MAX_DRAWS):
+            sample = Sample(
                 f"reference-{number}",
                 drawn.choice(catalog.silhouettes),
                 drawn.choice(catalog.hairstyles),
                 drawn.choice(catalog.outfits),
             )
-        )
+            if all((sample.silhouette, sample.hairstyle, sample.outfit) != (o.silhouette, o.hairstyle, o.outfit) for o in found):
+                break
+        found.append(sample)
     return found
 
 

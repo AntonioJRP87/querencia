@@ -21,6 +21,7 @@ cannot be built is a note, not a failure. ``manifest`` writes the manifest of a
 chunk.
 """
 import argparse
+import dataclasses
 import fnmatch
 import json
 import sys
@@ -38,6 +39,10 @@ from sprite_export.errors import ExitCode, ExportError  # noqa: E402
 
 ONLY_DIRECTIONS = player_sheets.GIF_DIRECTIONS  # s and ne: where the review measures
 COLLECTION = "Reference"
+# A reference render (the whole figure with its hair, its outfit and the hidden tools) costs more than a
+# layer: 5 s in the fastest ones, 14-17 s in others (spec 010g, T7: reference-0 rendered at 16-17 s and went
+# over the 60 minutes of the job twice). The plan counts 20 s (the slowest measured, 17.6 s, plus a margin).
+REFERENCE_SECONDS_PER_RENDER = 20
 TOOL_VISIBLE = "tool_visible"
 
 
@@ -205,6 +210,9 @@ def main(argv=None, *, emit=print) -> int:
         default = player_sheets.read_options(data).default_look
         if args.command == "plan":
             config = player_plan.load_plan_config(args.config)
+            config = dataclasses.replace(
+                config, seconds_per_render=max(config.seconds_per_render, REFERENCE_SECONDS_PER_RENDER)
+            )
             planned = planned_layers(args.layer_plan) if args.layer_plan else None
             result = build_plan(
                 catalog, default, config, player_plan._split(args.layers), player_plan._split(args.animations), planned

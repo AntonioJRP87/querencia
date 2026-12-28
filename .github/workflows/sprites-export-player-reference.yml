@@ -1,0 +1,119 @@
+name: Sprites export - player reference
+
+# Renders ONE reference look of the player (RF-15) in chunks, with Blender, without touching the layers.
+# It exists for the reruns of a reference that failed (spec 010g, T7: reference-0 went over the 60 minutes
+# of the job in the full run). Set REFERENCE below; the chunks are uploaded as `ref-<name>` like in
+# `sprites-export-player.yml`. Only runs when this file changes (and by hand from the default branch).
+on:
+  push:
+    paths:
+      - '.github/workflows/sprites-export-player-reference.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: sprites-export-player-reference-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  actions: read
+
+env:
+  REFERENCE: reference-0
+  BLENDER_URL: https://download.blender.org/release/Blender5.3/blender-5.3.0-linux-x64.tar.xz
+  BLENDER_SHA256: dacb8264197a3f7fda6001285a5a506fc97ee943881261c2c3bd63c882f22e05
+
+jobs:
+  scene:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: tools/blender
+    env:
+      BLENDER_DIR: ${{ github.workspace }}/.blender
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: tools/blender/requirements-ci.txt
+
+      - name: Restore Blender
+        id: blender-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .blender
+          key: blender-5.3.0-linux-x64-${{ env.BLENDER_SHA256 }}
+
+      - name: Download and verify Blender
+        if: steps.blender-cache.outputs.cache-hit != 'true'
+        run: |
+          curl -fL --retry 3 --retry-delay 5 -o "$RUNNER_TEMP/blender.tar.xz" "$BLENDER_URL"
+          echo "$BLENDER_SHA256  $RUNNER_TEMP/blender.tar.xz" | sha256sum -c -
+          mkdir -p "$BLENDER_DIR"
+          tar -xf "$RUNNER_TEMP/blender.tar.xz" -C "$BLENDER_DIR" --strip-components=1
+          rm "$RUNNER_TEMP/blender.tar.xz"
+
+      - name: Install the system libraries Blender links against
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libxkbcommon0 libsm6
+
+      - name: Generate the player
+        run: |
+          "$BLENDER_DIR/blender" -b --factory-startup --python-exit-code 1 --python models/player/build.py
+
+      - name: Upload the scene for the export jobs
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: player-blend
+          path: tools/blender/models/generated/
+          retention-days: 2
+          if-no-files-found: error
+
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      reference: ${{ steps.plan.outputs.reference }}
+    defaults:
+      run:
+        shell: bash
+        working-directory: tools/blender
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: tools/blender/requirements-ci.txt
+
+      - name: Install Python dependencies
+        run: pip install -r requirements-ci.txt
+
+      - name: Plan of the reference
+        id: plan
+        run: |
+          python ci/player_reference.py plan --catalog ../../assets/data/player_catalog.json \
+            --config export_config.json --out "$RUNNER_TEMP/reference_plan.json" | tee "$RUNNER_TEMP/reference.log"
+          { echo '### Reference render'; echo '```'; cat "$RUNNER_TEMP/reference.log"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          echo "reference=$(jq -c --arg r "$REFERENCE" '{include: [.matrices.reference.include[] | select(.sample == $r)]}' "$RUNNER_TEMP/reference_plan.json")" >> "$GITHUB_OUTPUT"
+
+  export-reference:
+    needs: [scene, plan]
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.reference) }}
+    uses: ./.github/workflows/sprites-export-player-layer.yml
+    with:
+      name: ${{ matrix.name }}
+      layer: ${{ matrix.layer }}
+      sample: ${{ matrix.sample }}
+      scene_args: ${{ matrix.scene_args }}
+      animations: ${{ matrix.animations }}
+      timeout: 60

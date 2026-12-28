@@ -231,3 +231,15 @@ def test_a_reference_carries_every_tool_with_the_animations_that_use_it(catalog,
     assert tools["Tool_watering_can"] == {"water"}
     assert set(tools) == {"Tool_hoe", "Tool_watering_can", "Tool_sickle", "Tool_basket", "Tool_bucket", "Tool_shears", "Tool_brush"}
     assert not any("una referencia lleva una sola herramienta" in w for w in result["warnings"])
+
+
+def test_the_cli_plans_the_references_with_the_slowest_measured_render_so_every_chunk_fits(tmp_path):
+    """Spec 010g, T7: reference-0 rendered at 16-17 s and went over the 60 minutes of its job twice."""
+    out = tmp_path / "plan.json"
+    assert reference.main(["plan", "--catalog", str(CATALOG), "--config", str(TOOL / "export_config.json"), "--out", str(out)]) == 0
+    jobs = json.loads(out.read_text())["matrices"]["reference"]["include"]
+    first = [j for j in jobs if j["sample"] == "reference-0"]
+    assert len(first) >= 4 and all(j["chunks"] == len(first) for j in first)
+    assert {a for j in first for a in j["animations"].split(",")} >= {"idle", "walk", "harvest", "celebrate"}
+    assert max(j["minutes"] for j in jobs) <= 60 - 5  # the job also takes the setup
+    assert reference.REFERENCE_SECONDS_PER_RENDER >= 20

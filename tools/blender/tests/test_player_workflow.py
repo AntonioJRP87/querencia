@@ -247,3 +247,20 @@ def test_merge_and_review_have_the_timeouts_of_the_rnf3_exception():
     of 25 dec 2026): their limits are written down, not left to chance."""
     assert int(re.search(r"timeout-minutes:\s*(\d+)", job("merge")).group(1)) == 360
     assert int(re.search(r"timeout-minutes:\s*(\d+)", job("review")).group(1)) == 150
+
+
+REFERENCE_ONLY = (WORKFLOWS / "sprites-export-player-reference.yml").read_text(encoding="utf-8")
+
+
+def test_the_reference_workflow_renders_one_reference_in_chunks_without_touching_the_layers():
+    """Spec 010g, T7: it repeats a reference that failed, without planning any layer."""
+    assert re.search(r"REFERENCE:\s*reference-0", REFERENCE_ONLY)
+    assert "uses: ./.github/workflows/sprites-export-player-layer.yml" in REFERENCE_ONLY
+    assert "ci/player_reference.py plan" in REFERENCE_ONLY and "player_plan.py" not in REFERENCE_ONLY
+    assert "select(.sample == $r)" in REFERENCE_ONLY and "timeout: 60" in REFERENCE_ONLY
+    assert "BLENDER_SHA256: " + BLENDER_SHA256 in REFERENCE_ONLY and "sha256sum -c" in REFERENCE_ONLY
+    # It only starts by itself when its own file changes.
+    push = REFERENCE_ONLY.split("  push:")[1].split("  workflow_dispatch:")[0]
+    assert re.findall(r"- '([^']+)'", push) == [".github/workflows/sprites-export-player-reference.yml"]
+    known = set(re.findall(r"uses:\s*(\S+@[0-9a-f]{40})", TEXT))
+    assert set(re.findall(r"uses:\s*(\S+@[0-9a-f]{40})", REFERENCE_ONLY)) <= known

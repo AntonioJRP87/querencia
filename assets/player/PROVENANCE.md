@@ -19,7 +19,7 @@ contract; `PlayerCatalogSource` rejects a catalog the index does not cover.
 - Join and review: `ci/player_merge.py` and `ci/player_review.py` run on a Mac with the artifacts of
   both runs (the `merge` of the CI could not finish without `reference-0`). Result: index of the art
   with 52 layers and no warnings; layer coherence OK; RF-15 OK in the 27 looks.
-- Art approved by the product owner in round 3 of 3 (29 Dec 2026), without changes.
+- Art approved by the product owner in round 3 of 3 (28 Dec 2026), without changes.
 - The artifacts of the CI expire after 7 days (**4 Jan 2027**, seven days after the run): the atlases are kept by the product owner outside the repository
   until the storage of the art is decided (assets pack or release).
 

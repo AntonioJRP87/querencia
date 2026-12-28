@@ -22,4 +22,13 @@
 - Lo que falló y cómo se resolvió:
   - `reference-0` se pasó de 60 min dos veces (16-17 s por render, frente a 4,6 s en `reference-1` con la misma escena; causa no aclarada, solo ese aspecto) y, al faltar su trozo, `merge` descartó lo unido y `review` no corrió. Arreglo: el plan de referencias cuenta 20 s por render (`REFERENCE_SECONDS_PER_RENDER`) y se renderizó solo `reference-0` en 4 trozos con un workflow propio (`sprites-export-player-reference.yml`, 29 min el más largo); `merge` y `review` se ejecutaron en local con los artefactos de las dos ejecuciones.
   - RF-15 con todas las animaciones (18) pedía límites más anchos que los de la muestra de 4: en los píxeles de pelo la diferencia media es 9/255 y en la ropa 0,6. Límites aprobados por el usuario: cualquier peinado ≤ 3,6/255 y ≤ 2,3 %; pelo largo y trenza ≤ 5,5/255 y ≤ 5,3 %; conjuntos sin pelo, 2/255 y 1,25 %. Medidos: reference-0 3,03; reference-1 2,90; reference-2 4,54.
+- Valores medidos de RF-15 con las 18 animaciones (peor fotograma de cada aspecto, direcciones s y ne) frente a los límites aprobados:
+
+| Aspecto | Escalón de límites | Peor media | Peor % de píxeles a más de 24/255 |
+|---|---|---|---|
+| `reference-0` (pelo corto, workwear, s1) | pelo: 3,6 y 2,3 % | 3,03 (`gather/s/2`) | 1,88 % (`sow/ne/3`) |
+| `reference-1` (trenza, festive, s1) | pelo largo o trenza: 5,5 y 5,3 % | 2,90 (`gather/s/4`) | 2,34 % (`gather/s/4`) |
+| `reference-2` (pelo largo, rain, s2) | pelo largo o trenza: 5,5 y 5,3 % | 4,54 (`gather/s/7`) | 4,41 % (`gather/s/0`) |
+
+  Los límites son el peor valor medido + ~20 %: 3,03 → 3,6; 1,88 % → 2,3 %; 4,54 → 5,5; 4,41 % → 5,3 %. La trenza se queda en el escalón ancho porque su 2,34 % ya supera el 2,3 % del escalón intermedio. Los 24 conjuntos sin pelo midieron entre 1,0 y 1,7 de media. Solo se midió una muestra por escalón (3 aspectos): los demás peinados (`bob`, `bun`, `buzz`, `curly`, `ponytail`) heredan el escalón intermedio sin haberse medido en una referencia; si uno lo supera al añadirse una referencia nueva, se mide y se decide con el dueño del producto.
 - Pendiente de ver en el CI de la PR: el `merge` y el `review` completos en GitHub no han corrido a la vez en verde (se verificaron en local con el mismo código y los mismos artefactos).

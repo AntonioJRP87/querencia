@@ -56,6 +56,8 @@ class QualityConfig:
     reference_mean_max: float
     reference_far_level: int
     reference_far_max_fraction: float
+    reference_hair_mean_max: float
+    reference_hair_far_max_fraction: float
     reference_loose_hair_mean_max: float
     reference_loose_hair_far_max_fraction: float
     dog_height_tiles: tuple[float, float]
@@ -304,6 +306,8 @@ def _quality(node: Mapping[str, Any]) -> QualityConfig:
         reference_mean_max=_level(node, "reference_mean_max"),
         reference_far_level=whole("reference_far_level", maximum=255),
         reference_far_max_fraction=fraction("reference_far_max_fraction"),
+        reference_hair_mean_max=_level(node, "reference_hair_mean_max"),
+        reference_hair_far_max_fraction=fraction("reference_hair_far_max_fraction"),
         reference_loose_hair_mean_max=_level(node, "reference_loose_hair_mean_max"),
         reference_loose_hair_far_max_fraction=fraction("reference_loose_hair_far_max_fraction"),
         dog_height_tiles=_range(node, "dog_height_tiles"),

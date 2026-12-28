@@ -86,7 +86,7 @@ Hija de specs/jugador/ (spec y plan aprobados el 12 dic 2026; orden: 010d → 01
     - PR en borrador contra develop; una muestra pequeña en el CI: 4 capas de pelo (`short`, `bob`, `long`, `braid` en s1) y 2 herramientas (`hoe`, `watering-can`) con sus animaciones; sin errores de calidad ni de coherencia;
     - el plan de referencias construye ya los **aspectos `reference-1` y `reference-2`** (2 aspectos fijos elegidos con semilla 2010, con peinado y herramienta; hasta ahora solo era construible el aspecto por defecto) y la referencia del aspecto por defecto pasa con peinado y herramienta; diferencia media ≤ 2/255 y ≤ 1,25 % de píxeles a más de 24/255;
     - se anotan en `mediciones.md` los segundos por render del pelo y la herramienta y el tiempo de reloj previsto para T7; si T7 pasara de ≈ 5 h de reloj, se parte en trozos más pequeños antes de lanzarla.
-- [ ] **T7. Exportación completa: 16 capas de pelo, 8 de herramienta y las 3 referencias.** RF-5, RF-8, RF-9, RF-15, RNF-3, RNF-4
+- [x] **T7. Exportación completa: 16 capas de pelo, 8 de herramienta y las 3 referencias.** RF-5, RF-8, RF-9, RF-15, RNF-3, RNF-4
   - Hecho cuando:
     - el CI de la PR (una sola ejecución, ver la regla de trabajo) sale en verde con las 16 capas de pelo × 18 animaciones, las 8 herramientas con sus animaciones, la coherencia entre capas (RF-9), la calidad por capa (RF-8), el recuadro sin recorte y las 3 referencias (`reference-0/1/2`) de RF-15;
     - el índice (`player_art_index.json`) tiene las 52 capas y **ningún aviso** de fotogramas (18 animaciones × 8 direcciones por capa del cuerpo, rasgos, ropa y pelo; las herramientas, solo las suyas);

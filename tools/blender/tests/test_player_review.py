@@ -161,9 +161,17 @@ def test_long_hair_and_the_braid_have_their_own_limits(thresholds, hairstyle):
     assert limits.reference_far_level == thresholds.reference_far_level
 
 
-@pytest.mark.parametrize("hairstyle", ["short", "bob", None])
-def test_the_other_looks_keep_the_general_limits(thresholds, hairstyle):
-    assert review.limits_for(review.Sample("reference-9", "s1", hairstyle, "workwear"), thresholds) is thresholds
+@pytest.mark.parametrize("hairstyle", ["short", "bob", "buzz"])
+def test_the_other_hairstyles_have_the_hair_limits_between_the_two(thresholds, hairstyle):
+    limits = review.limits_for(review.Sample("reference-9", "s1", hairstyle, "workwear"), thresholds)
+    assert thresholds.reference_mean_max < limits.reference_mean_max == thresholds.reference_hair_mean_max
+    assert limits.reference_mean_max < thresholds.reference_loose_hair_mean_max
+    assert limits.reference_far_max_fraction == thresholds.reference_hair_far_max_fraction
+    assert thresholds.reference_far_max_fraction < limits.reference_far_max_fraction < thresholds.reference_loose_hair_far_max_fraction
+
+
+def test_an_outfit_alone_keeps_the_general_limits(thresholds):
+    assert review.limits_for(review.Sample("reference-outfit-rain-s1", "s1", None, "rain"), thresholds) is thresholds
 
 
 def test_a_frame_a_layer_lacks_is_a_failure_not_a_crash(catalog, thresholds):

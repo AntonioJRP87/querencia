@@ -40,10 +40,12 @@ SEED = 2010
 SAMPLE_COUNT = 3
 MAX_DRAWS = 50  # tries to draw a look that differs from the earlier ones
 MAX_DETAILS = 5
-# Long hair and the braid hang inside the volume of a thick outfit (the collar of the coat hides
-# them in the one-piece render, and the layer of the hair only holds out the body), so their
-# composition measures worse than any other look (010g, T6: up to 3,67/255 and 3,09 %). They get
-# their own limits (``quality.reference_loose_hair_*``).
+# Hair is thousands of strands with the denoiser: rendered alone or with the body it is not the same
+# noise (010g, T7: in the hair pixels the mean difference is 9/255, in the outfit 0,6), so every look
+# with hair has its own limits (``quality.reference_hair_*``, measured on the 18 animations with a 20 %
+# margin). Long hair and the braid hang inside the volume of a thick outfit (the collar of the coat hides
+# them in the one-piece render, and the layer of the hair only holds out the body), so they have
+# still wider ones (``quality.reference_loose_hair_*``).
 LOOSE_HAIRSTYLES = ("long", "braid")
 
 
@@ -176,14 +178,18 @@ def check_samples(layers, references, samples, catalog, thresholds, changed, too
 
 
 def limits_for(sample: Sample, thresholds):
-    """The thresholds of RF-15 for a sample: the loose-hair ones if it has long hair or a braid."""
-    if sample.hairstyle in LOOSE_HAIRSTYLES:
-        return replace(
-            thresholds,
-            reference_mean_max=thresholds.reference_loose_hair_mean_max,
-            reference_far_max_fraction=thresholds.reference_loose_hair_far_max_fraction,
-        )
-    return thresholds
+    """The thresholds of RF-15 for a sample: the loose-hair ones with long hair or a braid, the hair
+    ones with any other hairstyle and the general ones for an outfit alone."""
+    if sample.hairstyle is None:
+        return thresholds
+    loose = sample.hairstyle in LOOSE_HAIRSTYLES
+    return replace(
+        thresholds,
+        reference_mean_max=thresholds.reference_loose_hair_mean_max if loose else thresholds.reference_hair_mean_max,
+        reference_far_max_fraction=(
+            thresholds.reference_loose_hair_far_max_fraction if loose else thresholds.reference_hair_far_max_fraction
+        ),
+    )
 
 
 def _measure(sample, wanted, layers, ref, catalog, thresholds) -> CheckResult:

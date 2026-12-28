@@ -245,5 +245,5 @@ def test_the_cases_of_the_render_box_trigger_the_workflow():
 def test_merge_and_review_have_the_timeouts_of_the_rnf3_exception():
     """The two jobs that do not render may last more than 60 minutes (spec 010, RNF-3, exception
     of 25 dec 2026): their limits are written down, not left to chance."""
-    assert int(re.search(r"timeout-minutes:\s*(\d+)", job("merge")).group(1)) == 240
-    assert int(re.search(r"timeout-minutes:\s*(\d+)", job("review")).group(1)) == 90
+    assert int(re.search(r"timeout-minutes:\s*(\d+)", job("merge")).group(1)) == 360
+    assert int(re.search(r"timeout-minutes:\s*(\d+)", job("review")).group(1)) == 150

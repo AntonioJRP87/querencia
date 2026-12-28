@@ -73,7 +73,7 @@
     "dog_leg_ratio": [0.50, 0.60]
   },
   "player_plan": {
-    "seconds_per_render": 3,
+    "seconds_per_render": 4,
     "job_minutes": 60,
     "setup_minutes": 5,
     "max_jobs_per_matrix": 256

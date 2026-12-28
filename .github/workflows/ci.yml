@@ -125,6 +125,10 @@ jobs:
           grep -q 'flutter_assets/assets/data/' <<< "$files" || { echo "::error::no design data in $apk"; exit 1; }
           # The layered art of the player (spec 010) must be in the prod app too.
           grep -q 'flutter_assets/assets/player/player_art_index.json' <<< "$files" || { echo "::error::no art index of the player in $apk"; exit 1; }
+          # The index must cover the 52 layers of the catalog (the atlases are not in Git: spec 010g, T9).
+          index=$(grep -m1 'flutter_assets/assets/player/player_art_index.json' <<< "$files")
+          layers=$(unzip -p "$apk" "$index" | jq '.models | length')
+          [ "$layers" = 52 ] || { echo "::error::the art index of the player has $layers layers, not 52"; exit 1; }
           if grep -q 'flutter_assets/assets/sprites/' <<< "$files"; then
             echo "::error::the prod app carries the test art (assets/sprites)"
             exit 1

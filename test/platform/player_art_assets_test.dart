@@ -38,6 +38,9 @@ void main() {
         contains('flutter_assets/assets/player/player_art_index.json'),
       );
       expect(ci, contains('flutter_assets/assets/sprites/'));
+      // ... and that the index of the art covers the 52 layers of the catalog.
+      expect(ci, contains("jq '.models | length'"));
+      expect(ci, contains(r'[ "$layers" = 52 ]'));
     },
   );
 }

@@ -15,7 +15,7 @@ from pathlib import Path
 import numpy as np
 
 from .errors import ExitCode, ExportError
-from .png_io import require_rgba
+from .png_io import read_png, require_rgba
 
 _METHOD = 6  # the slowest and smallest search; the catalogue is exported once
 
@@ -28,6 +28,19 @@ def encode_lossless(image: np.ndarray) -> bytes:
     buffer = io.BytesIO()
     Image.fromarray(image, "RGBA").save(buffer, "WEBP", lossless=True, exact=True, quality=100, method=_METHOD)
     return buffer.getvalue()
+
+
+def encode_file(task: tuple[Path, Path]):
+    """Reads the PNG ``task[0]`` and writes it as lossless WebP in ``task[1]``. It runs in worker
+    processes (a module function, so that it can be pickled); a failure comes back as a tuple
+    ``(code, message, exit code, context)`` and not as an exception, because ``ExportError`` takes
+    keyword-only arguments and cannot cross the process boundary. ``None`` means it went well."""
+    source, target = task
+    try:
+        Path(target).write_bytes(encode_lossless(read_png(source)))
+    except ExportError as error:
+        return error.code, error.message, int(error.exit_code), error.context
+    return None
 
 
 def read_webp(path: Path | str) -> np.ndarray:

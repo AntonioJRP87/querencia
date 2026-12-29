@@ -70,8 +70,7 @@ def test_the_tool_shows_only_in_the_animations_that_use_it(catalog, default, set
     job = reference.build_plan(catalog, default, settings, PILOT_LAYERS, PILOT_ANIMATIONS)["matrices"]["reference"]["include"][0]
     arguments = job["scene_args"].split()
     assert arguments[arguments.index("--collections") + 1] == "Body,Features,Outfit_workwear,Hair_short"
-    assert arguments[arguments.index("--tool-collection") + 1] == "Tool_hoe"
-    assert arguments[arguments.index("--tool-animations") + 1] == "dig"
+    assert arguments[arguments.index("--tool") + 1] == "Tool_hoe=dig"
     assert arguments[arguments.index("--blend") + 1] == "models/generated/player-s1.blend"
     assert arguments[arguments.index("--out") + 1] == "models/generated/player-reference-0.blend"
 
@@ -81,7 +80,7 @@ def test_without_the_tool_layer_its_animations_are_left_out_with_a_note(catalog,
     names = ",".join(j["animations"] for j in result["matrices"]["reference"]["include"])
     assert "dig" not in names and "idle" in names
     assert any("dig no se renderiza, falta la herramienta hoe" in w for w in result["warnings"])
-    assert "--tool-collection" not in result["matrices"]["reference"]["include"][0]["scene_args"]
+    assert "--tool" not in result["matrices"]["reference"]["include"][0]["scene_args"].split()
 
 
 def test_nothing_is_built_when_no_look_has_its_layers(catalog, default, settings):
@@ -162,7 +161,7 @@ def test_only_the_outfits_with_their_layers_are_built_and_without_notes(catalog,
     animations = {a for j in jobs for a in j["animations"].split(",")}
     assert animations == {"idle", "walk", "sleep", "celebrate"}  # no dig: it needs the tool
     for job in jobs:
-        assert job["model"] == f"player-{job['sample']}" and "--tool-collection" not in job["scene_args"]
+        assert job["model"] == f"player-{job['sample']}" and "--tool" not in job["scene_args"].split()
     first = next(j for j in jobs if j["sample"] == "reference-outfit-winter-s1")
     arguments = first["scene_args"].split()
     assert arguments[arguments.index("--collections") + 1] == "Body,Features,Outfit_winter"
@@ -215,3 +214,32 @@ def test_the_cli_reads_the_layer_plan(tmp_path, capsys):
         "--layer-plan", str(layer_plan), "--out", str(out),
     ])
     assert code == 0 and json.loads(out.read_text())["empty"] is True
+
+
+def test_a_reference_carries_every_tool_with_the_animations_that_use_it(catalog, default, settings):
+    result = reference.build_plan(catalog, default, settings, None, None)
+    jobs = [j for j in result["matrices"]["reference"]["include"] if j["sample"] == "reference-0"]
+    tools = {}
+    for job in jobs:
+        arguments = job["scene_args"].split()
+        found = [arguments[i + 1] for i, word in enumerate(arguments) if word == "--tool"]
+        assert found == sorted(found)
+        for item in found:
+            name, _, animations = item.partition("=")
+            tools.setdefault(name, set()).update(animations.split(","))
+    assert tools["Tool_hoe"] == {"dig"}
+    assert tools["Tool_watering_can"] == {"water"}
+    assert set(tools) == {"Tool_hoe", "Tool_watering_can", "Tool_sickle", "Tool_basket", "Tool_bucket", "Tool_shears", "Tool_brush"}
+    assert not any("una referencia lleva una sola herramienta" in w for w in result["warnings"])
+
+
+def test_the_cli_plans_the_references_with_the_slowest_measured_render_so_every_chunk_fits(tmp_path):
+    """Spec 010g, T7: reference-0 rendered at 16-17 s and went over the 60 minutes of its job twice."""
+    out = tmp_path / "plan.json"
+    assert reference.main(["plan", "--catalog", str(CATALOG), "--config", str(TOOL / "export_config.json"), "--out", str(out)]) == 0
+    jobs = json.loads(out.read_text())["matrices"]["reference"]["include"]
+    first = [j for j in jobs if j["sample"] == "reference-0"]
+    assert len(first) >= 4 and all(j["chunks"] == len(first) for j in first)
+    assert {a for j in first for a in j["animations"].split(",")} >= {"idle", "walk", "harvest", "celebrate"}
+    assert max(j["minutes"] for j in jobs) <= 60 - 5  # the job also takes the setup
+    assert reference.REFERENCE_SECONDS_PER_RENDER >= 20

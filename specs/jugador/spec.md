@@ -158,6 +158,7 @@ Resultado visible (sabor dev): en el mapa grande el jugador es el definitivo. De
 - RF-15. La composición neutra coincidirá con el render de referencia (bloquea). Se mide solo donde el alfa es mayor que 0:
   - **Diferencia media:** como mucho 2/255.
   - **Píxeles muy distintos:** como mucho el 1,25 % con diferencia mayor de 24/255 (era 1 %; subido el 24 dic 2026 en la 010f, T8: el borde suavizado de la ropa sobre la piel se compone distinto que en el render de una pieza y `summer` daba 1,07 %).
+  - **Con pelo (010g, T7, aprobado por el dueño del producto el 28 dic 2026):** el pelo son miles de hebras con quitaruido y no da el mismo ruido solo que junto al cuerpo (en los píxeles de pelo la diferencia media es de 9/255 y en la ropa de 0,6), así que un aspecto con peinado tiene como mucho 3,6/255 de media y el 2,3 % de píxeles a más de 24/255; con pelo largo o trenza, que además se mete en el volumen de la ropa gruesa, 5,5/255 y el 5,3 %. Medidos con las 18 animaciones y un 20 % de margen (ver `specs/010g-jugador-peinados-herramientas/mediciones.md`). Los conjuntos sin pelo mantienen 2/255 y el 1,25 %.
   - **Muestra:** el aspecto por defecto y 2 aspectos fijos elegidos con semilla, en todas las animaciones y en las direcciones s y ne.
 - RF-16. MIENTRAS se reproduce una animación, EL SISTEMA mostrará en todas las capas el mismo fotograma, sin desfase.
 - RF-17. EL SISTEMA dibujará todas las capas en una sola posición, redondeada una vez al píxel físico (regla de la spec 008).
@@ -205,7 +206,7 @@ Resultado visible (sabor dev): en el mapa grande el jugador es el definitivo. De
   - **Criterio:** con 30 animales, el p95 del tiempo de fotograma con el jugador por capas no sube más de 2 ms respecto del jugador de prueba de una pieza. Ese jugador de prueba se conserva solo en dev para esta medición.
   - **Valor absoluto:** frente a 16,6 ms se informa, pero no es criterio.
 - RNF-3. **Coste de la producción del arte.**
-  - Cada trabajo de producción dura como mucho 60 minutos. Excepción (24 dic 2026, decisión del dueño del producto en la 010f, T8): los trabajos que juntan y comprimen las capas (`merge`, límite 240 minutos) y que las revisan (`review`, límite 90) pueden pasar de 60 minutos, porque no renderizan.
+  - Cada trabajo de producción dura como mucho 60 minutos. Excepción (24 dic 2026, decisión del dueño del producto en la 010f, T8; ajustada en la 010g, T7): los trabajos que juntan y comprimen las capas (`merge`, límite 360 minutos: con las 52 capas tardó 86 minutos en el CI) y que las revisan (`review`, límite 150) pueden pasar de 60 minutos, porque no renderizan. Cerrado en la 010g: ningún trabajo de render del catálogo pasó de 39 minutos.
   - El catálogo se reparte en trabajos en paralelo por capa.
   - Si el tiempo total del catálogo no cabe en 60 minutos de reloj, se informa y decide el dueño del producto.
 - RNF-4. **Determinismo.** Producir dos veces una capa sin cambios da los mismos píxeles y los mismos datos (spec 006).

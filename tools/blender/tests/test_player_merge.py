@@ -256,3 +256,34 @@ def test_the_command_line_takes_the_format(chunks, tmp_path):
         ["--plan", str(plan), "--chunks", str(chunks), "--out", str(tmp_path / "o"), "--format", "png"], emit=lines.append
     )
     assert code == 0 and list((tmp_path / "o").glob("*.png")) and not list((tmp_path / "o").glob("*.webp"))
+
+
+@pytest.mark.parametrize("workers", [1, 2, 4])
+def test_the_webp_does_not_depend_on_the_number_of_processes(chunks, tmp_path, workers):
+    merge_mod.merge(FULL, chunks, tmp_path / "base", workers=1)
+    merge_mod.merge(FULL, chunks, tmp_path / "many", workers=workers)
+    names = sorted(p.name for p in (tmp_path / "base").iterdir())
+    assert names == sorted(p.name for p in (tmp_path / "many").iterdir())
+    assert len([n for n in names if n.endswith(".webp")]) >= 2  # several atlases, so that the pool is used
+    for name in names:
+        assert (tmp_path / "base" / name).read_bytes() == (tmp_path / "many" / name).read_bytes()
+
+
+@pytest.mark.parametrize("workers", [1, 3])
+def test_an_atlas_that_cannot_be_read_is_an_export_error_with_any_number_of_processes(chunks, tmp_path, workers):
+    broken = tmp_path / "chunks"
+    shutil.copytree(chunks, broken)
+    victim = sorted(broken.rglob("*.png"))[-1]
+    victim.write_bytes(b"not a png")
+    with pytest.raises(ExportError) as error:
+        merge_mod.merge(FULL, broken, tmp_path / "out", workers=workers)
+    assert error.value.exit_code == ExitCode.RENDER and error.value.code.startswith("png.")
+
+
+def test_the_command_line_takes_the_number_of_processes(chunks, tmp_path):
+    plan = tmp_path / "plan.json"
+    plan.write_text(json.dumps(FULL), encoding="utf-8")
+    code = merge_mod.main(
+        ["--plan", str(plan), "--chunks", str(chunks), "--out", str(tmp_path / "o"), "--workers", "2"], emit=lambda _: None
+    )
+    assert code == 0 and list((tmp_path / "o").glob("*.webp"))

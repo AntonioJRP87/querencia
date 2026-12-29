@@ -235,7 +235,7 @@ def test_a_tool_filtered_by_an_animation_it_does_not_have_has_none(catalog):
 
 def test_the_plan_config_is_read_from_the_export_config():
     read = plan.load_plan_config(CONFIG_PATH)
-    assert (read.seconds_per_render, read.job_minutes, read.setup_minutes, read.max_jobs_per_matrix) == (3, 60, 5, 256)
+    assert (read.seconds_per_render, read.job_minutes, read.setup_minutes, read.max_jobs_per_matrix) == (4, 60, 5, 256)
 
 
 @pytest.mark.parametrize(

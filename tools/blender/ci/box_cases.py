@@ -23,4 +23,30 @@ def outfit_cases():
     return [(f"outfit-{outfit}-{silhouette}", OUTFIT_ANIMATIONS) for outfit in LOOSE_OUTFITS for silhouette in SILHOUETTES]
 
 
-CASES = BASE_CASES + outfit_cases()
+# The hair that falls past the head (the curtain, the tail and the braid), on both silhouettes:
+# the stride and the run swing it, lying down lays it on the floor.
+LONG_HAIRSTYLES = ("long", "ponytail", "braid")
+
+
+def hair_cases():
+    return [(f"hair-{hair}-{silhouette}", OUTFIT_ANIMATIONS) for hair in LONG_HAIRSTYLES for silhouette in SILHOUETTES]
+
+
+# The other seven tools, each in the gesture that uses it (the hoe is in ``BASE_CASES``): the
+# long handles and the can with its spout are the ones that can leave the box.
+TOOL_ANIMATIONS = {
+    "spade": ("dig",),
+    "watering-can": ("water",),
+    "sickle": ("harvest",),
+    "bucket": ("milk",),
+    "shears": ("shear",),
+    "brush": ("brush",),
+    "basket": ("gather",),
+}
+
+
+def tool_cases():
+    return [(f"tool-{tool}", names) for tool, names in TOOL_ANIMATIONS.items()]
+
+
+CASES = BASE_CASES + outfit_cases() + hair_cases() + tool_cases()

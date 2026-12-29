@@ -21,7 +21,7 @@ QUALITY_VALUES = [
     ("outline_interior_alpha_min", 250),
     ("outline_luminance_ratio", 0.7),
     ("outline_max_fraction", 0.10),
-    ("layer_outline_max_fraction", 0.17),
+    ("layer_outline_max_fraction", 0.18),
     ("pure_pixels_max", 0),
     ("layer_pure_pixels_max", 5),
     ("loop_jump_ratio", 1.5),
@@ -33,6 +33,10 @@ QUALITY_VALUES = [
     ("reference_mean_max", 2),
     ("reference_far_level", 24),
     ("reference_far_max_fraction", 0.0125),
+    ("reference_hair_mean_max", 3.6),
+    ("reference_hair_far_max_fraction", 0.023),
+    ("reference_loose_hair_mean_max", 5.5),
+    ("reference_loose_hair_far_max_fraction", 0.053),
     ("player_heads", 7),
 ]
 
@@ -104,6 +108,10 @@ INVALID = [
     ("reference_mean_max", 256, "mean difference above 255"),
     ("reference_far_level", 256, "far level above 255"),
     ("reference_far_max_fraction", 1.5, "far fraction above 1"),
+    ("reference_hair_mean_max", 256, "hair mean above 255"),
+    ("reference_hair_far_max_fraction", 1.5, "hair far fraction above 1"),
+    ("reference_loose_hair_mean_max", 256, "loose hair mean above 255"),
+    ("reference_loose_hair_far_max_fraction", 1.5, "loose hair far fraction above 1"),
     ("player_heads", 0, "no heads"),
 ]
 

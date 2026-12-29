@@ -108,7 +108,14 @@ def test_the_box_cases_keep_the_old_ones_and_add_the_loose_clothes_on_both_silho
     for outfit in ("winter", "rain", "woodland", "apron"):
         for silhouette in ("s1", "s2"):
             assert set(cases[f"outfit-{outfit}-{silhouette}"]) == {"walk", "run", "sleep", "celebrate"}
-    assert len(box_cases.CASES) == len(box_cases.BASE_CASES) + 8
+    assert len(box_cases.CASES) == len(box_cases.BASE_CASES) + 8 + 6 + 7
+
+
+def test_the_box_cases_add_the_long_hair_on_both_silhouettes():
+    cases = dict(box_cases.CASES)
+    for hair in ("long", "ponytail", "braid"):
+        for silhouette in ("s1", "s2"):
+            assert set(cases[f"hair-{hair}-{silhouette}"]) == {"walk", "run", "sleep", "celebrate"}
 
 
 def test_every_case_is_a_layer_and_animations_of_the_catalog():
@@ -133,3 +140,19 @@ def test_the_spill_is_measured_on_a_whole_frame():
     text = (TOOL_DIR / "ci" / "box_checks.py").read_text()
     loop = text.split("for layer, animations in CASES:")[1]
     assert 'data["render_box"] = False' in loop.split("load_and_validate")[0]
+
+
+def test_the_box_cases_add_each_tool_in_the_gesture_that_uses_it():
+    catalog = layers.load()
+    uses = {}
+    for animation in catalog.animations:
+        for tool_id in animation.tools:
+            uses.setdefault(tool_id, set()).add(animation.name)
+    cases = dict(box_cases.CASES)
+    for tool_id in uses:
+        assert set(cases[f"tool-{tool_id}"]) <= uses[tool_id], tool_id
+
+
+def test_the_scene_checks_measure_the_grip_of_every_tool():
+    text = (TOOL_DIR / "ci" / "player_checks.py").read_text()
+    assert "results.extend(tool_checks(rig))" in text and "GRIP_TOLERANCE = 0.03" in text

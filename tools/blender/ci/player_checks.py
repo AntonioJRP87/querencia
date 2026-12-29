@@ -25,8 +25,10 @@ import bpy  # noqa: E402
 sys.path.insert(0, str(TOOL / "models"))
 
 from common import posing  # noqa: E402
-from player import gait, layout, poses  # noqa: E402
+from player import gait, layers, layout, poses  # noqa: E402
+from player.hair import hairstyle  # noqa: E402
 from player.outfits import cloth  # noqa: E402
+from player.tools import tool  # noqa: E402
 from sprite_export import model_measure  # noqa: E402
 from sprite_export.config import load_config  # noqa: E402
 
@@ -83,11 +85,11 @@ SILHOUETTE = layout.SILHOUETTE  # the one this run checks (main sets it)
 
 
 def layer_collections():
-    """The layers of the silhouette: the outfits of both; the hair and the tool of the pilot only in silhouette 1."""
+    """The layers of the silhouette: the outfits, the hairstyles and the tools (the tools of the second silhouette are only for its references)."""
     names = [layout.BODY_COLLECTION, layout.FEATURES_COLLECTION]
     names += [cloth.collection_name(outfit_id) for outfit_id in layout.OUTFIT_MODULES]
-    if SILHOUETTE == layout.SILHOUETTE:
-        names += [layout.HAIR_COLLECTION, layout.TOOL_COLLECTION]
+    names += [hairstyle.collection_name(hair_id) for hair_id in layout.HAIR_MODULES]
+    names += [tool.collection_name(tool_id) for tool_id in layout.TOOL_MODULES]
     return tuple(names)
 
 
@@ -137,7 +139,7 @@ def layers_check():
     names = layer_collections()
     missing = [n for n in names if bpy.data.collections.get(n) is None or not bpy.data.collections[n].all_objects]
     strands = sum(system.settings.count for obj in bpy.data.objects for system in obj.particle_systems)
-    expected = sum(spec.count for spec in layout.HAIR_FUR) if SILHOUETTE == layout.SILHOUETTE else 0
+    expected = sum(spec.count for hair_id in layout.HAIR_MODULES for spec in layout.hair_of(hair_id, SILHOUETTE).fur)
     ok = not missing and strands == expected
     details = ()
     if not ok:
@@ -278,6 +280,7 @@ def floor_checks(rig):
     return results
 
 
+HAIR_SLEEP_TOLERANCE = 0.10  # tiles the hair may hang under the body when lying: the head rests on its own hair (measured up to 0,079 with the AABB of the pieces)
 FLOOR_SAMPLE_STEP = 4  # frames between two samples of the cloth over the floor
 
 
@@ -324,6 +327,101 @@ def outfit_checks(config, rig):
     return results
 
 
+GRIP_TOLERANCE = 0.03  # tiles the centre of a tool may move in the frame of the right hand
+
+
+def tool_checks(rig):
+    """Every tool stays in the right hand in the animations that use it (spec 010g, T4): the
+    centre of the box of its pieces, in the frame of the bone ``hand_r``, does not move more than
+    ``GRIP_TOLERANCE`` over the animation."""
+    from mathutils import Vector
+
+    catalog = layers.load()
+    scene = bpy.context.scene
+    results = []
+    for tool_id in layout.TOOL_MODULES:
+        objects = [obj for obj in collection_objects(tool.collection_name(tool_id)) if obj.type == "MESH"]
+        worst, sampled = 0.0, 0
+        for animation in catalog.animations:
+            action = bpy.data.actions.get(animation.name)
+            if tool_id not in animation.tools or action is None or animation.name not in layout.ANIMATION_FRAMES:
+                continue  # animation_checks reports a missing action
+            posing.assign_action(rig, action)
+            start, end = layout.ANIMATION_FRAMES[animation.name]
+            first = None
+            for frame in sorted({*range(start, end + 1, FLOOR_SAMPLE_STEP), end}):
+                scene.frame_set(frame)
+                graph = bpy.context.evaluated_depsgraph_get()
+                inverse = (rig.matrix_world @ rig.pose.bones["hand_r"].matrix).inverted()
+                points = []
+                for obj in objects:
+                    evaluated = obj.evaluated_get(graph)
+                    points += [inverse @ (evaluated.matrix_world @ Vector(c)) for c in evaluated.bound_box]
+                centre = sum(points, Vector()) / len(points)
+                first = centre if first is None else first
+                worst = max(worst, (centre - first).length)
+                sampled += 1
+        ok = sampled > 0 and worst <= GRIP_TOLERANCE
+        details = () if ok else (f"La herramienta {tool_id} se mueve {worst:.3f} tiles respecto a la mano ({sampled} fotogramas medidos).",)
+        results.append(model_measure.CheckResult(f"tool_{tool_id.replace('-', '_')}_grip", ok, worst, GRIP_TOLERANCE, details))
+    return results
+
+
+HAIR_ANIMATIONS = ("idle", "walk", "sleep", "celebrate")  # the ones that lean, turn and lay the head
+
+
+def hair_checks(config, rig):
+    """The hairstyles of the silhouette (spec 010g, T5): each one fits the skull (crown, nape and
+    face free), keeps the figure under 2,25 tiles, its head pieces do not sink into the shoulders
+    when the head leans, and nothing goes through the floor when lying down."""
+    from mathutils import Matrix, Vector
+
+    scene = bpy.context.scene
+    scene.frame_set(1)
+    bpy.context.view_layer.update()
+    skull = model_measure.box_of(world_points([bpy.data.objects["Head"]])["Head"])
+    results, placed = [], {}
+    for hair_id in layout.HAIR_MODULES:
+        hair = layout.hair_of(hair_id, SILHOUETTE).in_scene()
+        placed[hair_id] = hair
+        objects = [bpy.data.objects[part.name] for part in hair.parts]
+        boxes = [model_measure.box_of(points) for points in world_points(objects).values()]
+        results.append(model_measure.hair_fit_check(f"hair_{hair_id}", skull, boxes))
+        results.append(model_measure.hair_height_check(f"hair_{hair_id}", boxes, max(spec.length for spec in hair.fur)))
+    dips = {hair_id: 0.0 for hair_id in placed}
+    lowest = {hair_id: 1e9 for hair_id in placed}
+    body_lowest, torso = 1e9, bpy.data.objects["Torso"]
+    body_meshes = [obj for obj in collection_objects(layout.BODY_COLLECTION) if obj.type == "MESH"]
+    for name in HAIR_ANIMATIONS:
+        action = bpy.data.actions.get(name)
+        if action is None or name not in layout.ANIMATION_FRAMES:
+            continue  # animation_checks reports a missing one
+        posing.assign_action(rig, action)
+        start, end = layout.ANIMATION_FRAMES[name]
+        for frame in sorted({*range(start, end + 1, FLOOR_SAMPLE_STEP), end}):
+            scene.frame_set(frame)
+            graph = bpy.context.evaluated_depsgraph_get()
+            inverse = (rig.matrix_world @ rig.pose.bones["body"].matrix).inverted()
+
+            def corners(obj, matrix):
+                evaluated = obj.evaluated_get(graph)
+                return [matrix @ (evaluated.matrix_world @ Vector(c)) for c in evaluated.bound_box]
+
+            top = max(point.z for point in corners(torso, inverse))
+            if name == "sleep":
+                body_lowest = min([body_lowest] + [p.z for obj in body_meshes for p in corners(obj, Matrix.Identity(4))])
+            for hair_id, hair in placed.items():
+                for part_name in hair.bones.get("head", ()):
+                    dips[hair_id] = max(dips[hair_id], top - min(p.z for p in corners(bpy.data.objects[part_name], inverse)))
+                if name == "sleep":
+                    for part in hair.parts:
+                        lowest[hair_id] = min(lowest[hair_id], min(p.z for p in corners(bpy.data.objects[part.name], Matrix.Identity(4))))
+    for hair_id in placed:
+        results.append(model_measure.hair_neck_check(f"hair_{hair_id}", dips[hair_id]))
+        results.append(model_measure.outfit_floor_check(f"hair_{hair_id}", lowest[hair_id], HAIR_SLEEP_TOLERANCE, body_lowest))
+    return results
+
+
 def main():
     global SILHOUETTE
     args = arguments()
@@ -366,6 +464,8 @@ def main():
         results.extend(animation_checks(config, rig))
         results.extend(floor_checks(rig))
         results.extend(outfit_checks(config, rig))
+        results.extend(tool_checks(rig))
+        results.extend(hair_checks(config, rig))
 
     failures = []
     for r in results:

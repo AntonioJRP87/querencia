@@ -23,7 +23,7 @@ import argparse
 import json
 import random
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 TOOL = Path(__file__).resolve().parents[1]
@@ -38,7 +38,15 @@ from sprite_export.quality import CheckResult  # noqa: E402
 
 SEED = 2010
 SAMPLE_COUNT = 3
+MAX_DRAWS = 50  # tries to draw a look that differs from the earlier ones
 MAX_DETAILS = 5
+# Hair is thousands of strands with the denoiser: rendered alone or with the body it is not the same
+# noise (010g, T7: in the hair pixels the mean difference is 9/255, in the outfit 0,6), so every look
+# with hair has its own limits (``quality.reference_hair_*``, measured on the 18 animations with a 20 %
+# margin). Long hair and the braid hang inside the volume of a thick outfit (the collar of the coat hides
+# them in the one-piece render, and the layer of the hair only holds out the body), so they have
+# still wider ones (``quality.reference_loose_hair_*``).
+LOOSE_HAIRSTYLES = ("long", "braid")
 
 
 @dataclass(frozen=True)
@@ -63,14 +71,18 @@ def sample_looks(catalog: player_index.Catalog, default: player_sheets.Look, see
     found = [Sample("reference-0", default.silhouette, default.hairstyle, default.outfit)]
     drawn = random.Random(seed)
     for number in range(1, SAMPLE_COUNT):
-        found.append(
-            Sample(
+        # A look that repeats an earlier one is drawn again: two equal references would measure
+        # the same thing twice.
+        for _ in range(MAX_DRAWS):
+            sample = Sample(
                 f"reference-{number}",
                 drawn.choice(catalog.silhouettes),
                 drawn.choice(catalog.hairstyles),
                 drawn.choice(catalog.outfits),
             )
-        )
+            if all((sample.silhouette, sample.hairstyle, sample.outfit) != (o.silhouette, o.hairstyle, o.outfit) for o in found):
+                break
+        found.append(sample)
     return found
 
 
@@ -165,7 +177,23 @@ def check_samples(layers, references, samples, catalog, thresholds, changed, too
     return results, notes
 
 
+def limits_for(sample: Sample, thresholds):
+    """The thresholds of RF-15 for a sample: the loose-hair ones with long hair or a braid, the hair
+    ones with any other hairstyle and the general ones for an outfit alone."""
+    if sample.hairstyle is None:
+        return thresholds
+    loose = sample.hairstyle in LOOSE_HAIRSTYLES
+    return replace(
+        thresholds,
+        reference_mean_max=thresholds.reference_loose_hair_mean_max if loose else thresholds.reference_hair_mean_max,
+        reference_far_max_fraction=(
+            thresholds.reference_loose_hair_far_max_fraction if loose else thresholds.reference_hair_far_max_fraction
+        ),
+    )
+
+
 def _measure(sample, wanted, layers, ref, catalog, thresholds) -> CheckResult:
+    thresholds = limits_for(sample, thresholds)
     worst, details, ok = 0.0, [], True
     tool_of = {spec.name: (spec.tools[0] if spec.tools else None) for spec in catalog.animations}
     body = layers[wanted[0][1]]

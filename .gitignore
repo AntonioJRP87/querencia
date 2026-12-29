@@ -57,3 +57,9 @@ __pycache__/
 tools/blender/test_assets/*.blend
 tools/blender/test_assets/*.blend1
 tools/blender/models/generated/
+
+# Art of the player (spec 010g): only the index and the note are versioned; the atlases are too big
+# for the repository (≈ 703 MB). See assets/player/PROVENANCE.md.
+assets/player/*
+!assets/player/player_art_index.json
+!assets/player/PROVENANCE.md

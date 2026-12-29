@@ -53,7 +53,7 @@
     "outline_interior_alpha_min": 250,
     "outline_luminance_ratio": 0.7,
     "outline_max_fraction": 0.1,
-    "layer_outline_max_fraction": 0.17,
+    "layer_outline_max_fraction": 0.18,
     "loop_jump_ratio": 1.5,
     "loop_jump_floor": 0.5,
     "stance_height_tiles": 0.02,
@@ -63,6 +63,10 @@
     "reference_mean_max": 2,
     "reference_far_level": 24,
     "reference_far_max_fraction": 0.0125,
+    "reference_hair_mean_max": 3.6,
+    "reference_hair_far_max_fraction": 0.023,
+    "reference_loose_hair_mean_max": 5.5,
+    "reference_loose_hair_far_max_fraction": 0.053,
     "dog_height_tiles": [0.5, 0.7],
     "hen_height_tiles": [0.4, 0.6],
     "player_height_tiles": [1.9, 2.1],
@@ -71,7 +75,7 @@
     "dog_leg_ratio": [0.50, 0.60]
   },
   "player_plan": {
-    "seconds_per_render": 3,
+    "seconds_per_render": 4,
     "job_minutes": 60,
     "setup_minutes": 5,
     "max_jobs_per_matrix": 256

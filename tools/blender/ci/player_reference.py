@@ -21,6 +21,7 @@ cannot be built is a note, not a failure. ``manifest`` writes the manifest of a
 chunk.
 """
 import argparse
+import dataclasses
 import fnmatch
 import json
 import sys
@@ -38,6 +39,10 @@ from sprite_export.errors import ExitCode, ExportError  # noqa: E402
 
 ONLY_DIRECTIONS = player_sheets.GIF_DIRECTIONS  # s and ne: where the review measures
 COLLECTION = "Reference"
+# A reference render (the whole figure with its hair, its outfit and the hidden tools) costs more than a
+# layer: 5 s in the fastest ones, 14-17 s in others (spec 010g, T7: reference-0 rendered at 16-17 s and went
+# over the 60 minutes of the job twice). The plan counts 20 s (the slowest measured, 17.6 s, plus a margin).
+REFERENCE_SECONDS_PER_RENDER = 20
 TOOL_VISIBLE = "tool_visible"
 
 
@@ -91,11 +96,10 @@ def scene_arguments(sample: player_review.Sample, tool_animations: dict[str, str
         "--out", f"models/{reference_blend_of(sample)}",
         "--collections", ",".join(collections),
     ]
-    if tool_animations:
-        tools = sorted(set(tool_animations.values()))
-        assert len(tools) == 1, "una referencia lleva una sola herramienta"
-        parts += ["--tool-collection", player_index.collection_name(f"player-tool-{tools[0]}")]
-        parts += ["--tool-animations", ",".join(tool_animations)]
+    # One ``--tool <collection>=<animations>`` per tool: each shows only in the animations that use it.
+    for tool in sorted(set(tool_animations.values())):
+        shown = [name for name, used in tool_animations.items() if used == tool]
+        parts += ["--tool", f"{player_index.collection_name(f'player-tool-{tool}')}={','.join(shown)}"]
     return " ".join(parts)
 
 
@@ -143,9 +147,6 @@ def build_plan(catalog, default_look, config, patterns=None, animations=None, pl
                 not _matches(f"player-tool-{tool}", patterns) or (planned is not None and f"tool-{tool}" not in planned)
             ):
                 notes.append(f"{sample.name}: {spec.name} no se renderiza, falta la herramienta {tool}")
-                continue
-            if tool is not None and tool_animations and tool not in tool_animations.values():
-                notes.append(f"{sample.name}: {spec.name} no se renderiza, una referencia lleva una sola herramienta")
                 continue
             if tool is not None:
                 tool_animations[spec.name] = tool
@@ -209,6 +210,9 @@ def main(argv=None, *, emit=print) -> int:
         default = player_sheets.read_options(data).default_look
         if args.command == "plan":
             config = player_plan.load_plan_config(args.config)
+            config = dataclasses.replace(
+                config, seconds_per_render=max(config.seconds_per_render, REFERENCE_SECONDS_PER_RENDER)
+            )
             planned = planned_layers(args.layer_plan) if args.layer_plan else None
             result = build_plan(
                 catalog, default, config, player_plan._split(args.layers), player_plan._split(args.animations), planned

@@ -59,6 +59,22 @@ def test_the_samples_are_the_default_look_and_two_drawn_with_the_seed(catalog, o
     assert all(s.hairstyle in catalog.hairstyles and s.outfit in catalog.outfits for s in samples)
 
 
+def test_the_three_looks_are_different_and_the_fixed_ones_cover_both_silhouettes(catalog, options):
+    samples = review.sample_looks(catalog, options.default_look)
+    looks = {(s.silhouette, s.hairstyle, s.outfit) for s in samples}
+    assert len(looks) == 3
+    assert [(s.silhouette, s.hairstyle, s.outfit) for s in samples[1:]] == [("s1", "braid", "festive"), ("s2", "long", "rain")]
+
+
+def test_with_only_one_possible_look_the_draw_gives_up_after_its_tries(catalog, options):
+    from dataclasses import replace
+
+    tiny = replace(catalog, silhouettes=("s1",), hairstyles=("short",), outfits=("workwear",))
+    samples = review.sample_looks(tiny, options.default_look)
+    assert [s.name for s in samples] == ["reference-0", "reference-1", "reference-2"]
+    assert {(s.silhouette, s.hairstyle, s.outfit) for s in samples} == {("s1", "short", "workwear")}
+
+
 def test_the_layers_of_a_sample(catalog):
     sample = review.Sample("reference-1", "s2", "bun", "garden")
     assert review.base_models(sample) == [
@@ -135,6 +151,27 @@ def test_a_composition_that_differs_from_the_reference_fails_with_where(catalog,
     assert not result.ok and result.value > thresholds.reference_mean_max
     assert result.details[0].startswith("idle/s/0:")
     assert len(result.details) <= review.MAX_DETAILS
+
+
+@pytest.mark.parametrize("hairstyle", ["long", "braid"])
+def test_long_hair_and_the_braid_have_their_own_limits(thresholds, hairstyle):
+    limits = review.limits_for(review.Sample("reference-9", "s1", hairstyle, "workwear"), thresholds)
+    assert limits.reference_mean_max == thresholds.reference_loose_hair_mean_max > thresholds.reference_mean_max
+    assert limits.reference_far_max_fraction == thresholds.reference_loose_hair_far_max_fraction
+    assert limits.reference_far_level == thresholds.reference_far_level
+
+
+@pytest.mark.parametrize("hairstyle", ["short", "bob", "buzz"])
+def test_the_other_hairstyles_have_the_hair_limits_between_the_two(thresholds, hairstyle):
+    limits = review.limits_for(review.Sample("reference-9", "s1", hairstyle, "workwear"), thresholds)
+    assert thresholds.reference_mean_max < limits.reference_mean_max == thresholds.reference_hair_mean_max
+    assert limits.reference_mean_max < thresholds.reference_loose_hair_mean_max
+    assert limits.reference_far_max_fraction == thresholds.reference_hair_far_max_fraction
+    assert thresholds.reference_far_max_fraction < limits.reference_far_max_fraction < thresholds.reference_loose_hair_far_max_fraction
+
+
+def test_an_outfit_alone_keeps_the_general_limits(thresholds):
+    assert review.limits_for(review.Sample("reference-outfit-rain-s1", "s1", None, "rain"), thresholds) is thresholds
 
 
 def test_a_frame_a_layer_lacks_is_a_failure_not_a_crash(catalog, thresholds):

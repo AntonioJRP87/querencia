@@ -22,11 +22,13 @@ PILOT_LAYERS = (
 PILOT_ANIMATIONS = ("idle", "walk", "run", "walk-tired", "dig")
 
 # What the workflow exports by default while the catalog is produced. Spec 010e: the body and the
-# features of both silhouettes with every animation of the catalog (the workflow says "all").
+# features of both silhouettes with every animation of the catalog (the workflow said "all").
 # Spec 010f, T8: the same four layers and the 24 layers of the 12 outfits with every animation.
+# Spec 010g, T7: the whole catalog (52 layers: the hair and the tool layers join the 28 of the body, the
+# features and the outfits), every animation.
 DEFAULT_LAYERS = (
     "body-s1", "body-s2", "features-s1", "features-s2",
-    "outfit-*-s1", "outfit-*-s2",
+    "outfit-*-s1", "outfit-*-s2", "hair-*-s1", "hair-*-s2", "tool-*",
 )
 DEFAULT_ANIMATIONS = ()  # () = all of them
 

@@ -9,7 +9,7 @@
 - Referencias (RF-15): `reference-0` 1,974/2; `reference-1` (trenza + festive) 2,461; `reference-2` (pelo largo + rain, s2) 3,674; conjuntos solos 1,2-1,7.
 - Ajustes de límites (decididos con el usuario o delegados):
   - Contorno oscuro de capa 0,17 → 0,18 (festive-s1 midió 0,1732).
-  - RF-15 con pelo largo o trenza: límites propios 4,5/255 de media y 4 % de píxeles lejos. Causa medida: el pelo se mete en el volumen de la ropa gruesa y su capa solo recorta el cuerpo; en el render completo el cuello de la ropa lo tapa. Cambiar el orden de profundidad empeora (pelo detrás: 12; delante: 4,2).
+  - RF-15 con pelo largo o trenza: límites propios 4,5/255 de media y 4 % de píxeles lejos (sustituidos en T7 por los de la tabla de más abajo). Causa medida: el pelo se mete en el volumen de la ropa gruesa y su capa solo recorta el cuerpo; en el render completo el cuello de la ropa lo tapa. Cambiar el orden de profundidad empeora (pelo detrás: 12; delante: 4,2).
   - Suelo del pelo al dormir: tolerancia 0,10 tiles (la cabeza descansa sobre su pelo; medido hasta 0,079).
 - Anotado para la ronda de arte (T8): desfase de ~0,035 tiles de la herramienta en s2 y el pelo sobre el cuello de la ropa gruesa.
 
